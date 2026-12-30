@@ -1,6 +1,6 @@
 # Cinderella and the feast: the text in Dutch
 
-**Approved by the owner on 2026-12-30.** Change no word of it without asking.
+**On hold since 2026-12-30, 23:38 UTC: do not record it and do not build on it.** The owner approved this text and then asked to bring all six tales closer to the old versions. A new text follows.
 
 Before each sentence stands who says it: `v` the teller, `asse` Cinderella, `zus1` and `zus2` her sisters, `fee`, `prins`, `wolf`, `pip`, `gast` somebody who lives in the wood. A line between brackets is where the game comes (`docs/tasks/T08-feast.md`). The sentence to say along: "Er is altijd plaats."
 

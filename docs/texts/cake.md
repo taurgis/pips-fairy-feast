@@ -1,6 +1,6 @@
 # Hansel and Gretel: the text in Dutch
 
-**Approved by the owner on 2026-12-30.** Change no word of it without asking.
+**On hold since 2026-12-30, 23:38 UTC: do not record it and do not build on it.** The owner approved this text and then asked to bring all six tales closer to the old versions. A new text follows.
 
 Before each sentence stands who says it: `v` the teller, `hans`, `griet`, `vrouw` the old woman, `wolf`, `pip`. A line between brackets is where the game comes (`docs/tasks/T06-cake.md`). A child counts along: six pebbles and five plates. Every number is a piece of its own, in one height.
 

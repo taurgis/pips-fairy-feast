@@ -1,6 +1,6 @@
 # The three little pigs: the text in Dutch
 
-**Approved by the owner on 2026-12-30.** Change no word of it without asking.
+**On hold since 2026-12-30, 23:38 UTC: do not record it and do not build on it.** The owner approved this text and then asked to bring all six tales closer to the old versions. A new text follows.
 
 Before each sentence stands who says it: `v` the teller, `p1` `p2` `p3` the first, second and third pig, `wolf`, `pip`. A line between brackets is where the game comes (`docs/tasks/T04-pigs.md`): the voice waits there. One sentence comes back three times, so that a child can say it along: "Het kriebelt, het kriebelt. Ha, ha, hatsjoe!" The third time it is the loudest, with a longer silence before the sneeze.
 

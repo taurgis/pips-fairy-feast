@@ -1,6 +1,6 @@
 # The Bremen town musicians: the text in Dutch
 
-**Approved by the owner on 2026-12-30.** Change no word of it without asking.
+**On hold since 2026-12-30, 23:38 UTC: do not record it and do not build on it.** The owner approved this text and then asked to bring all six tales closer to the old versions. A new text follows.
 
 Before each sentence stands who says it: `v` the teller, `ezel` donkey, `hond` dog, `kat` cat, `haan` cock, `rover` the largest robber, `wolf`, `pip`. A line between brackets is where the game comes (`docs/tasks/T07-band.md`). The call to shout along: "I-a! Woef! Miauw! Kukeleku!" Every call is a piece of its own, for the child decides when it sounds.
 
