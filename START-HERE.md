@@ -7,7 +7,8 @@ You are going to build a book of fairy tales that moves: six tales in one wood, 
 ## What is here
 | Is there | Is not there yet |
 | --- | --- |
-| The plan, the rules, the six tales page by page | The game itself: task T01 sets it up |
+| The plan, the rules, the six tales page by page | The tales in the game: from task T02 |
+| An empty game that installs, checks itself and saves (task T01) | |
 | Little Red Riding Hood as a trial that the owner approved: text, voice, figures, places (`docs/reference/trial/`) | The other five tales: text, voice, figures |
 | Sketches of the wood, the houses, a pig, a bear, Goldilocks, Cinderella and the old woman (`docs/reference/sketch/`) | Animals that walk like the real ones |
 | The scripts that made the voice (`docs/reference/voice/`) | |

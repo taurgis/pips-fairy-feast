@@ -2,7 +2,7 @@
 
 A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. On GitHub Pages at `/pips-fairy-feast/`, on the same origin as the other Pip games. What the games share comes from pips-engine.
 
-**This is the plan; the code is not there yet.** Each task makes the part it builds true here.
+**This is the plan; each task makes the part it builds true here.** There now: the save, the app shell, a first screen with Pip and the checks (T01).
 
 ## 1. How the parts fit
 

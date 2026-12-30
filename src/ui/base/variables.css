@@ -1,0 +1,7 @@
+/* The series' colours, sizes and letters are pips-engine's; here only what differs. */
+@import 'pips-engine/ui/base/variables.css';
+
+:root {
+  --room: #bfe3f2;
+  --good: #8fdb62;
+}

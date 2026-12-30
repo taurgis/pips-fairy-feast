@@ -52,7 +52,11 @@ flowchart LR
 While you wait, go on with what does not need the answer.
 
 ## What is done
-Nothing yet. The plan is of 2026-12-30.
+The plan is of 2026-12-30.
+
+| Task | Report |
+| --- | --- |
+| T01 The project | [`progress/T01.md`](progress/T01.md) |
 
 ## The report of a task: `docs/progress/T00.md`
 ```md
