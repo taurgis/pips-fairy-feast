@@ -1,8 +1,8 @@
 # Goldilocks and the three bears: the text in Dutch
 
-**On hold since 2026-12-30, 23:38 UTC: do not record it and do not build on it.** The owner approved this text and then asked to bring all six tales closer to the old versions. A new text follows.
+**Approved by the owner on 2026-12-30, 23:47 UTC.** Change no word of it without asking. It is the version closer to the old tale; an earlier, milder text stands only in the history.
 
-Before each sentence stands who says it: `v` the teller, `b1` the large bear, `b2` the middle one, `b3` the small one, `goud` Goldilocks, `wolf`, `pip`. A line between brackets is where the game comes (`docs/tasks/T05-bears.md`). The sentence to say along: "En deze is net goed."
+Before each sentence stands who says it: `v` the teller, `b1` the large bear, `b2` the middle one, `b3` the small one, `goud` Goldilocks, `wolf`, `pip`. A line between brackets is where the game comes (`docs/tasks/T05-bears.md`). The sentence to say along: "En deze is net goed." The rows of the bears go from low and gruff to small and high; that is the joke, so say the same words each time.
 
 ## Page 1
 - `v` Er waren eens drie beren: een grote, een middelste en een kleine.
@@ -24,7 +24,7 @@ Before each sentence stands who says it: `v` the teller, `b1` the large bear, `b
 - `goud` “Deze is te heet!”
 - `goud` “Deze is te koud!”
 - `goud` “En deze is net goed.”
-- `v` En weg was de pap.
+- `v` En ze at alles op.
 
 ## Page 4
 - `v` Er stonden ook drie stoelen.
@@ -35,32 +35,35 @@ Before each sentence stands who says it: `v` the teller, `b1` the large bear, `b
 - `pip` “Oei”, `v` zei Pip.
 
 ## Page 5
-- `v` Van al die schrik werd Goudlokje nog meer moe. Het kleinste bed was net goed.
-- `v` Toen kwamen de beren thuis.
-- `b1` “Wie heeft er van de pap gegeten?”, `v` bromde de grote beer.
-- `b2` “Wie heeft er op de stoelen gezeten?”, `v` vroeg de middelste beer.
-- `b3` “En wie ligt er in mijn bed?”, `v` zei de kleine beer.
-- (Bowl, chair and bed to the right bear.)
+- `v` Boven stonden drie bedden.
+- `goud` “Dit bed is te hoog. Dit bed is te laag. En dit bed is net goed.”
+- `v` Goudlokje trok het dekentje tot aan haar neus. En ze sliep.
 
 ## Page 6
-- `v` Goudlokje deed haar ogen open. Drie beren keken haar aan.
-- `v` En door het raam keek de wolf.
-- `wolf` “Had je het gevraagd?”, `v` vroeg hij.
-- `goud` “Nee”, `v` zei Goudlokje zacht.
-- `wolf` “Dat vergat ik vroeger ook”, `v` zei de wolf. `wolf` “Vragen is heel even eng, en dan is het voorbij.”
+- `v` Toen kwamen de beren thuis.
+- (Bowl and chair to the right bear. Then that bear says his sentence, so each is a piece of its own.)
+- `b1` “Wie heeft er van mijn pap gegeten?”, `v` bromde de grote beer.
+- `b2` “Wie heeft er van mijn pap gegeten?”, `v` vroeg de middelste beer.
+- `b3` “Wie heeft er van mijn pap gegeten?”, `v` zei de kleine beer. `b3` “Alles is op!”
+- `b1` “Wie heeft er op mijn stoel gezeten?”, `v` bromde de grote beer.
+- `b2` “Wie heeft er op mijn stoel gezeten?”, `v` vroeg de middelste beer.
+- `b3` “Wie heeft er op mijn stoel gezeten?”, `v` zei de kleine beer. `b3` “Hij is stuk!”
 
 ## Page 7
-- `goud` “Sorry, beren”, `v` zei Goudlokje. `goud` “Ik maak het stoeltje weer heel.”
-- `v` Pip haalde zijn hamer boven. `pip` “Die is van een biggetje.”
-- (Three taps with the hammer. Each "Tik" is a piece of its own, one for each tap.)
-- `v` Tik. Tik. Tik.
-- `v` De kleine beer ging zitten. Het stoeltje hield.
-- `b3` “Nu is het net goed”, `v` zei hij.
+- `v` De beren gingen de trap op.
+- `b1` “Wie heeft er in mijn bed gelegen?”, `v` bromde de grote beer.
+- `b2` “Wie heeft er in mijn bed gelegen?”, `v` vroeg de middelste beer.
+- `b3` “Wie heeft er in mijn bed gelegen?”, `v` zei de kleine beer. `b3` “En kijk, daar ligt ze nog!”
+- `v` Goudlokje deed haar ogen open. Drie beren!
+- `v` Hop, uit het bed. Hop, door het raam. En ze rende het bos in, zo hard ze kon.
 
 ## Page 8, soft and slow
-- `goud` “Mag ik hier slapen?”, `v` vroeg Goudlokje.
-- `b1` “Nu je het vraagt”, `v` zei de grote beer. `b1` “Heel graag.”
-- `v` En Pip kreeg een pan pap mee, voor onderweg.
-- `v` De grote beer snurkte. De middelste beer snurkte. En de kleine beer snurkte het hardst van allemaal.
+- `v` Onder een boom zat de wolf. `wolf` “Had je het gevraagd?”
+- `goud` “Nee”, `v` zei Goudlokje zacht.
+- `v` Die avond klopte er iemand bij de beren aan. `goud` “Sorry”, `v` zei Goudlokje. `goud` “Ik kom het stoeltje maken.”
+- `v` Pip had zijn hamer al klaar.
+- (Three taps with the hammer. Each "Tik" is a piece of its own, one for each tap.)
+- `v` Tik. Tik. Tik.
+- `b3` “Nu is het net goed”, `v` zei de kleine beer. `v` En Pip kreeg een pan pap mee.
 - `v` Slaap lekker, beren. Slaap lekker, Goudlokje.
 - `v` En jij ook. Slaap lekker.

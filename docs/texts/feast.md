@@ -1,68 +1,61 @@
 # Cinderella and the feast: the text in Dutch
 
-**On hold since 2026-12-30, 23:38 UTC: do not record it and do not build on it.** The owner approved this text and then asked to bring all six tales closer to the old versions. A new text follows.
+**Approved by the owner on 2026-12-30, 23:47 UTC.** Change no word of it without asking. It is the version closer to the old tale; an earlier, milder text stands only in the history.
 
-Before each sentence stands who says it: `v` the teller, `asse` Cinderella, `zus1` and `zus2` her sisters, `fee`, `prins`, `wolf`, `pip`, `gast` somebody who lives in the wood. A line between brackets is where the game comes (`docs/tasks/T08-feast.md`). The sentence to say along: "Er is altijd plaats."
+Before each sentence stands who says it: `v` the teller, `asse` Cinderella, `zus1` and `zus2` her stepsisters, `fee`, `prins`, `gast` somebody who lives in the wood, `wolf`, `pip`. A line between brackets is where the game comes (`docs/tasks/T08-feast.md`). The sentence to say along: "Er is altijd plaats."
 
-**Nobody is named on page 3**, so the text is right for every number of tales that was read.
+**No guest is named**, so the text is right for every number of tales that was read.
 
 ## Page 1
-- `v` Vanavond was er feest in het kasteel.
-- `v` Maar Assepoester moest nog vegen, en poetsen, en strijken.
-- `zus1` “Waar is mijn lint?”, `v` riep de ene zus.
-- `zus2` “En waar is mijn andere lint?”, `v` riep de andere zus.
-- `pip` “Ga jij niet naar het feest?”, `v` vroeg Pip.
-- `asse` “Als alles klaar is”, `v` zei Assepoester. `asse` “Maar het is nooit klaar.”
+- `v` Er was eens een meisje dat alles moest doen: vegen, en poetsen, en strijken. Haar stiefmoeder en haar twee stiefzussen deden niets.
+- `v` ’s Avonds zat ze bij de warme as van het vuur. Daarom heette ze Assepoester.
+- `v` Toen gaf de prins een feest.
+- `asse` “Mag ik ook mee?”, `v` vroeg Assepoester.
+- `zus1` “Jij? Met die vuile handen?”, `v` lachten de zussen. `v` En weg waren ze.
 
 ## Page 2
-- `v` Toen stond er een fee in de keuken. Ze deed een schort aan.
-- `fee` “Ik was af”, `v` zei de fee. `fee` “En jij gaat dansen.”
-- `asse` “Maar hoe kom ik daar?”, `v` vroeg Assepoester.
-- `v` Pip keek naar zijn pompoen.
+- `v` Assepoester huilde. Maar daar stond een fee in de keuken.
+- `fee` “Jij gaat ook naar het feest”, `v` zei de fee. `fee` “Heb je een pompoen?”
+- `pip` “Ik wel!”, `v` zei Pip.
 - (Circles round the pumpkin.)
-- `v` De pompoen groeide en groeide. De ogen werden ramen, en de mond werd een deur.
-- `zus1` “Mogen wij ook mee?”, `v` riepen de zussen.
-- `asse` “Er is altijd plaats”, `v` zei Assepoester.
+- `v` De pompoen werd een koets. Zes muizen werden zes paarden. De oude jurk werd een feestjurk. En aan haar voeten stonden twee muiltjes van glas.
+- `fee` “Maar om twaalf uur is het voorbij”, `v` zei de fee. `fee` “Vergeet dat niet!”
 
 ## Page 3
 - `v` De koets reed door het bos, van huis tot huis.
-- (Tap the lights. The next two come back at a house, not at every one: read `gast` in three heights.)
-- `gast` “Is er nog plaats?”
-- `asse` “Er is altijd plaats!”
-- `v` Zo reden ze naar het kasteel.
+- (Tap the lights. Who lives there comes to look. The question comes back at a house, not at every one: read it in three heights.)
+- `gast` “Wie is dat?”, `v` fluisterden ze. `v` Niemand wist het.
 
 ## Page 4
-- `v` In het kasteel brandden honderd lichtjes.
-- `v` De prins stond helemaal alleen op de dansvloer.
-- `prins` “Wie wil er met mij dansen?”, `v` vroeg hij.
-- `zus1` “Wij!”, `v` riepen de twee zussen.
-- `v` En daar gingen ze, met al hun linten.
-
-## Page 5
-- `v` De wolf stond in een hoekje, met een strik om. Hij haalde diep adem.
-- `wolf` “Assepoester, mag ik met jou dansen?”
-- `asse` “Wat vraag je dat mooi”, `v` zei Assepoester. `asse` “Heel graag.”
+- `v` Ook in het kasteel wist niemand het. Zelfs de zussen niet.
+- `prins` “Mag ik met jou dansen?”, `v` vroeg de prins.
 - (Tap along to the beat.)
 - `v` Eén, twee, drie. Eén, twee, drie.
-- `v` En niemand stapte op zijn staart.
+- `v` Ze dansten de hele avond. En Assepoester vergat de tijd.
 
-## Page 6
-- `v` Toen was het eten klaar. Er was koek, er was pap, en er was voor iedereen een lepel.
-- `pip` “Wolf!”, `v` riep Pip. `pip` “Kom je bij ons zitten?”
-- `v` De wolf keek achter zich. Maar daar stond niemand.
-- `wolf` “Ik?”, `v` zei hij. `wolf` “Maar ik had het niet eens gevraagd.”
-- `pip` “Er is altijd plaats”, `v` zei Pip.
-
-## Page 7
+## Page 5
 - `v` Toen sloeg de klok.
 - (Count along. The numbers one to twelve, each a piece of its own: `v` een, twee, drie, vier, vijf, zes, zeven, acht, negen, tien, elf, twaalf.)
-- `v` Twaalf uur! En de koets was weer een pompoen.
-- `asse` “Dan gaan we te voet”, `v` zei Assepoester. `v` Ze lachte, en ze liep zo hard dat ze een schoen verloor.
+- `asse` “Ik moet weg!”, `v` riep Assepoester. `v` Ze rende de trap af, en daar bleef een muiltje liggen.
+- `v` De koets was weer een pompoen. De paarden waren weer muizen.
+
+## Page 6
+- `v` De volgende dag ging de prins van huis tot huis. `prins` “Van wie is dit muiltje?”
+- `v` De ene zus duwde. De andere zus trok. Maar het paste niet.
+- `asse` “Mag ik eens proberen?”, `v` vroeg Assepoester.
+- `zus2` “Jij?”, `v` lachten de zussen.
+- (Slide the slipper on her foot.)
+- `v` Het paste. En uit haar zak haalde ze het andere.
+
+## Page 7
+- `v` Toen was er weer feest: de bruiloft! Het hele bos mocht komen. Er was koek, er was pap, en er was voor iedereen een lepel.
+- `v` De zussen bleven bij de deur staan. `zus1` “Het spijt ons”, `v` zeiden ze.
+- `asse` “Kom maar binnen”, `v` zei Assepoester. `asse` “Er is altijd plaats.”
+- `v` Klop, klop, klop. Daar stond de wolf, met een strik om. `wolf` “Mag ik alsjeblieft binnen?”
+- `asse` “Er is altijd plaats!”, `v` riep iedereen.
 
 ## Page 8, soft and slow
-- `prins` “Wacht!”, `v` riep de prins. `prins` “Je schoen!”
-- `asse` “Dank je”, `v` zei Assepoester. `asse` “Kom je morgen helpen met de afwas?”
-- `prins` “Dat wil ik wel leren”, `v` zei de prins.
+- `v` Ze dansten en ze aten, tot de sterren kwamen kijken.
 - `v` En toen gingen de lichtjes uit, huis voor huis.
 - `v` De wolf sliep al. En Pip rolde zich op, met zijn staart over zijn neus.
 - `v` Slaap lekker, bos. Slaap lekker, iedereen.
