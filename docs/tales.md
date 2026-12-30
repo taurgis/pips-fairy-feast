@@ -1,117 +1,121 @@
 # The six tales, page by page
 
-What happens on each page, not yet the text that is read aloud. The owner reads the text of a tale before the voice reads it in. The texts that are approved stand in `docs/texts/`; that of tale 1 is in `docs/reference/trial/src/story.js`. Where the child has nothing to do, it looks and listens.
+What happens on each page. **The texts are in [`texts/`](texts/), all approved by the owner on 2026-12-30, and they lead:** where this page and a text differ, the text is right. Where the child has nothing to do, it looks and listens.
 
-The folder of a tale in `src/tales/` has the short name behind its title.
+**Close to the old tales, by the wish of the owner.** The scenes and sentences that everybody knows are in them. How frightening it may be is the owner's choice too: *swallowed, and out again whole*. So the wolf really swallows somebody, the witch really goes into the oven, and:
+- it is quick and funny: one gulp, one push. No blood, no wound, no pain, no struggle to look at;
+- everybody comes out whole, on the same page or the next;
+- nobody dies, the wolf and the witch included;
+- parents never send a child away;
+- every tale ends calmly, with everybody asleep.
 
-## 1. Little Red Riding Hood (`red`)
-**Approved by the owner, and it stays as it is.** Three games come in, and one new sentence at the end about the handkerchief. Source: Grimm.
+Own words, nothing out of a modern translation or a film. The folder of a tale in `src/tales/` has the short name behind its title.
 
-| Page | What happens | What the child does |
-| --- | --- | --- |
-| 1 | Little Red Riding Hood and her friend Pip |  |
-| 2 | Mother gives a basket with cake |  |
-| 3 | In the wood the wolf asks where she is going |  |
-| 4 | The flowers beside the path | Pick three flowers |
-| 5 | Who is that in the bed? |  |
-| 6 | Pip smells that it is the wolf, and grandmother comes out of the cupboard | Pull Pip's nose along the trail of scent |
-| 7 | The wolf was only hungry, and says sorry | Cut the cake in four |
-| 8 | Everybody sleeps, the wolf on the cold floor. Grandmother gives Pip a handkerchief |  |
+## 1. Little Red Riding Hood (`red`), nine pages
+Source: Grimm. The look, the voice and the movement of the trial stay as they are; the owner approved those. The story is new from page 5.
 
-**Mind:** The new game on page 6 comes before "That is not grandmother". The wolf on the cold floor is why he has a cold in tale 2.
+| Page | What happens | What the child does | From the trial |
+| --- | --- | --- | --- |
+| 1 | Little Red Riding Hood and her friend Pip | | page 1 |
+| 2 | Mother gives a basket with cake and a small bottle of juice | | page 2, one sentence new |
+| 3 | In the wood the wolf asks where she is going | | page 3 |
+| 4 | The flowers beside the path | Pick three flowers | page 4 |
+| 5 | The wolf knocks, with a high voice. Gulp, grandmother is gone. He puts on her cap and gets into bed | | new |
+| 6 | Pip smells something. Ears, eyes, hands, mouth, and gulp, Little Red Riding Hood is gone | Pull Pip's nose along the trail of scent | page 5, longer |
+| 7 | Pip fetches the hunter. The wolf snores, his belly moves. Snip, snip, and both jump out | | new |
+| 8 | Grandmother sews the belly shut. The wolf says sorry, and gets a piece too | Cut the cake in four | page 7, changed |
+| 9 | Everybody sleeps. Grandmother gives Pip a handkerchief | | page 8 |
+
+**Mind:** The gulp: his mouth opens, a cloud of dust, a cap that whirls down, and a belly as round as a barrel. Nobody is seen in the mouth. The belly is cut like cloth, with a seam, and sewn like cloth: she made the red hood too. Grandmother in the cupboard (page 6 of the trial) is gone.
 
 ## 2. The three little pigs (`pigs`)
-Pip has the handkerchief with him. The wolf has caught a cold. Source: Jacobs. **He sneezes, he does not huff and puff.**
+Pip has the handkerchief with him. Source: Jacobs, 1890. **He huffs and puffs again.**
 
 | Page | What happens | What the child does |
 | --- | --- | --- |
-| 1 | Three pigs look for something to build with | Lift straw, wood and stone, and feel what is heavy |
-| 2 | The straw house is ready at once. The brick house takes longest |  |
-| 3 | The wolf comes to say good day, but straw tickles | Rub his nose. Atishoo! |
-| 4 | The pig runs to the wooden house, and the wolf after him to say sorry | Hold his nose shut. It just does not work |
-| 5 | At the brick house he sneezes hardest. The house stays up |  |
-| 6 | Pip gives him grandmother's handkerchief |  |
-| 7 | The wolf helps to build a house for everybody | Stack the bricks |
-| 8 | Everybody sleeps in the new house. Pip is given the hammer |  |
+| 1 | Mother pig waves them goodbye. Straw, wood or stone? | Lift straw, wood and stone, and feel what is heavy |
+| 2 | The brick house takes longest | Lay the last three bricks |
+| 3 | "Let me in!" He huffs and he puffs, and the straw house is gone | Hold the wolf: he breathes in. Let go: he blows |
+| 4 | The same at the wooden house | |
+| 5 | The same at the brick house. It stays up | Let him blow again, as often as you like |
+| 6 | Over the roof and down the chimney | Push the pot under the chimney |
+| 7 | Soaking wet in the grass, he sneezes. Pip gives him grandmother's handkerchief | |
+| 8 | Three pigs in a row in the brick house, the wolf under a tree. Pip is given the hammer | |
 
-![Rubbing his nose, in the sketch](pictures/nose.jpg)
-
-![And then the straw house flies](pictures/sneeze.jpg)
-
-**Mind:** The sneeze is the joke of this tale: a long run-up, a silence, and then the straw flies. The pigs are startled, not in danger.
+**Mind:** The first two pigs run to the next house; nobody is swallowed in this tale. The water is hot enough to make him fly up out of the chimney, and does no harm.
 
 ## 3. Goldilocks and the three bears (`bears`)
-Pip has the hammer with him. The wolf has learned that you ask first, and now teaches it to somebody else. Source: Southey, 1837 (there an old woman comes in; the girl came in 1849).
+Pip has the hammer with him. Source: Southey, 1837 (there an old woman comes in; later it became a girl).
 
 | Page | What happens | What the child does |
 | --- | --- | --- |
-| 1 | The porridge is too hot, so the bears go for a walk |  |
+| 1 | The porridge is too hot, so the bears go for a walk | |
 | 2 | Goldilocks knocks, nobody answers, and she goes in all the same | Knock |
 | 3 | Too hot, too cold, just right | Taste the three bowls |
-| 4 | The smallest chair creaks and breaks |  |
-| 5 | She falls asleep in the smallest bed, and the bears come home | Give bowl, chair and bed to the right bear |
-| 6 | The wolf looks in at the window. "Did you ask?" |  |
-| 7 | Goldilocks says sorry and mends the chair | Three taps with the hammer |
-| 8 | She may stay the night, for now she did ask. Pip is given a pan of porridge |  |
+| 4 | The smallest chair creaks and breaks | |
+| 5 | Too high, too low, just right: she sleeps | |
+| 6 | "Who has been eating my porridge? Who has been sitting on my chair?" Three times each | Give bowl and chair to the right bear; then he says it |
+| 7 | "Who has been lying in my bed? And there she is!" Out of the window | |
+| 8 | The wolf outside: "Did you ask?" In the evening she comes back and mends the chair. Pip is given a pan of porridge | Three taps with the hammer |
 
-**Mind:** The bears are surprised, not angry. One bear figure in three sizes.
+**Mind:** The bears are surprised, not angry. One bear figure in three sizes. That she comes back is ours, not Southey's: the hammer needs it.
 
 ## 4. Hansel and Gretel (`cake`)
-Pip has the pan of porridge with him. Hansel and Gretel are looking for berries and lose their way. **Nobody sent them away.** Source: Grimm.
+Pip has the pan of porridge with him. Source: Grimm. **They lose their way by themselves; nobody sent them away.**
 
 | Page | What happens | What the child does |
 | --- | --- | --- |
-| 1 | Hansel drops white pebbles on the way | Lay pebbles on the path |
-| 2 | It gets dark, and they smell cake |  |
-| 3 | A house of cake! They take a bite, and another |  |
-| 4 | The old woman comes out. She always bakes too much, for nobody dares to come |  |
-| 5 | They eat together, with Pip's porridge | Set one plate for everybody |
-| 6 | There are holes in the house | Stick new biscuits on the holes |
-| 7 | The wolf takes them home. He finds it dark himself | Make the pebbles shine in the moonlight |
-| 8 | Hansel and Gretel sleep at home. Pip is given a large pumpkin |  |
+| 1 | The poor woodcutter. Looking for berries, with white pebbles. By moonlight they find home | Lay pebbles on the path |
+| 2 | The next day breadcrumbs, and the birds eat them | |
+| 3 | A house of cake. "Nibble, nibble": the wind, the wind | Break off a piece |
+| 4 | The witch, so kind at first. In the morning Hansel is in a cage | |
+| 5 | She feels his finger, and he holds out a little bone | Put the bone through the bars |
+| 6 | "I do not know how. You show me." One push, and the witch is in the oven | Give her a push |
+| 7 | The chest of pearls, and the white duck that carries them over the water | Draw the duck across |
+| 8 | Father, porridge, never hungry again. The wolf lets the witch out, black with soot. Pip is given a large pumpkin | |
 
-**Mind:** No oven, no cage, no witch: the old woman is lonely. A child must not be afraid of her for one moment.
+**Mind:** The oven is cold, and the text says so. The witch is vain and shortsighted, a figure to laugh at. Hansel's cage has room, straw and a cushion.
 
 ## 5. The Bremen town musicians (`band`)
-Pip has the pumpkin with him. And something odd is going on: all the spoons of the wood are gone. Source: Grimm.
+Pip has the pumpkin with him. Source: Grimm.
 
 | Page | What happens | What the child does |
 | --- | --- | --- |
-| 1 | The donkey is too old to carry sacks. He wants to make music |  |
-| 2 | The dog, the cat and the cock come along | Let each animal call |
-| 3 | A light burns in a cottage. Three robbers count the stolen spoons |  |
-| 4 | The animals climb on each other to look in | Stack donkey, dog, cat and cock |
-| 5 | Pip makes a lantern of the pumpkin | Cut out eyes and a mouth |
-| 6 | Everybody calls at once, and the wolf howls along | Hold to make it louder |
-| 7 | The robbers sit in a tree from fright. They give the spoons back, and may play along |  |
-| 8 | The musicians sleep: the cat by the fire, the dog at the door, the cock on the roof. They promise to play at the feast |  |
+| 1 | The donkey is too old, and his master does not want him any more | |
+| 2 | The dog, the cat and the cock, who is meant for the soup | Let each animal call |
+| 3 | A light in the wood: a table full of food, and three robbers | |
+| 4 | The animals climb on each other, and the pumpkin gets a face | Stack donkey, dog, cat and cock. Cut out eyes and a mouth |
+| 5 | Everybody calls at once and they fall in through the window. "A ghost!" | Hold to make it louder |
+| 6 | They eat, and each finds a place to sleep. The light goes out | |
+| 7 | One robber creeps back: scratch, bite, kick, cock-a-doodle-doo | Wake each animal |
+| 8 | He tells of a witch, a man with tongs, a giant and a judge. They stay, and never get to Bremen. Pip is given the robbers' spoons | |
 
-**Mind:** The robbers took only spoons, and because they had no music. Nobody is chased away: they are asked in. The face of the lantern is what the child cut out, and it is kept for tale 6.
+**Mind:** Page 7 is the funniest page of the game: dark, quick, with everything seen from its shape. Nobody is hurt; he loses a piece of his trousers. The face of the lantern is kept for tale 6.
 
 ## 6. Cinderella (`feast`)
-Pip has the pumpkin lantern, the spoons and the musicians with him. Tonight there is a feast in the castle. Source: Perrault, 1697.
+Pip has the pumpkin lantern, the spoons and the musicians with him. Source: Perrault, 1697.
 
 | Page | What happens | What the child does |
 | --- | --- | --- |
-| 1 | Cinderella still has so much work. Her sisters are busy with their ribbons |  |
-| 2 | A good fairy comes to help. The pumpkin becomes a coach, and the eyes that were cut out are its windows | Draw circles round the pumpkin |
-| 3 | The coach drives past all the houses, and everybody gets in | Tap the lights in the houses |
-| 4 | The prince asks who will dance with him |  |
-| 5 | The wolf dares to ask Cinderella for a dance. He asks very politely | Tap along to the beat |
-| 6 | Everything is on the table: the porridge, the cake, the spoons |  |
-| 7 | The clock strikes twelve, and the coach is a pumpkin again. One shoe is left behind | Count along to twelve |
-| 8 | The prince brings the shoe back. House by house the wood falls asleep |  |
+| 1 | Cinderella does all the work. The stepsisters laugh and leave for the ball | |
+| 2 | The fairy: the pumpkin becomes a coach, six mice six horses, the old dress a ball gown, and slippers of glass. "At twelve it is over" | Draw circles round the pumpkin |
+| 3 | The coach drives past all the houses. "Who is that?" | Tap the lights in the houses |
+| 4 | Nobody knows her. The prince dances with her all evening | Tap along to the beat |
+| 5 | The clock strikes twelve. A slipper stays behind, the coach is a pumpkin again | Count along to twelve |
+| 6 | The prince goes from house to house. It does not fit the sisters. It fits her | Slide the slipper on |
+| 7 | The wedding, with the whole wood. The sisters say sorry. The wolf knocks and asks | |
+| 8 | House by house the wood falls asleep | |
 
 ![The castle, in the sketch](pictures/castle.jpg)
 
-**Mind:** Busy sisters, not mean ones; everybody may go to the ball. **The dress, the shoe and the coach are our own:** no blue gown, no glass slipper as in the film, no mice that sew. Who gets in on page 3 and who sits at the table on page 6 depends on the tales that were read (`design.md`, section 2).
+**Mind:** Slipper, coach and mice are Perrault's and may come back; **how they look is our own:** no blue gown, no known hair, mice that become horses and do nothing else, no songs. The sisters tease, and are forgiven. Who comes to look on page 3 and who is at the wedding on page 7 depends on the tales that were read (`design.md`, section 2).
 
 ## The wolf
-Besides Pip he is the only one in all six. Who reads them in order sees him change.
+Besides Pip he is the only one in all six. In the first two he is the wolf of the old tale, in the next three he is only there for a moment, so that those tales stay themselves.
 
-1. With Little Red Riding Hood he pretends to be grandmother, because he does not dare to ask.
-2. With the pigs he wants to say good day, and makes good what he sneezed down.
-3. With the bears he teaches Goldilocks what he learned himself.
-4. With Hansel and Gretel he helps somebody, though he is afraid in the dark.
-5. With the musicians he may join in. His howl is the fifth voice.
-6. At the feast he is invited for the first time.
+1. He swallows two people, and has to say sorry.
+2. He wants to come in without asking, by the door and by the chimney. "First learn to knock!"
+3. "Did you ask?" he says to Goldilocks: he has begun to understand.
+4. He lets the witch out, when she has promised.
+5. Far off, he sings along.
+6. He knocks and says please. There is always room.

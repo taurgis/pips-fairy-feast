@@ -8,8 +8,8 @@
 | | |
 | --- | --- |
 | **Figures** | One bear in three sizes, that walks as a bear does: slow, both legs of a side nearly together, the head low. Large, middle and small also differ in ears and in what they wear. Goldilocks, with the people of T02 |
-| **The wolf** | at the window, with only his head and paws |
-| **Places** | The room of the bears: table with three bowls, three chairs, three beds. One room, so that everything is seen to belong together |
+| **The wolf** | on page 8, under a tree. He says one sentence |
+| **Places** | The room of the bears with table and chairs, and the attic with the three beds and the window. The window from outside, with soft moss below it |
 | **Voice** | Three bears, three heights. No squeak for the small one (`docs/voice.md`) |
 | **Sound** | Knocking, slurping, the chair that creaks and then breaks, the hammer |
 | **In the wood** | Before: a little chair before the door. After: the same chair with a patch of new wood on it |
@@ -18,13 +18,15 @@
 | --- | --- | --- |
 | 2 | Knock | Three knocks on the door, anywhere on the house. The silence after it is part of it |
 | 3 | Taste the porridge | Tap a bowl or bring the spoon. Large: too hot, steam, she fans. Middle: too cold, she shivers. Small: just right. In any order; the small one is always tasted last in the telling, so when it is chosen first she blows and waits |
-| 5 | To the right bear | Bowl, chair and bed, each to the bear of its size. A wrong bear shakes his head and hands it on to the right one: that is help, not a mistake |
-| 7 | Three taps with the hammer | Each tap drives the nail a third further, in the rhythm of the child. Then the smallest bear tries the chair, and it holds |
+| 6 | To the right bear | Bowl and chair, each to the bear of its size. **Then that bear says his sentence:** the child calls up the row. A wrong bear shakes his head and hands it on to the right one: that is help, not a mistake. In any order; if it is not in the order large, middle, small, the row still makes sense |
+| 8 | Three taps with the hammer | Each tap drives the nail a third further, in the rhythm of the child. Then the smallest bear tries the chair, and it holds |
 
 ## Mind
 - Too hot and too cold are seen without colour: steam that rises, a skin of ice with a small icicle.
 - The bears come home to somebody in their bed. They are surprised; nobody growls.
-- The hammer comes from tale 2. Who skipped it: "Die is van een biggetje" says enough, no other sentence is needed.
+- The hammer comes from tale 2. Who skipped it: Pip simply has it.
+- She jumps out of the window and lands on moss: seen, so that nobody worries.
+- Page 8 has the end and a game: the hammer first, then slow and soft.
 
 ## Done when
 - [ ] What T04 asks under "Done when", for this tale, without the child test.

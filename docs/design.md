@@ -1,6 +1,6 @@
 # What Pip's Fairy Feast is
 
-**Chosen by the owner:** this concept out of three (one wood, every house a tale); the name; the trial of Little Red Riding Hood with its voice, a low Flemish man who plays all the parts; games in the story where they are fun and useful.
+**Chosen by the owner:** the tales close to the old versions, with *swallowed, and out again whole* as the limit; this concept out of three (one wood, every house a tale); the name; the trial of Little Red Riding Hood with its voice, a low Flemish man who plays all the parts; games in the story where they are fun and useful.
 **Proposed here, not yet judged by the owner:** the order and choice of the six tales, the three ways to read, what the wood remembers, the voice only in Dutch at first. Build it as written; section 9 lists it.
 
 ## 1. One wood
@@ -15,35 +15,35 @@ All tales happen in the same wood. Every house is a tale. What Pip is given in o
 | 5 | The Bremen town musicians | the pumpkin | the stolen spoons, and music for the feast |
 | 6 | Cinderella | the pumpkin lantern, the spoons, the musicians | the feast for the whole wood |
 
-**The same wolf** plays in all six. He begins as somebody who does not dare to ask, and ends as a guest who was invited. So six tales become one story, and the fear goes without a word about it. Every tale also stands on its own: who skips one misses nothing that is needed.
+**The same wolf** plays in all six. He begins as the wolf of the old tale, who takes without asking, and ends as a guest who knocks and says please. So six tales become one story, and the fear goes without a word about it. Every tale also stands on its own: who skips one misses nothing that is needed.
 
 Page by page: [`tales.md`](tales.md).
 
 ## 2. How the wood works
 - **Everything is open.** Every house can be chosen from the first time. A light in a window points at the next tale; nothing is locked.
 - **Pip walks there himself.** The child taps a house and Pip trots along the path. What he has with him can be seen on him. A second tap while he walks makes him hurry; it never cuts him off.
-- **A skipped house.** Pip then has the thing already, and says in one sentence how that comes.
-- **The wood remembers.** After the pigs there is a new brick house, after the bears a whole little chair, after the gingerbread house new biscuits on its wall. So a child sees what it has read, without stars or points.
+- **A skipped house.** Pip then has the thing already. The texts are written so that no sentence about it is needed.
+- **The wood remembers.** After the pigs only the brick house stands, with smoke from its chimney, after the bears a whole little chair, after Hansel and Gretel a witch who bakes for everybody, at an open door. So a child sees what it has read, without stars or points.
 - **The table fills up.** At the feast sits everybody whose tale was read. Who goes to the castle at once has a small feast, with chairs still empty: "There is room for more." Never "you missed".
 - **Between the tales there may be play.** Who lives in the wood answers a tap. It disturbs no story there.
 - **In the evening it gets dark.** After each tale the light in that house goes out.
 
 ## 3. One tale, from beginning to end
 1. Pip arrives and smells something. That is the invitation.
-2. Eight pages, each of two to six sentences. The voice reads and the words light up along with it. A tap on a word says it again.
-3. Three or four games, where the story asks for them.
-4. The trouble is solved by the hands of the child: sharing, making, helping.
+2. Eight pages (Little Red Riding Hood has nine), as in `texts/`. The voice reads and the words light up along with it. A tap on a word says it again.
+3. Three to five games, where the story asks for them.
+4. The trouble is solved by the hands of the child: sharing, making, a clever trick.
 5. Everybody yawns and goes to sleep. The end is always calm.
 
-About two minutes of reading and four to six minutes with the games. That second number is an estimate.
+About three minutes of reading (370 to 450 words) and five to seven minutes with the games. Both are estimates.
 
 A page turns by itself about two seconds after the last word, and later when a game is still going on. Back, forward and reading again are always there. Leaving is always possible, and nothing is lost: the house opens at that page again, with a button to begin anew.
 
 ## 4. Games in the story
-**The hand does what the story does.** The child knocks, rubs the nose, cuts the cake. Why: [`research.md`](research.md).
+**The hand does what the story does.** The child knocks, lets the wolf blow, cuts the cake. Why: [`research.md`](research.md).
 
 1. The story asks for it, and goes on because of what the child did.
-2. It takes about ten seconds, and there are three or four in a tale.
+2. It takes about ten seconds, and there are three to five in a tale.
 3. It cannot fail. A finger never has to aim: what is nearest takes the touch.
 4. There is no clock. Who does nothing is shown it by Pip after about six seconds, and after about fifteen he does it himself and the story goes on.
 5. In the evening way of reading they are off, and the story simply tells itself.
@@ -53,12 +53,12 @@ What they practise, without feeling like a lesson:
 
 | What | Where |
 | --- | --- |
-| Counting and sharing fairly | picking flowers, cake in four, a plate for everybody, twelve strokes of the clock |
+| Counting and sharing fairly | flowers, bricks, pebbles, cake in four, twelve strokes of the clock |
 | Putting in order of size | the things of the bears, the tower of donkey, dog, cat and cock |
-| Expecting, cause and effect | lifting straw, wood and stone, the tickling nose |
+| Expecting, cause and effect | lifting straw, wood and stone, the wolf who breathes in, the pot under the chimney |
 | Opposites | too hot, too cold, just right; soft and loud |
 | Listening and rhythm | the voices of the animals, tapping along at the ball |
-| Making it good again | building the new house, mending the chair, new biscuits on the holes |
+| Making it good again | sharing the cake, mending the chair |
 
 ## 5. The screens
 | Screen | What is on it |

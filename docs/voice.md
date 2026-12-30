@@ -11,7 +11,7 @@ Dutch, one voice for everything: a low Flemish man who plays the parts. Chosen b
 The game says that it is a computer voice (grown-ups corner), and `THIRD_PARTY_NOTICES.txt` names both. **Never use a reader of audiobooks or anybody else who did not agree to a copied voice.** Another voice or language: first look up the licence and ask the owner.
 
 ## How a tale is read in
-On a machine with four cores and no graphics card a take takes about twenty seconds. A tale has about 28 pieces of three or more takes: about half an hour, in the background. The models come from Hugging Face (VoxCPM2, faster-whisper large-v3-turbo, the voice encoder of Chatterbox for likeness). The scripts are in `reference/voice/`; copy them to a working folder outside the repository, for they write there. They expect the models in the folders `vox/`, `whisper/` and `cb/`, and the example as `ref/rdh.wav`.
+On a machine with four cores and no graphics card a take takes about twenty seconds. A tale has about 35 to 45 pieces of three or more takes: about three quarters of an hour, in the background. The models come from Hugging Face (VoxCPM2, faster-whisper large-v3-turbo, the voice encoder of Chatterbox for likeness). The scripts are in `reference/voice/`; copy them to a working folder outside the repository, for they write there. They expect the models in the folders `vox/`, `whisper/` and `cb/`, and the example as `ref/rdh.wav`.
 
 1. **The text is final:** the owner has read it (rule 12).
 2. **Pieces** (`units.py`, result as `units-final.json`): sentences that belong together in one breath, with a note for the part. Write the note in English: `expressive storyteller reading a fairy tale to children, playing a sly friendly wolf, very low growling voice, slow`.
@@ -37,6 +37,6 @@ The owner listens closely, and heard each of these.
 
 In the trial: likeness 0.84 on average (the voice against itself 0.87, other men about 0.69), melody 4.0 semitones, 151 words a minute.
 
-**New in this game, and not tried yet:** a sneeze, a howl, donkey, dog, cat and cock, counting to twelve. Try those first, before the rest of the tale. What the voice cannot do well becomes an effect of `src/audio/`, made by code, with the voice saying "Hatsjoe!" beside it.
+**New in this game, and not tried yet:** a wolf with a high voice (tale 1), huffing, puffing and a sneeze (tale 2), a witch (tale 4), donkey, dog, cat and cock, a robber out of breath (tale 5), counting to twelve (tale 6). Try those first, before the rest of the tale. What the voice cannot do well becomes an effect of `src/audio/`, made by code, with the voice saying "Hatsjoe!" beside it.
 
 A speech recogniser is not an ear, and warmth cannot be measured. Say in the report which pieces you doubt, with their times, so that the owner can listen to those.

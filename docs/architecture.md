@@ -35,7 +35,7 @@ T02 writes it. It has to be able to say this:
  *   byItself(seconds: number): void, update(dt: number): void, readonly done: boolean, stop(): void }} Act */
 ```
 
-**A game is an act of the story with two hands on it.** The same act (the nose is rubbed, the cake is cut) is driven by the finger (`touch`), by a button or key (`step`), or by the story (`byItself`), so that the evening way, a child who does nothing and a child who plays all see the same thing happen. Never write the act twice.
+**A game is an act of the story with two hands on it.** The same act (the wolf blows, the cake is cut) is driven by the finger (`touch`), by a button or key (`step`), or by the story (`byItself`), so that the evening way, a child who does nothing and a child who plays all see the same thing happen. Never write the act twice.
 
 ## 3. Folders and import rules
 
@@ -53,7 +53,7 @@ src/tales/<tale>/     all of one tale, and nothing else knows it:
 src/tales/index.js    the list: id, name, which house. The only file that names them all; loads a tale with import()
 src/render/stage/     camera, light, cues, walking, clouds of dust, warm-up. Knows no tale
 src/render/figures/   Pip, the wolf, people and beasts that more than one tale uses, what they wear and carry
-src/render/acts/      the hands that several games use: rub, drag onto, tap in order, hold, draw round
+src/render/acts/      the hands that several games use: drag onto, tap in order, hold, draw round
 src/render/wood/      the wood: ground, path, trees, and houses/<tale>.js with how a house looks before and after
 src/ui/               book, wood, home, end, base (mostly the engine's), settings (the engine's)
 src/audio/            voice, effects, music

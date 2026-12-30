@@ -17,7 +17,7 @@ The skill is installed from the engine with [forward-nexus](https://www.npmjs.co
 1. No ads, tracking, accounts, purchases, or runtime requests to other servers. This game has no crash reports either.
 2. No timers, lives, streaks, "come back tomorrow", stars or points. Nothing can fail. A lasting reward comes only for a whole tale or the feast.
 3. **The story comes first.** A game in it asks for what the story does at that moment, takes about ten seconds, and moves the story on. No loose memory, jigsaw or seek-and-find games. When in doubt, leave it out.
-4. **Nobody is eaten and nobody is only bad.** Every tale ends calmly, with everybody asleep.
+4. **Close to the old tale, and nobody comes to harm.** The owner chose: swallowed, and out again whole. No blood, no wound, no pain, nobody dies, nobody is only bad. Every tale ends calmly, with everybody asleep (`docs/tales.md`).
 5. **Own words, from old sources.** Nothing that comes from a film: no known dress, song or name of a side figure.
 6. Colour is never the only signal. A finger never has to aim.
 7. Runs on Safari/iOS 15 and an iPad Air 2. See the budgets in `docs/architecture.md`.

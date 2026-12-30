@@ -9,11 +9,11 @@ Each task has a file of its own in [`tasks/`](tasks/): what to read, what to mak
 | [T01](tasks/T01-base.md) | The project: checks, save, online | | | turns Pages on |
 | [T02](tasks/T02-book.md) | The book: Little Red Riding Hood with three games | T01 | | sees it |
 | [T03](tasks/T03-wood.md) | The wood, with Pip who walks to a house | T02 | T04's text and voice | sees it |
-| [T04](tasks/T04-pigs.md) | The three little pigs | T02 (text and voice: T01), T03 for its house | | reads, hears, sees. **A child tries it** |
-| [T05](tasks/T05-bears.md) | Goldilocks and the three bears | T04 | T06, T07, T09, T10 | reads, hears, sees |
-| [T06](tasks/T06-cake.md) | Hansel and Gretel | T04 | T05, T07, T09, T10 | reads, hears, sees |
-| [T07](tasks/T07-band.md) | The Bremen town musicians | T04 | T05, T06, T09, T10 | reads, hears, sees |
-| [T08](tasks/T08-feast.md) | Cinderella and the feast | T05, T06, T07 | T09, T10 | reads, hears, sees |
+| [T04](tasks/T04-pigs.md) | The three little pigs | T02 (text and voice: T01), T03 for its house | | hears, sees. **A child tries it** |
+| [T05](tasks/T05-bears.md) | Goldilocks and the three bears | T04 | T06, T07, T09, T10 | hears, sees |
+| [T06](tasks/T06-cake.md) | Hansel and Gretel | T04 | T05, T07, T09, T10 | hears, sees |
+| [T07](tasks/T07-band.md) | The Bremen town musicians | T04 | T05, T06, T09, T10 | hears, sees |
+| [T08](tasks/T08-feast.md) | Cinderella and the feast | T05, T06, T07 | T09, T10 | hears, sees |
 | [T09](tasks/T09-ways.md) | Read myself, and the evening | T04 | T05 to T08, T10 | sees it |
 | [T10](tasks/T10-start.md) | Start screen, name, icon, settings, grown-ups corner, privacy page | T04 | T05 to T09 | chooses |
 | [T11](tasks/T11-languages.md) | Sixteen languages, music and effects | texts: T08, T09, T10. Music: T03 | | listens |
@@ -52,7 +52,7 @@ flowchart LR
 While you wait, go on with what does not need the answer.
 
 ## What is done
-The plan is of 2026-12-30.
+The plan is of 2026-12-30. That evening the owner asked for tales closer to the old versions: all six texts are approved in `texts/`, and the tasks follow them.
 
 | Task | Report |
 | --- | --- |
