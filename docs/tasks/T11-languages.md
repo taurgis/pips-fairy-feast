@@ -1,0 +1,29 @@
+# T11 Languages, music and effects
+
+**Goal.** The tales in sixteen languages, and a sound that carries the story.
+**Needs.** Part A: T08, T09 and T10 (the texts are final). Part B: T03, and it may run beside T04 to T10.
+
+## Part A: sixteen languages
+**Read first.** `docs/design.md` section 8, the messages files of Pip's Post, `docs/research/translations.md` in Pip's Fireflies.
+1. Buttons and screens first: many are the engine's.
+2. The tales. **Not translated word for word but told again,** at the same length, with the names that children there know (Rotkäppchen, Le Petit Chaperon rouge, Caperucita Roja), and the sounds that animals and sneezes make there. Look each name up and write the source in `docs/research/languages.md`.
+3. Informal "you" to the child, "vous" to grown-ups in French, neutral Spanish, Brazilian Portuguese. "Pip" in Latin letters everywhere.
+4. Each tale's languages in its own `text-west.js`, `text-middle.js` and `text-asia.js`, loaded with the tale: only the language that is read.
+5. Quotation marks as in each language. Arabic from right to left: the page and the buttons turn round, the picture does not.
+6. Every page of every tale at 320x568 in every language: no letter smaller than 17 px, nothing cut off. Where it does not fit, the sentence gets shorter.
+7. The estimated times of who reads alone go by the language: words in Dutch, characters in Chinese and Japanese.
+
+Several can do this side by side, one group of languages each.
+
+## Part B: music and effects
+**Read first.** The engine's how-to, "A game takes the sound".
+1. A tune for the wood, one for the evening, one for the dance of tale 6. The engine's instruments; the tunes from the owner, as in the other games, or made up by the engine until they are there. While the voice reads there is no tune, only the place: wind, birds, a fire.
+2. The effects of all tales beside each other: as loud as each other, never sudden, softer in the evening.
+3. Sound is off until chosen, except the voice: who taps "Read to me" chose it.
+4. If the tunes come from AI-made tracks, README and `THIRD_PARTY_NOTICES.txt` say so.
+
+## Done when
+- [ ] No message is missing in any language, and none is still in English: tested.
+- [ ] Every page of every tale fits, measured.
+- [ ] The report says which languages nobody read who speaks them.
+- [ ] The owner heard the music and the effects.

@@ -1,0 +1,38 @@
+# T08 Cinderella and the feast
+
+**Goal.** Tale 6, in which everything comes together, for every number of tales that was read.
+**Needs.** T05, T06 and T07: their figures come to the feast.
+**Read first.** `docs/tasks/T04-pigs.md` ("The way of working"), the reports of T04 to T07, `docs/tales.md` tale 6, `docs/design.md` section 2.
+
+## What is needed
+| | |
+| --- | --- |
+| **Figures** | Cinderella, two sisters, the prince, the good fairy: the people of T02. **Of our own making, and nothing like a film:** a plain green or ochre dress with leaves on it, a shoe of leather with a button |
+| **The wolf** | combed, with a bow tie, and nervous |
+| **Places** | The kitchen, the wood in the evening with the coach, the hall, the table, the wood that goes to sleep |
+| **Voice** | The numbers one to twelve as separate short pieces. The guests by name, so that the sentence is right for who is there |
+| **Sound** | A dance in three beats made by the engine's music, the clock |
+| **In the wood** | Before: the castle dark, one window lit. After: flags, and everybody's light in the evening |
+
+| Page | Game | How |
+| --- | --- | --- |
+| 2 | Circles round the pumpkin | Three rounds with a finger, or three taps. It grows into the coach; **the face from tale 5 becomes its windows** |
+| 3 | The lights in the houses | The coach passes the houses. A tap: the light goes on, and who lives there gets in |
+| 5 | Tap along to the beat | Every tap makes everybody turn, hop or clap, in time: a tap beside the beat is moved to the next one. No score, nothing wrong |
+| 7 | Count to twelve | A tap for each stroke, or none: the clock strikes on by itself. The number stands large in the picture |
+
+## The feast for every number of tales
+- `core/journey.js` says who is there; T03 tested all 64 sets. Here every set is **looked at** in a table of small pictures: none, one, some, all.
+- Nobody read before: Pip, the wolf, Cinderella, her sisters, the prince, the fairy. A full enough table, with some chairs still free.
+- What stands on the table comes along: the cake, the porridge, the biscuits, the spoons.
+- **Budget:** about fifteen figures. Who sits at the back and does not speak is merged into one mesh with one small movement in turns. Measure the fullest table first, before the tale is built.
+
+## The end
+House by house the lights of the wood go out, in the order the child read them. The last is Pip's. After that the wood, the next time, is as it was, with flags on the castle. Everything can be read again.
+
+## Done when
+- [ ] What T04 asks under "Done when", for this tale, without the child test.
+- [ ] The table with pictures of the feast for none, one, three and all tales, seen by the owner.
+- [ ] The fullest table is within the budget at every quality.
+- [ ] Nothing in it recalls a film: somebody was asked, or the report says that nobody was.
+- [ ] The shutters and "Not ready yet" of T03 are gone.

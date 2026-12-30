@@ -1,0 +1,89 @@
+[
+ {
+  "id": "bedachte-vrouw",
+  "name": "Vrouw · verteller",
+  "about": "VoxCPM2 · bedachte stem van niemand (Apache 2.0)",
+  "cast": {
+   "v": "voxF"
+  },
+  "tempo": {
+   "voxF": 0.86
+  }
+ },
+ {
+  "id": "vlaamse-vrouw",
+  "name": "Vrouw · Vlaams",
+  "about": "Piper · vrij van rechten (CC0)",
+  "cast": {
+   "v": "nathalie"
+  }
+ },
+ {
+  "id": "kalme-vrouw",
+  "name": "Vrouw · kalm",
+  "about": "Supertonic 3 · mag in een spel",
+  "cast": {
+   "v": "supF5"
+  }
+ },
+ {
+  "id": "chatterbox-vrouw",
+  "name": "Vrouw · Chatterbox",
+  "about": "Chatterbox V3 (MIT), met de Vlaamse vrouw als voorbeeld",
+  "cast": {
+   "v": "cbN"
+  }
+ },
+ {
+  "id": "bedachte-man",
+  "name": "Man · grootvader",
+  "about": "VoxCPM2 · bedachte stem van niemand (Apache 2.0)",
+  "cast": {
+   "v": "voxM"
+  },
+  "tempo": {
+   "voxM": 0.82
+  }
+ },
+ {
+  "id": "vlaamse-man",
+  "name": "Man · Vlaams",
+  "about": "Piper · vrij van rechten (CC0)",
+  "cast": {
+   "v": "flemishguy"
+  }
+ },
+ {
+  "id": "vlaamse-man-diep",
+  "name": "Man · Vlaams, dieper",
+  "about": "Piper · vrij van rechten (CC0)",
+  "cast": {
+   "v": "rdh"
+  }
+ },
+ {
+  "id": "nederlandse-man",
+  "name": "Man · Nederlands",
+  "about": "Piper · vrij van rechten (CC0)",
+  "cast": {
+   "v": "ronnie"
+  }
+ },
+ {
+  "id": "samen",
+  "name": "Met z’n allen",
+  "about": "Verteller, Roodkapje, Pip, wolf, mama en grootmoeder met elk een eigen stem",
+  "cast": {
+   "v": "voxF",
+   "rood": "supF2",
+   "pip": "alex",
+   "wolf": "voxM",
+   "mama": "supF5",
+   "oma": "nathalie"
+  },
+  "tempo": {
+   "voxF": 0.86,
+   "voxM": 0.82
+  }
+ }
+]

@@ -1,0 +1,104 @@
+# What Pip's Fairy Feast is
+
+**Chosen by the owner:** this concept out of three (one wood, every house a tale); the name; the trial of Little Red Riding Hood with its voice, a low Flemish man who plays all the parts; games in the story where they are fun and useful.
+**Proposed here, not yet judged by the owner:** the order and choice of the six tales, the three ways to read, what the wood remembers, the voice only in Dutch at first. Build it as written; section 9 lists it.
+
+## 1. One wood
+All tales happen in the same wood. Every house is a tale. What Pip is given in one tale is needed in the next, and at the end everything comes together at the feast in the castle.
+
+| | Tale | Pip brings | Pip is given |
+| --- | --- | --- | --- |
+| 1 | Little Red Riding Hood | | a handkerchief |
+| 2 | The three little pigs | the handkerchief | a hammer |
+| 3 | Goldilocks and the three bears | the hammer | a pan of porridge |
+| 4 | Hansel and Gretel | the porridge | a pumpkin |
+| 5 | The Bremen town musicians | the pumpkin | the stolen spoons, and music for the feast |
+| 6 | Cinderella | the pumpkin lantern, the spoons, the musicians | the feast for the whole wood |
+
+**The same wolf** plays in all six. He begins as somebody who does not dare to ask, and ends as a guest who was invited. So six tales become one story, and the fear goes without a word about it. Every tale also stands on its own: who skips one misses nothing that is needed.
+
+Page by page: [`tales.md`](tales.md).
+
+## 2. How the wood works
+- **Everything is open.** Every house can be chosen from the first time. A light in a window points at the next tale; nothing is locked.
+- **Pip walks there himself.** The child taps a house and Pip trots along the path. What he has with him can be seen on him. A second tap while he walks makes him hurry; it never cuts him off.
+- **A skipped house.** Pip then has the thing already, and says in one sentence how that comes.
+- **The wood remembers.** After the pigs there is a new brick house, after the bears a whole little chair, after the gingerbread house new biscuits on its wall. So a child sees what it has read, without stars or points.
+- **The table fills up.** At the feast sits everybody whose tale was read. Who goes to the castle at once has a small feast, with chairs still empty: "There is room for more." Never "you missed".
+- **Between the tales there may be play.** Who lives in the wood answers a tap. It disturbs no story there.
+- **In the evening it gets dark.** After each tale the light in that house goes out.
+
+## 3. One tale, from beginning to end
+1. Pip arrives and smells something. That is the invitation.
+2. Eight pages, each of two to six sentences. The voice reads and the words light up along with it. A tap on a word says it again.
+3. Three or four games, where the story asks for them.
+4. The trouble is solved by the hands of the child: sharing, making, helping.
+5. Everybody yawns and goes to sleep. The end is always calm.
+
+About two minutes of reading and four to six minutes with the games. That second number is an estimate.
+
+A page turns by itself about two seconds after the last word, and later when a game is still going on. Back, forward and reading again are always there. Leaving is always possible, and nothing is lost: the house opens at that page again, with a button to begin anew.
+
+## 4. Games in the story
+**The hand does what the story does.** The child knocks, rubs the nose, cuts the cake. Why: [`research.md`](research.md).
+
+1. The story asks for it, and goes on because of what the child did.
+2. It takes about ten seconds, and there are three or four in a tale.
+3. It cannot fail. A finger never has to aim: what is nearest takes the touch.
+4. There is no clock. Who does nothing is shown it by Pip after about six seconds, and after about fifteen he does it himself and the story goes on.
+5. In the evening way of reading they are off, and the story simply tells itself.
+6. Each can also be done with one large button, for a keyboard, a switch or a screen reader.
+
+What they practise, without feeling like a lesson:
+
+| What | Where |
+| --- | --- |
+| Counting and sharing fairly | picking flowers, cake in four, a plate for everybody, twelve strokes of the clock |
+| Putting in order of size | the things of the bears, the tower of donkey, dog, cat and cock |
+| Expecting, cause and effect | lifting straw, wood and stone, the tickling nose |
+| Opposites | too hot, too cold, just right; soft and loud |
+| Listening and rhythm | the voices of the animals, tapping along at the ball |
+| Making it good again | building the new house, mending the chair, new biscuits on the holes |
+
+## 5. The screens
+| Screen | What is on it |
+| --- | --- |
+| **Start** | Pip at the edge of the wood, the drawn name, one large Play. Above: language, sound, the gear, at the places of the other games |
+| **The wood** | The six houses, Pip on the path, the animals that answer. Home, the way of reading, sound |
+| **The book** | The scene and the sentences; home, dots for the pages, read again, back and forward. Upright the text stands below the scene, on a phone on its side beside it |
+| **The end** | Pip gets his thing and sleeps. Two buttons: back to the wood, or stop |
+| **Settings, grown-ups corner, cards** | Those of the engine, as in the other games, with the way of reading in them |
+
+- The letters are as large as the longest page of that tale allows, and the same on every page, so that nothing jumps (as in the trial).
+- Buttons at least 52 px.
+- No tutorial.
+
+## 6. Three ways to read
+| Way | What it does |
+| --- | --- |
+| **Read to me** | the voice tells, the words light up, the games take part |
+| **Read myself** | no voice, unless the child taps a sentence. For who is learning to read |
+| **Evening** | a darker picture, softer sounds, no games. After the tale the screen goes quiet: no next tale is offered |
+
+## 7. The voice
+A low Flemish man tells everything and plays all the parts. The sentences are recorded beforehand, so no connection is needed. The grown-ups corner says honestly that it is a computer voice. How it is made and checked: [`voice.md`](voice.md).
+
+While the voice speaks, music and effects step back.
+
+## 8. Look and languages
+- The soft toy world of the series: rounded shapes, a dark line round things, cream cards with a hard shadow, ink `#173f45`, the letters Bricolage Grotesque.
+- **Name:** `PIP’S` small over `FAIRY FEAST` large, cream letters with an ink edge and a yellow line, with one letter that is a thing of this game. **Icon:** Pip with one thing of this game on a flat ground of its own; taken are `#173f45`, `#8fd0c2`, `#353c82`, `#1d6f91`, `#c6e9fb`, `#ffc53d`, `#7a4b9d` and `#f5b5c4`. The owner chooses out of three (T10).
+- **Languages:** the sixteen of the engine, for the buttons and for the tales. The voice at first only in Dutch: in the other languages it is a book to read oneself, or together. "Read to me" is not offered there.
+- The names of the tales are those that children in that country know.
+- Calm motion: no hopping arrival, no dust, the camera stands still, everybody still does what the story says.
+
+## 9. Open for the owner
+Build it as written, and show it with pictures when it is there.
+
+| Proposed here | What else |
+| --- | --- |
+| These six tales in this order | Others: Jack and the beanstalk, Rumpelstiltskin, the frog king, the wolf and the seven kids, the star money, the princess on the pea. They are ready for a later version, each a new house further on |
+| The wood remembers with things, not stars | Nothing at all |
+| A book opens at the page where the child stopped | Always at the beginning |
+| Voice only in Dutch at first | English as the second voice |
+| Grandmother's blanket as a place to see all tales again | For later |

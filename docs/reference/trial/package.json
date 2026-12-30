@@ -1,0 +1,2 @@
+{"name":"pips-sprookjes-proef","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build"},
+"dependencies":{"three":"0.187.0","pips-engine":"github:taurgis/pips-engine#3f7dfa029c685c1b30965f727c85c699e5c3452d","@fontsource-variable/bricolage-grotesque":"5.3.2"},"devDependencies":{"vite":"8.4.4"}}

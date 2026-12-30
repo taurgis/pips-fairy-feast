@@ -1,0 +1,259 @@
+[
+ [
+  {
+   "who": "v",
+   "lines": [
+    0,
+    1
+   ],
+   "text": "Er was eens een meisje met een rode kap. Die kap had haar grootmoeder zelf genaaid.",
+   "style": "expressive storyteller reading a bedtime story to small children, warm and lively, speaking slowly and calmly, clear pronunciation"
+  },
+  {
+   "who": "v",
+   "lines": [
+    2,
+    3
+   ],
+   "text": "Daarom noemde iedereen haar Roodkapje. Haar beste vriend was Pip, een kleine vos met een heel goede neus.",
+   "style": "expressive storyteller reading a bedtime story to small children, warm and lively, speaking slowly and calmly, clear pronunciation"
+  }
+ ],
+ [
+  {
+   "who": "v",
+   "lines": [
+    0
+   ],
+   "text": "Op een ochtend gaf mama haar een mandje met koek.",
+   "style": "expressive storyteller reading a fairy tale to children, lively and warm, lots of intonation"
+  },
+  {
+   "who": "mama",
+   "lines": [
+    1
+   ],
+   "text": "Grootmoeder is ziek. Breng jij haar deze koek? En blijf op het pad.",
+   "style": "expressive storyteller reading a fairy tale to children, kind and caring"
+  },
+  {
+   "who": "rood",
+   "lines": [
+    2,
+    3
+   ],
+   "text": "Dat beloof ik, zei Roodkapje.",
+   "style": "expressive storyteller reading a fairy tale to children, bright and curious, higher voice, like a little girl"
+  },
+  {
+   "who": "pip",
+   "lines": [
+    4,
+    5,
+    6
+   ],
+   "text": "En ik ga mee! riep Pip. Die koek ruikt heerlijk.",
+   "style": "expressive storyteller reading a fairy tale to children, cheerful, quick and excited, higher voice"
+  }
+ ],
+ [
+  {
+   "who": "v",
+   "lines": [
+    0,
+    1
+   ],
+   "text": "Het bos was groen en stil. Toen kwam er een wolf achter een boom vandaan.",
+   "style": "expressive storyteller reading a fairy tale to children, lively and warm, lots of intonation"
+  },
+  {
+   "who": "wolf",
+   "lines": [
+    2
+   ],
+   "text": "Dag, Roodkapje. Waar ga jij naartoe?",
+   "style": "expressive storyteller reading a fairy tale to children, playing a sly friendly wolf, very low growling voice, slow"
+  },
+  {
+   "who": "rood",
+   "lines": [
+    3,
+    4,
+    5
+   ],
+   "text": "Naar grootmoeder, zei Roodkapje. Zij woont onder de drie grote eiken.",
+   "style": "expressive storyteller reading a fairy tale to children, bright and curious, higher voice, like a little girl"
+  }
+ ],
+ [
+  {
+   "who": "wolf",
+   "lines": [
+    0,
+    1
+   ],
+   "text": "Kijk eens, wat een mooie bloemen, zei de wolf.",
+   "style": "expressive storyteller reading a fairy tale to children, playing a sly friendly wolf, very low growling voice, slow"
+  },
+  {
+   "who": "v",
+   "lines": [
+    2,
+    3,
+    4
+   ],
+   "text": "Dat was waar. Roodkapje stapte van het pad en plukte een bloem. En nog één. En nog één. Pip keek om.",
+   "style": "expressive storyteller reading a fairy tale to children, lively and warm, lots of intonation"
+  },
+  {
+   "who": "pip",
+   "lines": [
+    5
+   ],
+   "text": "Waar is die wolf gebleven?",
+   "style": "expressive storyteller reading a fairy tale to children, cheerful, quick and excited, higher voice"
+  }
+ ],
+ [
+  {
+   "who": "v",
+   "lines": [
+    0,
+    1
+   ],
+   "text": "Bij grootmoeder stond de deur open. In het bed lag iemand met een muts op.",
+   "style": "expressive storyteller reading a fairy tale to children, curious, a little mysterious"
+  },
+  {
+   "who": "rood",
+   "lines": [
+    2
+   ],
+   "text": "Grootmoeder, wat heb je grote oren!",
+   "style": "expressive storyteller reading a fairy tale to children, amazed, higher voice"
+  },
+  {
+   "who": "wolf",
+   "lines": [
+    3
+   ],
+   "text": "Dan kan ik je beter horen.",
+   "style": "expressive storyteller reading a fairy tale to children, playing the wolf who pretends to be grandmother, high creaky voice"
+  },
+  {
+   "who": "rood",
+   "lines": [
+    4
+   ],
+   "text": "Grootmoeder, wat heb je grote ogen!",
+   "style": "expressive storyteller reading a fairy tale to children, even more amazed, higher voice"
+  },
+  {
+   "who": "wolf",
+   "lines": [
+    5
+   ],
+   "text": "Dan kan ik je beter zien.",
+   "style": "expressive storyteller reading a fairy tale to children, playing the wolf who pretends to be grandmother, high creaky voice"
+  }
+ ],
+ [
+  {
+   "who": "v",
+   "lines": [
+    0
+   ],
+   "text": "Pip snuffelde eens goed.",
+   "style": "expressive storyteller reading a fairy tale to children, suspicious, quietly"
+  },
+  {
+   "who": "pip",
+   "lines": [
+    1
+   ],
+   "text": "Dat is grootmoeder niet. Dat is de wolf!",
+   "style": "expressive storyteller reading a fairy tale to children, surprised and excited, loud"
+  },
+  {
+   "who": "v",
+   "lines": [
+    2
+   ],
+   "text": "Toen klonk er een stem uit de kast.",
+   "style": "expressive storyteller reading a fairy tale to children, lively and warm, lots of intonation"
+  },
+  {
+   "who": "oma",
+   "lines": [
+    3
+   ],
+   "text": "Joehoe! Ik zit hier!",
+   "style": "expressive storyteller reading a fairy tale to children, playing a funny cheerful old grandmother, high voice"
+  },
+  {
+   "who": "v",
+   "lines": [
+    4
+   ],
+   "text": "Daar stapte grootmoeder naar buiten. Ze had zich gauw verstopt.",
+   "style": "expressive storyteller reading a fairy tale to children, lively and warm, lots of intonation"
+  }
+ ],
+ [
+  {
+   "who": "v",
+   "lines": [
+    0
+   ],
+   "text": "De wolf liet zijn oren hangen.",
+   "style": "expressive storyteller reading a fairy tale to children, sad and sorry"
+  },
+  {
+   "who": "wolf",
+   "lines": [
+    1
+   ],
+   "text": "Sorry. Ik had zo'n honger, en die koek rook zo lekker.",
+   "style": "expressive storyteller reading a fairy tale to children, playing a sorry, sad wolf, low voice"
+  },
+  {
+   "who": "v",
+   "lines": [
+    2
+   ],
+   "text": "Toen moest grootmoeder lachen.",
+   "style": "expressive storyteller reading a fairy tale to children, amused, laughing"
+  },
+  {
+   "who": "oma",
+   "lines": [
+    3,
+    4
+   ],
+   "text": "Dan had je het gewoon moeten vragen, zei ze.",
+   "style": "expressive storyteller reading a fairy tale to children, playing a funny cheerful old grandmother, high voice"
+  },
+  {
+   "who": "v",
+   "lines": [
+    5
+   ],
+   "text": "En ze sneed de koek in vier stukken.",
+   "style": "expressive storyteller reading a fairy tale to children, happy and warm"
+  }
+ ],
+ [
+  {
+   "who": "v",
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "text": "Buiten werd het donker. De sterren kwamen kijken. De wolf gaapte. Roodkapje gaapte. En Pip ging liggen, met zijn neus op zijn poten. Slaap lekker, Roodkapje. Slaap lekker, Pip. En jij ook. Slaap lekker.",
+   "style": "expressive storyteller reading a fairy tale to children, very soft, calm and sleepy, slowly, almost whispering"
+  }
+ ]
+]

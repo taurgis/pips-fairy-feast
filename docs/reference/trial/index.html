@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="nl" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roodkapje en Pip</title>
+<meta name="google" content="notranslate" id="notranslate">
+</head>
+<body>
+<main id="book" data-screen="start">
+  <div id="picture"><canvas id="scene" aria-label="De tekening bij het verhaal. Tik op de figuren."></canvas></div>
+  <section id="start">
+    <h1><span>Roodkapje</span><small>en Pip</small></h1>
+    <div class="choices">
+      <button id="listen" class="big"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="line" d="M16 9q2 3 0 6M18.5 6.5q4 5.500 0 11"/></svg>Lees voor</button>
+      <button id="self" class="big second"><svg viewBox="0 0 24 24"><path class="line" d="M12 6.500Q8 4 3 5.500v13Q8 17 12 19.500q4-2.500 9-1v-13Q16 4 12 6.500zv13"/></svg>Zelf lezen</button>
+    </div>
+    <p class="note">Voorgelezen door een computerstem.</p>
+  </section>
+  <section id="page" aria-live="off">
+    <nav>
+      <button id="home" class="round" aria-label="Naar het begin"><svg viewBox="0 0 24 24"><path class="line" d="M4 11.500 12 4.500l8 7M6.500 10v9h11v-9"/></svg></button>
+      <ol id="dots" aria-hidden="true"></ol>
+      <button id="play" class="round" aria-label="Voorlezen of stoppen"><svg viewBox="0 0 24 24"><path id="play-icon" d="M8 5.500v13l10.500-6.500z"/></svg></button>
+    </nav>
+    <p id="text"></p>
+    <div class="turn">
+      <button id="back" aria-label="Vorig blad"><svg viewBox="0 0 24 24"><path class="line" d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="next" aria-label="Volgend blad"><svg viewBox="0 0 24 24"><path class="line" d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

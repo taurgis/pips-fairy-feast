@@ -1,0 +1,60 @@
+/** @file De wolf: het lijf en de bewegingen van Pip, groter en grijs, met een langere snuit en geen sjaal. */
+import { Color } from 'three';
+import { createPip } from 'pips-engine/fox/Pip.js';
+import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
+import { NAMES } from 'pips-engine/fox/shape.js';
+import { SCARF } from 'pips-engine/fox/coat.js';
+import { ball, loop, merge } from './make.js';
+
+/** Grootmoeders muts: een bot op zijn hoofd, zodat ze af kan. Zijn oren steken erboven uit. */
+const MUTS = {
+  bones: [{ name: 'muts', parent: 'head', at: [0, 0.6, 0.1] }],
+  parts: () => [[
+
+    ball([0, 1.255, 0.16], [0.3, 0.17, 0.27], '#fff3f7', (v, u) => { if (u.y < 0) v.y *= 0.25; }, [-0.25, 0, 0]),
+    loop([0, 1.235, 0.175], 0.285, 0.05, '#f3a9c0', { rot: [Math.PI / 2 - 0.25, 0, 0], seg: [6, 24] }),
+    ball([0.1, 1.24, 0.47], [0.085, 0.055, 0.04], '#e06a90', null, [0, 0, 0.4]),
+    ball([-0.05, 1.24, 0.48], [0.085, 0.055, 0.04], '#e06a90', null, [0, 0, -0.4]),
+  ]].map((parts) => ['muts', merge(parts)]),
+  move() {},
+};
+
+export function createWolf({ muts = false } = {}) {
+  const pip = createPip({ preset: 'balanced', seed: 23, extras: MUTS, steady: true, travel: TRAVEL });
+  const skin = pip.group.getObjectByName('pip');
+  const { position, color, skinIndex } = skin.geometry.attributes;
+  const c = new Color(); const hsl = {};
+  const scarf = new Color(SCARF);
+  const headBones = new Set(['head', 'mouth'].map((n) => NAMES.indexOf(n)));
+  const mutsAt = NAMES.length; const scarfBone = NAMES.indexOf('scarf');
+  const grey = new Color('#7f8c9d'); const dark = new Color('#4b5768'); const pale = new Color('#eef0ee');
+  for (let i = 0; i < position.count; i++) {
+    const bone = skinIndex.getX(i);
+    if (bone === mutsAt) continue;
+    c.fromBufferAttribute(color, i);
+    if (bone === scarfBone || (Math.abs(c.r - scarf.r) + Math.abs(c.g - scarf.g) + Math.abs(c.b - scarf.b) < 0.02)) {
+      // De sjaal verdwijnt in zijn nek.
+      position.setXYZ(i, 0, 0.72, 0.08); continue;
+    }
+    c.getHSL(hsl);
+    if (hsl.h > 0.02 && hsl.h < 0.12 && hsl.s > 0.5 && hsl.l < 0.62) {
+      const l = c.r * 0.6 + c.g * 0.4;
+      c.copy(dark).lerp(grey, Math.min(1, l * 1.7));
+    } else if (hsl.h > 0.05 && hsl.h < 0.2 && hsl.l > 0.6) c.copy(pale);
+    color.setXYZ(i, c.r, c.g, c.b);
+    // Een langere snuit.
+    if (headBones.has(bone)) {
+      const z = position.getZ(i); const from = 0.43;
+      if (z > from) position.setZ(i, from + (z - from) * 1.45);
+    }
+  }
+  position.needsUpdate = true; color.needsUpdate = true;
+  // Wenkbrauwen in zijn eigen grijs, en oren om over te praten.
+  const face = skin.material[1]; const before = face.onBeforeCompile; const key = face.customProgramCacheKey;
+  face.onBeforeCompile = (shader, renderer) => { before.call(face, shader, renderer); shader.fragmentShader = shader.fragmentShader.replace('mix( col, dark,', 'mix( col, vec3( 0.05, 0.07, 0.11 ),').replace('vec3( 0.80, 0.19, 0.02 )', 'vec3( 0.19, 0.24, 0.31 )'); };
+  face.customProgramCacheKey = () => `${key.call(face)} wolf`;
+  const set = (on) => { pip.bones.muts.scale.setScalar(on ? 1 : 0.0001); for (const ear of [pip.bones.earL, pip.bones.earR]) ear.scale.setScalar(on ? 1.55 : 1.12); };
+  set(muts);
+  pip.group.scale.setScalar(1.68);
+  return Object.assign(pip, { muts: set });
+}

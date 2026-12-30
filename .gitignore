@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dev-dist/
+.vite/
+*.log
+.DS_Store
+playwright-report/
+test-results/
+# forward-nexus: the lock sentinel, interrupted writes, and a removal's holding folder
+skills-lock.json.lock
+skills-lock.json.*.tmp
+skills.json.*.tmp
+.forward-nexus-remove-*/
