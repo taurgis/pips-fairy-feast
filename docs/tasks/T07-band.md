@@ -2,7 +2,7 @@
 
 **Goal.** Tale 5, made the way T04 says. The fullest of all, with four new animals.
 **Needs.** T04 and what the child test showed. May run beside T05 and T06. It takes the longest: begin with it when there is a choice.
-**Read first.** `docs/tasks/T04-pigs.md` ("The way of working"), its report, `docs/tales.md` tale 5.
+**Read first.** `docs/texts/band.md` (the approved text), `docs/tasks/T04-pigs.md` ("The way of working"), its report, `docs/tales.md` tale 5.
 
 ## What is needed
 | | |

@@ -2,7 +2,7 @@
 
 **Goal.** Tale 6, in which everything comes together, for every number of tales that was read.
 **Needs.** T05, T06 and T07: their figures come to the feast.
-**Read first.** `docs/tasks/T04-pigs.md` ("The way of working"), the reports of T04 to T07, `docs/tales.md` tale 6, `docs/design.md` section 2.
+**Read first.** `docs/texts/feast.md` (the approved text), `docs/tasks/T04-pigs.md` ("The way of working"), the reports of T04 to T07, `docs/tales.md` tale 6, `docs/design.md` section 2.
 
 ## What is needed
 | | |
@@ -10,13 +10,13 @@
 | **Figures** | Cinderella, two sisters, the prince, the good fairy: the people of T02. **Of our own making, and nothing like a film:** a plain green or ochre dress with leaves on it, a shoe of leather with a button |
 | **The wolf** | combed, with a bow tie, and nervous |
 | **Places** | The kitchen, the wood in the evening with the coach, the hall, the table, the wood that goes to sleep |
-| **Voice** | The numbers one to twelve as separate short pieces. The guests by name, so that the sentence is right for who is there |
+| **Voice** | The numbers one to twelve as separate short pieces. The approved text names no guest, so that it is right for whoever is there; "Is er nog plaats?" is read in three heights |
 | **Sound** | A dance in three beats made by the engine's music, the clock |
 | **In the wood** | Before: the castle dark, one window lit. After: flags, and everybody's light in the evening |
 
 | Page | Game | How |
 | --- | --- | --- |
-| 2 | Circles round the pumpkin | Three rounds with a finger, or three taps. It grows into the coach; **the face from tale 5 becomes its windows** |
+| 2 | Circles round the pumpkin | Three rounds with a finger, or three taps. It grows into the coach; **the face from tale 5 becomes its windows and its door** (who skipped tale 5: the face of the sketch) |
 | 3 | The lights in the houses | The coach passes the houses. A tap: the light goes on, and who lives there gets in |
 | 5 | Tap along to the beat | Every tap makes everybody turn, hop or clap, in time: a tap beside the beat is moved to the next one. No score, nothing wrong |
 | 7 | Count to twelve | A tap for each stroke, or none: the clock strikes on by itself. The number stands large in the picture |

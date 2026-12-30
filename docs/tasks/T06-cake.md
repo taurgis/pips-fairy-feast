@@ -2,7 +2,7 @@
 
 **Goal.** Tale 4, made the way T04 says, and not frightening for one moment.
 **Needs.** T04 and what the child test showed. May run beside T05 and T07.
-**Read first.** `docs/tasks/T04-pigs.md` ("The way of working"), its report, `docs/tales.md` tale 4.
+**Read first.** `docs/texts/cake.md` (the approved text), `docs/tasks/T04-pigs.md` ("The way of working"), its report, `docs/tales.md` tale 4.
 
 ## What is needed
 | | |
@@ -23,7 +23,7 @@
 ## Mind
 - Evening, not night: always a warm light in the picture, and no child alone in it. Hansel and Gretel hold hands.
 - Taking bites from somebody's house is not asked either. Gretel says so herself, and the old woman laughs: "At last somebody who tastes it."
-- Pip's porridge comes from tale 3; one sentence for who skipped it.
+- Pip's porridge comes from tale 3. "Die is van drie beren" says enough for who skipped it.
 - Six pebbles and five plates are said aloud by the voice as they come: numbers as separate short pieces, in one height, so that they fit in any tempo.
 
 ## Done when
