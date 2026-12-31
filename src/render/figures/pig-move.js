@@ -27,6 +27,8 @@ const SPRINGS = {
   hipX: [1.3, 0.8],
   /** Hanging: the trotters paddle for a hold. */
   kick: [3, 0.9],
+  /** Hanging: how much longer the arms are, or they would not get over the branch. */
+  reach: [3.2, 0.95],
   pitch: [3, 0.62],
   roll: [3, 0.55],
   tall: [5, 0.34],
@@ -360,7 +362,7 @@ export function movePig(b) {
     });
     legs(b, { four, lie, sit, phase, came: paced / s0, walking, hipY, hop, stamp: at.stamp, live, feet, kick: at.kick * live, t });
     arms(up, lie, swung);
-    legsFour(b, { four, phase, came: paced / s0, walking, hipY, hop, pitch });
+    legsFour(b, { four, phase, came: paced / s0, walking, hipY, hop, pitch, reach: at.reach });
     showFace(b, at, blink);
     held(four, lie);
     b.spot.scale.set(0.36 * (1 + four * 0.2 + lie * 0.5) * (1 - min(0.4, hop)), 0.34 * (1 + four * 0.5) * (1 - min(0.4, hop)), 1);

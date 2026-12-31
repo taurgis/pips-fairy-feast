@@ -118,7 +118,7 @@ export function legs(b, { four, lie, sit, phase, came, walking, hipY, hop, stamp
 /**
  * On all four the arms reach the ground: the front pair of the gallop, gone over into from where they hang.
  */
-export function legsFour(b, { four, phase, came, walking, hipY, hop, pitch }) {
+export function legsFour(b, { four, phase, came, walking, hipY, hop, pitch, reach = 0 }) {
   const [, sy, sz] = PIG.shoulder;
   const long = 1 + LONGER.front * four;
   // First down through the knees, then over onto the hands.
@@ -126,6 +126,9 @@ export function legsFour(b, { four, phase, came, walking, hipY, hop, pitch }) {
   b.arms.forEach(({ upper, fore, paw }, i) => {
     fore.position.y = -PIG.upper * long;
     paw.position.y = -(PIG.fore + 0.012) * long;
+    // A stretched arm keeps its trotter the shape it was.
+    upper.scale.y = 1 + reach;
+    paw.scale.y = 1 / (1 + reach);
     if (over <= 0) return;
     const run = walking * ease((four - 0.5) * 2);
     const k = gallop(phase - i * APART, FRONT, run, (b.contacts[2 + i] ??= {}), came);

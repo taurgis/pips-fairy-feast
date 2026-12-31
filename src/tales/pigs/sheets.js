@@ -110,12 +110,13 @@ export function sheets(S) {
       places.yard.show('straw');
       cast.loose(LOOSE);
       go.p1.put(INSIDE.straw[0], INSIDE.straw[1], 0.1);
-      go.pip.put(3.4, 0.85, -1.75);
+      // Pip sits in front on the left, so that the wolf does not come from behind them.
+      go.pip.put(-3, 1.45, 1.25);
       cast.sit('pip');
-      box(0.45, 1.2, 7.4, 3.8, [0.85, 1.2, 6.2, 3.4]);
+      box(-0.35, 1.2, 7.4, 3.8, [-0.6, 1.2, 6.7, 3.4]);
       arrives(L(0, -0.2));
       later(L(0, 0.9), () => {
-        box(0.45, 1.3, 7.5, 4, [0.85, 1.3, 6.2, 3.6]);
+        box(-0.3, 1.3, 7.5, 4, [-0.6, 1.3, 6.7, 3.6]);
         pip.look([1.75, 1.3, 0.5]);
       });
       // Hungry: down low, his nose along the ground towards the door.
@@ -145,7 +146,29 @@ export function sheets(S) {
         wolf.hop(0.05);
       });
       later(L(5, -0.2), () => wolf.feel());
-      later(L(6, 0.3), () => wolf.feel('glad'));
+      // Puffed out: he pants with his head down, sits a moment, noses through the straw, and only then
+      // looks which way the pig went.
+      later(L(6, 0.2), () => {
+        cast.tricks.tongue(true);
+        sound('pant');
+        wolf.feel('sulk');
+      });
+      later(L(6, 1.5), () => cast.sit('wolf'));
+      later(L(6, 3), () => {
+        cast.tricks.tongue(false);
+        cast.sit('wolf', false);
+        wolf.feel('sniff');
+        go.wolf.go([[0.35, 0.45]], -1.55, 0.8);
+      });
+      later(L(6, 4.6), () => {
+        sound('sniff');
+        go.wolf.hold('gather', 0.5);
+      });
+      later(L(6, 6), () => {
+        go.wolf.hold(null);
+        wolf.feel();
+        wolf.look([-6, 0.5, 0]);
+      });
       later(L(5, 0.3), () => {
         p1.look(null);
         p1.do('squeal');
@@ -163,10 +186,10 @@ export function sheets(S) {
       const house = places.yard.houses.wood;
       go.p2.put(INSIDE.right[0], INSIDE.right[1], -0.1);
       go.p1.put(-6.4, 0.7, 1.57);
-      go.pip.put(3.4, 0.85, -1.75);
+      go.pip.put(-3, 1.7, 1.25);
       cast.sit('pip');
-      box(0, 1.2, 8, 3.6, [-0.7, 1.2, 5.6, 3.6]);
-      later(L(0, -0.3), () => cast.run('p1', [[-3.4, 0.9], [INSIDE.left[0], DOOR.out[1]]], 3.14, 2.4));
+      box(0, 1.2, 8, 3.6, [-0.8, 1.2, 6.4, 3.6]);
+      later(L(0, -0.3), () => cast.run('p1', [[-3.6, 0.15], [INSIDE.left[0], DOOR.out[1]]], 3.14, 2.4));
       later(L(0, 2), () => {
         house.door(true);
         sound('door');
@@ -175,7 +198,7 @@ export function sheets(S) {
       later(L(0, 2.6), () => go.p1.go([[INSIDE.left[0], INSIDE.left[1]]], 0.1, 1.4));
       later(L(0, 3.9), () => house.door(false));
       arrives(L(0, 2.6));
-      later(L(0, 4), () => box(0.45, 1.3, 7.5, 3.8, [0.85, 1.3, 6.2, 3.6]));
+      later(L(0, 4), () => box(-0.2, 1.3, 7.5, 3.8, [-0.6, 1.3, 6.7, 3.6]));
       later(L(1, -0.2), () => {
         sound('knock');
         cast.sit('wolf');

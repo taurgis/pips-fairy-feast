@@ -50,14 +50,15 @@ body[data-screen='story'] #scene, body[data-screen='end'] #scene { height: 51%; 
   #ui-root .turn { top: 10px; margin: 0; width: 48px; height: 48px; border-radius: 50%; }
   #ui-root .back { left: 74px; }
   #ui-root .next { right: 74px; }
-  .dots li { width: 7px; height: 7px; margin: 0 2.5px; }
-  .dots li.now { width: 16px; }
+  /* Thirteen pages have to fit between the two round buttons. */
+  .dots li { width: 5px; height: 7px; margin: 0 2px; }
+  .dots li.now { width: 12px; }
 }
 @media (max-width: 340px) {
   .book-page { padding-left: 12px; padding-right: 12px; }
   #ui-root .back { left: 64px; }
   #ui-root .next { right: 64px; }
-  .dots li { width: 5px; margin: 0 1.5px; }
-  .dots li.now { width: 12px; }
+  .dots li { width: 4px; margin: 0 1px; }
+  .dots li.now { width: 9px; }
 }
 @media (prefers-reduced-motion: reduce) { #ui-root .next.ready { animation: none; } .dots li, .book-text .row span { transition: none; } }
