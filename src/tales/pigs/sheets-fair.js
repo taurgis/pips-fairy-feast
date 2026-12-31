@@ -63,7 +63,7 @@ export function fairSheets(S) {
         });
         sound('boing');
         for (const [i, p] of pigs.entries()) {
-          later(0.5 + i * 0.2, () => {
+          later(L(10, -0.3) + 0.5 + i * 0.2, () => {
             p.look([BOUGHT[0], 0.6, BOUGHT[1]]);
             p.do('cheer');
           });

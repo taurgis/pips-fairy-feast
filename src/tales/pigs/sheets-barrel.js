@@ -29,14 +29,18 @@ export function barrelSheets(S) {
   const between = (from, to, k) => from + (to - from) * k;
 
   /** Stands somebody at a place, leant over by `lean`, with the legs of a jump. */
-  const hang = (who, x, z, turn, y, lean, part) => {
+  const hang = (who, x, z, turn, y, lean, part, h = 0) => {
     if (who === 'pip') go.pip.hold(part === null ? null : 'leap', part ?? 0);
     go[who].put(x, z, turn, y);
-    cast.lean(who, lean);
+    cast.lean(who, lean, h);
   };
   /** What a pig does with itself meanwhile; Pip has his legs from the leap. */
   const limbs = (who, want) => {
     if (who !== 'pip') cast.actors[who].want = want;
+  };
+  /** What a pig holds would stick out through the wood: it is put away for the jump. */
+  const hold = (who, on) => {
+    if (who !== 'pip') cast.actors[who].emptyHands = !on;
   };
 
   /** It lands in the barrel, and that gives way a little under it. */
@@ -51,6 +55,7 @@ export function barrelSheets(S) {
     const from = { x: me.x, z: me.z };
     const turn = Math.atan2(top[0] - from.x, top[2] - from.z);
     cast.actors[who].look(null);
+    hold(who, false);
     during(DUCK + FLY, (k) => {
       const t = k * (DUCK + FLY);
       if (t < DUCK) {
@@ -61,8 +66,13 @@ export function barrelSheets(S) {
       }
       const e = (t - DUCK) / FLY;
       limbs(who, { upLx: 2.7, upRx: 2.7, tall: 0.09, trail: 1 });
-      const y = between(0, top[1] - 0.2, e) + 4 * e * (1 - e) * 0.9;
-      hang(who, between(from.x, top[0], e), between(from.z, top[2], e), turn, y, 2.4 * ease((e - 0.3) / 0.7), e);
+      // It is the middle that flies over the rim and in; head and hind legs turn round that.
+      const h = who === 'pip' ? 0.55 : 0.42;
+      const mid = between(h, top[1] - 0.3, e) + 4 * e * (1 - e) * 0.9;
+      // Over the opening well before the end, so that the last of the way is straight down.
+      // (Pip is long in the nose, so he goes a little past the middle.)
+      const across = Math.min(1, e * 1.35) * (who === 'pip' ? 1.05 : 1);
+      hang(who, between(from.x, top[0], across), between(from.z, top[2], across), turn, mid - h, 2.9 * ease((e - 0.2) / 0.65), e, h);
       if (k < 1) return;
       cast.actors[who].group.visible = false;
       cast.actors[who].group.rotation.x = 0;
@@ -84,6 +94,7 @@ export function barrelSheets(S) {
       hang(who, between(fx, x, e), between(fz, z, e), aim, y, 1.5 * (1 - e), k < 1 ? 0.5 + k / 2 : null);
       if (k < 1) return;
       limbs(who, {});
+      hold(who, true);
       go[who].face(turn);
       cast.actors[who].land?.();
     });
@@ -153,8 +164,9 @@ export function barrelSheets(S) {
       // And out they tumble, one after the other.
       later(L(10, 0.9), () => {
         barrel.parts.peeks.visible = false;
-        for (const [i, [who, way]] of Object.entries(after).entries()) later(i * 0.72, () => crawl(who, way));
       });
+      // (A cue counts from the start of the page, also one set from inside another.)
+      for (const [i, [who, way]] of Object.entries(after).entries()) later(L(10, 0.9) + i * 0.72, () => crawl(who, way));
       later(L(12, 0.2), () => pigs.forEach((p) => p.do('laugh')));
       later(L(13, -0.1), () => {
         p3.do('cheer');
