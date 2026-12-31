@@ -15,7 +15,8 @@ export function room(light) {
   const plain = [];
   // Floor and walls
   const floor = [];
-  for (let i = 0; i < 13; i++)
+  // Wider than the wall's strip: a wide picture of the bed sees far to the left.
+  for (let i = -2; i < 15; i++)
     floor.push(block([-7.2 + i * 1.2, -0.06, 0], [1.17, 0.12, 16], i % 2 ? '#c68f5c' : '#bd8551', 0.02));
   const wall = new Mesh(new PlaneGeometry(22, 9), new MeshBasicMaterial({ color: '#f3d9ad', toneMapped: false }));
   wall.position.set(0, 4.4, -3.2);
