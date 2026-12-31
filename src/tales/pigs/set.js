@@ -10,15 +10,18 @@ import { bricksAct } from './bricks.js';
 import { createCast, PIGGIES } from './cast.js';
 import { liftAct } from './lift.js';
 import { clearing } from './places/clearing.js';
+import { field } from './places/field.js';
 import { house } from './places/house.js';
 import { yard } from './places/yard.js';
 import { potAct } from './pot.js';
 import { brickSheets } from './sheets-brick.js';
+import { turnipSheets } from './sheets-turnips.js';
 import { sheets } from './sheets.js';
 import { PAGES } from './tale.js';
+import { pullAct } from './turnips.js';
 
 const SKY = '#bfe6ee';
-const GAMES = { lift: liftAct, bricks: bricksAct, blow: blowAct, pot: potAct };
+const GAMES = { lift: liftAct, bricks: bricksAct, blow: blowAct, pull: pullAct, pot: potAct };
 /** Later than this after a page opens, somebody who has to walk has gone. */
 const ARRIVE = 1.07;
 
@@ -26,7 +29,8 @@ const ARRIVE = 1.07;
 /**
  * What a game works with. @typedef {{ theatre: ReturnType<typeof import('../../render/stage/theatre.js').createTheatre>,
  *   cast: ReturnType<typeof createCast>, places: { clearing: ReturnType<typeof clearing>, yard: ReturnType<typeof yard>,
- *   house: ReturnType<typeof house> }, page: string, sound(name: string): void }} Stage
+ *   house: ReturnType<typeof house>, field: ReturnType<typeof field> }, page: string, sound(name: string): void,
+ *   cut(name: 'clearing'|'yard'|'house'|'field', to: number[], tall?: number[]): void }} Stage
  */
 
 function toolbox(stage, times) {
@@ -44,6 +48,7 @@ function toolbox(stage, times) {
     long: (n) => (times.lines[n]?.[1] ?? L(n, 2.4)) - L(n),
     later: theatre.later,
     box: theatre.box,
+    cut: stage.cut,
   };
 }
 
@@ -54,27 +59,46 @@ function toolbox(stage, times) {
 export function createSet(theatre, sound) {
   const { scene, engine } = theatre;
   setDetail(engine.preset);
-  const places = { clearing: clearing(), yard: yard(), house: house() };
+  const places = { clearing: clearing(), yard: yard(), house: house(), field: field() };
   for (const place of Object.values(places)) {
     place.group.visible = false;
     scene.add(place.group);
   }
   const cast = createCast(scene, { preset: engine.preset, sound, calm: () => theatre.calm });
   const { pip, wolf } = cast.actors;
-  const stage = { theatre, cast, places, page: '', sound };
+  const stage = { theatre, cast, places, page: '', sound, cut };
   const background = new Color(SKY);
   /** @type {any} */
   let place = places.clearing;
   /** The game of this page, once it has started. */
   let act = null;
 
+  /** Shows one place and hides the others. */
+  function goes(name) {
+    place = places[name];
+    for (const other of Object.values(places)) other.group.visible = other === place;
+  }
+
+  /**
+   * In the middle of a page, on to another place: the camera is there at once. The direction puts everybody
+   * where they are now.
+   * @param {keyof typeof places} name @param {number[]} to the framing, as for `box`
+   */
+  function cut(name, to, tall) {
+    goes(name);
+    cast.fx.clear();
+    theatre.cut();
+    theatre.box(to[0], to[1], to[2], to[3], tall);
+    theatre.arrive();
+  }
+
   function reset(page) {
     act?.stop();
     act = null;
     theatre.clear();
     stage.page = PAGES[page].id;
-    place = places[PAGES[page].place];
-    for (const other of Object.values(places)) other.group.visible = other === place;
+    goes(PAGES[page].place);
+    places.field.reset();
     cast.clear();
     background.set(SKY);
     theatre.background(background);
@@ -116,7 +140,7 @@ export function createSet(theatre, sound) {
   /** The direction of every page, by its name. */
   const direct = (times) => {
     const tools = toolbox(stage, times);
-    return { ...sheets(tools), ...brickSheets(tools) };
+    return { ...sheets(tools), ...turnipSheets(tools), ...brickSheets(tools) };
   };
 
   return {

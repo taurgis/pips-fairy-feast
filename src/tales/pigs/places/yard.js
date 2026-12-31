@@ -8,6 +8,7 @@ import { rod } from '../../../render/figures/shapes.js';
 import { brickHouse, CHIMNEY } from '../houses/brick.js';
 import { strawHouse } from '../houses/straw.js';
 import { timberHouse } from '../houses/timber.js';
+import { turnip } from '../turnip.js';
 import { bush, flutterers, meadow, sky, tree } from './land.js';
 import { path, reseed, rnd, still } from './parts.js';
 
@@ -59,15 +60,22 @@ export function yard() {
   g.add(left);
   const fly = flutterers();
   g.add(fly.object);
+  // The big turnip by the door, the morning they brought it home.
+  const harvest = turnip(0.34, 3);
+  harvest.object.position.set(HOUSE[0] + 1.55, 0.3, HOUSE[1] + 0.95);
+  harvest.object.rotation.set(0.2, 0, -1.25);
+  g.add(harvest.object);
 
   return {
     group: g,
     houses,
+    harvest: harvest.object,
     /** Which house stands here, and whether straw lies about. @param {'straw'|'wood'|'brick'} which */
     show(which) {
       for (const [name, house] of Object.entries(houses)) house.object.visible = name === which;
       chimney.object.visible = which === 'brick';
       left.visible = which !== 'straw';
+      harvest.object.visible = false;
       houses.straw.reset();
       houses.wood.reset();
       houses.brick.laid(3);

@@ -18,6 +18,8 @@ const SPRINGS = {
   four: [1.9, 0.85],
   lie: [1.2, 1],
   sit: [2, 0.9],
+  /** Fallen on its bottom, trotters in the air: how far it has tipped back. */
+  tip: [3.6, 0.5],
   hipY: [4.2, 0.55],
   pitch: [3, 0.62],
   roll: [3, 0.55],
@@ -303,7 +305,7 @@ export function movePig(b) {
     const roll = at.roll + sin(phase * PI * 2) * 0.09 * walking * up * live;
 
     b.body.position.set(lie * 0.24, hipY + hop + 0.012 * bounce * up, 0);
-    b.body.rotation.set(0, 0, lie * 1.45);
+    b.body.rotation.set(-at.tip, 0, lie * 1.45);
     const tall = 1 + at.tall;
     const thin = 1 / sqrt(max(0.5, tall));
     b.torso.scale.set(thin * (1 + breathe * 0.012), tall * (1 + breathe * 0.008), thin * (1 + breathe * 0.02));

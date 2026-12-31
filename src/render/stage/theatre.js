@@ -85,6 +85,10 @@ export function createTheatre(engine) {
         camera.updateProjectionMatrix();
       }
     },
+    /** Another place in the middle of a page: the next framing is taken at once, with calm motion too. */
+    cut() {
+      fresh = true;
+    },
     /** What happens at this moment of the story, in seconds from the start of the page. */
     later(when, run) {
       cues.push({ when, run });

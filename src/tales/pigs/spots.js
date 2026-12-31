@@ -20,3 +20,13 @@ export const WINDOW = Object.freeze({ left: [hx - 0.9, -0.12, hz + 0.26], right:
 export const DOOR = Object.freeze({ out: [hx, hz + 1.2], in: [hx, hz - 0.2] });
 /** Where the hen and the two hats are before the wolf draws breath. */
 export const LOOSE = Object.freeze({ hen: [-0.15, 0, 1.2], straw_hat: [-1.15, 0, 1.45], cap: [0.55, 0, 1.6] });
+
+/** The turnip field: who helps, in this order, where each waits and where each takes hold. */
+export const HELPERS = Object.freeze(/** @type {const} */ (['p1', 'p2', 'p3', 'pip']));
+export const WAIT = Object.freeze({ p1: [1.2, -0.65], p2: [2.0, -0.85], p3: [2.8, -0.85], pip: [3.4, 0.25] });
+/** The row that pulls runs back and to the right from the big turnip. `under` is how high Pip is lying. */
+export const LINE = Object.freeze({
+  at: Object.freeze([[1.1, 0.45], [1.75, -0.12], [2.4, -0.68], [3.15, -1.22]]),
+  turn: -0.85,
+  under: 0.62,
+});
