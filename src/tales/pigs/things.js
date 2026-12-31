@@ -23,6 +23,30 @@ export function pot() {
   return g;
 }
 
+/**
+ * The wolf's two hind feet, hanging down the chimney: each leg swings by itself from the hip, which is
+ * the middle of the group, and reaches one unit, so that the length is set by the scale.
+ */
+export function feet() {
+  const g = new Group();
+  const legs = [-1, 1].map((s) => {
+    const leg = new Group();
+    leg.position.x = s * 0.13;
+    leg.add(solid([
+      ball([0, -0.34, 0], [0.11, 0.36, 0.11], '#7f8c9d'),
+      ball([0, -0.72, 0], [0.085, 0.26, 0.085], '#7f8c9d'),
+      ball([0, -0.95, 0.05], [0.12, 0.09, 0.17], '#4b5768'),
+      // The soles, towards us while he kicks.
+      ball([0, -1.02, 0.09], [0.06, 0.03, 0.07], '#f3a9c0'),
+      ...[-0.06, 0, 0.06].map((x) => ball([x, -1.0, 0.19], 0.03, '#f3a9c0')),
+    ]));
+    g.add(leg);
+    return leg;
+  });
+  g.userData.legs = legs;
+  return g;
+}
+
 /** A wooden barrel with two iron hoops and an open top, standing. */
 export function barrel() {
   const g = new Group();

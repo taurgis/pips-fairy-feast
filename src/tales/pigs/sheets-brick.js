@@ -96,9 +96,10 @@ export function brickSheets(S) {
       places.house.night(false);
       // The three side by side, the third in front, so that all three are seen.
       go.p3.put(0.65, 0.2, -1.2);
-      go.p1.put(1.35, 0.7, -1.25);
-      go.p2.put(2.05, 1.15, -1.3);
-      go.pip.put(-2.35, 1.2, 0.95);
+      go.p1.put(1.4, 0.35, -1.25);
+      go.p2.put(2.1, 0.75, -1.3);
+      // Behind them on this side: nothing of the hearth is hidden.
+      go.pip.put(1.85, -0.7, -1.3);
       cast.sit('pip');
       things.pot.visible = true;
       things.pot.position.set(0.2, 0, 0.9);
@@ -116,9 +117,13 @@ export function brickSheets(S) {
         p3.look([0.2, 0.4, 0.9]);
         p3.do('point');
       });
-      // After the pot is in its place and he is down: the splash, out of the hearth into the room.
+      // After the pot is in its place: the feet let go, and in he goes.
+      later(L(5, -0.25), () => {
+        if (things.feet.visible) cast.arc(things.feet.position, { x: things.feet.position.x, y: 0.62, z: things.feet.position.z }, 0.25, 0);
+      });
       later(L(5, 0), () => {
         const [x, , z] = ROOF.top;
+        things.feet.visible = false;
         wolf.onLand = null;
         cast.fx.splash([ROOM.hearth, 0.6, -0.55], 44, 1);
         places.house.splashed();
@@ -136,6 +141,7 @@ export function brickSheets(S) {
         steam(0.7, -0.6);
       });
       later(L(7, 0), () => steam(3.4, ROOF.top[2]));
+      later(L(7, 0), () => box(0.5, 2.25, 7.8, 5.6, [0.9, 2.2, 7, 5.4]));
       // Out he shoots: straight up out of the chimney, over the roof and down in the grass.
       later(L(8, 0), () => {
         const [x, y, z] = ROOF.top;
@@ -143,11 +149,18 @@ export function brickSheets(S) {
         wolf.group.scale.setScalar(ON_ROOF);
         cast.tricks.wet(true);
         sound('boing');
+        sound('pop');
         steam(3.4, z);
         cast.arc(go.wolf.me, { x, y: y + 0.25, z }, 0.55, 0);
-        box(0.5, 2.25, 7.8, 5.6, [0.9, 2.2, 7, 5.4]);
       });
       later(L(8, 0.6), () => cast.arc(go.wolf.me, { x: 3.85, y: 0, z: 0.45 }, 1.6, 0.9));
+      // A trail of steam behind him.
+      for (let t = 0.1; t < 2; t += 0.12) {
+        later(L(8, t), () => {
+          const p = wolf.group.position;
+          cast.fx.puff([p.x, p.y + 0.3, p.z]);
+        });
+      }
       later(L(8, 2.2), () => {
         go.wolf.face(-0.9);
         sound('thud');

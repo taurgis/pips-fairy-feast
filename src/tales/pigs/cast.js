@@ -15,7 +15,7 @@ import { blowThings } from './blow-things.js';
 import { createFx } from './fx.js';
 import { hats, roller } from './roller.js';
 import { shirt } from './places/hill.js';
-import { barrel, cloth, hammer, pot, weights } from './things.js';
+import { barrel, cloth, hammer, feet, pot, weights } from './things.js';
 import { PUFF, wolfTricks } from './wolf-tricks.js';
 
 /** How fast each of them walks, and how fast a frightened pig runs. */
@@ -53,7 +53,7 @@ export function createCast(scene, { preset, sound, calm }) {
   );
   const fx = createFx(scene);
   const { parts, ...blown } = blowThings();
-  const things = { pot: pot(), cloth: cloth(), hammer: hammer(), barrel: barrel(), roller: roller(), ...weights(), ...blown };
+  const things = { pot: pot(), feet: feet(), cloth: cloth(), hammer: hammer(), barrel: barrel(), roller: roller(), ...weights(), ...blown };
   for (const thing of Object.values(things)) scene.add(thing);
 
   /** Who is running and drops on two legs again when he is there. */

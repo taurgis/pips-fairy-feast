@@ -96,7 +96,8 @@ export function createFx(scene) {
   const drops = pool(scene, teardrop(), { colour: [WATER.fill, WATER.fill, '#bfe6f8'], n: 90, turn: 'along', ink: WATER.edge });
   const steam = pool(scene, new SphereGeometry(0.11, 8, 6), { colour: '#ffffff', n: 24, opacity: 0.6 });
   const stars = pool(scene, new OctahedronGeometry(0.075), { colour: ['#ffd24d', '#fff6c2', '#ff8fab'], n: 48, turn: 'spin' });
-  const pools = [lines, leaves, drops, steam, stars];
+  const soot = pool(scene, new OctahedronGeometry(0.05), { colour: ['#3a3533', '#57504c'], n: 40, turn: 'spin' });
+  const pools = [lines, leaves, drops, steam, stars, soot];
   let n = 0;
   const chance = (k) => {
     const s = Math.sin((n + k) * 12.9898) * 43758.5453;
@@ -157,6 +158,13 @@ export function createFx(scene) {
         const a = chance(1) * Math.PI * 2;
         const r = 0.3 + chance(2) * 1.1;
         stars.emit({ at, speed: [Math.cos(a) * r, 1 + chance(3) * 1.8, Math.sin(a) * r * 0.5], size: 0.8 + chance(4), long: 1.4, gravity: 2.6 });
+      }
+    },
+    /** Black flakes down the chimney. */
+    soot(at, many = 20) {
+      for (let i = 0; i < many; i += 1) {
+        n += 1;
+        soot.emit({ at: [at[0] + (chance(1) - 0.5) * 0.7, at[1] + chance(2) * 0.3, at[2] + (chance(3) - 0.5) * 0.2], speed: [(chance(4) - 0.5) * 0.9, -chance(5) * 0.5, chance(6) * 0.7], size: 0.6 + chance(7), long: 1.3 + chance(8), gravity: 2.2 });
       }
     },
     puff(at) {
