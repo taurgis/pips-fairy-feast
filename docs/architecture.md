@@ -2,7 +2,7 @@
 
 A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. On GitHub Pages at `/pips-fairy-feast/`, on the same origin as the other Pip games. What the games share comes from pips-engine.
 
-**This is the plan; each task makes the part it builds true here.** There now: the save, the app shell, a first screen with Pip and the checks (T01).
+**This is the plan; each task makes the part it builds true here.** There now: the save, the app shell and the checks (T01), and the book with Little Red Riding Hood (T02).
 
 ## 1. How the parts fit
 
@@ -24,16 +24,7 @@ flowchart LR
 - **One clock.** While the voice reads, the time of the sound leads (`audio.currentTime`). Who reads alone gets estimated times, as in the trial.
 
 ## 2. The contract: `src/contracts.js`
-T02 writes it. It has to be able to say this:
-
-```js
-/** @typedef {[who: string, key: string]} Line  a sentence: who says it, and its message key */
-/** @typedef {{ place: string, lines: Line[], act?: { after: number, run: string } }} Page
- *  `act`: the game that starts after that sentence. The voice waits for it. */
-/** @typedef {{ id: string, pages: Page[], gives: string, needs: string|null }} Tale */
-/** @typedef {{ start(): void, touch(x: number, y: number): boolean, step(): void, help(): void,
- *   byItself(seconds: number): void, update(dt: number): void, readonly done: boolean, stop(): void }} Act */
-```
+It says what a tale (`Tale`, `Page`, `Line`), the voice of a page (`VoicePage`) and a game (`Act`) are. A page's `act` names the game, the sentence after which it starts, and with `says` how many sentences are then read one at a time, one for each thing the child does.
 
 **A game is an act of the story with two hands on it.** The same act (the wolf blows, the cake is cut) is driven by the finger (`touch`), by a button or key (`step`), or by the story (`byItself`), so that the evening way, a child who does nothing and a child who plays all see the same thing happen. Never write the act twice.
 
@@ -46,21 +37,22 @@ src/core/             reader (where the story is), clock (estimated times), jour
 src/tales/<tale>/     all of one tale, and nothing else knows it:
   tale.js             the pages: place, who says what, where a game starts
   text.js             the sentences, nl and en; text-{west,middle,asia}.js for the others
-  sheets.js           the direction: who walks where, at which sentence
-  places.js           its places; figures/ its own figures; acts.js its games
+  set.js, cast.js     the stage of this tale: who and what is there, and what a tap does
+  sheets*.js          the direction: who walks where, at which sentence
+  places/             its places; props.js its own things; acts.js and scent.js its games
   voice/nl.json       the time of each word and sentence, and how loud
   tale.css, index.js  what the app loads
 src/tales/index.js    the list: id, name, which house. The only file that names them all; loads a tale with import()
 src/render/stage/     camera, light, cues, walking, clouds of dust, warm-up. Knows no tale
 src/render/figures/   Pip, the wolf, people and beasts that more than one tale uses, what they wear and carry
-src/render/acts/      the hands that several games use: drag onto, tap in order, hold, draw round
+src/render/acts/      (when two tales need them) the hands that several games use: drag onto, tap in order, hold, draw round
 src/render/wood/      the wood: ground, path, trees, and houses/<tale>.js with how a house looks before and after
 src/ui/               book, wood, home, end, base (mostly the engine's), settings (the engine's)
 src/audio/            voice, effects, music
 src/app/              screens, state, menus, input, recovery: the engine's, with what differs here
 src/platform/         store (what is in the save), pwa
 src/shared/, src/i18n/
-public/voice/<tale>/<language>/<page>.mp3
+public/voice/<tale>/<language>/<page>.mp3   pages counted from 0
 tests/<same folders>/ tests/e2e/ in a browser; tests/tooling/ guards the rules below
 ```
 
@@ -102,7 +94,7 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 | Battery saver | 40 | 40,000 | ratio 1, at most 0.8 million pixels | no shadows |
 
 - Counted with shadow and line passes, at the fullest moment of a page. The same table as Pip's Penguins.
-- **The trial is over it.** Measured at 1024x768, one quality and no shadow map: 64 to 109 calls and 115,000 to 178,000 triangles a page (the wood with the wolf is the heaviest). T02 brings it down: merge what does not move, make less of what is far off, shapes with fewer corners on Battery saver.
+- **The trial was over it** (64 to 109 calls and up to 178,000 triangles without shadows). The game is within it (`docs/progress/T02.md`): what stands still is one mesh, round things have fewer faces on the lighter qualities (`render/figures/shapes.js`, `setDetail`), and only High draws a line round the scenery. `tests/e2e/budget.e2e.mjs` guards every page.
 - The feast is the hardest: about fifteen figures at one table. Who sits still at the back is one merged mesh (T08).
 - No step over 50 ms on the page while the voice reads. Prepare a page's shapes and shaders during the page before.
 - Nothing moves: 30 pictures a second are enough for breathing and blinking.

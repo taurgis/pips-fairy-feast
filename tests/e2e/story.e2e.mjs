@@ -1,0 +1,147 @@
+/**
+ * The whole tale in a browser: with one finger, with the keyboard alone, by doing nothing, and hidden in
+ * the middle of a sentence. The game's own loop stands still, so that the test is the clock.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { RED } from '../../src/tales/red/tale.js';
+import { key, PHONE, serveGame, TABLET } from './game.mjs';
+
+const game = serveGame();
+/** A story frame in seconds, and how many a game may wait: short of the 15 s after which it plays itself. */
+const FRAME = 1 / 30;
+const PATIENCE = 14 / FRAME;
+
+async function opened(size, way) {
+  const { page, problems } = await game.open(size);
+  await page.evaluate(() => {
+    window.requestAnimationFrame = () => 0;
+  });
+  await page.click(key(way));
+  return { page, problems };
+}
+
+/** Runs the story, `frames` at most, until it waits for the child, the page is read or the end is there. */
+const run = (page, frames = 6000) => page.evaluate(([most, frame]) => {
+  const { story, engine } = /** @type {any} */ (window).__pip;
+  for (let i = 0; i < most; i += 1) {
+    story.update(frame);
+    const s = story.state;
+    if (most > 100 && (s.holding || s.read || s.screen !== 'story')) break;
+  }
+  // A tap is measured against the picture as it is now.
+  engine.camera.updateMatrixWorld();
+  return story.state;
+}, [frames, FRAME]);
+
+/** Taps all over the picture, never aiming, until the story goes on. */
+async function tapThrough(page) {
+  const box = await page.locator('#scene').boundingBox();
+  let waited = 0;
+  for (let i = 0; waited < PATIENCE; i += 1) {
+    // A walk through a grid of six by five places, in an order that jumps about.
+    const spot = (i * 13) % 30;
+    await page.touchscreen.tap(box.x + ((spot % 6) + 0.5) * (box.width / 6), box.y + (Math.floor(spot / 6) + 0.5) * (box.height / 5));
+    const s = await run(page, 3);
+    waited += 3;
+    if (!s.holding) return;
+  }
+  assert.fail('a finger alone did not finish the game in time');
+}
+
+/** Plays to the end screen; `hand` says how a page is turned and a game is played. */
+async function toTheEnd(page, hand) {
+  const seen = new Set();
+  let games = 0;
+  for (let turns = 0; turns < 60; turns += 1) {
+    const s = await run(page);
+    if (s.screen === 'end') return { pages: seen.size, games };
+    seen.add(s.page);
+    if (s.holding) {
+      games += 1;
+      await hand.play(page);
+    } else if (s.read) await hand.turn(page);
+  }
+  return assert.fail('the tale did not reach its end');
+}
+
+for (const [name, size] of Object.entries({ phone: PHONE, tablet: TABLET })) {
+  test(`the whole tale plays with one finger, ${name}`, { timeout: 600_000 }, async () => {
+    const { page, problems } = await opened(size, 'self');
+    const done = await toTheEnd(page, {
+      play: tapThrough,
+      // The arrow beats when the page is read, and a test would wait for it to stand still.
+      turn: (p) => p.tap(key('next'), { force: true }),
+    });
+    assert.equal(done.pages, RED.pages.length);
+    assert.ok(done.games >= RED.pages.filter((one) => one.act).length);
+    await page.tap(key('again'));
+    assert.equal((await run(page, 1)).page, 0);
+    assert.deepEqual(problems, []);
+    await page.close();
+  });
+}
+
+test('the whole tale plays with the keyboard alone', { timeout: 600_000 }, async () => {
+  const { page, problems } = await game.open(TABLET);
+  await page.evaluate(() => {
+    window.requestAnimationFrame = () => 0;
+  });
+  await page.focus(key('self'));
+  await page.keyboard.press('Enter');
+  const done = await toTheEnd(page, {
+    play: async (p) => {
+      for (let i = 0; i < 12; i += 1) {
+        await p.keyboard.press('Space');
+        if (!(await run(p, 45)).holding) return;
+      }
+      assert.fail('the keyboard alone did not finish the game');
+    },
+    turn: (p) => p.keyboard.press('ArrowRight'),
+  });
+  assert.equal(done.pages, RED.pages.length);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('doing nothing brings the tale to its end too', { timeout: 600_000 }, async () => {
+  const { page, problems } = await opened(PHONE, 'listen');
+  // Where a voice reads, the story follows its sound, which takes its own time.
+  let s = await run(page, 1);
+  for (let i = 0; i < 6000 && s.screen !== 'end'; i += 1) {
+    s = await run(page, 30);
+    await page.waitForTimeout(40);
+  }
+  assert.equal(s.screen, 'end');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('hiding the page in the middle of a sentence loses nothing', async () => {
+  const { page, problems } = await opened(PHONE, 'listen');
+  const listen = async (seconds) => {
+    let s;
+    for (let i = 0; i < seconds * 10; i += 1) {
+      s = await run(page, 3);
+      await page.waitForTimeout(100);
+    }
+    return s;
+  };
+  const show = (hidden) => page.evaluate((value) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => value });
+    document.dispatchEvent(new Event('visibilitychange'));
+    window.requestAnimationFrame = () => 0;
+  }, hidden);
+  const before = await listen(4);
+  assert.ok(before.at > 2, `the voice reads (${before.at} s)`);
+  await show(true);
+  const away = await listen(2);
+  assert.ok(away.at - before.at < 0.3, 'nothing went on while nobody looked');
+  await show(false);
+  await page.tap(key('play'));
+  const after = await listen(3);
+  assert.equal(after.page, before.page);
+  assert.ok(after.at > away.at + 1 && after.at < away.at + 6, `it went on where it was (${away.at} then ${after.at})`);
+  assert.deepEqual(problems, []);
+  await page.close();
+});

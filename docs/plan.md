@@ -57,6 +57,7 @@ The plan is of 2026-12-30. That evening the owner asked for tales closer to the 
 | Task | Report |
 | --- | --- |
 | T01 The project | [`progress/T01.md`](progress/T01.md) |
+| T02 The book, with Little Red Riding Hood | [`progress/T02.md`](progress/T02.md) |
 
 ## The report of a task: `docs/progress/T00.md`
 ```md

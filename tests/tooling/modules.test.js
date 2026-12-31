@@ -10,8 +10,14 @@ const MODULES = {
   'platform/store.js': ['loadStore', 'readStored', 'watchStore', 'saveStore', 'exportSave', 'importSave', 'resetProgress', 'storageWorks'],
   'platform/pwa.js': ['registerPwa'],
   'render/stage/engine.js': ['createEngine'],
-  'render/stage/start.js': ['createStart'],
-  'ui/home/index.js': ['createHomeUi'],
+  'render/stage/theatre.js': ['createTheatre'],
+  'audio/index.js': ['createAudio'],
+  'audio/voice.js': ['createVoice'],
+  'core/reader.js': ['createReader'],
+  'app/story.js': ['createStory'],
+  'app/hands.js': ['wireHands'],
+  'ui/book/index.js': ['createBook'],
+  'ui/end/index.js': ['createEnd'],
   'i18n/index.js': ['t', 'setLocale', 'detectLocale', 'registerMessages', 'onLocale'],
 };
 

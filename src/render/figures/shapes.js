@@ -1,0 +1,97 @@
+/** @file Small helpers that make things from the shapes of pips-engine: a part with its ink line, a soft shadow. */
+
+import { CircleGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
+import { blob, box, cyl, merge, ring, soft, tube } from 'pips-engine/look/geo.js';
+import { actorInk, plainMaterial } from 'pips-engine/look/materials.js';
+
+export { cyl, merge };
+
+/** How finely round things are made: fewer faces on the lighter qualities, which have fewer to spare. */
+const FINE = { high: 0.84, balanced: 0.66, saver: 0.45 };
+let fine = FINE.high;
+/** How often the edge of a block is cut to round it. */
+let round = 2;
+
+/** Set before places and figures are built. @param {'high'|'balanced'|'saver'} preset */
+export function setDetail(preset) {
+  fine = FINE[preset];
+  round = preset === 'high' ? 2 : 1;
+}
+const faces_ = (n, least) => Math.max(least, Math.round(n * fine));
+
+/** How many faces round a ball, by its size. */
+const BIG = [22, 15];
+const MID = [14, 10];
+const SMALL = [10, 8];
+
+/** A ball or egg at `c` with radius `r` (one number or three). `shape` may push its points about. */
+export function ball(c, r, colour, shape = null, rot = null, seg) {
+  const radius = typeof r === 'number' ? [r, r, r] : r;
+  const largest = Math.max(...radius);
+  const [around, high] = seg ?? (largest > 0.3 ? BIG : largest > 0.1 ? MID : SMALL);
+  const spec = typeof colour === 'string' ? soft(colour) : colour;
+  return blob({ c, r: radius, seg: [faces_(around, 6), faces_(high, 4)], shape, rot }, spec);
+}
+
+/** A ball of one colour, without the soft shading: eyes, cheeks. */
+export const flat = (c, r, colour, rot = null) =>
+  blob({ c, r, seg: [faces_(SMALL[0], 6), faces_(SMALL[1], 4)], rot }, colour);
+
+export const block = (c, size, colour, radius = 0.05, rot = null) =>
+  box({ c, size, radius, rot, detail: { box: round } }, soft(colour));
+
+export const rod = (c, r, len, colour, more = {}) =>
+  cyl({ c, r, len, ...more, sides: faces_(more.sides ?? 14, 5) }, soft(colour));
+
+export function loop(c, radius, thick, colour, more = {}) {
+  const [across, around] = more.seg ?? [6, 22];
+  return ring({ c, radius, tube: thick, ...more, seg: [faces_(across, 3), faces_(around, 8)] }, soft(colour));
+}
+
+export function rope(path, r, colour, steps = 10) {
+  return tube({
+    path,
+    steps: faces_(steps, 3),
+    sides: faces_(8, 4),
+    radius: typeof r === 'function' ? r : () => r,
+    color: (t, a, out) => out.set(colour).multiplyScalar(0.82 + 0.18 * Math.sin(a)),
+  });
+}
+
+/** The shapes in `inked` get an ink line, those in `plain` do not. */
+export function solid(inked, plain = []) {
+  const group = new Group();
+  if (inked.length) {
+    const shape = merge(inked);
+    group.add(new Mesh(shape, plainMaterial), new Mesh(shape, actorInk));
+  }
+  if (plain.length) group.add(new Mesh(merge(plain), plainMaterial));
+  return group;
+}
+
+export function placed(object, x, y, z) {
+  object.position.set(x, y, z);
+  return object;
+}
+
+const shade = new MeshBasicMaterial({ color: '#17323a', transparent: true, opacity: 0.2, depthWrite: false });
+
+/** A soft dark patch on the ground under a figure. */
+export function shadow(rx, rz = rx) {
+  const patch = new Mesh(new CircleGeometry(1, 28), shade);
+  patch.rotation.x = -Math.PI / 2;
+  patch.scale.set(rx, rz, 1);
+  patch.position.y = 0.025;
+  patch.renderOrder = 1;
+  return patch;
+}
+
+export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+export function ease(k) {
+  const t = clamp(k);
+  return t * t * (3 - 2 * t);
+}
+
+/** Rises from `a` to `b`, holds, and falls from `c` to `d`. */
+export const during = (t, a, b, c, d) => ease((t - a) / (b - a)) * (1 - ease((t - c) / (d - c)));

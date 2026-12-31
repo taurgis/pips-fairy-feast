@@ -1,0 +1,215 @@
+/**
+ * @file One tale being told: it joins where the story is (core/reader.js), the stage, the voice and
+ * the book, and hands a finger or a key to the game of the page.
+ */
+
+import { loudAt, lineAt } from '../core/clock.js';
+import { createReader } from '../core/reader.js';
+import { createVoice } from '../audio/voice.js';
+import { getLocale, t } from '../i18n/index.js';
+
+/** After the last word of the last page the buttons come, when a voice or the evening turns the pages. */
+const END_AFTER = 4;
+
+/**
+ * @param {Object} parts
+ * @param {Awaited<ReturnType<typeof import('../tales/index.js').TALES.red>>} parts.book the tale
+ * @param {any} parts.theatre
+ * @param {ReturnType<typeof import('../ui/book/index.js').createBook>} parts.ui
+ * @param {{ unlock(): void, sfx(name: string): void }} parts.audio
+ * @param {ReturnType<typeof import('./state.js').createState>} parts.state
+ */
+export function createStory({ book, theatre, ui, audio, state }) {
+  const { tale } = book;
+  const set = book.createSet(theatre, (name) => audio.sfx(name));
+  const sentences = (page) => tale.pages[page].lines.map(([, key]) => t(key));
+  const written = (page) => tale.pages[page].lines.map(([who, key]) => /** @type {[string, string]} */ ([who, t(key)]));
+  const voiceOf = (page) => book.voiceOf(page, getLocale());
+  const last = tale.pages.length - 1;
+  /** 'start', 'story' or 'end'. */
+  let screen = 'start';
+  let act = null;
+  /** Somebody stopped the voice; it waits until they ask. */
+  let paused = false;
+  /** Seconds until the end comes by itself, or 0. */
+  let ending = 0;
+  /** Seconds that the cover has been shown. */
+  let covered = 0;
+
+  const voice = createVoice({
+    onEnded: () => reader.voiceEnded(),
+    onFail: () => reader.silence(),
+  });
+
+  const who = () => tale.pages[reader.page].lines[reader.line]?.[0];
+
+  const reader = createReader({ tale, sentences }, {
+    line: (i, seconds) => {
+      ui.follow(i, reader.way !== 'self');
+      set.say(tale.pages[reader.page].lines[i][0], seconds);
+    },
+    word: (i) => ui.light(i),
+    hold: () => voice.pause(),
+    go: () => {
+      if (reader.voiced && !paused) voice.play();
+    },
+    act: (run) => {
+      act = set.start(run);
+    },
+    help: () => act?.help(),
+    itself: () => act?.byItself(),
+    read: () => {
+      ui.ready();
+      if (reader.page !== last) return;
+      state.finished(tale.id);
+      if (reader.way !== 'self') ending = END_AFTER;
+    },
+    turn: () => {
+      audio.sfx('turn');
+      open(reader.page + 1, reader.way);
+    },
+  });
+
+  /** @param {number} page @param {import('../contracts.js').Way} way */
+  function open(page, way) {
+    screen = 'story';
+    act = null;
+    paused = false;
+    ending = 0;
+    const heard = way === 'self' ? null : voiceOf(page);
+    reader.open(page, way, heard?.times ?? null);
+    ui.page({ lines: written(page), all: tale.pages.map((_, i) => written(i)), index: page, voiced: Boolean(voiceOf(page)) });
+    set.open(page, reader.times);
+    if (heard) {
+      voice.load(heard.url);
+      voice.play();
+    } else voice.pause();
+    if (page !== last) state.stoppedAt(tale.id, page);
+  }
+
+  function cover() {
+    screen = 'start';
+    act = null;
+    ending = 0;
+    covered = 0;
+    voice.pause();
+    ui.screen('start');
+    ui.voice(Boolean(voiceOf(0)));
+    set.cover();
+  }
+
+  function end() {
+    screen = 'end';
+    ending = 0;
+    voice.pause();
+    ui.screen('end');
+  }
+
+  /** A tap is the ask that sound waits for. @param {import('../contracts.js').Way} way */
+  function start(way) {
+    if (way === 'aloud' || !state.save.soundChosen) state.change({ muted: false, soundChosen: true });
+    audio.unlock();
+    state.change({ way });
+    open(0, way);
+  }
+
+  return {
+    set,
+    cover,
+    start,
+    /** The way on from this page, or to the end. */
+    next() {
+      audio.sfx('turn');
+      if (screen !== 'story' || ui.more()) return;
+      if (reader.page < last) open(reader.page + 1, reader.way);
+      else end();
+    },
+    back() {
+      if (screen !== 'story') return;
+      if (ui.less()) audio.sfx('turn');
+      else if (reader.page > 0) {
+        audio.sfx('turn');
+        open(reader.page - 1, reader.way);
+      }
+    },
+    again() {
+      open(0, state.save.way);
+    },
+    /** The button that reads or stops. */
+    play() {
+      if (voice.playing) {
+        paused = true;
+        voice.pause();
+        return;
+      }
+      paused = false;
+      // While a game is waited for, the voice goes on when the game is done.
+      if (reader.voiced && reader.holding) return;
+      if (reader.voiced && voice.halfway) voice.play();
+      else open(reader.page, 'aloud');
+    },
+    /** One tapped word is said, and the reading stops. @param {number} i */
+    word(i) {
+      const heard = voiceOf(reader.page);
+      const time = heard?.times.words[i];
+      if (!time) return;
+      audio.unlock();
+      reader.silence();
+      voice.word(heard.url, time[0], time[1]);
+      ui.light(i);
+    },
+    /**
+     * A finger on the picture. Says what answered, or null.
+     * @param {number} x @param {number} y @param {boolean} down
+     */
+    touch(x, y, down) {
+      const what = set.touch(x, y, down);
+      if (what === 'game') reader.touched();
+      return what;
+    },
+    /** A key does what the game asks for. Says whether there was a game. */
+    step() {
+      if (!act || act.done || screen !== 'story') return false;
+      act.step();
+      reader.touched();
+      return true;
+    },
+    /** The window goes out of sight: the voice waits and nothing is lost. */
+    hide() {
+      if (!voice.playing) return;
+      paused = true;
+      voice.pause();
+    },
+    mute(on) {
+      voice.muted = on;
+    },
+    /** @param {number} dt */
+    update(dt) {
+      if (screen === 'start') {
+        covered += dt;
+        set.update(dt, covered);
+        return;
+      }
+      if (voice.update()) ui.light(-1);
+      if (screen === 'story') {
+        if (act) reader.acted(act);
+        reader.tick(dt, voice.playing ? voice.time : null);
+        const speaker = who();
+        if (voice.playing && reader.voiced && speaker && lineAt(reader.times.lines, reader.at) >= 0) {
+          set.loud(speaker, loudAt(reader.times.loud, reader.at));
+        }
+        if (ending > 0) {
+          ending -= dt;
+          if (ending <= 0) end();
+        }
+      }
+      ui.playing(voice.playing);
+      // Behind the end buttons the night goes on.
+      set.update(dt, screen === 'end' ? Infinity : reader.at);
+    },
+    /** For tests and films. */
+    get state() {
+      return { screen, page: reader.page, at: reader.at, line: reader.line, holding: reader.holding, read: reader.read, game: Boolean(act && !act.done) };
+    },
+  };
+}

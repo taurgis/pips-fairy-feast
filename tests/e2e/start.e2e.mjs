@@ -1,35 +1,29 @@
-/** The first screen: Pip on his floor answers a tap and a key, at four sizes, with no error and no other host. */
+/** The cover of the book: at four sizes, with no error and no other host, and a second time without a connection. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { key, PHONE, serveGame, shot, SIDEWAYS, SMALL, TABLET } from './game.mjs';
 
 const game = serveGame();
 
-const pose = (page) => page.evaluate(() => window.__pip.stage.pose);
-
 for (const [name, size] of Object.entries({ small: SMALL, phone: PHONE, sideways: SIDEWAYS, tablet: TABLET })) {
-  test(`the name is shown and Pip answers a tap, ${name}`, async () => {
+  test(`the cover shows the tale and both ways to read it, ${name}`, async () => {
     const { page, problems } = await game.open(size);
-    assert.equal(await page.textContent(key('name')), 'Pip’s Fairy Feast');
+    assert.ok((await page.textContent(key('name'))).startsWith('Roodkapje'));
     await page.waitForSelector('#loading.is-done', { state: 'attached' });
+    for (const way of ['listen', 'self']) {
+      const box = await page.locator(key(way)).boundingBox();
+      assert.ok(box.height >= 44 && box.y + box.height <= size.height && box.x + box.width <= size.width, `${way} is whole and large enough`);
+    }
     await shot(page, `start-${name}`);
-    assert.equal(await pose(page), 'idle');
-    // Anywhere on the picture counts: a finger never has to aim.
-    await page.touchscreen.tap(20, size.height / 2);
-    await page.waitForFunction(() => window.__pip.stage.pose !== 'idle', null, { timeout: 30_000 });
+    await page.tap(key('self'));
+    await page.waitForFunction(() => window.__pip.story.state.screen === 'story');
+    await shot(page, `story-${name}`);
+    await page.tap(key('home'));
+    assert.equal(await page.evaluate(() => window.__pip.story.state.screen), 'start');
     assert.deepEqual(problems, []);
     await page.close();
   });
 }
-
-test('a keyboard reaches Pip too', async () => {
-  const { page, problems } = await game.open(PHONE);
-  await page.focus(key('hello'));
-  await page.keyboard.press('Enter');
-  await page.waitForFunction(() => window.__pip.stage.pose !== 'idle', null, { timeout: 30_000 });
-  assert.deepEqual(problems, []);
-  await page.close();
-});
 
 test('after one visit the game opens without a connection', async () => {
   const { page, problems } = await game.open(PHONE);
@@ -37,7 +31,7 @@ test('after one visit the game opens without a connection', async () => {
   await page.context().setOffline(true);
   await page.reload();
   await page.waitForFunction(() => window.__pip);
-  assert.equal(await page.textContent(key('name')), 'Pip’s Fairy Feast');
+  assert.ok((await page.textContent(key('name'))).startsWith('Roodkapje'));
   assert.deepEqual(problems, []);
   await page.close();
 });

@@ -1,0 +1,208 @@
+/**
+ * @file Where the story is: which page, which sentence, whether it waits for a game, and when the page
+ * turns. It gets the time handed in and never looks at the picture.
+ */
+
+import { estimate, lineAt, restAfter, wordAt } from './clock.js';
+
+/** Who does nothing in a game is shown it, and after longer Pip does it himself. */
+export const HELP_AFTER = 6;
+export const ITSELF_AFTER = 15;
+/** How long after the last word a page turns by itself. */
+export const TURN_AFTER = 2.2;
+
+/**
+ * What the story asks of the rest.
+ * @typedef {Object} ReaderEvents
+ * @property {(line: number, seconds: number) => void} line a sentence begins and lasts this long
+ * @property {(word: number) => void} word the word to light, or -1
+ * @property {() => void} hold the voice waits
+ * @property {() => void} go the voice goes on
+ * @property {(run: string) => void} act a game starts
+ * @property {() => void} help show what to do
+ * @property {() => void} itself do the next thing of the game without the child
+ * @property {() => void} read everything on this page was read
+ * @property {() => void} turn the page turns by itself
+ */
+
+/**
+ * @param {Object} story
+ * @param {import('../contracts.js').Tale} story.tale
+ * @param {(page: number) => string[]} story.sentences the sentences of a page, in words
+ * @param {ReaderEvents} on
+ */
+export function createReader({ tale, sentences }, on) {
+  /** @type {import('../contracts.js').Way} */
+  let way = 'aloud';
+  let page = 0;
+  /** Seconds into the story of this page. It stands still while a game is waited for. */
+  let at = 0;
+  let times = estimate([]);
+  /** Whether the voice tells this page. */
+  let voiced = false;
+  let ended = false;
+  let line = -1;
+  let word = -1;
+  /** The game of this page, while it is not over. */
+  let act = null;
+  let started = false;
+  let holding = false;
+  let released = 0;
+  let idle = 0;
+  let helped = false;
+  let read = false;
+  let turnIn = 0;
+
+  const sentenceTimes = () => times.lines;
+  const holdAt = () => restAfter(times, act.after + released);
+
+  /** @param {number} next */
+  function light(next) {
+    if (next === word) return;
+    word = next;
+    on.word(next);
+  }
+
+  function resume() {
+    if (!holding) return;
+    holding = false;
+    on.go();
+  }
+
+  /** The game reports how far it is: `steps` things were done, and `done` when nothing is left. */
+  function acted({ steps, done }) {
+    if (!act || !started) return;
+    const says = act.says ?? 0;
+    const next = Math.min(steps, says);
+    if (next > released) {
+      released = next;
+      idle = 0;
+      helped = false;
+      resume();
+    }
+    if (done && released === says) {
+      act = null;
+      resume();
+    }
+  }
+
+  /** @param {number} dt */
+  function wait(dt) {
+    idle += dt;
+    if (way === 'evening') {
+      // In the evening the story does the game itself, at its own pace.
+      if (idle >= 0.8) {
+        idle = 0;
+        on.itself();
+      }
+      return;
+    }
+    if (!helped && idle >= HELP_AFTER) {
+      helped = true;
+      on.help();
+    }
+    if (idle >= ITSELF_AFTER) {
+      // He does one thing, and shows the next one again.
+      idle = 0;
+      helped = false;
+      on.itself();
+    }
+  }
+
+  /** @param {number} dt */
+  function finish(dt) {
+    const last = sentenceTimes().at(-1);
+    if (!read && !act && (!last || at >= last[1]) && (!voiced || ended)) {
+      read = true;
+      turnIn = tale.pages[page].linger ?? TURN_AFTER;
+      on.read();
+      return;
+    }
+    if (!read || way === 'self' || turnIn <= 0) return;
+    turnIn -= dt;
+    if (turnIn <= 0 && page < tale.pages.length - 1) on.turn();
+  }
+
+  return {
+    get page() { return page; },
+    get way() { return way; },
+    get at() { return at; },
+    get line() { return line; },
+    get holding() { return holding; },
+    get read() { return read; },
+    get voiced() { return voiced; },
+    /** When every sentence of this page starts and ends. */
+    get times() { return times; },
+    /**
+     * @param {number} next the page
+     * @param {import('../contracts.js').Way} how
+     * @param {import('../contracts.js').VoicePage|null} voice null: nobody reads it aloud
+     */
+    open(next, how, voice) {
+      page = next;
+      way = how;
+      voiced = Boolean(voice) && how !== 'self';
+      times = voiced ? /** @type {import('../contracts.js').VoicePage} */ (voice) : estimate(sentences(next));
+      at = 0;
+      ended = false;
+      line = -1;
+      word = -1;
+      act = tale.pages[next].act ?? null;
+      started = false;
+      holding = false;
+      released = 0;
+      idle = 0;
+      helped = false;
+      read = false;
+      turnIn = 0;
+    },
+    /** The voice stopped for good, because of a tapped word or because it could not play. */
+    silence() {
+      voiced = false;
+      turnIn = 0;
+      way = 'self';
+      light(-1);
+    },
+    /** The sound of this page has ended. */
+    voiceEnded() {
+      ended = true;
+      light(-1);
+    },
+    /**
+     * @param {number} dt
+     * @param {number|null} heard where the sound of the voice is, or null when it does not play
+     */
+    tick(dt, heard) {
+      if (!holding) {
+        if (voiced && !ended) at = heard ?? at;
+        else at += dt;
+      }
+      if (act && !started && at >= holdAt()) {
+        started = true;
+        holding = true;
+        on.hold();
+        on.act(act.run);
+      } else if (act && started && !holding && released < (act.says ?? 0) && at >= holdAt()) {
+        holding = true;
+        light(-1);
+        on.hold();
+      }
+      if (holding) wait(dt);
+      else {
+        const now = lineAt(sentenceTimes(), at);
+        if (now >= 0 && now !== line) {
+          line = now;
+          on.line(now, sentenceTimes()[now][1] - at);
+        }
+        if (voiced && !ended && heard !== null) light(wordAt(times.words, at));
+      }
+      finish(dt);
+    },
+    acted,
+    /** The child touched the game: Pip waits again. */
+    touched() {
+      idle = 0;
+      helped = false;
+    },
+  };
+}

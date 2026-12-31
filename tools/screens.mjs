@@ -1,5 +1,6 @@
 /**
- * The first screen, opened on the built game on a phone and a tablet (pips-engine, tools/check/screens.mjs).
+ * The cover and a page of the story, opened on the built game on a phone and a tablet (pips-engine,
+ * tools/check/screens.mjs).
  * Run: npm run screens [-- webkit]
  */
 import axe from 'axe-core';
@@ -12,5 +13,10 @@ await screensCli({
   playwright,
   vite,
   axe,
-  screens: { start: null },
+  screens: {
+    start: null,
+    story: async (page) => {
+      await page.click('[data-key="self"]');
+    },
+  },
 });

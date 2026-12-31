@@ -30,9 +30,10 @@
 /**
  * A game: an act of the story with several hands on it. The finger (`touch`), a key or button
  * (`step`) and the story itself (`byItself`) all drive the same act. `help` shows what to do.
- * `steps` counts what has been done, and `done` is true when nothing is left.
- * @typedef {{ start(): void, touch(x: number, y: number): boolean, step(): void, help(): void,
- *   byItself(seconds: number): void, update(dt: number): void, readonly steps: number,
+ * `touch` gets every point of a finger on the picture, `down` on the first of a touch, and says whether
+ * it was meant for the game. `steps` counts what the story waited for, `done` when nothing is left.
+ * @typedef {{ start(): void, touch(x: number, y: number, down: boolean): boolean, step(): void,
+ *   help(): void, byItself(): void, update(dt: number): void, readonly steps: number,
  *   readonly done: boolean, stop(): void }} Act
  */
 

@@ -1,0 +1,125 @@
+/**
+ * @file The stage that every tale plays on: the light, the camera that frames what matters, the cues that
+ * fire at their moment in the story, and what a finger is nearest to. It knows no tale.
+ */
+
+import { Vector3 } from 'three';
+
+/** A longer lens than the engine's own, as the approved trial had. */
+const FOV = 30;
+/** How fast the camera goes to what it has to frame. */
+const FOLLOW = 1.5;
+/** A finger counts as on a thing within its radius, and never within less than this many pixels. */
+const FINGER = 24;
+
+/** @param {ReturnType<typeof import('./engine.js').createEngine>} engine */
+export function createTheatre(engine) {
+  const { camera, scene, sun, sky } = engine;
+  camera.fov = FOV;
+  camera.near = 0.1;
+  camera.far = 80;
+  camera.updateProjectionMatrix();
+
+  let calm = false;
+  let t = 0;
+  let cues = [];
+  /** Whether the camera has not been framed yet on this page. */
+  let fresh = true;
+  const cam = { x: 0, y: 1.6, w: 7, h: 4 };
+  const goal = { ...cam };
+  const point = new Vector3();
+  const from = new Vector3();
+
+  /** Puts the camera where `cam` says. */
+  function place() {
+    const tan = Math.tan((camera.fov * Math.PI) / 360);
+    const wide = camera.aspect < 1.3 ? 1.12 : 1;
+    const far = Math.max(cam.h / 2 / tan, (cam.w * wide) / 2 / tan / camera.aspect);
+    const sway = calm ? 0 : Math.sin(t * 0.22) * 0.12;
+    camera.position.set(cam.x + sway, cam.y + far * 0.16, far + 0.6);
+    camera.lookAt(cam.x, cam.y, 0.2);
+  }
+
+  return {
+    scene,
+    engine,
+    get calm() {
+      return calm;
+    },
+    setCalm(value) {
+      calm = value;
+    },
+    /** A new page: nothing is left to happen, and the camera may jump. */
+    clear() {
+      cues = [];
+      fresh = true;
+    },
+    /** What happens at this moment of the story, in seconds from the start of the page. */
+    later(when, run) {
+      cues.push({ when, run });
+      cues.sort((a, b) => a.when - b.when);
+    },
+    /** What the camera has to keep in sight: the middle and how wide and high. With calm motion it only jumps. */
+    box(x, y, w, h) {
+      if (!calm || fresh) Object.assign(goal, { x, y, w, h });
+    },
+    /** Takes the framing at once; `from` zooms in from a little further off. */
+    arrive(further = 1) {
+      fresh = false;
+      Object.assign(cam, goal);
+      if (!calm) {
+        cam.w *= further;
+        cam.h *= further;
+      }
+      place();
+    },
+    /** How dark it is, from 0 to 1: the sun and the sky go down with it. */
+    dark(k) {
+      sun.intensity = 2.35 - 1.75 * k;
+      sky.intensity = 1.7 - 0.98 * k;
+    },
+    /** @param {number} dt @param {number} at where the story is */
+    update(dt, at) {
+      t += dt;
+      while (cues.length && at >= cues[0].when) cues.shift().run();
+      const k = 1 - Math.exp(-dt * FOLLOW);
+      for (const key of Object.keys(cam)) cam[key] += (goal[key] - cam[key]) * k;
+      place();
+    },
+    get time() {
+      return t;
+    },
+    /** Where a point of the world is on the picture, in CSS pixels, and how many pixels one unit is there. */
+    onScreen(x, y, z) {
+      const { width, height } = engine.canvas.getBoundingClientRect();
+      camera.updateMatrixWorld();
+      point.set(x, y, z).project(camera);
+      from.set(x, y, z);
+      const unit = height / (2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.distanceTo(from));
+      return {
+        x: ((point.x + 1) / 2) * width,
+        y: ((1 - point.y) / 2) * height,
+        unit,
+        seen: Math.abs(point.x) < 1.1 && point.z < 1,
+      };
+    },
+    /**
+     * The thing nearest to a finger, or null: a finger never has to aim.
+     * @param {{ at: number[], r: number, what: string, run(): void }[]} things
+     */
+    nearest(things, px, py) {
+      let best = null;
+      let least = 1;
+      for (const thing of things) {
+        const on = this.onScreen(thing.at[0], thing.at[1], thing.at[2]);
+        if (!on.seen) continue;
+        const d = Math.hypot(on.x - px, on.y - py) / Math.max(FINGER, thing.r * on.unit);
+        if (d < least) {
+          least = d;
+          best = thing;
+        }
+      }
+      return best;
+    },
+  };
+}
