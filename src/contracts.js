@@ -10,8 +10,10 @@
 
 /**
  * A game on a page. It starts when sentence `after` has been read, and the story waits for it.
- * With `says`, the sentences after it are read one at a time, one for each thing the child does.
- * @typedef {{ after: number, run: string, says?: number }} PageAct
+ * With `says`, the sentences after it are read one at a time, one for each thing the child does. `after: -1`:
+ * the game comes before the first sentence. A game that lets the child choose the order says with every step
+ * which sentences to read (`Act.say`), and `next` is then the sentence the story goes on with.
+ * @typedef {{ after: number, run: string, says?: number, next?: number }} PageAct
  */
 
 /**
@@ -44,7 +46,7 @@
  * game makes music of its own, so the tale's tune is not there.
  * @typedef {{ start(): void, touch(x: number, y: number, down: boolean): boolean, lift?(): void, step(): void,
  *   help(): void, coach?(): Coach|null, readonly tune?: boolean, byItself(): void, update(dt: number): void, readonly steps: number,
- *   readonly done: boolean, stop(): void }} Act
+ *   readonly done: boolean, stop(): void, readonly say?: readonly [number, number]|null }} Act
  */
 
 export {};

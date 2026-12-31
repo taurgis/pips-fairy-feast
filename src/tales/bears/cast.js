@@ -1,0 +1,385 @@
+/**
+ * @file Who plays in this tale: the three bears, Goldilocks, the wolf and Pip; how they walk, who lies in a
+ * bed, what flies through the air between them, and the loose things they hand on.
+ */
+
+import { createPip } from 'pips-engine/fox/Pip.js';
+import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
+import { bear, BEARS } from '../../render/figures/bear.js';
+import { goldilocks } from '../../render/figures/goldilocks.js';
+import { ease, setDetail, shadow } from '../../render/figures/shapes.js';
+import { createWolf } from '../../render/figures/wolf.js';
+import { walker } from '../../render/stage/walk.js';
+import { carry, CARRIED } from '../../render/wood/items.js';
+import { createFx } from './fx.js';
+import { bird, blob, cheeks, dreamCloud, icicle, moss } from './props.js';
+import { BEDS, BOWLS, CHAIRS, ROOM } from './places/home.js';
+import { bowl, chair, hammer, ladle, moth, nail, patch, pot, screw, slipper, spoon } from './things.js';
+import { createVeil } from './veil.js';
+
+export const BEARIES = Object.freeze(/** @type {const} */ (['b1', 'b2', 'b3']));
+/** How fast each walks: the large one slowly, the small one quickly. */
+const PACE = { pip: 1.7, wolf: 1.6, goud: 0.95, b1: 0.75, b2: 0.85, b3: 0.95 };
+const WOLF_SIZE = 1.45;
+/** Three bears at once are the dearest thing on a page: each quality makes them a step coarser. */
+const BEAR_DETAIL = Object.freeze({ high: 'balanced', balanced: 'saver', saver: 'far' });
+
+/**
+ * @param {import('three').Object3D} scene
+ * @param {{ preset: 'saver'|'balanced'|'high', sound(name: string): void, calm(): boolean }} world
+ */
+export function createCast(scene, { preset, sound, calm }) {
+  const pip = createPip({ preset, steady: true, travel: TRAVEL, extras: CARRIED });
+  pip.group.scale.setScalar(1.05);
+  pip.group.add(shadow(0.42, 0.5));
+  const wolf = createWolf({ preset, restless: true });
+  wolf.group.add(shadow(0.42, 0.5));
+  wolf.group.scale.setScalar(WOLF_SIZE);
+  setDetail(BEAR_DETAIL[preset]);
+  const [b1, b2, b3] = BEARIES.map((who) => bear(BEARS[who]));
+  setDetail(preset);
+  const actors = { pip, wolf, goud: goldilocks(), b1, b2, b3 };
+  for (const actor of Object.values(actors)) scene.add(actor.group);
+
+  const go = Object.fromEntries(Object.entries(actors).map(([who, actor]) => [who, walker(actor, { fox: who === 'pip' || who === 'wolf', stands: who === 'wolf', speed: PACE[who] })]));
+  const fx = createFx(scene);
+  const veil = createVeil(scene);
+  const things = {
+    bowls: { b1: bowl('b1'), b2: bowl('b2'), b3: bowl('b3') },
+    chairs: { b1: chair('b1'), b2: chair('b2'), b3: chair('b3') },
+    spoon: spoon(),
+    hammer: hammer(),
+    nail: nail(),
+    screw: screw(),
+    pot: pot(),
+    ladle: ladle(),
+    slipper: slipper(),
+    moth: moth(),
+    patch: patch(chair('b3').userData.w),
+    moss: moss(),
+    icicle: icicle(),
+    cheeks: cheeks(),
+    bird: bird(),
+    dream: dreamCloud(),
+    blob: blob(),
+  };
+  const loose = [...Object.values(things.bowls), ...Object.values(things.chairs), ...['spoon', 'hammer', 'nail', 'screw', 'pot', 'ladle', 'slipper', 'moth', 'patch', 'moss', 'icicle', 'cheeks', 'bird', 'dream', 'blob'].map((name) => things[name])];
+  for (const thing of loose) scene.add(thing);
+
+  const sitting = new Set();
+  /** The seat Goldilocks sits on: the floor under it, how high it is, and whether her legs are up. @type {{ y: number, high: number, up: boolean }|null} */
+  let seated = null;
+  let arcs = [];
+  /** Which bowls steam. */
+  const steaming = new Set();
+  let puff = 0;
+  /** The floor Goldilocks is on her way down to after getting up, or null. */
+  let floor = null;
+  let waited = 0;
+  /** Waiting with nothing in her hands, she swings her arms a little: she is no statue. */
+  function waits(dt) {
+    const g = actors.goud;
+    if (calm() || !g.group.visible || g.asleep || g.doing || go.goud.going || Object.keys(g.want).length || Math.abs(g.group.rotation.z) > 0.1) return;
+    waited += dt;
+    g.arms.forEach(({ upper }, i) => {
+      upper.rotation.x += Math.sin(waited * 1.9 + i * 2.2) * 0.17;
+    });
+  }
+  /** How her legs were held in the last picture. */
+  const held = [];
+  /** However her legs are asked to be, they get there fast but never at once: sitting down, getting up. */
+  function easeLegs(dt) {
+    const most = calm() ? 99 : dt * 24;
+    actors.goud.legs.forEach(({ thigh, shin, foot }, i) => {
+      const now = [thigh.rotation.x, thigh.rotation.z, shin.rotation.x, foot.rotation.x];
+      const last = held[i] ?? now;
+      held[i] = now.map((v, n) => last[n] + Math.max(-most, Math.min(most, v - last[n])));
+      thigh.rotation.set(held[i][0], 0, held[i][1]);
+      shin.rotation.x = held[i][2];
+      foot.rotation.x = held[i][3];
+    });
+  }
+
+  /**
+   * Takes `at` (anything with x, y and z) to `to` in an arc.
+   * @param {any} at @param {{ x: number, y: number, z: number }} to @param {number} long seconds
+   * @param {number} up how high the arc goes @param {(k: number) => void} [also] with every step, 0 to 1
+   */
+  function arc(at, to, long, up, also) {
+    arcs = arcs.filter((a) => a.at !== at);
+    arcs.push({ at, from: { x: at.x, y: at.y, z: at.z }, to, long, up, also, t: 0 });
+  }
+
+  /** The bowls on the table, full or not. @param {number} [full] */
+  function set(full = 1) {
+    for (const who of BEARIES) {
+      const b = things.bowls[who];
+      b.visible = true;
+      b.position.set(...BOWLS[who]);
+      b.rotation.set(0, 0, 0);
+      b.userData.left(full);
+    }
+  }
+
+  /** The three chairs in their places, the smallest whole or in pieces. @param {'whole'|'broken'} small */
+  function seats(small = 'whole') {
+    for (const who of BEARIES) {
+      const c = things.chairs[who];
+      c.visible = true;
+      c.position.set(CHAIRS[who][0], 0, CHAIRS[who][1]);
+      c.rotation.set(0, 0, 0);
+      const { legs, seat, back, h } = c.userData;
+      legs.forEach((leg, i) => {
+        leg.position.y = h;
+        leg.rotation.set(0, 0, 0);
+        leg.visible = true;
+        const sx = i % 2 ? 1 : -1;
+        leg.position.x = sx * (c.userData.w / 2 - (who === 'b1' ? 0.05 : who === 'b2' ? 0.04 : 0.035));
+        leg.position.z = (i < 2 ? 1 : -1) * c.userData.w * 0.36;
+      });
+      seat.position.set(0, h, 0);
+      seat.rotation.set(0, 0, 0);
+      back.position.set(0, h, -c.userData.w * 0.36);
+      back.rotation.set(0, 0, 0);
+    }
+    if (small === 'broken') breakSmall();
+  }
+
+  /** The smallest chair lies in pieces: legs on their sides, seat tilted, back flat. */
+  function breakSmall() {
+    const c = things.chairs.b3;
+    const { legs, seat, back, w } = c.userData;
+    const heap = [[-0.34, 0.2, 1.55, 0.3], [0.38, 0.24, -1.5, -0.6], [-0.2, -0.26, 1.6, -0.9], [0.14, 0.3, -1.45, 0.8]];
+    legs.forEach((leg, i) => {
+      const [x, z, rz, ry] = heap[i];
+      leg.position.set(x, 0.06, z);
+      leg.rotation.set(0, ry, rz);
+    });
+    seat.position.set(0.02, 0.07, 0.02);
+    seat.rotation.set(0.12, 0.35, -0.16);
+    back.position.set(-0.05, 0.04, -w * 0.5);
+    back.rotation.set(-1.45, 0, 0.25);
+  }
+
+  /** Goldilocks in a bed: on her side, her head on the pillow. @param {'b1'|'b2'|'b3'} which */
+  function lie(which, asleep = true) {
+    const { x, high, long } = BEDS[which];
+    const g = actors.goud;
+    g.group.visible = true;
+    g.group.position.set(x + long * 0.3, ROOM.up + high + 0.13, -0.6);
+    g.group.rotation.set(0, 0, Math.PI / 2);
+    g.asleep = asleep;
+    g.spot.visible = false;
+    go.goud.me.x = g.group.position.x;
+  }
+
+  /** She lets herself down on to the pillow, from where she sits. @param {'b1'|'b2'|'b3'} which */
+  function lieDown(which) {
+    const g = actors.goud.group;
+    const from = g.position.clone();
+    lie(which, false);
+    if (calm()) return;
+    const to = g.position.clone();
+    g.position.copy(from);
+    g.rotation.z = 0;
+    arc(g.position, to, 0.6, 0.12, (k) => {
+      g.rotation.z = (Math.PI / 2) * k;
+    });
+  }
+
+  /** A bear asleep in its bed: asleep it lies on its side by itself, its head to the left. */
+  function tuck(who) {
+    const { x, high, long } = BEDS[who];
+    const sleeper = actors[who];
+    sleeper.asleep = true;
+    go[who].put(x + long * 0.12, -0.74, 0, ROOM.up + high - 0.04);
+    sleeper.spot.visible = false;
+    sleeper.settle();
+  }
+
+  return {
+    scene,
+    actors,
+    go,
+    fx,
+    veil,
+    things,
+    arc,
+    set,
+    seats,
+    tuck,
+    /** Puts every loose thing away, for another place in the middle of a page. */
+    stash() {
+      for (const thing of loose) thing.visible = false;
+      steaming.clear();
+    },
+    breakSmall,
+    lie,
+    lieDown,
+    /**
+     * Goldilocks sits down at `x, z`, on a seat `high` above the floor at `y`; `high` 0 is the floor itself.
+     * `up` is after a fall: her legs in the air.
+     */
+    seat(x, z, high, y = 0, turn = 0, up = false) {
+      const g = actors.goud;
+      const { position, rotation } = g.group;
+      // Where she is coming from: from near by she lets herself down, or falls, and is not simply there.
+      const from = [position.x, position.y, position.z, rotation.y, rotation.z];
+      go.goud.put(x, z, turn, y);
+      floor = null;
+      const near = !calm() && Math.hypot(from[0] - x, from[1] - y, from[2] - z) < 1.6;
+      seated = { y, high, up, turn, from: near ? from : null, t: 0 };
+      g.sit = true;
+    },
+    /** She gets up where she is. */
+    rise() {
+      if (!seated) return;
+      const { me } = go.goud;
+      floor = seated.y;
+      go.goud.put(me.x, me.z, me.turn, actors.goud.group.position.y);
+      seated = null;
+      actors.goud.sit = false;
+    },
+    calm,
+    sound,
+    /** Which bowls steam. @param {...('b1'|'b2'|'b3')} which */
+    steams(...which) {
+      steaming.clear();
+      for (const w of which) steaming.add(w);
+    },
+    /** Wolf or Pip sits down where he is, or gets up. */
+    sit(who, on = true) {
+      go[who].hold(on ? 'stand' : null);
+      if (on) sitting.add(who);
+      else sitting.delete(who);
+    },
+    sitting: (who) => sitting.has(who),
+    /** A game ends well: stars over `at`, and who is there cheers. @param {number[]} at */
+    party(at) {
+      if (!calm()) fx.stars(at);
+      const { goud } = actors;
+      if (goud.group.visible && !goud.asleep) goud.do('laugh');
+      for (const who of BEARIES) if (actors[who].group.visible && !actors[who].asleep) actors[who].do('cheer');
+      sound('yay');
+    },
+    /** What Pip carries. @param {string[]} list */
+    carries(list) {
+      carry(pip.bones, list);
+    },
+    /** Everybody leaves the stage and forgets the page before. */
+    clear() {
+      fx.clear();
+      veil.hide();
+      arcs = [];
+      sitting.clear();
+      steaming.clear();
+      seated = null;
+      floor = null;
+      held.length = 0;
+      go.pip.hold(null);
+      go.wolf.hold(null);
+      for (const [who, actor] of Object.entries(actors)) {
+        actor.group.visible = false;
+        actor.group.rotation.set(0, 0, 0);
+        if (who === 'pip' || who === 'wolf') continue;
+        const p = /** @type {any} */ (actor);
+        Object.assign(p, { asleep: false, sit: false, want: {} });
+        if (who !== 'goud') Object.assign(p, { four: false, seat: 0.3, holds: false });
+        p.stop();
+        p.spot.visible = true;
+        p.settle();
+      }
+      actors.goud.want = { upLz: 0.3, upRz: 0.3 };
+      for (const fox of [pip, wolf]) {
+        fox.setPose(null);
+        fox.look(null);
+      }
+      wolf.doze(false);
+      wolf.lie(false, true);
+      wolf.feel('calm', true);
+      for (const thing of loose) {
+        thing.visible = false;
+        thing.rotation.set(0, 0, 0);
+        thing.scale.setScalar(1);
+      }
+      carry(pip.bones, ['hanky', 'hammer']);
+    },
+    setCalm(value) {
+      pip.setCalm(value);
+      wolf.setCalm(value);
+      for (const who of [...BEARIES, 'goud']) actors[who].calm = value;
+    },
+    /** A figure starts to speak a sentence of `seconds`. */
+    say(who, seconds) {
+      actors[who]?.say(seconds);
+    },
+    /** How loud the voice is now, 0 to 1: mouths move along. */
+    loud(who, level) {
+      if (who === 'pip' || who === 'wolf') {
+        if (level > 0.2) actors[who].say(0.12);
+      } else actors[who]?.loud(level);
+    },
+    /** @param {number} dt */
+    update(dt) {
+      if (floor !== null) {
+        const { me } = go.goud;
+        me.y = Math.max(floor, me.y - dt * 1.4);
+        if (me.y === floor) floor = null;
+      }
+      for (const [who, w] of Object.entries(go)) {
+        // Who sits or lies is put there, not walked.
+        if (!actors[who].group.visible || (who === 'goud' && (seated || Math.abs(actors.goud.group.rotation.z) > 0.5))) continue;
+        w.update(dt, calm());
+      }
+      for (const actor of Object.values(actors)) if (actor.group.visible) actor.update(dt);
+      waits(dt);
+      if (seated) {
+        const g = actors.goud;
+        // Her hips come onto the seat; on the floor or a low bed her legs stick out before her.
+        const low = seated.high < 0.3;
+        g.group.position.y = seated.y + Math.max(-0.29, seated.high - 0.34);
+        seated.t += dt;
+        if (seated.from) {
+          const k = ease(Math.min(1, seated.t / 0.3));
+          const { x, z } = go.goud.me;
+          const to = [x, g.group.position.y, z, seated.turn, 0];
+          const at = to.map((v, n) => seated.from[n] + (v - seated.from[n]) * k);
+          g.group.position.set(at[0], at[1], at[2]);
+          g.group.rotation.set(0, at[3], at[4]);
+          if (k >= 1) seated.from = null;
+        }
+        for (const { thigh, shin, foot, s } of g.legs) {
+          // On a chair her feet do not reach the floor, so she swings them.
+          const swing = calm() || g.asleep || (low && !seated.up) ? 0 : Math.sin(seated.t * 2.4 + s * 1.3) * 0.3;
+          thigh.rotation.set(seated.up ? -2.35 - s * 0.15 : low ? -1.55 : -1.45, 0, s * (seated.up ? 0.25 : 0.08));
+          shin.rotation.x = seated.up ? 0.5 + s * 0.2 + swing : low ? 0.1 : 1.35 + swing;
+          foot.rotation.x = 0;
+        }
+      }
+      if (actors.goud.group.visible) easeLegs(dt);
+      puff -= dt;
+      if (puff <= 0 && !calm()) {
+        puff = 0.32;
+        for (const who of steaming) {
+          const b = things.bowls[who];
+          if (b.visible) fx.steam([b.position.x, b.position.y + b.userData.high + 0.06, b.position.z]);
+        }
+      }
+      for (const a of arcs) {
+        a.t += dt;
+        const k = a.up > 0 ? Math.min(1, a.t / a.long) : ease(a.t / a.long);
+        a.at.x = a.from.x + (a.to.x - a.from.x) * k;
+        a.at.y = a.from.y + (a.to.y - a.from.y) * k + 4 * k * (1 - k) * a.up;
+        a.at.z = a.from.z + (a.to.z - a.from.z) * k;
+        // Whoever is carried along stays where the arc leaves them.
+        if (a.at === actors.goud.group.position) {
+          go.goud.carried(a.at.x, a.at.y, a.at.z);
+          floor = null;
+        }
+        a.also?.(k);
+      }
+      arcs = arcs.filter((a) => a.t < a.long);
+      fx.update(dt);
+    },
+  };
+}

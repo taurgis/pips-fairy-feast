@@ -1,12 +1,30 @@
-/** @file The house of the three bears, wide and green-roofed. Not made yet (T05): shut and asleep. */
+/**
+ * @file The house of the three bears, wide and green-roofed, the little chair before its door. Before the
+ * tale the shutters stand open and the porridge waits on the sill; after it the chair has new wood, the
+ * chimney smokes and three bowls stand in the window box.
+ */
 
-import { plank as block, rod } from '../../figures/shapes.js';
+import { ball, plank as block, rod } from '../../figures/shapes.js';
 import { reseed } from '../../scenery.js';
-import { cottage, shutters, sleepSign } from './parts.js';
+import { cottage, flowerBox } from './parts.js';
 import { dormer, ivy, moss, shingles } from './roofs.js';
 
-/** @returns {import('./parts.js').House} */
-export function bears() {
+/** The smallest chair, beside the door. */
+function chair(x, z, mended) {
+  const wood = '#c78a52';
+  const list = [
+    block([x, 0.22, z], [0.32, 0.05, 0.27], wood, 0.015),
+    ...[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sz]) => block([x + sx * 0.12, 0.1, z + sz * 0.1], [0.045, 0.21, 0.045], '#a86f45', 0.012)),
+    ...[-1, 1].map((s) => block([x + s * 0.12, 0.42, z - 0.11], [0.045, 0.36, 0.04], '#a86f45', 0.012)),
+    block([x, 0.55, z - 0.11], [0.28, 0.08, 0.04], wood, 0.015),
+  ];
+  // The patch of new, pale wood.
+  if (mended) list.push(block([x + 0.03, 0.252, z + 0.02], [0.13, 0.015, 0.12], '#f3d6a5', 0.005));
+  return list;
+}
+
+/** @param {'before'|'after'} look @returns {import('./parts.js').House} */
+export function bears(look) {
   reseed(23);
   const made = cottage({ wall: '#a87447', doorColour: '#6fb7dd', beam: '#7a5136', w: 2.3 });
   const { inked, plain, front } = made;
@@ -24,7 +42,18 @@ export function bears() {
   plain.push(...up.plain);
   plain.push(...moss(1.35, 1.5, [[-0.9, 0.86, 0.13], [0.85, 0.35, 0.1], [1, 0.8, 0.12]]));
   plain.push(...ivy([[1.16, 0.1], [1.12, 0.6], [1.18, 1.05], [0.95, 1.28], [0.6, 1.24]], front + 0.1, { flowers: ['#ffd24d', '#ffffff'] }));
-  inked.push(...shutters(2.3 * 0.24, 0.78, front + 0.02, 0.5, 0.46, '#6f4a2e'), ...sleepSign(-2.3 * 0.2, 0.62, front + 0.13));
+  const [wx, wy] = [2.3 * 0.24, 0.78];
+  const after = look === 'after';
+  for (const side of [-1, 1]) inked.push(block([wx + side * 0.36, wy, front + 0.05], [0.18, 0.5, 0.04], '#6f4a2e', 0.02));
+  if (after) {
+    // Three bowls in the window box, large, middle and small.
+    inked.push(...flowerBox(wx, wy - 0.33, front));
+    for (const [dx, r, colour] of [[-0.19, 0.085, '#2f7d68'], [0.02, 0.068, '#d9566f'], [0.19, 0.052, '#4a82c4']]) inked.push(ball([wx + dx, wy - 0.17, front + 0.16], [r, r * 0.7, r], colour));
+  } else {
+    // The porridge stands to cool on the sill.
+    inked.push(block([wx, wy - 0.3, front + 0.1], [0.6, 0.05, 0.16], '#8d5a35', 0.02), ball([wx + 0.1, wy - 0.21, front + 0.12], [0.09, 0.065, 0.09], '#4a82c4'), ball([wx + 0.1, wy - 0.17, front + 0.12], [0.075, 0.03, 0.075], '#f1dca6'));
+  }
+  inked.push(...chair(-1, front + 0.3, after));
   inked.push(block([1.4, 0.2, front + 0.1], [0.42, 0.08, 0.3], '#8d5a35', 0.03), rod([1.25, 0.08, front + 0.1], 0.03, 0.2, '#8d5a35'), rod([1.55, 0.08, front + 0.1], 0.03, 0.2, '#8d5a35'));
-  return { inked, plain, panes: [], tag: [0, 3.05, 0], reach: 1.5, door: [-0.46, 0.8], zz: [1.3, 1.5, 0.8] };
+  return { inked, plain, panes: made.panes, tag: [after ? -0.7 : 0, 3.05, 0], reach: 1.5, door: [-0.46, 0.8], smoke: after ? made.chimney : null };
 }

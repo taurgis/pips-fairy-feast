@@ -40,7 +40,7 @@ const LONGER = Object.freeze({ hind: 0.6, front: 0.55 });
  * `bend`: -1 the joint goes forward (a knee), 1 backward (an elbow).
  * @returns {number[]} the upper piece about x and z, and the lower about x
  */
-function two(a, c, down, ahead, bend, aside = 0) {
+export function two(a, c, down, ahead, bend, aside = 0) {
   const d = clamp(hypot(down, ahead, aside), 0.04, a + c - 0.002);
   const to = -atan2(ahead, hypot(down, aside));
   const open = acos(clamp((a * a + d * d - c * c) / (2 * a * d), -1, 1));
@@ -54,7 +54,7 @@ function two(a, c, down, ahead, bend, aside = 0) {
  * @param {{ on?: boolean, far?: number, z?: number, left?: number }} memory of this foot
  * @param {number} came how far the pig has come, in its own numbers
  */
-function gallop(phase, { land, down, from, to, lift }, run, memory, came) {
+export function gallop(phase, { land, down, from, to, lift }, run, memory, came) {
   const ph = frac(phase - land);
   if (ph < down) {
     if (!memory.on || came < memory.far) Object.assign(memory, { on: true, far: came, z: (from + ((to - from) * ph) / down) * run });

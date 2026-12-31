@@ -18,6 +18,7 @@ export const TURN_AFTER = 2.2;
  * @property {(word: number) => void} word the word to light, or -1
  * @property {() => void} hold the voice waits
  * @property {() => void} go the voice goes on
+ * @property {(seconds: number) => void} [seek] the story jumps there: a game told the sentences out of order
  * @property {(run: string) => void} act a game starts
  * @property {() => void} help show what to do
  * @property {() => void} itself do the next thing of the game without the child
@@ -53,9 +54,23 @@ export function createReader({ tale, sentences }, on) {
   let helps = 0;
   let read = false;
   let turnIn = 0;
+  /** The last sentence of what the game told last, when it chooses which. @type {number|null} */
+  let picked = null;
+  /** Where the story goes on after a game that told its sentences in another order. @type {{ at: number, to: number }|null} */
+  let onward = null;
 
   const sentenceTimes = () => times.lines;
-  const holdAt = () => restAfter(times, act.after + released);
+  /** When the voice waits for the game. Before the first sentence, for `after: -1`. */
+  const holdAt = () => {
+    const last = picked ?? act.after + released;
+    return last < 0 ? Math.max(0, sentenceTimes()[0][0] - 0.05) : restAfter(times, last);
+  };
+
+  /** To the start of sentence `n`, forwards or back. */
+  function jump(n) {
+    at = Math.max(0, sentenceTimes()[n][0] - 0.05);
+    on.seek?.(at);
+  }
 
   /** @param {number} next */
   function light(next) {
@@ -71,7 +86,7 @@ export function createReader({ tale, sentences }, on) {
   }
 
   /** The game reports how far it is: `steps` things were done, and `done` when nothing is left. */
-  function acted({ steps, done }) {
+  function acted({ steps, done, say }) {
     if (!act || !started) return;
     const says = act.says ?? 0;
     const next = Math.min(steps, says);
@@ -79,9 +94,15 @@ export function createReader({ tale, sentences }, on) {
       released = next;
       idle = 0;
       helps = 0;
+      if (say) {
+        picked = say[1];
+        jump(say[0]);
+      }
       resume();
     }
     if (done && released === says) {
+      // A game that chose its own order hands on to the sentence that follows all of them.
+      if (picked !== null && act.next !== undefined && picked !== act.next - 1) onward = { at: restAfter(times, picked), to: act.next };
       act = null;
       resume();
     }
@@ -152,6 +173,8 @@ export function createReader({ tale, sentences }, on) {
       started = false;
       holding = false;
       released = 0;
+      picked = null;
+      onward = null;
       idle = 0;
       helps = 0;
       read = false;
@@ -179,6 +202,11 @@ export function createReader({ tale, sentences }, on) {
       if (!holding) {
         if (voiced && !ended) at = heard ?? at;
         else at = Math.max(at, Math.min(at + dt, until));
+      }
+      if (onward && at >= onward.at) {
+        const { to } = onward;
+        onward = null;
+        jump(to);
       }
       if (act && !started && at >= holdAt()) {
         started = true;

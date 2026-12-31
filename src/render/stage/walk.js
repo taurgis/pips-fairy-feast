@@ -49,6 +49,12 @@ export function walker(actor, { fox = false, speed = 1.2, stands = false } = {})
     get going() {
       return Boolean(way);
     },
+    /** Carried to a place by somebody else, such as through a hop: the way ends here. */
+    carried(x, y, z) {
+      Object.assign(me, { x, y, z });
+      way = null;
+      v = 0;
+    },
     put(x, z, turn = 0, y = 0) {
       Object.assign(me, { x, y, z, turn });
       v = 0;

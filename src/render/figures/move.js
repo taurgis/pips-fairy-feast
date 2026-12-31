@@ -44,7 +44,7 @@ const FRONT = 0.88;
 const frac = (v) => v - floor(v);
 
 export function move(b) {
-  const { quick = 1, stride = 0.6, stoop = 0 } = b.manner;
+  const { quick = 1, stride = 0.6, stoop = 0, crouch = 0 } = b.manner;
   const s0 = b.height;
   const at = {};
   const speed = {};
@@ -258,7 +258,7 @@ export function move(b) {
       W.roll += cos(2 * PI * f) * 0.045 * g;
       W.headR += -cos(2 * PI * f) * 0.03 * g;
       W.pitch += 0.07 * g;
-      W.hipY += (-0.018 + abs(sin(2 * PI * f)) * 0.03) * g;
+      W.hipY += (-0.018 - crouch + abs(sin(2 * PI * f)) * 0.03) * g;
     }
     // A gesture goes over it all.
     if (act) {

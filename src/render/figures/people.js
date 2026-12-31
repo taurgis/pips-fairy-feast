@@ -6,6 +6,7 @@
 import { Color, Group } from 'three';
 import { bake } from './bake.js';
 import { move } from './move.js';
+import { boot, hangs } from './people-extras.js';
 import { BONE } from './pose.js';
 import { ball, flat, loop, placed, rope, shadow, solid } from './shapes.js';
 
@@ -44,6 +45,8 @@ export function person({
   short,
   wear,
   cap,
+  headSize = 1,
+  boots = false,
 }) {
   const skin = glow(skinHex);
   const sock = socks ?? (gown ? skin : '#fff3df');
@@ -59,7 +62,10 @@ export function person({
       0,
     );
     const shin = placed(
-      solid([ball([0, -BONE.shin / 2, 0], [0.074, BONE.shin / 2 + 0.05, 0.076], sock)]),
+      solid([
+        ball([0, -BONE.shin / 2, 0], [0.074, BONE.shin / 2 + 0.05, 0.076], sock),
+        ...(boots ? boot(shoes) : []),
+      ]),
       0,
       -BONE.thigh,
       0,
@@ -87,7 +93,7 @@ export function person({
       ? ball([0, 0.46, 0], [0.4, 0.34, 0.33], dress, bell(0.7))
       : ball([0, 0.355, 0], [0.42, 0.5, 0.36], dress, bell(0.85)),
   ];
-  if (wear?.torso) torso.add(solid(wear.torso));
+  if (wear?.torso) torso.add(solid(wear.torso, wear.stitched));
   if (apron) cloth.push(ball([0, 0.315, 0.085], [0.27, 0.46, 0.35], apron, bell(0.85)));
   if (shawl)
     cloth.push(
@@ -213,7 +219,9 @@ export function person({
         4,
       ),
     );
-  head.add(solid([...inked, ...(wear?.head ?? [])], plain));
+  // `trim`: small things on the head that are better without a line of their own.
+  head.add(solid([...inked, ...(wear?.head ?? [])], [...plain, ...(wear?.trim ?? [])]));
+  loose.push(...hangs(head, wear?.hang ?? []));
   /** A cap that can be on her head or not. */
   const capped = cap ? solid(cap) : null;
   if (capped) head.add(capped);
@@ -326,6 +334,7 @@ export function person({
   group.remove(body);
   group.add(tree.object);
   const b = tree.bone;
+  b(head).scale.setScalar(headSize);
   return move({
     group,
     body: b(body),

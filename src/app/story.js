@@ -56,6 +56,9 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
     go: () => {
       if (reader.voiced && !paused) voice.play();
     },
+    seek: (to) => {
+      if (reader.voiced) voice.skip(to);
+    },
     act: (run) => {
       act = set.start(run);
       // Once the camera has found the game, the hand shows it.
