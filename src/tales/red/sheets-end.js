@@ -3,8 +3,9 @@
  * cloth, and out they jump. Then stones, the cake, and everybody to sleep.
  */
 
-import { PILE } from './games/stones.js';
 import { STONES } from './game-props.js';
+import { PILE } from './games/stones.js';
+import { handkerchief } from './handkerchief.js';
 import { DOORWAY, inRoom, INSIDE, TUMMY, TWO } from './rooms.js';
 
 /** The bed post where her hood hangs for the night. */
@@ -38,7 +39,7 @@ export function ending(S) {
       go.pip.put(0.6, 1, 1.6);
       basket.visible = true;
       dropped();
-      box(0.3, 1.75, 7.6, 4.3, [0.4, 1.7, 5.8, 4.3]);
+      box(0.3, 1.75, 7.6, 4.3, [0, 1.7, 6.6, 4.3]);
       later(0.1, () => {
         here.entry(1);
         sound('door');
@@ -47,7 +48,7 @@ export function ending(S) {
       later(L(1, 0.3), () => {
         go.pip.put(DOORWAY[0], DOORWAY[1], -0.2);
         go.pip.go([INSIDE, [4.2, 0.9], [2.4, 1.55], [1.35, 1.5]], -1.2, 2.6);
-        box(0.9, 1.9, 8.4, 4.7, [1.4, 1.9, 6.4, 4.7]);
+        box(0.9, 1.9, 8.4, 4.7, [0.7, 1.9, 7.4, 4.7]);
       });
       later(L(1, 1.25), () => {
         go.hunter.put(DOORWAY[0] + 0.1, DOORWAY[1], -0.2);
@@ -120,14 +121,16 @@ export function ending(S) {
       belly.seam(true);
       belly.gape(true);
       here.entry(0, true);
-      go.red.put(-4.05, 0.75, 0.9);
-      go.pip.put(-1.5, -0.05, -0.9, 0.98);
+      go.red.put(-3.55, 0.75, 0.9);
+      // On the floor beside the bed, his nose over its edge.
+      go.pip.put(-0.85, -0.5, -1.7);
       go.grandma.put(CHAIR[0], CHAIR[1], CHAIR[2], CHAIR[3]);
       grandma.sit = true;
       here.chair.visible = true;
-      go.hunter.put(3.95, 0.7, -1.1);
+      go.hunter.put(0.9, -1.45, -1.1);
+      hunter.look(TUMMY);
       basket.visible = false;
-      box(-1.1, 1.65, 6.4, 4, [-1.9, 1.65, 4.8, 4]);
+      box(-1.1, 1.65, 6.4, 4, [-1.5, 1.65, 5.6, 4]);
       red.look(TUMMY);
       pip.look(TUMMY);
       hunter.look(TUMMY);
@@ -157,7 +160,7 @@ export function ending(S) {
         wolf.perk();
         belly.bounce(1.5);
         here.dip(0.4, 0.3);
-        box(-1.6, 2, 5.4, 3.8, [-2, 2, 4, 3.8]);
+        box(-1.6, 2, 5.4, 3.8, [-1.2, 1.95, 5.6, 3.9]);
       });
       later(L(8, 0.05), () => {
         wolf.lie(true);
@@ -216,16 +219,18 @@ export function ending(S) {
       go.red.put(0.1, 1.25, -1.2);
       go.pip.put(1.35, 1.6, -1.5);
       // His own place, clear of grandmother when she has come round with the cake.
-      go.hunter.put(3.55, 0.4, -0.9);
-      box(0, 1.8, 7.6, 4.6, [-0.4, 1.8, 5.8, 4.6]);
+      go.hunter.put(3.65, 0.4, -0.9);
+      here.chair.visible = true;
+      box(0, 1.8, 7.6, 4.6, [0.4, 1.8, 7.2, 4.6]);
       basket.visible = false;
       red.look(TUMMY);
       pip.look(TUMMY);
       plate.position.set(1.35, 0.04, 1.6);
       plate.scale.setScalar(1.5);
-      for (let i = 0; i < 6; i += 1) {
-        later(L(0, 0.9 + i * 0.6), () => {
-          if (i % 2 === 0) grandma.do('cut');
+      // One cross for each time her hand goes down.
+      for (let i = 0; i < 4; i += 1) {
+        later(L(0, 0.6 + i * 0.9), () => {
+          grandma.do('cut');
           belly.sew();
           sound('click');
         });
@@ -233,9 +238,9 @@ export function ending(S) {
       later(L(1, 0.4), () => grandma.look(seen(red)));
       // They step aside before he jumps up: she goes round by the back, and is past when he comes down.
       later(L(2, -1.6), () => {
-        go.grandma.go([[-0.5, -1.38], [1.45, -1.6], [2.32, -0.12]], -0.75, 1.5);
+        go.grandma.go([[-0.5, -1.38], [1.45, -1.6], [2.3, -0.1], [CHAIR[0], CHAIR[1]]], CHAIR[2], 1.5);
         go.red.go([[-0.85, 0.6]], 0.6, 1.2);
-        go.pip.go([[0, 1.75], [-1.95, 1.2]], 0.7, 2.4);
+        go.pip.go([[0, 1.75], [-1.6, 1.65]], 0.7, 2.4);
       });
       later(L(2, -0.1), () => {
         things.needle.visible = false;
@@ -251,14 +256,20 @@ export function ending(S) {
         go.wolf.leap(0.45, -0.45, 0, 0.1, 0.62, 0.55);
         red.look([0.8, 1.5, -0.4]);
         pip.look([0.8, 1.2, -0.4]);
-        box(0.55, 1.75, 7, 4.4, [0.6, 1.7, 6.4, 4.4]);
+        box(0.55, 1.75, 7, 4.4, [0.5, 1.7, 7, 4.4]);
       });
-      later(L(3, 0.1), () => wolf.setPose('oops'));
+      // Round the back and into her chair.
+      later(L(3, 0.9), () => {
+        grandma.sit = true;
+      });
+      // Ears down until he has said sorry.
+      later(L(3, -0.3), () => wolf.feel('sulk'));
       later(L(4, -0.05), () => {
         wolf.look([2.5, 1.7, 0.1]);
         grandma.look([0.8, 1.6, -0.4]);
       });
       later(L(6, 1), () => red.do('nod'));
+      later(L(5, 0.6), () => wolf.feel('calm'));
       later(L(7, -0.2), () => {
         grandma.do('laugh');
         wolf.look(null);
@@ -271,9 +282,10 @@ export function ending(S) {
       });
       later(L(9, -0.1), () => {
         grandma.look(null);
-        go.grandma.go([[2.55, 0.95]], -0.9, 1.1);
+        grandma.sit = false;
+        go.grandma.go([[2.3, -0.1], [2.55, 0.95]], -0.9, 1.1);
       });
-      later(L(10, 0), () => box(1, 1.6, 6.6, 4, [1.2, 1.6, 6, 4]));
+      later(L(10, 0), () => box(1, 1.6, 6.6, 4, [0.8, 1.6, 6.8, 4]));
       later(L(11, -0.1), () => {
         cast.give(hunter, things.bottle);
         hunter.do('eat');
@@ -303,25 +315,12 @@ export function ending(S) {
         red.look(null);
         pip.look(null);
       });
-      later(L(4, 0.2), () => {
-        cast.give(grandma, things.hanky);
-        grandma.do('give');
-      });
-      later(L(4, 1.6), () => {
-        const hanky = things.hanky;
-        red.group.parent.add(hanky);
-        hanky.position.set(2.45, 1.1, -0.3);
-        cast.arc(hanky.position, { x: -0.05, y: 0.02, z: 1.3 }, 1.3, 0.8, (k) => {
-          hanky.rotation.y = k * 3;
-        });
-        pip.look([-0.05, 0.2, 1.3]);
-      });
-      later(L(4, 3.6), () => pip.look(null));
+      handkerchief(S, 4);
       // The wolf turns round three times and curls up, as his kind do.
       later(L(5, -0.3), () => wolf.setPose('tired'));
       later(L(5, 1.2), () => {
         wolf.setPose(null);
-        go.wolf.go(circle(1.3, 0.5, 0.28), -1.35, 1.3);
+        go.wolf.go(circle(1.48, 0.5, 0.28), -1.35, 1.3);
       });
       later(L(6, -0.1), () => {
         red.do('yawn');
@@ -348,7 +347,7 @@ export function ending(S) {
       // Down on his belly, his chin on his paws and his tail round to his nose.
       later(L(7, -0.3), () => wolf.setPose('tired'));
       // A fox turns round once before lying down.
-      later(L(7, 0), () => go.pip.go([[-0.9, 0.8], [-1.1, 0.4], [-0.8, 0.15], [-0.5, 0.4], [-0.98, 0.68]], 1.4, 1.25));
+      later(L(7, 0), () => go.pip.go([[-0.9, 0.8], [-1.1, 0.4], [-0.8, 0.15], [-0.5, 0.4], [-1.14, 0.68]], 1.4, 1.25));
       later(L(7, long(7) + 0.3), () => pip.setPose('tired'));
       later(L(8, -0.4), () => {
         grandma.do('give');
@@ -366,6 +365,10 @@ export function ending(S) {
         grandma.want.headY = 0;
       });
       later(L(10, 0.8), () => here.dim(0.55));
+      // Asleep, his head sinks on to his paws.
+      later(L(7, -0.3), () => {
+        wolf.turned.headX = 0.45;
+      });
     },
   };
 }

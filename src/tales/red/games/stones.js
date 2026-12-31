@@ -55,7 +55,7 @@ export function stonesAct({ theatre, cast, places, sound }) {
     red.do(steps === 3 ? 'laugh' : 'nod');
     if (steps === 3) {
       // The bed gives so much that Pip is bounced off it.
-      cast.go.pip.leap(0.85, 1.35, 0, -1.5, 1.2, 0.8);
+      cast.go.pip.leap(0.9, 0.7, 0, -1.5, 1.2, 0.8);
       after = 0;
     }
   }
@@ -73,7 +73,7 @@ export function stonesAct({ theatre, cast, places, sound }) {
         stones.bones[i].scale.setScalar(1);
         put(i);
       });
-      theatre.box(-1.3, 1.45, 5, 3.6, [-1.35, 1.45, 3.6, 3.6]);
+      theatre.box(-1.3, 1.45, 5, 3.6, [-1.5, 1.45, 4.6, 3.6]);
       sound('thud');
     },
     /** @param {number} x @param {number} y @param {boolean} down */

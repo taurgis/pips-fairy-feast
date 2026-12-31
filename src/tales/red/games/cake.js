@@ -13,7 +13,7 @@ const SIZE = 1.5;
 /** When after the second cut the pieces go: the cherry for the wolf, then the four bites. */
 const SWAP = 0.9;
 const BITES = [2.1, 2.5, 2.9, 3.35];
-const EATEN = 4.8;
+const EATEN = 5.8;
 
 /** @param {import('../set.js').Stage} stage */
 export function cakeAct({ theatre, cast, sound }) {
@@ -107,7 +107,7 @@ export function cakeAct({ theatre, cast, sound }) {
       cake.object.position.set(...CAKE_AT);
       cake.object.scale.setScalar(SIZE);
       knife.visible = true;
-      theatre.box(0.75, 1.25, 6.2, 3.9, [1.1, 1.15, 4.3, 3.7]);
+      theatre.box(0.75, 1.25, 6.2, 3.9, [0.45, 1.15, 5.5, 3.7]);
       sound('pop');
       for (const person of [grandma, red]) person.look(centre);
       wolf.look(centre);
@@ -230,7 +230,6 @@ export function cakeAct({ theatre, cast, sound }) {
         const [person, i] = who[bitten];
         cast.eat(i, person);
         person.look?.(null);
-        if (person === wolf || person === pip) person.setPose('cheer');
         bitten += 1;
       }
       if (after >= EATEN) done = true;

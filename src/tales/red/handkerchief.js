@@ -1,0 +1,57 @@
+/**
+ * @file The handkerchief at bedtime: grandmother holds it up with the flower to the child, Pip fetches it
+ * and sleeps with his nose on it. It is never in the air by itself.
+ */
+
+import { Vector3 } from 'three';
+
+/** Where it lies for the night: under Pip's nose once he has curled up. */
+const BED = { x: -0.5, y: 0.02, z: 0.79 };
+
+/** @param {import('./set.js').Toolbox} S @param {number} line the sentence that gives it */
+export function handkerchief(S, line) {
+  const { pip, red, grandma, go, cast, things, later, L } = S;
+  const cloth = things.hanky;
+  const at = new Vector3();
+  const other = new Vector3();
+  /** For `seconds` it hangs under the point that `find` gives. @param {number} seconds @param {number} drop @param {() => Vector3} find */
+  const hang = (seconds, drop, find) =>
+    cast.arc({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, seconds, 0, () => {
+      const p = find();
+      cloth.position.set(p.x, p.y - drop, p.z + 0.06);
+      cloth.parent.worldToLocal(cloth.position);
+    });
+  const hands = () => {
+    grandma.arms[0].hand.getWorldPosition(at);
+    grandma.arms[1].hand.getWorldPosition(other);
+    return at.add(other).multiplyScalar(0.5);
+  };
+  const mouth = () => pip.bones.mouth.getWorldPosition(at);
+
+  later(L(line, 0.2), () => {
+    red.group.parent.add(cloth);
+    cloth.visible = true;
+    cloth.rotation.set(Math.PI / 2, 0, 0);
+    cloth.scale.setScalar(0.8);
+    grandma.want = { headY: -0.3, upLx: 1.1, upRx: 1.1, elL: 0.5, elR: 0.5 };
+    hang(2.6, 0.2, hands);
+  });
+  later(L(line, 0.9), () => {
+    go.pip.go([[0.2, 1.5], [1.6, 1.45], [2.35, 0.7]], 2.8, 2.2);
+    pip.look([2.6, 0.9, -0.1]);
+  });
+  later(L(line, 2.75), () => {
+    grandma.want = { headY: -0.3 };
+    pip.look(null);
+    hang(2.1, 0.17, mouth);
+    go.pip.go([[1.6, 1.6], [0.2, 1.45], [0.05, 0.8]], -1.57, 2.2);
+  });
+  later(L(line, 4.9), () => {
+    cast.arc(cloth.position, { ...BED }, 0.5, 0.05, (k) => {
+      cloth.rotation.x = (Math.PI / 2) * (1 - k);
+      cloth.scale.setScalar(0.8 + 0.25 * k);
+    });
+    pip.look([BED.x, BED.y, BED.z]);
+  });
+  later(L(line, 5.7), () => pip.look(null));
+}

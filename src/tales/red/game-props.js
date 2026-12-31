@@ -1,4 +1,4 @@
-/** @file What the games are played with: tall flowers and their bees, three stones, a slipper and a bump under the rug. */
+/** @file What the games are played with: tall flowers and their bees, three stones and a slipper. */
 
 import { Group } from 'three';
 import { bake } from '../../render/figures/bake.js';
@@ -140,20 +140,6 @@ export function slipper() {
   const { object } = bake(group);
   object.visible = false;
   return object;
-}
-
-/** A bump under the rug that moves along, with the rug's own stripes over it. */
-export function rugBump() {
-  const group = new Group();
-  const cloth = new Group();
-  const hump = (r, y, colour, w) => ball([0, y, 0], [r, r * w, r * 0.85], colour, (v) => {
-    if (v.y < 0) v.y *= 0.05;
-  });
-  cloth.add(solid([hump(0.56, 0, '#c96a58', 0.66), ball([0, 0.33, 0], [0.11, 0.06, 0.43], '#f0d190'), ball([-0.3, 0.24, 0], [0.07, 0.05, 0.37], '#f0d190'), ball([0.3, 0.24, 0], [0.07, 0.05, 0.37], '#f0d190')]));
-  group.add(cloth);
-  const tree = bake(group);
-  tree.object.visible = false;
-  return { object: tree.object, cloth: tree.bone(cloth) };
 }
 
 /** The bread knife for the cake, its edge downwards along x. */

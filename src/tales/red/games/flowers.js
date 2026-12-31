@@ -14,7 +14,7 @@ const NEEDS = [0.45, 0.65, 0.85];
 const BASKET = [-1.05, 0.2, 1.55];
 const RED_AT = [-1.75, 1.05];
 /** Where the wolf slinks to, one stretch for each flower: behind a trunk, further off, and gone. */
-const AWAY = [[[3.05, -1.2], [2.75, -2.25]], [[3.9, -3.4], [4.75, -5]], [[6.8, -5.4]]];
+const AWAY = [[[3.05, -1.2], [2.75, -2.25]], [[3.9, -3.4], [4.75, -5]], [[6.8, -5.4], [9.5, -6.4], [13, -7.5]]];
 /** How long a flower flies, and how long the end takes. */
 const FLIGHT = 0.75;
 const END = 4.2;
@@ -51,7 +51,8 @@ export function flowersAct({ theatre, cast, sound }) {
     steps += 1;
     // The wolf slinks off while nobody looks: low, ears flat, one trunk further.
     wolf.feel('sulk');
-    cast.go.wolf.go(AWAY[steps - 1], 2.2, 1.35);
+    // The last stretch quicker: he is gone before Pip asks where he is.
+    cast.go.wolf.go(AWAY[steps - 1], 2.2, steps < 3 ? 1.35 : 2.4);
     return true;
   }
 
@@ -71,7 +72,7 @@ export function flowersAct({ theatre, cast, sound }) {
       return after >= END;
     },
     start() {
-      cast.go.pip.go([[-2.75, 0.25]], 0.7, 1.6);
+      cast.go.pip.go([[-2.9, 0.75]], 0.7, 1.6);
       cast.go.red.go([[RED_AT[0], RED_AT[1]]], 0.35, 1.5);
       // The basket down beside her, open.
       red.held = null;
@@ -85,7 +86,7 @@ export function flowersAct({ theatre, cast, sound }) {
         tall.show(i, true);
         tall.set(i, s, 0.01, 0);
       });
-      theatre.box(0.05, 1.22, 5.3, 3.1, [-0.05, 1.2, 4.8, 3.2]);
+      theatre.box(-0.3, 1.22, 6, 3.1, [-0.65, 1.2, 5.8, 3.2]);
       sound('boing');
     },
     /** @param {number} x @param {number} y @param {boolean} down */
@@ -93,31 +94,31 @@ export function flowersAct({ theatre, cast, sound }) {
       if (down) {
         held = null;
         const things = SPOTS.map((_, i) => ({ at: [SPOTS[i][0], TALL * 0.75, SPOTS[i][2]], r: 0.85, what: 'flower', run: () => {
-          held = { i, x, y, moved: false };
+          // How large a unit is here, taken once: the flower moves while it is pulled.
+          held = { i, x, y, moved: false, unit: spot(theatre, top(i)).unit };
         } })).filter((_, i) => !up[i]);
         theatre.nearest(things, x, y)?.run();
         return Boolean(held);
       }
       if (!held) return false;
-      const { unit } = spot(theatre, top(held.i));
+      const { unit } = held;
       const pull = Math.max(0, (held.y - y) / unit) / NEEDS[held.i];
       if (Math.hypot(x - held.x, y - held.y) > 10) held.moved = true;
       const one = sway[held.i];
       one.to = Math.min(1.15, pull);
       one.leanTo = Math.max(-0.35, Math.min(0.35, -(x - held.x) / unit * 0.35));
-      if (pull >= 1) pluck(held.i);
+      // A little short of where the hand went is far enough.
+      if (pull >= 0.8) pluck(held.i);
       return true;
     },
     lift() {
       if (!held) return;
       const one = sway[held.i];
-      if (!held.moved) {
-        // A tap is a tug: it jumps and springs back. After a few it comes loose.
-        one.tugs += 1;
-        one.speed += 7;
-        sound('creak');
-        if (one.tugs >= 3) pluck(held.i);
-      }
+      // A tap or a pull that was too short is a tug: it springs back. After a few it comes loose.
+      one.tugs += 1;
+      if (!held.moved) one.speed += 7;
+      sound('creak');
+      if (one.tugs >= 3) pluck(held.i);
       one.to = 0;
       one.leanTo = 0;
       held = null;

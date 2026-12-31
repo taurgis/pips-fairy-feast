@@ -177,7 +177,9 @@ export function capAct({ theatre, cast, places, sound }) {
       if (was === 0 || (was < 0.5 && after >= 0.5)) {
         room.cover(cast.lumps.sitting, 1);
         sound('creak');
-        wolf.turned.headX = 0.2;
+        // Chin up over the quilt and half turned: seen from the front his snout hangs like a trunk.
+        wolf.turned.headX = -0.28;
+        wolf.turned.headY = 0.38;
       }
     },
     stop() {

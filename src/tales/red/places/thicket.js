@@ -5,7 +5,7 @@
 
 import { Group } from 'three';
 import { bake } from '../../../render/figures/bake.js';
-import { ball, block, clamp, rod, solid } from '../../../render/figures/shapes.js';
+import { ball, block, clamp, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { createLand } from '../../../render/land/land.js';
 import { beams } from '../../../render/pictures.js';
 import { red as grandmothers } from '../../../render/wood/houses/red.js';
@@ -21,7 +21,8 @@ const BRANCHES = [
   { at: [4.5, 1.95, 0.75], dir: Math.PI + 0.04, long: 3.6, bend: 0.4 },
 ];
 /** Where somebody can sit behind a branch. */
-export const HIDING = [[-2.4, 2.1, -0.75], [0.3, 2.45, -0.9], [2.35, 1.55, -0.6]];
+// The second sits high on a bough of the right tree, well above the roof of the house behind.
+export const HIDING = [[-2.4, 2.1, -0.75], [0.3, 3.15, -0.9], [2.35, 1.55, -0.6]];
 const HOUSE = { at: [0.3, 0, -6.8], big: 1.35 };
 
 /** A leaf as a flat drop, about its own foot. */
@@ -91,6 +92,7 @@ export function thicket() {
   // A limb behind each branch, for who sits there.
   const limbs = HIDING.map(([x, y, z], i) => {
     const side = [-1, 1, 1][i];
+    if (i === 1) return [rope([[4.7, 3.3, -2.1], [2.7, y - 0.02, -1.3], [x - 0.35, y - 0.09, z - 0.1]], (k) => 0.14 - 0.08 * k, '#6b4a32', 20)];
     return [
       rod([x + side * 0.9, y - 0.09, z - 0.1], 0.085, 2.4, '#6b4a32', { axis: 'x', sides: 8 }),
       ball([x + side * 2, y - 0.08, z - 0.15], [0.3, 0.16, 0.2], '#4d8a3f'),

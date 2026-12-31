@@ -15,7 +15,7 @@ const FOUND = 1.6;
 
 /** @param {import('../set.js').Stage} stage */
 export function scentAct({ theatre, cast, sound }) {
-  const { pip } = cast.actors;
+  const { pip, wolf } = cast.actors;
   const { scent, slipper, rug } = cast.things;
   const me = cast.go.pip.me;
   let at = 0;
@@ -66,7 +66,8 @@ export function scentAct({ theatre, cast, sound }) {
       scent.object.visible = true;
       pip.setPose(null);
       sound('sniff');
-      theatre.box(-0.1, 1.2, 5.4, 3.3, [0, 1.15, 4, 3.3]);
+      // With the ears and the cap of who lies in the bed.
+      theatre.box(-0.25, 1.65, 5.6, 4.1, [-0.35, 1.7, 5.1, 4.2]);
     },
     /** @param {number} x @param {number} y @param {boolean} down */
     touch(x, y, down) {
@@ -101,14 +102,15 @@ export function scentAct({ theatre, cast, sound }) {
       t += dt;
       hint = Math.max(0, hint - dt);
       sniffIn -= dt;
+      // From the bed the wolf follows him with his eyes, or the bump he makes.
+      wolf.look(under >= 0 ? [TRAIL[UNDER][0], 0.2, TRAIL[UNDER][1]] : [me.x, 0.6, me.z]);
       if (under >= 0) {
         under += dt / 1.5;
         const k = ease(under);
         const [a, b] = [TRAIL[UNDER], TRAIL[UNDER + 1]];
-        rug.object.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k);
         // It sniffs as it goes: the bump heaves with each sniff.
         const heave = theatre.calm ? 0 : Math.max(0, Math.sin(under * 26)) * 0.18;
-        rug.cloth.scale.set(1 - heave * 0.2, 1 + heave, 1);
+        rug.move(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, heave);
         if (sniffIn <= 0) {
           sound('sniff');
           sniffIn = 0.45;
@@ -156,6 +158,7 @@ export function scentAct({ theatre, cast, sound }) {
       slipper.visible = false;
       rug.object.visible = false;
       pip.group.visible = true;
+      wolf.look(null);
     },
   };
 }

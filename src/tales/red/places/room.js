@@ -3,9 +3,10 @@
 import { AdditiveBlending, CanvasTexture, Group, Mesh, MeshBasicMaterial, SphereGeometry, Sprite, SpriteMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bake } from '../../../render/figures/bake.js';
-import { ball, block, ease, loop, placed, rod, solid } from '../../../render/figures/shapes.js';
+import { ball, block, ease, loop, placed, rod, solid, sparing } from '../../../render/figures/shapes.js';
 import { drape, quilt } from '../../../render/room/quilt.js';
 import { createRoom } from '../../../render/room/room.js';
+import { RUG } from '../rug-bump.js';
 import { backdrop, still } from './parts.js';
 
 const BACK = -3.2;
@@ -33,7 +34,7 @@ export function room(light) {
       ['under', -2.7, -1.35, 4.1, 4.2],
       ['under', 3.75, -2.2, 3.5, 2.5],
       ['under', -0.75, -2.35, 1.3, 0.9],
-      ['rug', 1.15, 0.75, 3.7, 2.3],
+      ['rug', RUG.x, RUG.z, RUG.wide, RUG.deep],
       ['sun', 0.5, -1.35, 2.7, 2.1],
     ],
   });
@@ -148,7 +149,8 @@ export function room(light) {
   glow.position.set(-0.75, 1.35, -2.1);
   glow.scale.setScalar(3.6);
   g.add(glow);
-  light.position.set(-0.75, 1.9, -1.2);
+  // Well above and before the lamp: close by, it burned a yellow patch on whoever stood there.
+  light.position.set(-0.75, 3, -0.2);
   // Wardrobe: the case, and two doors that open
   h.push(
     block([3.75, 1.65, -2.95], [2.1, 3.3, 0.16], '#6d4128', 0.05),
@@ -223,7 +225,7 @@ export function room(light) {
   const leaf = tree.bone(way);
   const pendulum = tree.bone(beat);
   g.add(still([...strip, ...h]));
-  const chair = solid([
+  const armchair = [
     block([0, 0.3, 0], [1.25, 0.5, 1], '#3f8f8a', 0.14),
     block([0, 1.1, -0.48], [1.25, 1.7, 0.26], '#3f8f8a', 0.2),
     block([0.62, 0.62, 0.02], [0.24, 0.42, 1.02], '#4aa39d', 0.11),
@@ -232,7 +234,9 @@ export function room(light) {
       [0.5, 0.38],
       [-0.5, 0.38],
     ].map(([x, z]) => rod([x, 0.03, z], 0.06, 0.1, '#6d4128')),
-  ]);
+  ];
+  // The lightest quality has no draw call to spare for the chair's outline.
+  const chair = sparing() ? solid([], armchair) : solid(armchair);
   chair.position.set(2.93, 0, -0.75);
   chair.rotation.y = -0.4;
   chair.visible = false;
@@ -327,8 +331,8 @@ export function room(light) {
       });
       glowNow += (glowTo - glowNow) * (1 - Math.exp(-dt * 0.7));
       painted.light(night, glowNow * night);
-      light.intensity = glowNow * night * 16 * (calm ? 1 : 1 + Math.sin(t * 5) * 0.02);
-      glow.material.opacity = glowNow * night * 0.75;
+      light.intensity = glowNow * night * 11 * (calm ? 1 : 1 + Math.sin(t * 5) * 0.02);
+      glow.material.opacity = glowNow * night * 0.62;
     },
   };
 }

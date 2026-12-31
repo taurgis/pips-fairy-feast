@@ -1,12 +1,14 @@
 /**
  * @file The wolf's round tummy. It hangs on the middle of his back, so that it goes where he goes: sitting,
- * walking and climbing into bed. A seam shows only once it was cut, as in cloth, and is sewn with red thread.
+ * walking and climbing into bed. A seam shows only once it was cut, as in cloth, and is sewn with blue crosses.
  */
 
 import { restJoints } from 'pips-engine/fox/rig.js';
 import { ball, block, finely, loop, merge, sparing } from './shapes.js';
 
-const STITCHES = 6;
+const STITCHES = 4;
+/** Blue, never red: a red seam on a tummy looks like a wound. */
+const THREAD = '#2f6fd0';
 const MID = restJoints().mid;
 /** Just under the middle of his back, in the figure's own numbers; its shapes are built at twice those. */
 const AT = [0, MID[1] - 0.085, MID[2] + 0.01];
@@ -25,7 +27,7 @@ function skin(up, lift) {
 }
 /** Turns a shape that stands upright so that it lies along `UP`. */
 const LEAN = [1.06, 0, 0];
-const high = (i) => 0.15 - i * 0.06;
+const high = (i) => 0.15 - i * 0.1;
 /** It is the largest round thing in the picture: corners would show. */
 const FINE = [34, 24];
 /** Where the corners of each stone show through: how far up the belly, and how far to the side. */
@@ -53,7 +55,7 @@ const made = (all) => ({
       ],
       // Open like a bag: a dark way in with a soft rim, as of cloth.
       mouth: [
-        ball(skin(0, -0.004), [0.13, 0.15, 0.025], '#5b4450', null, LEAN),
+        ball(skin(0, -0.004), [0.13, 0.15, 0.025], '#4d5468', null, LEAN),
         loop(skin(0, 0.004), 0.14, 0.028, '#eef0ee', { rot: [LEAN[0], 0, 0] }),
       ],
       gap: [ball(skin(0, -0.008), [0.035, 0.17, 0.02], '#5b6675', null, LEAN)],
@@ -63,7 +65,7 @@ const made = (all) => ({
       shapes[`lump${i}`] = [block([x + side, y, z], [0.19 * big, 0.17 * big, 0.17 * big], '#eef0ee', 0.04, [0.5 + i, i * 0.8, 0.4 - i * 0.5])];
     });
     for (let i = 0; i < STITCHES; i++) {
-      shapes[`stitch${i}`] = [ball(skin(high(i), 0.012), [0.08, 0.017, 0.017], '#d8262f', null, [0, 0, 0.45])];
+      shapes[`stitch${i}`] = [0.75, -0.75].map((lean) => ball(skin(high(i), 0.014), [0.058, 0.016, 0.016], THREAD, null, [0, 0, lean]));
     }
     return all.map((name) => [name, merge(shapes[name])]);
   },
