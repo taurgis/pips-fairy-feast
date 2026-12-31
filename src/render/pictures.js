@@ -52,7 +52,7 @@ function make(name) {
 export const LAND_PICTURES = Object.freeze(['things', 'land', 'meadow', 'track']);
 
 /** What a room in a tale is painted with (room/room.js). */
-export const ROOM_PICTURES = Object.freeze(['indoors', 'wall', 'boards']);
+export const ROOM_PICTURES = Object.freeze(['indoors', 'boards', 'wall', 'lime']);
 
 const fetchAll = (names) => Promise.all(names.map((name) => sheet(name).fetch())).then((came) => came.every(Boolean));
 /** Fetches the pictures of the land or of a room. They never reject: without them there is a plain meadow, or a plain wall. */

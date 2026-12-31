@@ -1,6 +1,6 @@
 /** @file The wall and the floor of a room in a tale, painted so that they go on for ever; see `indoors.js`. */
 
-import { clear, leaf, mix, oval, reseed, rnd, shade, sheet, stroke } from './brush.js';
+import { clear, leaf, mix, oval, pick, reseed, rnd, shade, sheet, stroke } from './brush.js';
 
 export const WOOD = ['#5d3823', '#7f4f2f', '#a56c40', '#c58d58', '#dfb07a', '#f0cd9c'];
 const PANEL = ['#4f8078', '#68998f', '#82b1a5', '#9cc6b8', '#bfddce'];
@@ -152,5 +152,72 @@ export function boards() {
   }
   c.fillStyle = clear(WOOD[0], 0.75);
   c.fillRect(size - 2, 0, 2, size);
+  return c.canvas;
+}
+
+const BRICK = ['#7d3a2c', '#a24c39', '#bf6249', '#d47c5e', '#e79c7c'];
+const LIME = ['#dcbf90', '#ecd4a6', '#f6e4be', '#fbeed0', '#fff8e6'];
+
+/** A wall of stone with lime on it: bricks along the floor and where the lime came off, and apples in a row. */
+export function lime() {
+  const size = 4 * METRE;
+  const c = sheet(size, size);
+  c.fillStyle = '#e2c6a4';
+  c.fillRect(0, 0, size, size);
+  reseed(841);
+  const [bw, bh] = [size / 12, size / 28];
+  for (let j = 0; j < 28; j += 1) {
+    for (let i = 0; i < 12; i += 1) {
+      const x = i * bw + (j % 2) * bw * 0.5;
+      const k = rnd(0.3, 0.72);
+      const nick = rnd(2, 6);
+      for (const dx of [-size, 0]) {
+        box(c, x + dx + 4, j * bh + 4, bw - 7, bh - 6, nick, shade(BRICK, k - 0.2));
+        box(c, x + dx + 4, j * bh + 4, bw - 9, bh - 9, nick, shade(BRICK, k + 0.18));
+        box(c, x + dx + 6, j * bh + 6, bw - 11, bh - 11, nick, shade(BRICK, k));
+      }
+    }
+  }
+  // The lime lies over it, with a worn edge and a few holes.
+  const coat = sheet(size, size);
+  const low = (x) => size - METRE * (0.66 + 0.05 * Math.sin((x / size) * Math.PI * 6) + 0.035 * Math.sin((x / size) * Math.PI * 14 + 1));
+  coat.beginPath();
+  coat.moveTo(0, 0);
+  coat.lineTo(size, 0);
+  for (let x = size; x >= 0; x -= 6) coat.lineTo(x, low(x) + rnd(-3, 3));
+  coat.closePath();
+  coat.fillStyle = LIME[2];
+  coat.fill();
+  coat.globalCompositeOperation = 'source-atop';
+  for (let i = 0; i < 170; i += 1) {
+    const [x, y, r] = [rnd(0, size), rnd(0, size), rnd(24, 110)];
+    for (const dx of [-size, 0, size]) oval(coat, x + dx, y, r, r * rnd(0.4, 0.8), clear(pick([LIME[1], LIME[3], LIME[4]]), 0.12), rnd(-0.6, 0.6));
+  }
+  for (let i = 0; i < 8; i += 1) {
+    const [x, y] = [((i + 0.5) * size) / 8, size - METRE * 3.2];
+    for (const [dx, r, colour] of i % 2 ? [[0, 17, '#a9bd7a'], [3, 13, '#bfd090']] : [[0, 17, '#d9806c'], [3, 13, '#e39a83']]) oval(coat, x - +dx, y - +dx, +r, +r * 0.94, String(colour));
+    stroke(coat, [[x, y - 13], [x + 3, y - 25]], 2, 1.6, '#9a7450');
+    leaf(coat, x + 11, y - 22, 10, 6, -0.4, '#8fae78');
+    oval(coat, x + size / 16, y + 3, 4, 4, '#c9a46a');
+  }
+  coat.globalCompositeOperation = 'destination-out';
+  for (const [x, y, r] of [[0.2, 0.52, 46], [0.27, 0.545, 34], [0.71, 0.42, 38], [0.655, 0.44, 26], [0.94, 0.66, 30]]) {
+    for (let i = 0; i < 14; i += 1) oval(coat, x * size + rnd(-0.5, 0.5) * r, y * size + rnd(-0.3, 0.3) * r, r * rnd(0.5, 0.8), r * rnd(0.3, 0.5), '#000');
+  }
+  // The shade of its edge on the bricks.
+  const cast = sheet(size, size);
+  cast.drawImage(coat.canvas, 0, 0);
+  cast.globalCompositeOperation = 'source-in';
+  cast.fillStyle = '#5d2c22';
+  cast.fillRect(0, 0, size, size);
+  c.globalAlpha = 0.45;
+  c.drawImage(cast.canvas, 2, 7);
+  c.globalAlpha = 1;
+  c.drawImage(coat.canvas, 0, 0);
+  const corner = c.createLinearGradient(0, size - 80, 0, size);
+  corner.addColorStop(0, 'rgba(70,34,26,0)');
+  corner.addColorStop(1, 'rgba(70,34,26,0.4)');
+  c.fillStyle = corner;
+  c.fillRect(0, size - 80, size, 80);
   return c.canvas;
 }

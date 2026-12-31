@@ -5,17 +5,21 @@
  */
 
 import { BufferAttribute, BufferGeometry, Color, Group, Mesh, RepeatWrapping, ShaderMaterial, Vector4 } from 'three';
-import { fetchRoom, raw, ROOM_PICTURES, sheet } from '../pictures.js';
+import { fetchRoom, raw, sheet } from '../pictures.js';
 import { INDOORS, SIZE } from './cells.js';
 
-/** How wide one picture of the wall or the floor is, and how high that of the wall. */
-const [WIDE, HIGH] = [4, 6];
+/** How wide one picture of the walls and the floor is, and how high that of each wall. */
+const WIDE = 4;
+const HIGH = { wall: 6, lime: 4 };
 const NIGHT = '#6f6596';
 
 /**
  * @typedef {object} RoomOptions
  * @property {number} back where the back wall stands
- * @property {number} [side] how far it goes on to the left and the right
+ * @property {'wall' | 'lime'} [paper] roses above panels, or lime on bricks
+ * @property {number} [left] @property {number} [right] @property {number} [front] @property {number} [tall] where it ends
+ * @property {boolean} [open] it stands cut open in the land: it then hides what is behind it
+ * @property {number} [scale] how large its boards and paper are
  * @property {[string, number, number, number, number?][]} [hung] on the wall: `[name, x, y, wide, z?]`, y of its middle
  * @property {[string, number, number, number, number][]} [laid] on the floor: `[name, x, z, wide, deep]`, the lowest first
  * @property {[number, number, number]} [lamp] where its light comes from
@@ -39,9 +43,9 @@ function cut([x, y, w, h]) {
 }
 
 /** @param {RoomOptions} options */
-export function createRoom({ back, side = 14, hung = [], laid = [], lamp = [0, 1.4, back + 0.8] }) {
+export function createRoom({ back, paper: name = 'wall', left = -14, right = 14, front = 9, tall = 12, open = false, scale = 1, hung = [], laid = [], lamp = [0, 1.4, back + 0.8] }) {
   const group = new Group();
-  const [indoors, wall, boards] = ROOM_PICTURES.map(sheet);
+  const [indoors, boards, wall] = ['indoors', 'boards', name].map(sheet);
   wall.texture.wrapS = RepeatWrapping;
   boards.texture.wrapS = RepeatWrapping;
   boards.texture.wrapT = RepeatWrapping;
@@ -50,7 +54,11 @@ export function createRoom({ back, side = 14, hung = [], laid = [], lamp = [0, 1
   /** @param {import('three').Texture} map @param {string} bare its colour before the picture came */
   const lit = (map, bare, clear = false) => new ShaderMaterial({
     transparent: clear,
-    depthWrite: false,
+    depthWrite: open && !clear,
+    // What lies on the floor or hangs on the wall comes just before it.
+    polygonOffset: open && clear,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -4,
     uniforms: { ...light, map: { value: map }, bare: { value: raw(bare) }, here: { value: 0 } },
     vertexShader: 'varying vec2 at; varying vec3 place; void main() { at = uv; vec4 p = modelMatrix * vec4( position, 1.0 ); place = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
     fragmentShader: /* glsl */`
@@ -77,11 +85,11 @@ export function createRoom({ back, side = 14, hung = [], laid = [], lamp = [0, 1
     group.add(mesh);
     return material;
   };
-  const front = 9;
-  const tall = 12;
-  const paper = add([[upright(0, tall / 2, side * 2, tall, back), [[-side / WIDE, 0], [side / WIDE, 0], [side / WIDE, tall / HIGH], [-side / WIDE, tall / HIGH]]]], lit(wall.texture, '#f6e2bb'), -4);
+  const [mid, width] = [(left + right) / 2, right - left];
+  const along = (x) => x / WIDE / scale;
+  const paper = add([[upright(mid, tall / 2, width, tall, back), [[along(left), 0], [along(right), 0], [along(right), tall / HIGH[name] / scale], [along(left), tall / HIGH[name] / scale]]]], lit(wall.texture, '#f6e2bb'), open ? 0 : -4);
   const deep = front - back;
-  const floor = add([[lying(0, back + deep / 2, side * 2, deep, 0), [[-side / WIDE, 0], [side / WIDE, 0], [side / WIDE, deep / WIDE], [-side / WIDE, deep / WIDE]]]], lit(boards.texture, '#c18a58'), -3.5);
+  const floor = add([[lying(mid, back + deep / 2, width, deep, 0), [[along(left), 0], [along(right), 0], [along(right), along(deep)], [along(left), along(deep)]]]], lit(boards.texture, '#c18a58'), open ? 0 : -3.5);
   const things = [];
   const quads = (list, order) => {
     const material = lit(indoors.texture, '#ffffff', true);
