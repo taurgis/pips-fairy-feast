@@ -5,6 +5,11 @@ This game bundles the following open-source software and one font, Bricolage
 Grotesque. The figures, places, icons and sound effects are made by the game's
 own code.
 
+The tunes of the music come from tracks generated with Google Flow Music (AI).
+They were arranged for this game with software and by AI. We claim no rights in
+the tunes themselves. The game plays them with its own code; there are no
+recordings of music.
+
 Parts of the code come from Pip's Post and the other Pip games (MIT), by the
 same author.
 

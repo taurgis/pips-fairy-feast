@@ -21,7 +21,9 @@ Several can do this side by side, one group of languages each.
    - **While the voice reads there is no tune,** only the place: wind, birds, a fire. Proposed, not yet judged by the owner: the tune of a tale sounds when Pip arrives, during a game while the voice is silent, and on the last page after the last word. It comes and goes softly.
 2. The effects of all tales beside each other: as loud as each other, never sudden, softer in the evening.
 3. Sound is off until chosen, except the voice: who taps "Read to me" chose it.
-4. If the tunes come from AI-made tracks, README and `THIRD_PARTY_NOTICES.txt` say so.
+   - **Built on 2026-12-31:** the eight tunes of the owner (`src/audio/tunes.js`), who plays them (`themes.js`), and the door that keeps them still under the voice (`music.js`). `app/story.js` (`tune`) says when. Also still while the child reads alone, because somebody may be reading along. Not heard by the owner yet. The report is [`T11-music.md`](../progress/T11-music.md).
+   - A game that makes music itself says `tune: true` (`contracts.js`), and the tune keeps still: the merry-go-round of the pigs does.
+4. The tunes come from AI-made tracks: README and `THIRD_PARTY_NOTICES.txt` say so, and keep saying so.
 
 ## Done when
 - [ ] No message is missing in any language, and none is still in English: tested.

@@ -9,13 +9,15 @@ import { getLocale, t } from '../i18n/index.js';
 
 /** After the last word of the last page the buttons come, when a voice or the evening turns the pages. */
 const END_AFTER = 4;
+/** The voice has to be silent this long before the tune comes, so that it does not come between two sentences. */
+const TUNE_AFTER = 1.2;
 
 /**
  * @param {Object} parts
  * @param {Pick<typeof import('../tales/red/index.js'), 'tale'|'createSet'|'voiceOf'>} parts.book the tale
  * @param {any} parts.theatre the theatre of this tale's own stage
  * @param {ReturnType<typeof import('../ui/book/index.js').createBook>} parts.ui
- * @param {{ unlock(): void, sfx(name: string): void }} parts.audio
+ * @param {{ unlock(): void, sfx(name: string): void, hush(still: boolean): void }} parts.audio
  * @param {ReturnType<typeof import('../audio/voice.js').createVoice>} parts.voice one for all tales: iOS only
  *   lets an element play that a finger started once
  * @param {ReturnType<typeof import('./state.js').createState>} parts.state
@@ -39,6 +41,8 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
   let ending = 0;
   /** The story stands still until the next part of the page is shown. */
   let waiting = false;
+  /** Seconds until the tune of the tale may sound. */
+  let tuneIn = TUNE_AFTER;
 
   const who = () => tale.pages[reader.page].lines[reader.line]?.[0];
 
@@ -93,6 +97,17 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
       showIn -= dt;
       if (showIn <= 0) coach?.show({ kind: what.kind, from: onPage(what.at[0]), to: what.to && onPage(what.to), via: what.via && onPage(what.via) }, theatre.calm);
     }
+  }
+
+  /**
+   * The tune sounds round the story and not through it: in a game, and after the last word. Not while the
+   * voice reads, nor while the child or somebody beside it does. @param {number} dt
+   */
+  function tune(dt) {
+    const playing = reader.holding && act && !act.done && !act.tune;
+    const over = screen === 'end' || (reader.read && reader.page === last);
+    tuneIn = !voice.playing && (playing || over) ? tuneIn - dt : TUNE_AFTER;
+    audio.hush(tuneIn > 0);
   }
 
   /** @param {number} page @param {import('../contracts.js').Way} way */
@@ -239,6 +254,7 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
           if (ending <= 0) end();
         }
       }
+      tune(dt);
       ui.playing(voice.playing);
       // Behind the end buttons the night goes on.
       set.update(dt, screen === 'end' ? Infinity : reader.at);

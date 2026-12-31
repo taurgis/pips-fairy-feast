@@ -10,7 +10,7 @@
 | **Figures** | Donkey (with a lute), dog (with a drum), cat and cock, each with its own gait, looked up. A robber in three sizes: round, long, small, with a cap and a patched coat, no weapon and no mask |
 | **The wolf** | only heard and seen far off on page 12, on a hill against the moon: he lifts his nose and howls, low at first and sliding up |
 | **Places** | The road, the cottage in the evening from outside and inside, the same room in the dark, the tree they sleep under, the bush where the robbers sit, a wall for the shadows |
-| **Voice and sound** | The four animals and the howl. **First try these.** Made by code (`src/audio/`), each on a note of one chord, so that together they are a chord. The voice says the words beside it: "I-a!" |
+| **Voice and sound** | The four animals and the howl. **First try these.** Made by code (`src/audio/`), each on a note of one chord, so that together they are a chord, in G, the key of the tune of this tale (`src/audio/tunes.js`); a game that makes music itself says `tune: true`. The voice says the words beside it: "I-a!" |
 | **In the wood** | Before: a dark cottage with one light. After: the four on the roof and at the door, and a small tune on a tap |
 
 **The games are in [`docs/games/band.md`](../games/band.md), and [`docs/games/README.md`](../games/README.md) says what each must be: clear without reading, fun at every touch, good to look at.** That is a wish of the owner in so many words. The games that were planned first have some more rules:

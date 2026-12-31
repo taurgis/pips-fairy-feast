@@ -10,6 +10,7 @@ For children of about 5 to 8. No ads, no purchases, no accounts, no tracking. It
 
 - Who works on it starts with [`START-HERE.md`](START-HERE.md).
 - The voice is a computer voice, made beforehand. [`docs/voice.md`](docs/voice.md) says how, and from what.
+- The tunes of the music come from tracks generated with Google Flow Music (AI). They were arranged for this game with software and by AI. We claim no rights in the tunes themselves. The game plays them with its own code; there are no recordings of music.
 - The code that the Pip games share comes from [pips-engine](https://github.com/taurgis/pips-engine).
 
 MIT, see [`LICENSE`](LICENSE).

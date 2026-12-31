@@ -9,7 +9,7 @@
 2. **Read myself.** No voice. A tap on a sentence reads that sentence; on a word, that word. The scene follows estimated times (`core/clock.js`) and then waits: the page never turns by itself. The games take part, and start with a small sign beside the sentence where they belong.
 3. **The evening.**
    - A darker, warmer picture: the light of the scene, not a grey layer over it. The page too: cream becomes dark, the letters light, with a contrast of at least 7 to 1.
-   - Effects softer, no music but a slow one, and the voice as it is. A second reading in a whisper is not made.
+   - Effects softer, no music but a slow one (it is there: the theme `evening`, and `app/screens.js` plays it in this way), and the voice as it is. A second reading in a whisper is not made.
    - No games: the acts do themselves (`byItself`).
    - Pages turn by themselves. After the last page nothing is offered. Pip sleeps, the picture grows darker in half a minute, and then everything stops: no sound, nothing is drawn any more. A tap wakes the wood.
    - The screen of the device may go off by itself then: do not hold it awake. While a tale is being read, do hold it awake where the browser can.

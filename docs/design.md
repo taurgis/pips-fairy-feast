@@ -91,7 +91,7 @@ What they practise, without feeling like a lesson:
 ## 7. The voice
 A low Flemish man tells everything and plays all the parts. The sentences are recorded beforehand, so no connection is needed. The grown-ups corner says honestly that it is a computer voice. How it is made and checked: [`voice.md`](voice.md).
 
-While the voice speaks, music and effects step back.
+While the voice speaks, effects step back and there is no music. The wood has a tune, and each tale has a soft one of its own: on the way to the house, in the games while the voice is silent, and after the last word. The evening has a slow one (proposed, the owner has still to hear it).
 
 ## 8. Look and languages
 - The soft toy world of the series: rounded shapes, a dark line round things, cream cards with a hard shadow, ink `#173f45`, the letters Bricolage Grotesque.

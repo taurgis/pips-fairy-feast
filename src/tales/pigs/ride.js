@@ -190,6 +190,8 @@ export function rideAct({ theatre, cast, places, sound }) {
   }
 
   return {
+    // The barrel organ is the music here: the tune of the tale keeps still.
+    tune: true,
     // One when it goes round, so that the story says so, and two when they are off it.
     get steps() {
       if (phase === 'off' && off > 4.3) return 2;

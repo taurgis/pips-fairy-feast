@@ -11,7 +11,7 @@
 | **The wolf** | on page 12: combed, with a bow tie, nervous. He knocks first |
 | **Places** | The room of the sisters with a mirror, the kitchen with the hearth, the long table in the castle, six feet under a curtain, the wood in the evening with the coach, the hall with its stairs, before the houses by day, the table, the wood that goes to sleep |
 | **Voice** | The numbers one to twelve as separate short pieces. The approved text names no guest, so that it is right for whoever is there; "Wie is dat?" is read in three heights |
-| **Sound** | A dance in three beats made by the engine's music, the clock |
+| **Sound** | A dance in three beats made by the engine's music (it is there: the theme `feast`, 176 counts a minute in D; it sounds in a game by itself), the clock |
 | **In the wood** | Before: the castle dark, one window lit. After: flags, and everybody's light in the evening |
 
 **The games are in [`docs/games/feast.md`](../games/feast.md), and [`docs/games/README.md`](../games/README.md) says what each must be: clear without reading, fun at every touch, good to look at.** That is a wish of the owner in so many words. The games that were planned first have some more rules:
