@@ -66,6 +66,30 @@ ${cells.join('\n')}
 `);
 }
 
+if (wanted('indoors')) {
+  const made = await page.evaluate(async (at) => {
+    const { indoors, SIZE } = await import(`${at}tools/wood/indoors.js`);
+    const { boards, lime, wall } = await import(`${at}tools/wood/walls.js`);
+    const sheet = indoors();
+    return { url: sheet.canvas.toDataURL('image/webp', 0.86), cells: sheet.cells, size: SIZE, wall: wall().toDataURL('image/webp', 0.84), boards: boards().toDataURL('image/webp', 0.84), lime: lime().toDataURL('image/webp', 0.84) };
+  }, base);
+  save('indoors', made.url);
+  save('wall', made.wall);
+  save('boards', made.boards);
+  save('lime', made.lime);
+  const cells = Object.entries(made.cells).map(([name, cell]) => `  ${name}: [${cell.join(', ')}],`);
+  mkdirSync(`${root}src/render/room`, { recursive: true });
+  writeFileSync(`${root}src/render/room/cells.js`, `/** @file Where each painted thing is on \`public/wood/indoors.webp\`: \`[x, y, width, height]\` in pixels. Written by the painter in \`tools/wood\`: do not edit. */
+
+export const SIZE = [${made.size.join(', ')}];
+
+/** @type {Record<string, number[]>} */
+export const INDOORS = {
+${cells.join('\n')}
+};
+`);
+}
+
 for (const name of ['wide', 'tall'].filter(wanted)) {
   save(name, await page.evaluate(async ([at, layout]) => {
     const { ground } = await import(`${at}tools/wood/ground.js`);

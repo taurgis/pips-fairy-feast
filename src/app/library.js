@@ -4,7 +4,7 @@
  */
 
 import { getLocale } from '../i18n/index.js';
-import { fetchLand } from '../render/pictures.js';
+import { fetchLand, fetchRoom } from '../render/pictures.js';
 import { stamp } from '../shared/stamp.js';
 import { VOICE_CACHE } from '../shared/voice-cache.js';
 
@@ -64,7 +64,7 @@ export function createLibrary(tales) {
      * @param {string} id @param {number} page @param {import('../contracts.js').Way} way
      */
     async load(id, page, way) {
-      const [book] = await Promise.all([bookOf(id), fetchLand()]);
+      const [book] = await Promise.all([bookOf(id), fetchLand(), fetchRoom()]);
       const locale = getLocale();
       const urls = book.tale.pages.map((_, n) => book.voiceOf(n, locale)?.url);
       const first = urls[page];

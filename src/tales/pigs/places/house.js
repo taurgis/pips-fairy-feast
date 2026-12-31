@@ -4,9 +4,10 @@
  * where the wolf sleeps.
  */
 
-import { Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
-import { ball, block, flat, rod, solid } from '../../../render/figures/shapes.js';
+import { Group, Mesh, MeshBasicMaterial } from 'three';
+import { ball, block, flat, merge, rod, solid } from '../../../render/figures/shapes.js';
 import { createLand } from '../../../render/land/land.js';
+import { createRoom } from '../../../render/room/room.js';
 import { fire } from './fire.js';
 import { reseed, still, rnd } from './parts.js';
 import { puddles } from '../water.js';
@@ -28,8 +29,8 @@ function shell() {
   const mid = (left + right) / 2;
   const width = right - left;
   const list = [];
-  for (let i = 0; i < 14; i += 1) list.push(block([left + 0.2 + i * 0.38, -0.05, -0.1], [0.36, 0.1, 2.7], i % 2 ? '#c68f5c' : '#bd8551', 0.015));
-  list.push(block([mid, ceiling / 2, back - 0.08], [width, ceiling, 0.1], '#f5dcae', 0.02));
+  // Under the painted boards, and behind the painted wall.
+  list.push(block([mid, -0.056, -0.1], [width, 0.1, 2.7], '#8d5a35', 0.015), block([mid, ceiling / 2, back - 0.085], [width, ceiling, 0.1], '#c4604a', 0.02));
   for (const [x, h] of [[left, ceiling + 0.2], [right, ceiling + 0.2]]) {
     list.push(block([x, h / 2, -0.45], [0.18, h, 1.9], '#c4604a', 0.03));
     for (let y = 0.2; y < h - 0.1; y += 0.3) list.push(block([x, y, 0.52], [0.19, 0.04, 0.02], '#ead0b8', 0.005));
@@ -73,16 +74,10 @@ export function bed(x, blanket) {
 export function house() {
   reseed(97);
   const g = new Group();
-  const night = new Group();
-  const starMat = new MeshBasicMaterial({ color: '#fff6cf', toneMapped: false });
-  for (let i = 0; i < 26; i += 1) {
-    const m = new Mesh(new SphereGeometry(rnd(0.03, 0.07), 8, 6), starMat);
-    m.position.set(rnd(-10, 10), rnd(3.4, 8), -14);
-    night.add(m);
-  }
-  const moon = new Mesh(new SphereGeometry(0.45, 20, 14), new MeshBasicMaterial({ color: '#fff1b8', toneMapped: false }));
-  moon.position.set(5.2, 4.6, -8);
-  night.add(moon);
+  // The stars and the moon are one picture.
+  const round = (c, r, colour) => flat(c, [r, r, r], colour);
+  const lights = Array.from({ length: 26 }, () => round([rnd(-10, 10), rnd(3.4, 8), -14], rnd(0.03, 0.07), '#fff6cf'));
+  const night = new Mesh(merge([...lights, round([5.2, 4.6, -8], 0.45, '#fff1b8')]), new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
   const [tx, tz] = TREE;
   const land = createLand({
     trees: [[tx + 0.5, tz - 0.9, 1, 'apple'], [-5.4, -3, 1.05, 'oak'], [7.2, -3, 1, 'lime'], [-3, -5.6, 1, 'beech'], [2, -6.4, 1, 'fir'], [-8, -4.6, 1.1], [9.6, -5, 1.1], [5, -7.4, 1, 'birch']],
@@ -90,7 +85,12 @@ export function house() {
     more: [[6.4, 0.9, 1, 'rocks'], [-4, 0.6, 1, 'bells'], [6.2, -0.4, 1, 'daisy'], [5.4, 3.4, 1, 'verge'], [-5.4, 3.4, 1, 'verge']],
     free: [[0, 0, 3.3, 2.2], [3.2, 0.8, 2.8, 1.9]],
   });
-  g.add(land.group, night, still(shell()));
+  const inside = createRoom({
+    paper: 'lime', open: true, scale: 0.62, back: ROOM.back - 0.03, left: ROOM.left, right: ROOM.right, front: 1.25, tall: ROOM.ceiling, lamp: [2.2, 0.8, -0.8],
+    hung: [['shelf', -0.05, 1.5, 1.05], ['mill', 1.05, 1.52, 0.52], ['herbs', 1.85, 1.75, 0.9]],
+    laid: [['rug', 0.75, 0.15, 1.9, 1.1]],
+  });
+  g.add(land.group, night, inside.group, still(shell()));
   const [fx, fz] = [ROOM.hearth, ROOM.back + 0.36];
   const flame = fire(fx, fz);
   g.add(...flame.meshes);
@@ -120,6 +120,7 @@ export function house() {
     night(on) {
       this.isNight = on;
       land.light(on ? 'night' : 'day');
+      inside.light(on ? 1 : 0, on ? 0.8 : 0);
       night.visible = on;
       beds.visible = on;
       lamp.visible = on;

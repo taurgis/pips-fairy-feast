@@ -33,9 +33,9 @@ Looked at picture by picture and measured on 31 December 2026, most important fi
 
 **Models**
 15. **The cottage of 1 and 2** has a roof like a plank. The wood has a thatched roof, a door and windows already (`src/render/wood/houses/`): take those, with a climbing rose and smoke that is a cloud.
-16. **The full belly** is a ball with corners you can count. Smooth, with fur at its edge, hanging a little to one side, and it wobbles after a movement.
-17. **The room** has bare walls and no door: everybody comes out of the edge of the picture. A door on the right, that opens; the wall and the floor are painted by the design thread, as the ground outside is.
-18. **The quilt** is a row of cushions: squares that lie over somebody, with a hem, and that follow who lies under it.
+16. **The full belly** is smooth now. Still to do: fur at its edge, hanging a little to one side, and it wobbles after a movement.
+17. **The room** is painted now (`createRoom` in `src/render/room/room.js`): paper, panels, boards, a rug, a clock. Still to do: a door on the right, that opens, or everybody comes out of the edge of the picture. The pendulum of the clock may swing.
+18. **The quilt** is one cloth now (`src/render/room/quilt.js`). Still to do: it follows who lies under it, and can be pulled up.
 19. **The curl of scent** (9 (6)) looks like green springs. A thin ribbon that waves, with the small cakes and paw prints of `docs/games/red.md`.
 20. **The flowers to pick** get two leaves and a bent stem, so that they belong to the painted ones round them, and stay larger than those.
 
