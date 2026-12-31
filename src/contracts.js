@@ -16,7 +16,8 @@
 
 /**
  * `linger`: seconds the page stays after the last word, when what happens takes longer than usual.
- * @typedef {{ id?: string, place: string, lines: Line[], act?: PageAct, linger?: number }} Page
+ * `cuts`: the sentences with which a new part of the text begins, for a page that its number of words would
+ * not cut well. @typedef {{ id?: string, place: string, lines: Line[], act?: PageAct, linger?: number, cuts?: number[] }} Page
  */
 
 /** `gives`: what Pip has after it. `needs`: what he brings along. @typedef {{ id: string, pages: Page[], gives: string, needs: string|null }} Tale */
