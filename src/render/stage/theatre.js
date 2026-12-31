@@ -11,6 +11,8 @@ const FOV = 30;
 const FAR = 80;
 /** How fast the camera goes to what it has to frame. */
 const FOLLOW = 1.5;
+/** How far the camera looks down, unless a place asks otherwise. */
+const SLANT = 0.16;
 /** A finger counts as on a thing within its radius, and never within less than this many pixels. */
 const FINGER = 24;
 /** A picture narrower than this, a phone upright, takes the closer framing where a moment has one. */
@@ -29,6 +31,8 @@ export function createTheatre(engine) {
 
   let calm = false;
   let t = 0;
+  /** How far the camera looks down: its height over the middle, as a part of its distance. */
+  let tilt = SLANT;
   let cues = [];
   /** Whether the camera has not been framed yet on this page. */
   let fresh = true;
@@ -47,7 +51,7 @@ export function createTheatre(engine) {
     const margin = camera.aspect < TALL && !near ? 1.12 : 1;
     const far = Math.max(cam.h / 2 / tan, (cam.w * margin) / 2 / tan / camera.aspect);
     const sway = calm ? 0 : Math.sin(t * 0.22) * 0.12;
-    camera.position.set(cam.x + sway, cam.y + far * 0.16, far + 0.6);
+    camera.position.set(cam.x + sway, cam.y + far * tilt, far + 0.6);
     camera.lookAt(cam.x, cam.y, 0.2);
   }
 
@@ -80,10 +84,15 @@ export function createTheatre(engine) {
     clear() {
       cues = [];
       fresh = true;
+      tilt = SLANT;
       if (camera.far !== FAR) {
         camera.far = FAR;
         camera.updateProjectionMatrix();
       }
+    },
+    /** Looks further down, where the ground itself has to be seen. @param {number} [much] */
+    slant(much = SLANT) {
+      tilt = much;
     },
     /** Another place in the middle of a page: the next framing is taken at once, with calm motion too. */
     cut() {
