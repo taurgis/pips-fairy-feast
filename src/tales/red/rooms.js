@@ -46,7 +46,7 @@ export function inRoom(S) {
       basket.removeFromParent();
       red.group.parent.add(basket);
       // Its round bottom reaches 18 cm under its own middle: it stands on the rug, not in it.
-      basket.position.set(-1.5, 0.2, 0.8);
+      basket.position.set(-0.45, 0.2, 0.95);
       // The hand had turned it with her arm; on the floor it stands upright.
       basket.rotation.set(0, 0.5, 0);
     },

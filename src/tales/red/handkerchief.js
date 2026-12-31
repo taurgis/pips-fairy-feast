@@ -44,7 +44,7 @@ export function handkerchief(S, line) {
     grandma.want = { headY: -0.3 };
     pip.look(null);
     hang(2.1, 0.17, mouth);
-    go.pip.go([[1.6, 1.6], [0.2, 1.45], [0.05, 0.8]], -1.57, 2.2);
+    go.pip.go([[1.6, 1.6], [0.2, 1.45], [-0.15, 0.8]], -1.57, 2.2);
   });
   later(L(line, 4.9), () => {
     cast.arc(cloth.position, { ...BED }, 0.5, 0.05, (k) => {
