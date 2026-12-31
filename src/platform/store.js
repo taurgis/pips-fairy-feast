@@ -29,7 +29,7 @@ const fields = createFields({
 /** The short name of a tale. Any such name is kept, also one that a newer version knows. */
 const TALE = /^[a-z][a-z-]{0,23}$/;
 const WAYS = /** @type {const} */ (['aloud', 'self', 'evening']);
-/** A tale has eight pages; far above that, so that a longer one of a newer version is kept. */
+/** Far above the longest tale, so that a longer one of a newer version is kept. */
 const LAST_PAGE = 30;
 const FACE_LENGTH = 8;
 

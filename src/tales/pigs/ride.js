@@ -1,7 +1,8 @@
 /**
  * @file Round and round! A finger draws the merry-go-round along: it follows with its weight and runs on, the
  * barrel organ plays as fast as it turns, either way, and at full speed the pigs hang flat behind their paws.
- * When it has had enough turns it runs out by itself, and they climb off and do not walk straight.
+ * After five turns, or twenty seconds, it runs out by itself, and they climb off and do not walk straight.
+ * Left alone, Pip gives it a push.
  */
 
 import { Mesh, MeshBasicMaterial, OctahedronGeometry } from 'three';
@@ -13,6 +14,9 @@ const MOST = 4.2;
 const CALM = 2;
 /** So far round, all in all, and the ride is over. */
 const ENOUGH = TAU * 5;
+/** Seconds that a ride lasts at most, and that it waits for a finger before Pip pushes. */
+const LONGEST = 20;
+const PATIENCE = 6;
 /** A note of the organ for so much turning. */
 const BEAT = 1.1;
 const WHO = /** @type {const} */ (['p1', 'p2', 'p3']);
@@ -54,6 +58,9 @@ export function rideAct({ theatre, cast, places, sound }) {
   let out = 0;
   let flat = 0;
   let turned = 0;
+  let lasted = 0;
+  /** Seconds since the last stroke or push. */
+  let alone = 0;
   let beat = 0;
   let note = 0;
   let time = 0;
@@ -78,6 +85,7 @@ export function rideAct({ theatre, cast, places, sound }) {
 
   const push = (by) => {
     if (phase !== 'ride') return;
+    alone = 0;
     const most = theatre.calm ? CALM : MOST;
     speed = clamp(speed + by * (speed < 0 ? -1 : 1), -most, most);
     sound('boing');
@@ -97,6 +105,7 @@ export function rideAct({ theatre, cast, places, sound }) {
     const most = theatre.calm ? CALM : MOST;
     if (Math.abs(drawn) > 0.004) {
       rest = 0;
+      alone = 0;
       const against = speed && Math.sign(drawn) !== Math.sign(speed);
       speed = clamp(speed + drawn * (against ? 3.4 : 2.7), -most, most);
     } else {
@@ -251,8 +260,15 @@ export function rideAct({ theatre, cast, places, sound }) {
       else speed *= Math.exp(-dt * (phase === 'ride' ? 0.22 : 0.9));
       if (phase === 'ride') {
         turned += Math.abs(speed) * dt;
-        if (Math.abs(speed) > 2 || turned > ENOUGH / 2) said = true;
-        if (turned > ENOUGH) {
+        lasted += dt;
+        alone += dt;
+        if (alone > PATIENCE) {
+          push(1.8);
+          cast.actors.pip.setPose('point');
+          later(1, () => cast.actors.pip.setPose(null));
+        }
+        if (Math.abs(speed) > 2 || turned > ENOUGH / 2 || lasted > LONGEST / 2) said = true;
+        if (turned > ENOUGH || lasted > LONGEST) {
           phase = 'stopping';
           finger = null;
         }

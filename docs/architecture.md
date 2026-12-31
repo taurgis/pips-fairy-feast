@@ -49,6 +49,7 @@ src/render/stage/     camera, light, cues, walking, clouds of dust, warm-up. Kno
 src/render/figures/   Pip, the wolf, people and beasts that more than one tale uses, what they wear and carry
 src/render/acts/      (when two tales need them) the hands that several games use: drag onto, tap in order, hold, draw round
 src/render/scenery.js a sky, a flower and `still`, that the places of a tale share
+src/render/cloud.js   a cloud of lumpy balls with a shaded side, for dust and steam
 src/render/land/      the painted land round a tale: `createLand` with its trees, bushes, path, knolls and light (painted by `tools/wood/land.js`, `npm run paint land`)
 src/render/room/      a painted room in a tale: `createRoom` with its wall, floor, what hangs and lies there and its light by day and by lamp; `quilt`
                       (painted by `tools/wood/walls.js` and `indoors.js`, `npm run paint indoors`)
