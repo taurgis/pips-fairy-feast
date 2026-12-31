@@ -13,6 +13,7 @@ import { liftAct } from './lift.js';
 import { clearing } from './places/clearing.js';
 import { fair } from './places/fair.js';
 import { field } from './places/field.js';
+import { hill } from './places/hill.js';
 import { house } from './places/house.js';
 import { orchard } from './places/orchard.js';
 import { yard } from './places/yard.js';
@@ -23,11 +24,13 @@ import { turnipSheets } from './sheets-turnips.js';
 import { sheets } from './sheets.js';
 import { PAGES } from './tale.js';
 import { rideAct } from './ride.js';
+import { rollAct } from './roll.js';
+import { barrelSheets } from './sheets-barrel.js';
 import { fairSheets } from './sheets-fair.js';
 import { pullAct } from './turnips.js';
 
 const SKY = '#bfe6ee';
-const GAMES = { lift: liftAct, bricks: bricksAct, blow: blowAct, pull: pullAct, apples: applesAct, ride: rideAct, pot: potAct };
+const GAMES = { lift: liftAct, bricks: bricksAct, blow: blowAct, pull: pullAct, apples: applesAct, ride: rideAct, roll: rollAct, pot: potAct };
 /** Later than this after a page opens, somebody who has to walk has gone. */
 const ARRIVE = 1.07;
 
@@ -35,8 +38,9 @@ const ARRIVE = 1.07;
 /**
  * What a game works with. @typedef {{ theatre: ReturnType<typeof import('../../render/stage/theatre.js').createTheatre>,
  *   cast: ReturnType<typeof createCast>, places: { clearing: ReturnType<typeof clearing>, yard: ReturnType<typeof yard>,
- *   house: ReturnType<typeof house>, field: ReturnType<typeof field>, orchard: ReturnType<typeof orchard>, fair: ReturnType<typeof fair> }, page: string, sound(name: string): void,
- *   cut(name: 'clearing'|'yard'|'house'|'field'|'orchard'|'fair', to: number[], tall?: number[]): void }} Stage
+ *   house: ReturnType<typeof house>, field: ReturnType<typeof field>, orchard: ReturnType<typeof orchard>, fair: ReturnType<typeof fair>,
+ *   hill: ReturnType<typeof hill> }, page: string, sound(name: string): void,
+ *   cut(name: 'clearing'|'yard'|'house'|'field'|'orchard'|'fair'|'hill', to: number[], tall?: number[]): void }} Stage
  */
 
 function toolbox(stage, times) {
@@ -54,6 +58,7 @@ function toolbox(stage, times) {
     long: (n) => (times.lines[n]?.[1] ?? L(n, 2.4)) - L(n),
     later: theatre.later,
     box: theatre.box,
+    slant: theatre.slant,
     cut: stage.cut,
   };
 }
@@ -65,7 +70,7 @@ function toolbox(stage, times) {
 export function createSet(theatre, sound) {
   const { scene, engine } = theatre;
   setDetail(engine.preset);
-  const places = { clearing: clearing(), yard: yard(), house: house(), field: field(), orchard: orchard(), fair: fair() };
+  const places = { clearing: clearing(), yard: yard(), house: house(), field: field(), orchard: orchard(), fair: fair(), hill: hill() };
   for (const place of Object.values(places)) {
     place.group.visible = false;
     scene.add(place.group);
@@ -107,6 +112,7 @@ export function createSet(theatre, sound) {
     places.field.reset();
     places.fair.leave(scene);
     places.fair.reset();
+    places.hill.reset();
     cast.clear();
     background.set(SKY);
     theatre.background(background);
@@ -148,7 +154,7 @@ export function createSet(theatre, sound) {
   /** The direction of every page, by its name. */
   const direct = (times) => {
     const tools = toolbox(stage, times);
-    return { ...sheets(tools), ...turnipSheets(tools), ...orchardSheets(tools), ...fairSheets(tools), ...brickSheets(tools) };
+    return { ...sheets(tools), ...turnipSheets(tools), ...orchardSheets(tools), ...fairSheets(tools), ...barrelSheets(tools), ...brickSheets(tools) };
   };
 
   return {

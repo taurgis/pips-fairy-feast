@@ -13,6 +13,8 @@ import { puffs, walker } from '../../render/stage/walk.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
 import { blowThings } from './blow-things.js';
 import { createFx } from './fx.js';
+import { hats, roller } from './roller.js';
+import { shirt } from './places/hill.js';
 import { barrel, cloth, hammer, pot, weights } from './things.js';
 import { PUFF, wolfTricks } from './wolf-tricks.js';
 
@@ -37,13 +39,21 @@ export function createCast(scene, { preset, sound, calm }) {
   const [p1, p2, p3] = PIGS.map((look) => pig(look));
   const actors = { pip, wolf, p1, p2, p3, mama: motherPig() };
   for (const actor of Object.values(actors)) scene.add(actor.group);
+  // What they come out of the barrel with on their heads.
+  const hat = hats();
+  const worn = { p1: hat.pot, p2: hat.straw, p3: shirt(), pip: hats().straw };
+  for (const [who, one] of Object.entries(worn)) {
+    one.position.set(0, who === 'pip' ? 1.3 : 1.34, who === 'pip' ? 0.3 : 0.02);
+    one.visible = false;
+    actors[who].group.add(one);
+  }
 
   const go = Object.fromEntries(
     Object.entries(actors).map(([who, actor]) => [who, walker(actor, { fox: who === 'pip' || who === 'wolf', stands: who === 'wolf', speed: PACE[who] })]),
   );
   const fx = createFx(scene);
   const { parts, ...blown } = blowThings();
-  const things = { pot: pot(), cloth: cloth(), hammer: hammer(), barrel: barrel(), ...weights(), ...blown };
+  const things = { pot: pot(), cloth: cloth(), hammer: hammer(), barrel: barrel(), roller: roller(), ...weights(), ...blown };
   for (const thing of Object.values(things)) scene.add(thing);
 
   /** Who is running and drops on two legs again when he is there. */
@@ -78,6 +88,7 @@ export function createCast(scene, { preset, sound, calm }) {
     actors,
     go,
     fx,
+    worn,
     things,
     /** The wings, head and door leaf of what is blown about. */
     parts,
@@ -160,6 +171,8 @@ export function createCast(scene, { preset, sound, calm }) {
       wolf.doze(false);
       wolf.lie(false, true);
       wolf.group.scale.setScalar(SIZE);
+      for (const one of Object.values(worn)) one.visible = false;
+      things.roller.parts.reset();
       for (const thing of Object.values(things)) {
         thing.visible = false;
         thing.rotation.set(0, 0, 0);

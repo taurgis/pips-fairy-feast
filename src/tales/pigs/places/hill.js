@@ -1,0 +1,147 @@
+/**
+ * @file The long hill down to home: a sandy road with one wide bend, trees and stones beside it, a haystack and
+ * a washing line across it. The road is one still piece that comes towards the child as the barrel goes.
+ */
+
+import { Group, Mesh, MeshLambertMaterial, PlaneGeometry } from 'three';
+import { ball, block, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { bush, flutterers, meadow, tree } from './land.js';
+import { backdrop, distance, reseed, ridge, rnd, still } from './parts.js';
+
+/** Where along the depth the barrel is, and the things are, in metres of road. */
+export const NEAR = 1;
+export const HAY = 8;
+export const WASH = 16;
+/** Where the wolf is coming up: beyond both, so that the barrel has them on when it gets there. */
+export const WOLF_AT = 25;
+/** Stones in the road: how far down, and how far from its middle. */
+export const BUMPS = Object.freeze([[4.5, -0.45], [12, 0.55], [20.5, -0.3]]);
+/** Where the road ends, at home. */
+export const HOME = 36;
+
+/** How far the middle of the road is to the side, `d` metres down: straight, one wide bend, straight. */
+export function bend(d) {
+  const k = Math.min(1, Math.max(0, (d - 3) / 32));
+  return Math.sin(k * Math.PI * 2) * 1.35;
+}
+
+/** The road and what stands beside it, `d` metres down at `z = -d`. */
+function road() {
+  const plain = [];
+  const inked = [];
+  for (let d = -4; d < 60; d += 1.7) {
+    for (const side of [-1, 1]) {
+      const x = bend(d) + side * (1.55 + rnd(0, 0.35));
+      inked.push(ball([x, 0.06, -d - rnd(0, 0.8)], [rnd(0.09, 0.17), 0.09, 0.12], '#b9b3a6'));
+      plain.push(ball([x + side * 0.4, 0.1, -d], [0.05, 0.16, 0.03], '#5ba845', null, [0, 0, side * 0.3]));
+    }
+  }
+  for (let d = 2; d < 60; d += 4.2) {
+    for (const side of [-1, 1]) inked.push(...tree(bend(d) + side * (3.1 + rnd(0, 1.2)), -d - (side > 0 ? 2 : 0), rnd(0.75, 1)));
+  }
+  for (let d = 5; d < 50; d += 9) inked.push(...bush(bend(d) - 2.5, -d, 0.35));
+  for (const [d, side] of BUMPS) plain.push(ball([bend(d) + side, 0.05, -d], [0.34, 0.13, 0.26], '#a9a295'), ball([bend(d) + side - 0.08, 0.13, -d], [0.16, 0.08, 0.13], '#bdb6a8'));
+  const g = still(inked, plain);
+  g.add(sand());
+  return g;
+}
+
+/** The road itself: one ribbon that bends. */
+function sand() {
+  const long = 68;
+  const flat = new PlaneGeometry(2.6, long, 1, 136);
+  flat.rotateX(-Math.PI / 2);
+  flat.translate(0, 0.02, 6 - long / 2);
+  const at = flat.attributes.position;
+  for (let i = 0; i < at.count; i += 1) at.setX(i, at.getX(i) + bend(-at.getZ(i)));
+  return new Mesh(flat, new MeshLambertMaterial({ color: '#e6c78e' }));
+}
+
+/** A big soft heap of hay, right on the road. */
+function haystack() {
+  const things = [ball([0, 0.3, 0], [1.05, 0.85, 0.6], '#efc75e')];
+  for (let i = 0; i < 40; i += 1) {
+    const a = rnd(-1.3, 1.3);
+    const h = rnd(0.1, 1.05);
+    things.push(rod([Math.sin(a) * (1.1 - h * 0.5), h, Math.cos(a) * 0.55 * (1.1 - h * 0.4)], 0.018, rnd(0.25, 0.5), ['#f7d06a', '#e3ae3c'][i % 2], { rot: [rnd(-0.8, 0.8), 0, rnd(-1.2, 1.2)], sides: 5 }));
+  }
+  return solid(things);
+}
+
+/** A shirt, hung by its shoulders: the middle of its top at the origin. */
+export function shirt() {
+  return solid([
+    block([0, -0.36, 0], [0.62, 0.72, 0.07], '#f4f1ea', 0.05),
+    block([-0.42, -0.17, 0], [0.34, 0.2, 0.06], '#f4f1ea', 0.05, [0, 0, 0.55]),
+    block([0.42, -0.17, 0], [0.34, 0.2, 0.06], '#f4f1ea', 0.05, [0, 0, -0.55]),
+    ...[-0.12, -0.34, -0.56].map((y) => block([0, y, 0.04], [0.62, 0.07, 0.015], '#d8473f', 0.005)),
+  ]);
+}
+
+/** Two posts and a line over the road, with washing on it. */
+function washing() {
+  const g = new Group();
+  g.add(solid([
+    rod([-1.9, 0.75, 0], 0.07, 1.5, '#8a5c3b'),
+    rod([1.9, 0.75, 0], 0.07, 1.5, '#8a5c3b'),
+    rope([[-1.9, 1.45, 0], [0, 1.2, 0], [1.9, 1.45, 0]], 0.015, '#6b4a30', 14),
+    block([-1.2, 1.02, 0], [0.4, 0.55, 0.05], '#4f8fbf', 0.04),
+    block([1.15, 1.08, 0], [0.5, 0.42, 0.05], '#f2c14e', 0.04),
+  ]));
+  const one = shirt();
+  one.position.set(0, 1.2, 0);
+  g.add(one);
+  return { group: g, shirt: one };
+}
+
+/** Further off than over a flat meadow: from the hill one sees a long way down. */
+function valley() {
+  const g = new Group();
+  g.add(backdrop(150, 60, ['#7ec3ea', '#aedcf0', '#def2ea', '#f7f2d6'], -55, -6));
+  g.add(
+    distance((far) => {
+      ridge(far, 150, -48, (x) => 3.4 + Math.sin(x * 0.13 + 1) * 1.1 + Math.sin(x * 0.37) * 0.3, '#bddfc2', '#a8d4b4');
+      ridge(far, 150, -42, (x) => 1.7 + Math.sin(x * 0.21 + 4) * 0.8, '#93cb93', '#7fbc82');
+    }),
+  );
+  return g;
+}
+
+export function hill() {
+  reseed(1313);
+  const g = new Group();
+  g.add(valley());
+  const things = [];
+  // Only the ground: the tufts move along with the road.
+  meadow(things, 40);
+  // And on into the distance, down to the hills.
+  things.push(block([0, -0.06, -30], [150, 0.1, 40], '#8fc75e', 0.01));
+  g.add(solid([], things));
+  const track = new Group();
+  const hay = haystack();
+  const wash = washing();
+  hay.position.set(bend(HAY), 0, -HAY);
+  wash.group.position.set(bend(WASH), 0, -WASH);
+  track.add(road(), hay, wash.group);
+  g.add(track);
+  const fly = flutterers();
+  g.add(fly.object);
+
+  return {
+    group: g,
+    hay,
+    shirt: wash.shirt,
+    /** The barrel is `s` metres down the road. */
+    at(s) {
+      track.position.z = NEAR + s;
+    },
+    reset() {
+      hay.visible = true;
+      wash.shirt.visible = true;
+      track.position.z = NEAR;
+    },
+    update(t, calm) {
+      fly.update(t, calm);
+    },
+  };
+}
