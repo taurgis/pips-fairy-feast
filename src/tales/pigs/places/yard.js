@@ -9,8 +9,9 @@ import { brickHouse, CHIMNEY } from '../houses/brick.js';
 import { strawHouse } from '../houses/straw.js';
 import { timberHouse } from '../houses/timber.js';
 import { turnip } from '../turnip.js';
-import { bush, flutterers, meadow, sky, tree } from './land.js';
-import { path, reseed, rnd, still } from './parts.js';
+import { createLand } from '../../../render/land/land.js';
+import { flutterers } from './land.js';
+import { reseed, rnd, still } from './parts.js';
 
 /** Where the middle of whichever house stands. */
 export const HOUSE = Object.freeze([-1.15, -0.85]);
@@ -36,13 +37,16 @@ function smoke(at) {
 export function yard() {
   reseed(451);
   const g = new Group();
-  g.add(sky());
-  const things = [];
-  const grass = meadow(things);
-  const plain = path([[-6.5, 0.3], [-3.6, 0.9], [-1.15, 0.2], [0.6, 0.9], [2.6, 1], [4.6, 0.4], [6.5, -0.8]], 0.55, '#ecd4a0');
-  for (const [x, z, s] of [[-5.2, -3.6, 1.35], [-2.6, -5.6, 1.1], [1.6, -4.2, 1.25], [4.2, -3.2, 1.3], [6.6, -2, 1.2], [-7.4, -1.6, 1.15]]) things.push(...tree(x, z, s));
-  for (const [x, z, s] of [[-3.6, -2.2, 0.55], [2.4, -2.4, 0.5], [3.8, -1.1, 0.4]]) things.push(...bush(x, z, s));
-  g.add(still(things, [...plain, ...grass]));
+  const land = createLand({
+    path: [[-9, 0.2], [-6.5, 0.3], [-3.6, 0.9], [-1.15, 0.5], [0.6, 0.9], [2.6, 1], [4.6, 0.4], [6.5, -0.8], [9, -2.4]],
+    wide: 0.52,
+    trees: [[-5.2, -3.6, 1.15], [-2.4, -5.8, 1.05, 'lime'], [1.7, -4.4, 1.1, 'beech'], [4.5, -3.4, 1.1, 'apple'], [7, -2.2, 1.05, 'oak'], [-7.6, -1.8, 1.05, 'birch'], [-0.2, -9, 1, 'fir'], [3.4, -8, 1, 'blue'], [-9.6, -5, 1.1], [9.4, -5.6, 1.1]],
+    bushes: [[-3.9, -2.3, 1], [2.5, -2.6, 0.95], [4.2, -1.5, 0.85], [-6.4, -0.9, 0.9], [7.2, -0.9, 0.9]],
+    more: [[5.6, -0.7, 1, 'rocks'], [-4.5, -1.6, 1, 'bells'], [1.5, -2, 1, 'daisy'], [-5.4, 1.5, 1, 'log'], [-4.4, 3.5, 1, 'verge'], [4.6, 3.5, 1, 'verge'], [-8, 3.2, 1, 'verge'], [8, 3.2, 1, 'verge']],
+    free: [[HOUSE[0], HOUSE[1], 1.9, 1.3], [0.4, 1.6, 3.6, 1.3]],
+    shade: [[HOUSE[0] + 0.3, HOUSE[1] + 0.2, 5]],
+  });
+  g.add(land.group);
 
   const houses = { straw: strawHouse(), wood: timberHouse(), brick: brickHouse() };
   for (const house of Object.values(houses)) {
@@ -83,6 +87,7 @@ export function yard() {
     },
     update(t, calm, dt) {
       fly.update(t, calm);
+      land.update(t, calm);
       for (const house of Object.values(houses)) if (house.object.visible) house.update(dt, calm);
       if (chimney.object.visible) chimney.update(t, calm);
     },

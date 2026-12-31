@@ -6,8 +6,9 @@
 import { CircleGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
 import { ball, rod } from '../../../render/figures/shapes.js';
 import { turnip } from '../turnip.js';
-import { bush, flutterers, meadow, tree } from './land.js';
-import { backdrop, distance, reseed, ridge, rnd, still } from './parts.js';
+import { createLand } from '../../../render/land/land.js';
+import { flutterers } from './land.js';
+import { reseed, rnd, still } from './parts.js';
 
 /** Where the three holes are, and how big the turnip in each is. */
 const HOLES = Object.freeze([
@@ -16,20 +17,12 @@ const HOLES = Object.freeze([
   Object.freeze({ at: Object.freeze([0.15, 0.78]), r: 0.64 }),
 ]);
 
-/** A sky of early morning: still blue above, rose where the sun comes up. */
-function dawn() {
-  const g = new Group();
-  g.add(backdrop(60, 26, ['#f7b99a', '#fbd8b0', '#cfe0ee', '#9fc4e6'], -16, -3));
-  const sun = new Mesh(new CircleGeometry(0.9, 32), new MeshBasicMaterial({ color: '#ffe08a', toneMapped: false }));
-  sun.position.set(-4.2, 2.1, -15);
-  g.add(sun);
-  g.add(
-    distance((far) => {
-      ridge(far, 60, -14, (x) => 1.7 + Math.sin(x * 0.33 + 1) * 0.6, '#c8d3bd', '#b4c4ae');
-      ridge(far, 60, -12, (x) => 0.9 + Math.sin(x * 0.5 + 4) * 0.45 + Math.abs(Math.sin(x * 1.7)) * 0.25, '#93bd92', '#80b084');
-    }),
-  );
-  return g;
+/** The sun, only just over the hills. */
+function sunrise() {
+  const sun = new Mesh(new CircleGeometry(0.9, 32), new MeshBasicMaterial({ color: '#ffe9a6', toneMapped: false, depthWrite: false }));
+  sun.position.set(-1.5, 3.3, -15.5);
+  sun.renderOrder = -4.5;
+  return sun;
 }
 
 /** The dark earth, its furrows and the greens that are not for pulling yet. */
@@ -52,16 +45,20 @@ function patch() {
 export function field() {
   reseed(2606);
   const g = new Group();
-  g.add(dawn());
+  const land = createLand({
+    light: 'dawn',
+    trees: [[-6, -4.4, 1.1], [-3.2, -6.6, 1], [3.3, -5.4, 1.1, 'apple'], [6.2, -3.6, 1.1, 'oak'], [-7.8, -2, 1.05, 'birch'], [0.4, -8.6, 1, 'fir'], [9, -5.6, 1.1]],
+    bushes: [[-4.6, -2.6, 0.95], [4.7, -2.4, 1], [-6.6, -1.2, 0.9], [7.4, -1.2, 0.9]],
+    more: [[4.1, -0.9, 1, 'rocks'], [-5.2, 0.4, 1, 'bells'], [-4.6, 3.5, 1, 'verge'], [4.6, 3.5, 1, 'verge'], [-8, 3.2, 1, 'verge'], [8, 3.2, 1, 'verge']],
+    free: [[-0.6, 0.6, 3.6, 2.5]],
+  });
+  g.add(land.group, sunrise());
   const things = [];
-  const grass = meadow(things, 2.4);
-  for (const [x, z, s] of [[-6, -4.4, 1.2], [-3.4, -6, 1], [3.2, -5.2, 1.15], [6, -3.4, 1.3], [-7.6, -1.8, 1.1]]) things.push(...tree(x, z, s));
-  for (const [x, z, s] of [[-4.2, -1.9, 0.5], [4.6, -2.2, 0.55]]) things.push(...bush(x, z, s));
   // A low fence behind the field.
   for (let x = -3.9; x <= 3.5; x += 0.55) things.push(rod([x, 0.24, -2.35], 0.045, 0.52, '#c9925a', { sides: 8 }));
   for (const y of [0.22, 0.4]) things.push(rod([-0.2, y, -2.35], 0.028, 7.5, '#d9a56a', { axis: 'x', sides: 8 }));
   const { inked, plain } = patch();
-  g.add(still([...things, ...inked], [...plain, ...grass]));
+  g.add(still([...things, ...inked], plain));
 
   const turnips = HOLES.map(({ at: [x, z], r }, i) => {
     const one = turnip(r, i);
@@ -81,6 +78,7 @@ export function field() {
     },
     update(t, calm) {
       fly.update(t, calm);
+      land.update(t, calm);
     },
   };
 }

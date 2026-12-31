@@ -47,6 +47,25 @@ ${cells.join('\n')}
 `);
 }
 
+if (wanted('land')) {
+  const made = await page.evaluate(async (at) => {
+    const { land, meadow, track } = await import(`${at}tools/wood/land.js`);
+    const sheet = land();
+    return { url: sheet.canvas.toDataURL('image/webp', 0.86), cells: sheet.cells, meadow: meadow().toDataURL('image/webp', 0.8), track: track().toDataURL('image/webp', 0.84) };
+  }, base);
+  save('land', made.url);
+  save('meadow', made.meadow);
+  save('track', made.track);
+  const cells = Object.entries(made.cells).map(([name, cell]) => `  ${name}: [${cell.join(', ')}],`);
+  writeFileSync(`${root}src/render/land/cells.js`, `/** @file Where each painted thing is on \`public/wood/land.webp\`: \`[x, y, width, height]\` in pixels. Written by the painter in \`tools/wood\`: do not edit. */
+
+/** @type {Record<string, number[]>} */
+export const LAND = {
+${cells.join('\n')}
+};
+`);
+}
+
 for (const name of ['wide', 'tall'].filter(wanted)) {
   save(name, await page.evaluate(async ([at, layout]) => {
     const { ground } = await import(`${at}tools/wood/ground.js`);

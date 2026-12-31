@@ -7,7 +7,8 @@ import { Group } from 'three';
 import { ball, block, loop, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { barrel } from '../things.js';
 import { carousel, POLE, SEATS } from './carousel.js';
-import { bush, flutterers, meadow, sky, tree } from './land.js';
+import { createLand } from '../../../render/land/land.js';
+import { flutterers } from './land.js';
 import { reseed, still } from './parts.js';
 
 /** Where the stall stands, and where the barrel that is bought comes down. */
@@ -72,12 +73,18 @@ function flags() {
 export function fair() {
   reseed(1910);
   const g = new Group();
-  g.add(sky());
-  const things = [];
-  const grass = meadow(things, 2.2);
-  for (const [x, z, s] of [[-6.8, -3.4, 1.2], [6.6, -4.6, 1.25], [1.4, -6.6, 1.05]]) things.push(...tree(x, z, s));
-  for (const [x, z, s] of [[-5, -1.8, 0.5], [6, -1.4, 0.45]]) things.push(...bush(x, z, s));
-  g.add(still([...things, ...tent(), ...wheel(2.3, 2.3, -7.5, 2), ...balloons(1.9, -3.2), ...flags()], grass));
+  const land = createLand({
+    path: [[-9, 2.4], [-5.6, 1.9], [-2.6, 1.55], [0.2, 1.7], [2.6, 1.3], [5, 1.5], [9, 0.9]],
+    wide: 0.6,
+    trees: [[-8.3, -3.6, 1.1, 'oak'], [6.8, -4.8, 1.15, 'beech'], [0.4, -9, 1.1, 'lime'], [-9.2, -5.6, 1.1], [5, -9, 1, 'fir'], [9.6, -3, 1.05], [-2.8, -9.4, 1, 'birch']],
+    bushes: [[-6, -2, 1], [6.2, -1.6, 0.95], [-3.1, -4.4, 0.9]],
+    more: [[5.4, -1, 1, 'daisy'], [-4.9, -1.3, 1, 'bells'], [-4.4, 3.5, 1, 'verge'], [4.6, 3.5, 1, 'verge'], [-8, 3.2, 1, 'verge'], [8, 3.2, 1, 'verge']],
+    grass: 60,
+    free: [[0.3, 0, 3.4, 2.4], [STALL[0], STALL[1], 1.2, 0.8]],
+    shade: [[0, -0.1, 5], [STALL[0] + 0.2, STALL[1] + 0.3, 2.8], [-1.6, -3.3, 2.8], [-4.4, -4, 4.4]],
+  });
+  g.add(land.group);
+  g.add(still([...tent(), ...wheel(2.3, 2.3, -7.5, 2), ...balloons(1.9, -3.2), ...flags()]));
   g.add(solid(stall()));
   // Two barrels more on the stall, so that one sees what is sold there.
   for (const dx of [-0.42, 0.34]) {
@@ -135,6 +142,7 @@ export function fair() {
     update(t, calm) {
       if (!driven) mill.turn(calm ? 0 : Math.sin(t * 0.9) * 0.16, 0.02, 0, t);
       fly.update(t, calm);
+      land.update(t, calm);
     },
   };
 }

@@ -3,11 +3,12 @@
  * a washing line across it. The road is one still piece that comes towards the child as the barrel goes.
  */
 
-import { Group, Mesh, MeshLambertMaterial, PlaneGeometry } from 'three';
+import { Group } from 'three';
 import { ball, block, flat, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { hen } from '../blow-things.js';
-import { bush, flutterers, meadow, tree } from './land.js';
-import { backdrop, distance, reseed, ridge, rnd, still } from './parts.js';
+import { createLand } from '../../../render/land/land.js';
+import { flutterers } from './land.js';
+import { reseed, rnd, still } from './parts.js';
 
 /** Where along the depth the barrel is, and the things are, in metres of road. */
 export const NEAR = 1;
@@ -26,39 +27,29 @@ export function bend(d) {
   return Math.sin(k * Math.PI * 2) * 1.35;
 }
 
-/** A stone or a blade by the road is a few pixels, and there are very many. */
-const PEBBLE = [8, 6];
-
-/** The road and what stands beside it, `d` metres down at `z = -d`. */
-function road() {
+/** The stones on the road and along its sides, `d` metres down at `z = -d`. */
+function stones() {
   const plain = [];
   const inked = [];
   for (let d = -4; d < 60; d += 1.7) {
-    for (const side of [-1, 1]) {
-      const x = bend(d) + side * (1.55 + rnd(0, 0.35));
-      inked.push(ball([x, 0.06, -d - rnd(0, 0.8)], [rnd(0.09, 0.17), 0.09, 0.12], '#b9b3a6', null, null, PEBBLE));
-      plain.push(ball([x + side * 0.4, 0.1, -d], [0.05, 0.16, 0.03], '#5ba845', null, [0, 0, side * 0.3], PEBBLE));
-    }
+    for (const side of [-1, 1]) inked.push(ball([bend(d) + side * (1.55 + rnd(0, 0.35)), 0.06, -d - rnd(0, 0.8)], [rnd(0.09, 0.17), 0.09, 0.12], '#b9b3a6', null, null, [8, 6]));
   }
-  for (let d = 2; d < 60; d += 4.2) {
-    for (const side of [-1, 1]) inked.push(...tree(bend(d) + side * (3.1 + rnd(0, 1.2)), -d - (side > 0 ? 2 : 0), rnd(0.75, 1)));
-  }
-  for (let d = 5; d < 50; d += 9) inked.push(...bush(bend(d) - 2.5, -d, 0.35));
   for (const [d, side] of BUMPS) plain.push(ball([bend(d) + side, 0.05, -d], [0.34, 0.13, 0.26], '#a9a295'), ball([bend(d) + side - 0.08, 0.13, -d], [0.16, 0.08, 0.13], '#bdb6a8'));
-  const g = still(inked, plain);
-  g.add(sand());
-  return g;
+  return still(inked, plain);
 }
 
-/** The road itself: one ribbon that bends. */
-function sand() {
-  const long = 68;
-  const strip = new PlaneGeometry(2.6, long, 1, 136);
-  strip.rotateX(-Math.PI / 2);
-  strip.translate(0, 0.02, 6 - long / 2);
-  const at = strip.attributes.position;
-  for (let i = 0; i < at.count; i += 1) at.setX(i, at.getX(i) + bend(-at.getZ(i)));
-  return new Mesh(strip, new MeshLambertMaterial({ color: '#e6c78e' }));
+/** The road down the hill with the trees and bushes beside it. */
+function road() {
+  const path = [];
+  for (let d = -8; d <= 62; d += 2) path.push([bend(d), -d]);
+  const trees = [];
+  const bushes = [];
+  for (let d = 2; d < 60; d += 4.2) {
+    for (const side of [-1, 1]) trees.push([bend(d) + side * (3.3 + rnd(0, 1.2)), -d - (side > 0 ? 2 : 0), rnd(0.72, 0.95)]);
+    for (const side of [-1, 1]) trees.push([bend(d) + side * (6.4 + rnd(0, 2.4)), -d - 1 - rnd(0, 2), rnd(0.85, 1.1)]);
+  }
+  for (let d = 5; d < 56; d += 4.5) bushes.push([bend(d) + (d % 2 ? -2.5 : 2.7), -d, 0.62]);
+  return createLand({ long: 66, path, wide: 1.25, trees, bushes, grass: 330, free: [[0, 0, 2.6, 3]] });
 }
 
 /** A big soft heap of hay, right on the road. */
@@ -96,19 +87,6 @@ function washing() {
   one.position.set(0, 1.2, 0);
   g.add(one);
   return { group: g, shirt: one };
-}
-
-/** Further off than over a flat meadow: from the hill one sees a long way down. */
-function valley() {
-  const g = new Group();
-  g.add(backdrop(150, 60, ['#7ec3ea', '#aedcf0', '#def2ea', '#f7f2d6'], -55, -6));
-  g.add(
-    distance((far) => {
-      ridge(far, 150, -48, (x) => 3.4 + Math.sin(x * 0.13 + 1) * 1.1 + Math.sin(x * 0.37) * 0.3, '#bddfc2', '#a8d4b4');
-      ridge(far, 150, -42, (x) => 1.7 + Math.sin(x * 0.21 + 4) * 0.8, '#93cb93', '#7fbc82');
-    }),
-  );
-  return g;
 }
 
 /** A frog, sitting. */
@@ -201,19 +179,14 @@ function sights(track, sound) {
 export function hill(sound) {
   reseed(1313);
   const g = new Group();
-  g.add(valley());
-  const things = [];
-  // Only the ground: the tufts move along with the road.
-  meadow(things, 40);
-  // And on into the distance, down to the hills.
-  things.push(block([0, -0.06, -30], [150, 0.1, 40], '#8fc75e', 0.01));
-  g.add(solid([], things));
+  const land = road();
+  g.add(land.still);
   const track = new Group();
   const hay = haystack();
   const wash = washing();
   hay.position.set(bend(HAY), 0, -HAY);
   wash.group.position.set(bend(WASH), 0, -WASH);
-  track.add(road(), hay, wash.group);
+  track.add(land.group, stones(), hay, wash.group);
   g.add(track);
   const passing = sights(track, sound);
   passing.reset();
@@ -239,6 +212,7 @@ export function hill(sound) {
     },
     update(t, calm, dt) {
       fly.update(t, calm);
+      land.update(t, calm);
       passing.update(down, dt, calm);
     },
   };
