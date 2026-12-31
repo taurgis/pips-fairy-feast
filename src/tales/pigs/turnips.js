@@ -56,7 +56,7 @@ export function pullAct({ theatre, cast, places, sound }) {
   function frame() {
     if (out === 0) theatre.box(0.35, 0.85, 6.6, 3, [-0.85, 0.7, 2.9, 2.6]);
     else if (out === 1) theatre.box(0.35, 0.85, 6.6, 3, [-0.45, 0.75, 2.7, 2.6]);
-    else theatre.box(1.1, 1.05, 6, 3.4, [1.25, 1.0, 4.4, 3.2]);
+    else theatre.box(1.3, 1.05, 6.4, 3.4, [1.5, 1.05, 4.7, 3.3]);
     const at = top();
     for (const who of HELPERS) actors[who].look(at);
   }

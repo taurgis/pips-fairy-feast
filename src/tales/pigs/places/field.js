@@ -10,7 +10,7 @@ import { bush, flutterers, meadow, tree } from './land.js';
 import { backdrop, distance, reseed, ridge, rnd, still } from './parts.js';
 
 /** Where the three holes are, and how big the turnip in each is. */
-export const HOLES = Object.freeze([
+const HOLES = Object.freeze([
   Object.freeze({ at: Object.freeze([-1.3, 1.45]), r: 0.2 }),
   Object.freeze({ at: Object.freeze([-0.65, 1.2]), r: 0.3 }),
   Object.freeze({ at: Object.freeze([0.15, 0.78]), r: 0.64 }),

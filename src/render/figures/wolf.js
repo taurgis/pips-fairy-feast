@@ -111,13 +111,19 @@ export function createWolf({ preset = 'balanced', capped = false, more } = {}) {
   let want = 0;
   // The fox poses its bones anew for every picture it draws; what is added here is added once.
   /** How he holds his head and ears besides, for a tale that asks for it. */
-  const turned = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0 };
+  const turned = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0, wag: 0 };
+  /** Time, for the beat of his tail. */
+  let beat = 0;
   const added = [
     ['head', 'x', () => LIE.nod * back + turned.headX],
     ['head', 'y', () => turned.headY],
     ['head', 'z', () => LIE.roll * back + turned.headZ],
     ['earL', 'z', () => turned.earL],
     ['earR', 'z', () => -turned.earR],
+    ['tail1', 'y', () => Math.sin(beat * 11) * turned.wag * (calm ? 0.2 : 1)],
+    // Up off the ground, so that the wag is seen when he sits.
+    ['tail1', 'x', () => turned.wag * 0.9],
+    ['tail3', 'y', () => Math.sin(beat * 11 - 1) * turned.wag * (calm ? 0.2 : 1)],
   ].map(([bone, axis, by]) => ({ bone, axis, by, base: 0, set: NaN }));
   const tip = () => {
     for (const a of added) {
@@ -151,6 +157,7 @@ export function createWolf({ preset = 'balanced', capped = false, more } = {}) {
     },
     /** @param {number} dt */
     update(dt) {
+      beat += dt;
       // Asleep or full he does not fidget: a paw would go through his tummy.
       pip.hush(dozing || belly.size > 0);
       move(dt);

@@ -24,7 +24,10 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
   const { tale } = book;
   const set = book.createSet(theatre, (name) => audio.sfx(name));
   const sentences = (page) => tale.pages[page].lines.map(([, key]) => t(key));
-  const written = (page) => tale.pages[page].lines.map(([who, key]) => /** @type {[string, string]} */ ([who, t(key)]));
+  const written = (page) => Object.assign(
+    tale.pages[page].lines.map(([who, key]) => /** @type {[string, string]} */ ([who, t(key)])),
+    { cuts: tale.pages[page].cuts },
+  );
   const voiceOf = (page) => book.voiceOf(page, getLocale());
   const last = tale.pages.length - 1;
   /** 'story' or 'end'; 'away' while another screen is up. */

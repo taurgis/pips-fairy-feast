@@ -33,10 +33,11 @@ function rowStarts(lines) {
 
 /**
  * The first sentence of each part of a page: parts of about the same length, cut between sentences,
- * and rather where somebody else starts to speak.
- * @param {[string, string][]} lines
+ * and rather where somebody else starts to speak. A page with `cuts` is cut there.
+ * @param {[string, string][] & { cuts?: number[] }} lines
  */
 export function parts(lines) {
+  if (lines.cuts) return [0, ...lines.cuts];
   const before = [0];
   for (const [, sentence] of lines) before.push(before[before.length - 1] + sentence.split(' ').length);
   const total = before[lines.length];

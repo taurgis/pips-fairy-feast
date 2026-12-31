@@ -153,6 +153,7 @@ export function createCast(scene, { preset, sound, calm }) {
         fox.look(null);
       }
       wolf.cap(false);
+      Object.assign(wolf.turned, { headZ: 0, wag: 0 });
       wolf.belly.set(0);
       wolf.doze(false);
       wolf.lie(false, true);

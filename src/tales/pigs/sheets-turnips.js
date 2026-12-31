@@ -28,27 +28,47 @@ export function turnipSheets(S) {
       go.pip.put(3.8, 0.95, -1.75);
       cast.sit('pip');
       box(near[0], near[1], near[2], near[3], closer);
-      pigs.forEach((p) => p.look([2.05, 1.3, 0.55]));
+      const at = [2.05, 1.3, 0.55];
+      pigs.forEach((p) => p.look(at));
+      /** As good as gold: sitting, head on one side, tail going, eyes shut with sweetness. */
+      const sweet = (on) => {
+        wolf.turned.headZ = on ? 0.34 : 0;
+        wolf.turned.wag = on ? 0.9 : 0;
+        wolf.setPose(on ? 'wave' : null);
+        // Full in the child's face, so that the tilt of his head is seen.
+        wolf.look(on ? [2.7, 1.7, 7] : gable);
+      };
       later(L(0, 0.3), () => {
         sound('pant');
         wolf.setPose('oops');
       });
       later(L(1, -0.2), () => {
-        wolf.setPose(null);
-        wolf.perk();
-        wolf.look(gable);
+        cast.sit('wolf');
+        sweet(true);
+        sound('yip');
       });
-      later(L(1, 0.5), () => wolf.setPose('wave'));
-      later(L(2, -0.2), () => wolf.setPose(null));
+      // Is that the same wolf? The two below look at each other, and then at him again.
+      later(L(1, 0.9), () => {
+        p1.look([WINDOW.right[0], 0.7, WINDOW.right[2]]);
+        p2.look([WINDOW.left[0], 0.7, WINDOW.left[2]]);
+        p3.look([HOUSE[0], 0.4, HOUSE[1] + 1]);
+        pigs.forEach((p) => Object.assign(p, { want: { brow: -0.9, lids: 0.4 } }));
+      });
+      later(L(2, 0.3), () => pigs.forEach((p) => p.look(at)));
       later(L(3, -0.1), () => {
         wolf.setPose('point');
         p1.do('shiver');
       });
-      later(L(4, 0.2), () => wolf.setPose(null));
-      later(L(5, -0.1), () => p3.do('nod'));
+      later(L(4, -0.1), () => sweet(true));
+      later(L(5, -0.1), () => {
+        pigs.forEach((p) => Object.assign(p, { want: {} }));
+        p3.do('nod');
+      });
+      later(L(6, 0.4), () => sweet(false));
       // An hour before six, in the field, while the wolf still sleeps.
       later(L(7, -0.3), () => {
         wolf.group.visible = false;
+        cast.sit('wolf', false);
         cast.sit('pip', false);
         cut('field', [0.3, 0.9, 5.8, 3.2], [-0.35, 0.8, 3.6, 2.9]);
         for (const [i, who] of HELPERS.entries()) {
