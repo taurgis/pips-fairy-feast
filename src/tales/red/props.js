@@ -1,6 +1,6 @@
 /**
- * @file The things of the new pages: the hunter, grandmother's nightcap, the curls of scent, and what
- * hands hold. Nothing sharp is near anybody: the scissors cut a seam, as in cloth.
+ * @file The things of the last pages: the hunter, grandmother's nightcap, and what hands hold. Nothing sharp is
+ * near anybody: the scissors cut a seam, as in cloth.
  */
 
 import { Group } from 'three';
@@ -87,7 +87,7 @@ export const scissors = () =>
 
 export const needle = () =>
   prop(
-    [rod([0, -0.02, 0.05], 0.011, 0.2, '#c9d2da')],
+    [rod([0, -0.02, 0.05], 0.016, 0.3, '#c9d2da')],
     [
       rope(
         [
@@ -96,8 +96,8 @@ export const needle = () =>
           [0.05, -0.12, 0.1],
           [0.14, -0.2, 0.08],
         ],
-        0.008,
-        '#d8262f',
+        0.012,
+        '#2f6fd0',
       ),
     ],
   );
@@ -123,32 +123,3 @@ export const hanky = () =>
       flat([0.11, 0.028, 0.1], [0.03, 0.008, 0.03], '#ffd24d'),
     ],
   );
-
-/** How many stitches close the seam. */
-/** The way of the scent from where Pip stands to the bed. It passes in front of her, not through her. */
-export const TRAIL = [
-  [1.25, 0.95],
-  [0.75, 1.5],
-  [-0.1, 1.6],
-  [-0.9, 1.3],
-  [-0.95, 1],
-];
-const SCENT_AT = 0.62;
-
-/** Curls of scent along the way, each on its own bone. */
-export function scents() {
-  const root = new Group();
-  const curls = TRAIL.slice(1).map(([x, z], i) => {
-    const spiral = Array.from({ length: 22 }, (_, k) => {
-      const a = (k / 21) * Math.PI * 3.3;
-      const r = 0.03 + (k / 21) * 0.13;
-      return [Math.cos(a) * r, Math.sin(a) * r + (k / 21) * 0.08, 0];
-    });
-    const curl = placed(solid([rope(spiral, (t) => 0.016 + 0.018 * t, '#b6e36c', 40)]), x, SCENT_AT + i * 0.02, z);
-    root.add(curl);
-    return curl;
-  });
-  const tree = bake(root);
-  tree.object.visible = false;
-  return { object: tree.object, curls: curls.map(tree.bone), at: SCENT_AT };
-}

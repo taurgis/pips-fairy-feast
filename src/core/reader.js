@@ -213,7 +213,8 @@ export function createReader({ tale, sentences }, on) {
         holding = true;
         on.hold();
         on.act(act.run);
-      } else if (act && started && !holding && released < (act.says ?? 0) && at >= holdAt()) {
+        // Again after the last one, while the game is not over: who stops half-way is still helped.
+      } else if (act && started && !holding && released <= (act.says ?? 0) && at >= holdAt()) {
         holding = true;
         light(-1);
         on.hold();

@@ -63,3 +63,33 @@ export function quilt(x, from, to) {
   geometry.computeVertexNormals();
   return geometry;
 }
+
+const smooth = (k) => {
+  const c = Math.max(0, Math.min(1, k));
+  return c * c * (3 - 2 * c);
+};
+
+/**
+ * The quilt as it lies now: `hold` pulls its top edge up to somebody's nose, and every bump is who lies
+ * under it, round or breathing. `flat` is the cloth as `quilt` made it.
+ * @param {BufferGeometry} geometry @param {Float32Array} flat @param {number} x the middle of the bed
+ * @param {number} from where the cloth begins
+ * @param {{ hold?: number, bumps?: number[][] }} how each bump: x, z, how wide, how long, how high
+ */
+export function drape(geometry, flat, x, from, { hold = 0, bumps = [] }) {
+  const at = geometry.attributes.position;
+  for (let i = 0; i < at.count; i += 1) {
+    const [px, py, pz] = [flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]];
+    let [y, z] = [py, pz];
+    const top = smooth((FLAT - Math.abs(px - x)) / 0.4 + 0.6);
+    for (const [bx, bz, rx, rz, h] of bumps) y += h * top * Math.exp(-(((px - bx) / rx) ** 2) - ((pz - bz) / rz) ** 2);
+    if (hold > 0) {
+      const w = hold * smooth(1 - (pz - from) / 1.1) * smooth((1.25 - Math.abs(px - x)) / 0.6);
+      y += w * 0.95;
+      z += w * 0.45;
+    }
+    at.setXYZ(i, px, y, z);
+  }
+  at.needsUpdate = true;
+  geometry.computeVertexNormals();
+}

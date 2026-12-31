@@ -4,7 +4,7 @@ import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
 import { NAMES } from 'pips-engine/fox/shape.js';
 import { SCARF } from 'pips-engine/fox/coat.js';
-import { BELLY, tummy } from './belly.js';
+import { BELLY, PLAIN_BELLY, tummy } from './belly.js';
 import { ball, loop, merge } from './shapes.js';
 
 /** Grandmother's nightcap: a bone on his head, so that it can come off. His ears stick out above it. */
@@ -27,6 +27,24 @@ const NIGHTCAP = {
         ball([-0.05, 1.24, 0.48], [0.085, 0.055, 0.04], '#e06a90', null, [0, 0, -0.4]),
       ],
     ].map((parts) => ['nightcap', merge(parts)]),
+  move() {},
+};
+
+/**
+ * A lower jaw for the gulp: the mouth the fox has is painted and hardly opens. Shut it has no size. The jaw
+ * turns at its hinge under the snout, and the dark of the throat fills the wedge behind it.
+ */
+const HINGE = [0, 0.522, 0.17];
+export const JAW = {
+  bones: [{ name: 'jaw', parent: 'head', at: HINGE }, { name: 'maw', parent: 'head', at: HINGE }],
+  parts: () => [
+    ['jaw', merge([
+      ball([0, 1.005, 0.51], [0.12, 0.05, 0.2], '#eef0ee'),
+      ball([0, 1.037, 0.51], [0.1, 0.028, 0.18], '#7a2630'),
+      ball([0, 1.05, 0.52], [0.062, 0.022, 0.13], '#ff8f86'),
+    ])],
+    ['maw', merge([ball([0, 1.02, 0.42], [0.1, 0.1, 0.13], '#5a1b24')])],
+  ],
   move() {},
 };
 
@@ -96,11 +114,19 @@ const HOT = [[new Vector3(-0.24, 0.85, 0.6), 0.22, 0.85], [new Vector3(0.24, 0.8
 
 const PLAIN = Object.freeze({ headX: 0, headZ: 0, ears: 0, wag: 0, cross: 0 });
 
-/** `more`: what a tale has him wear besides, as the engine takes extras; its bones are left out until shown.
+/** As he stands in the wood: nobody is ever in that tummy. */
+const OUTDOORS = {
+  bones: [...NIGHTCAP.bones, ...PLAIN_BELLY.bones],
+  parts: () => [...NIGHTCAP.parts(), ...PLAIN_BELLY.parts()],
+  move() {},
+};
+
+/** `plain`: the wolf of the wood, without what only his own tale shows. `more`: what a tale has him wear besides, as the engine takes extras; its bones are left out until shown.
  * `restless`: standing on his four legs he does small things by himself, so that he is never a statue.
- * @param {{ preset?: 'saver'|'balanced'|'high', capped?: boolean, more?: typeof EXTRAS, restless?: boolean }} [options] */
-export function createWolf({ preset = 'balanced', capped = false, more, restless = false } = {}) {
-  const extras = more ? { bones: [...EXTRAS.bones, ...more.bones], parts: () => [...EXTRAS.parts(), ...more.parts()], move() {} } : EXTRAS;
+ * @param {{ preset?: 'saver'|'balanced'|'high', capped?: boolean, more?: typeof EXTRAS, restless?: boolean, plain?: boolean }} [options] */
+export function createWolf({ preset = 'balanced', capped = false, more, restless = false, plain = false } = {}) {
+  const worn = plain ? OUTDOORS : EXTRAS;
+  const extras = more ? { bones: [...worn.bones, ...more.bones], parts: () => [...worn.parts(), ...more.parts()], move() {} } : worn;
   const pip = createPip({ preset, seed: 23, extras, steady: true, travel: TRAVEL });
   const skin = pip.group.getObjectByName('pip');
   const { position, color, skinIndex } = skin.geometry.attributes;
@@ -184,9 +210,22 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
       .replace('vec3( 0.80, 0.19, 0.02 )', 'vec3( 0.19, 0.24, 0.31 )');
   };
   face.customProgramCacheKey = () => `${key.call(face)} wolf`;
+  /** How the cap sits: moved, turned, tipped, and how large; and how much of each ear is out. */
+  const hat = { x: 0, y: 0, turn: 0, tip: 0, size: 1, earL: 1, earR: 1 };
+  const hatAt = pip.bones.nightcap.position.clone();
+  let capOn = capped;
+  const wear = () => {
+    const { nightcap, earL, earR } = pip.bones;
+    nightcap.scale.setScalar(capOn ? hat.size : 0.0001);
+    nightcap.position.set(hatAt.x + hat.x, hatAt.y + hat.y, hatAt.z);
+    nightcap.rotation.set(0, hat.turn, hat.tip);
+    earL.scale.setScalar((capOn ? 1.55 : 1.12) * hat.earL);
+    earR.scale.setScalar((capOn ? 1.55 : 1.12) * hat.earR);
+  };
   const cap = (on) => {
-    pip.bones.nightcap.scale.setScalar(on ? 1 : 0.0001);
-    for (const ear of [pip.bones.earL, pip.bones.earR]) ear.scale.setScalar(on ? 1.55 : 1.12);
+    capOn = on;
+    Object.assign(hat, { x: 0, y: 0, turn: 0, tip: 0, size: 1, earL: 1, earR: 1 });
+    wear();
   };
   cap(capped);
   pip.group.scale.setScalar(1.68);
@@ -201,9 +240,27 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
   // The fox poses its bones anew for every picture it draws; what is added here is added once.
   /** How he holds his head and ears besides, for a tale that asks for it. */
   const turned = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0, wag: 0, stamp: 0 };
+  /** The head turns to where it is asked for, never in one picture. */
+  const head = { headX: 0, headY: 0, headZ: 0 };
+  /** Where he was, so that his tummy wobbles after he has moved. */
+  const was = new Vector3(NaN);
   /** Time, for the beat of his tail. */
   let beat = 0;
   const fidgets = restlessness();
+  /** How wide his mouth is, 0 to 1, and how wide it is to be. */
+  let gape = 0;
+  let gaping = 0;
+  const open = () => {
+    const { jaw, maw, mouth: inside } = pip.bones;
+    if (!jaw) return;
+    jaw.scale.setScalar(gape > 0.02 ? 1 : 0.0001);
+    jaw.rotation.set(0.75 * gape, 0, 0);
+    maw.scale.set(1, Math.max(0.0001, gape), gape > 0.02 ? 1 : 0.0001);
+    maw.userData.low ??= maw.position.y;
+    maw.position.y = maw.userData.low - 0.025 * gape;
+    if (gape > 0.02) inside.scale.setScalar(0.001);
+    if (mouth) mouth.value.y = Math.max(mouth.value.y, gape);
+  };
   const felt = { ...PLAIN };
   let feeling = PLAIN;
   let mine = fidgets.still;
@@ -212,9 +269,10 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
     // One front paw up, to bring it down hard.
     ['upperR', 'x', () => -0.95 * turned.stamp],
     ['foreR', 'x', () => 1.5 * turned.stamp],
-    ['head', 'x', () => LIE.nod * back + turned.headX + mine.headX + felt.headX],
-    ['head', 'y', () => turned.headY + mine.headY],
-    ['head', 'z', () => LIE.roll * back + turned.headZ + mine.headZ + felt.headZ],
+    // Head up with an open mouth, so that the child looks into it.
+    ['head', 'x', () => LIE.nod * back + head.headX + mine.headX + felt.headX - 0.3 * gape],
+    ['head', 'y', () => head.headY + mine.headY],
+    ['head', 'z', () => LIE.roll * back + head.headZ + mine.headZ + felt.headZ],
     ['earL', 'z', () => turned.earL + mine.earL + felt.ears],
     ['earR', 'z', () => -turned.earR - mine.earR - felt.ears],
     ['tail1', 'y', () => Math.sin(beat * 11) * wag() + mine.tail],
@@ -234,10 +292,16 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
   };
   return Object.assign(pip, {
     cap,
+    /** For a game: how the cap sits and how much of each ear is out; set, then it stays so. */
+    hat,
     /** Red in the face with temper, or himself again. @param {boolean} on */
     flush,
     belly,
     skin,
+    /** Opens his mouth wide, or snaps it shut. @param {boolean} on */
+    gape(on) {
+      gaping = on ? 1 : 0;
+    },
     /** Shut his eyes where he sits, or open them. @param {boolean} on */
     doze(on) {
       dozing = on;
@@ -269,9 +333,16 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
       // Asleep or full he does not fidget: a paw would go through his tummy.
       pip.hush(dozing || belly.size > 0);
       move(dt);
-      belly.update(dt, calm, dozing);
+      const { x, y, z } = pip.group.position;
+      belly.update(dt, calm, dozing, Number.isNaN(was.x) ? 0 : Math.hypot(x - was.x, y - was.y, z - was.z));
+      was.set(x, y, z);
       back += (want - back) * Math.min(1, dt * (calm ? 20 : 5));
+      // Opening takes a moment; shutting is a snap.
+      for (const axis of /** @type {const} */ (['headX', 'headY', 'headZ'])) head[axis] += (turned[axis] - head[axis]) * Math.min(1, dt * 7);
+      gape += (gaping - gape) * Math.min(1, dt * (gaping ? 9 : 22));
       tip();
+      wear();
+      open();
       if (dozing && lids) Object.assign(lids.value, { x: 1, y: 1, z: 0 });
       const { cross } = felt;
       // Brows down in a frown over narrowed eyes, the mouth turned down.

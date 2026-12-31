@@ -10,9 +10,10 @@
 
 /**
  * A game on a page. It starts when sentence `after` has been read, and the story waits for it.
- * With `says`, the sentences after it are read one at a time, one for each thing the child does. `after: -1`:
- * the game comes before the first sentence. A game that lets the child choose the order says with every step
- * which sentences to read (`Act.say`), and `next` is then the sentence the story goes on with.
+ * With `says`, the sentences after it are read one at a time, one for each thing the child does; after
+ * the last of them the story waits again until the game is over. `after: -1`: the game comes before the
+ * first sentence. A game that lets the child choose the order says with every step which sentences to read
+ * (`Act.say`), and `next` is then the sentence the story goes on with.
  * @typedef {{ after: number, run: string, says?: number, next?: number }} PageAct
  */
 

@@ -6,7 +6,7 @@
 import { Color, Group } from 'three';
 import { bake } from './bake.js';
 import { move } from './move.js';
-import { boot, hangs } from './people-extras.js';
+import { boot, hangs, HOOD_Y, HOOD_Z, hoodShapes } from './people-extras.js';
 import { BONE } from './pose.js';
 import { ball, flat, loop, placed, rope, shadow, solid } from './shapes.js';
 
@@ -25,6 +25,7 @@ const glow = (hex) => ({
   light: new Color(hex).lerp(new Color('#ffffff'), 0.22),
 });
 
+const R = 0.4;
 /** @param {object} o */
 export function person({
   height = 1,
@@ -147,7 +148,6 @@ export function person({
   const head = new Group();
   head.position.y = 0.885;
   torso.add(head);
-  const R = 0.4;
   const inked = [ball([0, 0.36, 0], [R, R * 0.95, R * 0.92], skin)];
   const front = (x, y, inset = 0) =>
     Math.sqrt(Math.max(0, 1 - (x / R) ** 2 - ((y - 0.36) / (R * 0.95)) ** 2)) * R * 0.92 - inset;
@@ -162,17 +162,6 @@ export function person({
       ball([0.13, 0.67, 0.22], [0.24, 0.1, 0.13], hair, null, [0.5, 0.3, -0.35]),
       ball([-0.16, 0.66, 0.22], [0.2, 0.1, 0.13], hair, null, [0.5, -0.3, 0.4]),
     );
-  }
-  if (hood) {
-    inked.push(
-      ball([0, 0.42, -0.1], [R * 1.24, R * 1.22, R * 1.16], hood, (v, u) => {
-        if (u.z > 0.25) v.z = R * 0.29;
-        const k = Math.max(0, u.y - 0.55) * Math.max(0, 0.6 - u.z);
-        v.y += k * 0.3;
-        v.z -= k * 0.35;
-      }),
-    );
-    inked.push(loop([0, 0.42, 0.02], R * 1.17, 0.05, hood, { rot: [-0.06, 0, 0] }));
   }
   /** What hangs loose from the head and swings after it: braids, or a bun. */
   const loose = [];
@@ -222,6 +211,12 @@ export function person({
   // `trim`: small things on the head that are better without a line of their own.
   head.add(solid([...inked, ...(wear?.head ?? [])], [...plain, ...(wear?.trim ?? [])]));
   loose.push(...hangs(head, wear?.hang ?? []));
+  /** A hood of its own, so that it can slide over her eyes, and come off. Round its own middle. */
+  let hooded = null;
+  if (hood) {
+    hooded = placed(solid(hoodShapes(hood, R)), 0, HOOD_Y, HOOD_Z);
+    head.add(hooded);
+  }
   /** A cap that can be on her head or not. */
   const capped = cap ? solid(cap) : null;
   if (capped) head.add(capped);
@@ -343,6 +338,7 @@ export function person({
     cloak: cloak && b(cloak),
     head: b(head),
     cap: capped && b(capped),
+    hood: hooded && b(hooded),
     arms: arms.map((a) => ({ upper: b(a.upper), fore: b(a.fore), hand: b(a.hand), s: a.s })),
     legs: legs.map((l) => ({ thigh: b(l.thigh), shin: b(l.shin), foot: b(l.foot), s: l.s })),
     eyes: eyes.map(b),

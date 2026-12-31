@@ -149,6 +149,23 @@ test('who reads alone waits for the game too', () => {
   assert.ok(s.seen.includes('read'));
 });
 
+test('a game with more to do than sentences is waited for after its last one, and helped', () => {
+  const s = setup();
+  s.open(1);
+  s.run(4);
+  // All three sentences are let go, and the game is not over.
+  s.reader.acted({ steps: 3, done: false });
+  s.run(8);
+  assert.equal(s.reader.holding, true);
+  assert.equal(s.reader.read, false);
+  s.run(ITSELF_AFTER);
+  assert.ok(s.seen.includes('itself'));
+  s.reader.acted({ steps: 3, done: true });
+  assert.equal(s.reader.holding, false);
+  s.run(10);
+  assert.equal(s.reader.read, true);
+});
+
 test('leaving in the middle of a game and opening again starts the page afresh', () => {
   const s = setup();
   s.open(1);

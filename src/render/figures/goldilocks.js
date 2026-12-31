@@ -130,5 +130,5 @@ export const goldilocks = () =>
       stitched: stitches(),
     },
     // Short steps with a soft knee: so her foot reaches the ground all the way and stays put.
-    manner: { quick: 1.2, stride: 0.48, crouch: 0.03 },
+    manner: { quick: 1.2, stride: 0.48 },
   });

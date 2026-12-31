@@ -41,7 +41,7 @@ src/tales/<tale>/     all of one tale, and nothing else knows it:
   text.js             the sentences, nl and en; text-{west,middle,asia}.js for the others
   set.js, cast.js     the stage of this tale: who and what is there, and what a tap does
   sheets*.js          the direction: who walks where, at which sentence
-  places/             its places; props.js its own things; acts.js and scent.js its games
+  places/             its places; props.js and *-props.js its own things; its games in games/ or in files of their own
   voice/nl.json       the time of each word and sentence, and how loud
   tale.css, index.js  what the app loads
 src/tales/index.js    the list: id, name, which house. The only file that names them all; loads a tale with import()

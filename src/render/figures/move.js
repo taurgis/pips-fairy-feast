@@ -5,6 +5,9 @@
  */
 import { Vector3 } from 'three';
 import { GESTURES } from './gestures.js';
+import { show } from './bake.js';
+import { stir } from './idle.js';
+import { makeFeet, step } from './feet.js';
 import { pose } from './pose.js';
 import { clamp } from './shapes.js';
 
@@ -41,10 +44,9 @@ const NAMES = Object.keys(SPRINGS);
 const STEP = 1 / 120;
 /** A face turns no further than this from the child. */
 const FRONT = 0.88;
-const frac = (v) => v - floor(v);
 
 export function move(b) {
-  const { quick = 1, stride = 0.6, stoop = 0, crouch = 0 } = b.manner;
+  const { quick = 1, stride = 0.6, stoop = 0 } = b.manner;
   const s0 = b.height;
   const at = {};
   const speed = {};
@@ -67,6 +69,9 @@ export function move(b) {
   let since = 0;
   let shift = 0;
   let shiftIn = 1;
+  let fidget = floor(Math.random() * 4);
+  let fidgetIn = 0.4 + Math.random();
+  let fidgeted = 0;
   let glance = [0, 0];
   let glanceIn = 2;
   let hop = 0;
@@ -81,8 +86,8 @@ export function move(b) {
   /** How far was walked, for where each foot stands, and for a step on the spot when turning. */
   let far = 0;
   let gait = 0;
-  const feet = [{ up: 0 }, { up: 0 }];
-  let shuffle = 0;
+  const feet = makeFeet(b.legs.map((l) => l.thigh.position.x));
+  const stood = { x: NaN, z: NaN };
 
   const self = {
     ...b,
@@ -90,7 +95,18 @@ export function move(b) {
     hand: b.arms[0].hand,
     asleep: false,
     sit: false,
+    /** How far down on a seat she is by now. */
+    seated: 0,
+    /** How far down in bed she is by now. */
+    down: 0,
+    /** How far her hips are down so that the standing foot reaches the ground. */
+    low: 0,
     calm: false,
+    /** How far her hood has slid over her eyes, 0 to 1; and whether she wears it. */
+    over: 0,
+    bare: false,
+    /** 1: flat on her back, head away from who looks. */
+    lying: 0,
     /** Talks for `s` seconds; `loud` says how loud, from 0 to 1. */
     say(s) {
       talk = s;
@@ -143,27 +159,38 @@ export function move(b) {
       hop = 0;
       rise = 0;
       gait = 0;
+      slid = self.over;
+      seated = self.sit ? 1 : 0;
+      self.seated = seated;
+      stood.x = NaN;
+      self.low = 0;
+      self.down = self.lying;
+      for (const foot of feet) foot.x = NaN;
       for (const o of [...swing, cape, load]) o.x = o.z = o.vx = o.vz = 0;
       self.update(0);
     },
     update(dt) {
       let left = min(dt, 0.1);
       if (left <= 0) {
-        step(0);
-        draw();
+        advance(0);
+        draw(0);
         return;
       }
       while (left > 1e-5) {
         const d = min(STEP, left);
-        step(d);
+        advance(d);
         left -= d;
       }
-      draw();
+      draw(Math.min(dt, 0.1));
     },
   };
 
-  function step(dt) {
+  function advance(dt) {
     t += dt;
+    seated += ((self.sit ? 1 : 0) - seated) * min(1, dt * 6);
+    self.seated = seated;
+    self.down += (self.lying - self.down) * min(1, dt * 4);
+    slid += (self.over - slid) * min(1, dt * 7);
     since += dt;
     talk = max(0, talk - dt);
     shiftIn -= dt;
@@ -188,6 +215,15 @@ export function move(b) {
       W.roll += -0.03 * shift * live;
       W.headR += 0.035 * shift * live;
     }
+    // And something small with a hand or the head, now one thing and then another: nobody is a statue.
+    fidgetIn -= dt * quick;
+    if (fidgetIn < 0) {
+      fidget = (fidget + 1 + floor(Math.random() * 2)) % 4;
+      fidgetIn = 1.1 + Math.random() * 0.7;
+      fidgeted = 0;
+    }
+    fidgeted += dt;
+    if (!act && !self.asleep && gait < 0.1) stir(W, fidget, fidgeted, live);
     // Looking: eyes first, the head after them, and the trunk a little.
     let yaw = 0;
     let up = 0;
@@ -258,7 +294,8 @@ export function move(b) {
       W.roll += cos(2 * PI * f) * 0.045 * g;
       W.headR += -cos(2 * PI * f) * 0.03 * g;
       W.pitch += 0.07 * g;
-      W.hipY += (-0.018 - crouch + abs(sin(2 * PI * f)) * 0.03) * g;
+      // A little low while she walks, so that the feet fore and aft both reach the ground.
+      W.hipY += (-0.048 + abs(sin(2 * PI * f)) * 0.022) * g;
     }
     // A gesture goes over it all.
     if (act) {
@@ -335,29 +372,29 @@ export function move(b) {
         );
       });
       pull(load, lim(sz * 0.12 + speed.upLx * 0.04, 0.28), lim(-sx * 0.14 + spin * 0.04, 0.3), 1.5, 0.22);
-      shuffle += (abs(ry - turned) % (2 * PI)) * (g > 0.3 ? 0 : 1);
     }
     was.copy(p);
     turned = ry;
-    for (let i = 0; i < 2; i++)
-      feet[i].up +=
-        ((g < 0.3 && abs(speed.twist) < 9 && frac(shuffle * 1.1 + i / 2) > 0.5 && shuffling(dt) ? 1 : 0) -
-          feet[i].up) *
-        min(1, dt * 18);
     if (blink < -0.13) blink = 1.6 + Math.random() * 3.2;
   }
-  let last = 0;
-  let turning = 0;
-  function shuffling(dt) {
-    turning = max(0, turning - dt);
-    if (abs(shuffle - last) > 0.0015) turning = 0.12;
-    last = shuffle;
-    return turning > 0;
+  /** Once a picture: the feet go by how far she got in all of it. @param {number} dt */
+  function draw(dt) {
+    const p = b.group.position;
+    const loose = self.seated > 0.5 || self.lying > 0.5 || self.down > 0.5 || hop > 0;
+    step(feet, { at: p, turn: b.group.rotation.y, size: s0, far, gait, stride, loose, was: stood }, dt);
+    stood.x = p.x;
+    stood.z = p.z;
+    pose(b, self, { at, t, hop, cape, swing, load, sz, blink, s0, feet });
+    if (!b.hood) return;
+    show(b.hood, !self.bare);
+    if (self.bare) return;
+    const y = (b.hood.userData.y ??= b.hood.position.y);
+    const z = (b.hood.userData.z ??= b.hood.position.z);
+    b.hood.position.set(0, y - slid * 0.07, z + slid * 0.11);
+    b.hood.rotation.x = slid * 0.42;
   }
-
-  function draw() {
-    pose(b, self, { at, t, hop, cape, swing, load, sz, blink, far, gait, stride, s0, feet });
-  }
+  let slid = 0;
+  let seated = 0;
   self.settle();
   return self;
 }

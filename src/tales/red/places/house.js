@@ -1,11 +1,24 @@
-/** @file Red Riding Hood's cottage at the edge of the wood. */
+/** @file Red Riding Hood's cottage at the edge of the wood, built as the houses of the wood are. */
 
-import { Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
+import { Group, Mesh, MeshBasicMaterial } from 'three';
 import { butterflies } from 'pips-engine/world/life/butterflies.js';
 import { bake } from '../../../render/figures/bake.js';
-import { ball, block, placed, rod } from '../../../render/figures/shapes.js';
+import { ball, block, placed, solid } from '../../../render/figures/shapes.js';
 import { createLand } from '../../../render/land/land.js';
+import { cottage, flowerBox, frame } from '../../../render/wood/houses/parts.js';
+import { ivy, thatch, timber } from '../../../render/wood/houses/roofs.js';
 import { flower, reseed, still } from './parts.js';
+
+/** Where the cottage stands, and how much larger than the ones in the wood it is. */
+const AT = [-2.6, 0, -3.5];
+const BIG = 1.45;
+/** Puffs of smoke, each a few round clumps, as a painter would draw a cloud. */
+const CLUMPS = [
+  [0, 0, 1],
+  [0.2, 0.06, 0.75],
+  [-0.18, 0.05, 0.7],
+  [0.04, 0.17, 0.8],
+];
 
 export function house() {
   reseed(5);
@@ -15,46 +28,33 @@ export function house() {
     wide: 0.55,
     // The edge of the wood on the right.
     trees: [[3.4, -5.4, 1.05, 'beech'], [5, -5.2, 1.15, 'oak'], [7.4, -5.8, 1.3, 'lime'], [2, -6.8, 1.1, 'fir'], [8.4, -4.2, 1.2, 'oak'], [-7.2, -4.6, 1.15, 'birch'], [-8.6, -3.4, 1.2, 'apple'], [0.4, -7.6, 1.1, 'beech'], [-1.2, -8.8, 1.1, 'fir2'], [-5.4, -7.6, 1.15, 'oak'], [10, -6.4, 1.2, 'fir']],
-    bushes: [[-0.3, -3, 0.85, 'roses'], [3, -2.8, 1, 'bush'], [-4.7, -2.5, 0.8, 'roses'], [6.9, -2.2, 1]],
+    bushes: [[-0.3, -3, 0.85, 'roses'], [3, -2.8, 1, 'bush'], [-4.9, -2.5, 0.8, 'roses'], [6.9, -2.2, 1]],
     more: [[4.2, 0.9, 1, 'rocks'], [-4.9, 0.2, 1, 'bells'], [2, -2.2, 1, 'bells'], [-4.6, 3.4, 1, 'verge'], [4.8, 3.4, 1, 'verge'], [-8, 3.2, 1, 'verge'], [8, 3.2, 1, 'verge']],
     free: [[-2.6, -3.4, 2.1, 1.6], [0.4, 1.2, 3.8, 1.2], [-4.7, -1.7, 1.4, 0.3]],
     shade: [[-2.4, -2.5, 5]],
   });
   g.add(land.group);
-  // Cottage
-  const h = [block([-2.6, 1.05, -3.6], [3.3, 2.2, 2.4], '#fff0d6', 0.12)];
-  for (const x of [-4.2, -1.0]) h.push(block([x, 1.05, -2.42], [0.16, 2.2, 0.12], '#8f5f3c', 0.03));
-  h.push(block([-2.6, 2.1, -2.42], [3.4, 0.16, 0.12], '#8f5f3c', 0.03));
-  // Thatched roof: two thick slanting slabs and a ridge.
-  h.push(
-    block([-2.6, 2.75, -2.75], [4.1, 0.34, 1.75], '#d9a550', 0.15, [0.82, 0, 0]),
-    block([-2.6, 2.75, -4.35], [4.1, 0.34, 1.75], '#c08c40', 0.15, [-0.82, 0, 0]),
-    rod([-2.6, 3.36, -3.55], 0.17, 4.2, '#b67f38', { axis: 'x' }),
+  const made = cottage({ w: 2.3, doorColour: '#2f8f8a', beam: '#8f5f3c' });
+  const { inked, plain, front } = made;
+  const roof = thatch(2.75, 1.35, 1.5, ['#d2a65c', '#e0b872', '#b98842', '#edcf93']);
+  inked.push(...roof.inked);
+  plain.push(...roof.plain);
+  inked.push(...timber([[-1.08, 0.75, 1.2, 0], [1.08, 0.75, 1.2, 0]], front, '#8f5f3c'));
+  plain.push(...ivy([[-0.95, 0.1], [-0.93, 0.75], [-0.86, 1.14], [-0.46, 1.26], [-0.08, 1.16], [0.02, 0.86]], front + 0.07, { flowers: ['#ff8ea3', '#ffffff', '#f3566f'] }));
+  const [x, y, w, h] = [2.3 * 0.24, 0.78, 0.5, 0.46];
+  inked.push(
+    frame(x, y, front, w, h),
+    block([x, y, front + 0.06], [w, h, 0.02], '#bfe8f2', 0.02),
+    ...[-1, 1].map((s) => block([x + s * w * 0.43, y, front + 0.075], [w * 0.14, h, 0.03], '#e8687c', 0.02)),
+    ...flowerBox(x, y - h / 2 - 0.1, front),
   );
-  h.push(
-    block([-3.7, 3.5, -3.7], [0.42, 1.2, 0.42], '#c96f56', 0.05),
-    block([-3.7, 4.1, -3.7], [0.54, 0.14, 0.54], '#a9543f', 0.04),
-  );
-  // Door and window
-  h.push(
-    block([-1.75, 0.8, -2.38], [0.86, 1.6, 0.1], '#7a4e30', 0.08),
-    block([-1.75, 0.79, -2.34], [0.7, 1.46, 0.1], '#2f8f8a', 0.08),
-    ball([-1.52, 0.8, -2.26], 0.045, '#ffd24d'),
-  );
-  h.push(
-    block([-3.3, 1.2, -2.38], [0.95, 0.85, 0.1], '#8f5f3c', 0.05),
-    block([-3.3, 1.2, -2.34], [0.78, 0.68, 0.08], '#bfe8f2', 0.03),
-    block([-3.3, 1.2, -2.29], [0.06, 0.7, 0.05], '#8f5f3c', 0.01),
-    block([-3.3, 1.2, -2.29], [0.8, 0.06, 0.05], '#8f5f3c', 0.01),
-    block([-3.3, 0.7, -2.22], [1.05, 0.2, 0.26], '#a96f42', 0.05),
-  );
-  for (let i = 0; i < 6; i++)
-    h.push(ball([-3.72 + i * 0.17, 0.87 + (i % 2) * 0.05, -2.2], 0.085, ['#e5506b', '#ffd24d', '#ffffff'][i % 3]));
-  // Fence
-  for (let i = 0; i < 6; i++)
-    h.push(block([-5.6 + i * 0.36, 0.34, -1.7 + i * 0.02], [0.13, 0.72, 0.07], '#fff6e6', 0.05));
-  h.push(block([-4.7, 0.42, -1.72], [2.2, 0.09, 0.05], '#fff6e6', 0.02));
-  g.add(still(h));
+  plain.push(block([x, y, front + 0.085], [0.028, h, 0.012], '#8f5f3c'), block([x, y - 0.02, front + 0.085], [w, 0.028, 0.012], '#8f5f3c'));
+  const place = (shape) => shape.scale(BIG, BIG, BIG).translate(...AT);
+  g.add(still(inked.map(place), plain.map(place)));
+  const fence = [];
+  for (let i = 0; i < 6; i++) fence.push(block([-5.8 + i * 0.36, 0.34, -1.7 + i * 0.02], [0.13, 0.72, 0.07], '#fff6e6', 0.05));
+  fence.push(block([-4.9, 0.42, -1.72], [2.2, 0.09, 0.05], '#fff6e6', 0.02));
+  g.add(still(fence));
   const meadow = new Group();
   const stems = [
     ['#ff7d92', -2.9, 0.9],
@@ -64,23 +64,27 @@ export function house() {
     ['#ffffff', 0.4, 2.1],
     ['#ffb347', -3.5, 1.3],
     ['#b58be8', -0.9, 1.9],
-  ].map(([c, x, z]) => {
-    const f = placed(flower(c, 1.05), x, 0, z);
+  ].map(([c, fx, fz]) => {
+    const f = placed(flower(c, 1.05), fx, 0, fz);
     meadow.add(f);
     return f;
   });
+  const smoke = new Group();
+  const cloud = new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.7, depthWrite: false });
+  const chimney = made.chimney.map((v, i) => v * BIG + AT[i]);
+  const puffs = [0, 1, 2].map((i) => {
+    const puff = solid([], CLUMPS.map(([cx, cy, r]) => ball([cx, cy, 0], 0.16 * r, '#ffffff')));
+    puff.traverse((o) => {
+      if (o instanceof Mesh) o.material = cloud;
+    });
+    puff.userData.o = i / 3;
+    smoke.add(puff);
+    return puff;
+  });
+  g.add(smoke);
   const tree = bake(meadow);
   g.add(tree.object);
   const flowers = stems.map(tree.bone);
-  const smoke = [0, 1, 2].map((i) => {
-    const m = new Mesh(
-      new SphereGeometry(0.22, 12, 9),
-      new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, depthWrite: false }),
-    );
-    m.userData.o = i / 3;
-    g.add(m);
-    return m;
-  });
   const fly = butterflies({
     spots: [
       [-3.2, 0.5],
@@ -100,16 +104,15 @@ export function house() {
     group: g,
     flowers,
     update(t, calm) {
-      smoke.forEach((m) => {
-        const k = calm ? m.userData.o : (t * 0.12 + m.userData.o) % 1;
-        m.position.set(-3.7 + k * 0.7 + Math.sin(k * 6) * 0.1, 4.2 + k * 1.7, -3.7);
-        m.scale.setScalar(0.5 + k * 1.5);
-        m.material.opacity = 0.62 * (1 - k);
+      puffs.forEach((m) => {
+        const k = calm ? m.userData.o + 0.15 : (t * 0.1 + m.userData.o) % 1;
+        m.position.set(chimney[0] + k * 0.7 + Math.sin(k * 6) * 0.1, chimney[1] + k * 1.6, chimney[2]);
+        m.scale.setScalar(Math.max(0.001, Math.sin(Math.min(1, 0.15 + k * 0.85) * Math.PI) * (0.6 + k)));
       });
       fly.update(t, calm);
       land.update(t, calm);
       flowers.forEach((f, i) => {
-        f.rotation.z = calm ? 0 : Math.sin(t * 1.1 + i) * 0.05;
+        if (!f.userData.gone) f.rotation.z = calm ? 0 : Math.sin(t * 1.1 + i) * 0.05;
       });
     },
   };

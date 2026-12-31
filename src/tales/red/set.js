@@ -4,20 +4,31 @@
  */
 
 import { Color } from 'three';
-import { cakeAct, flowersAct } from './acts.js';
-import { scentAct } from './scent.js';
+import { branchesAct } from './games/branches.js';
+import { butterfliesAct } from './games/butterflies.js';
+import { cakeAct } from './games/cake.js';
+import { capAct } from './games/cap.js';
+import { flowersAct } from './games/flowers.js';
+import { scentAct } from './games/scent.js';
+import { stonesAct } from './games/stones.js';
 import { setDetail } from '../../render/figures/shapes.js';
 import { createCast } from './cast.js';
 import { PAGES } from './tale.js';
+import { glade } from './places/glade.js';
 import { house } from './places/house.js';
 import { room } from './places/room.js';
+import { thicket } from './places/thicket.js';
 import { wood } from './places/wood.js';
+import { ending } from './sheets-end.js';
 import { inside } from './sheets-inside.js';
+import { deepWood } from './sheets-wood.js';
 import { outside } from './sheets.js';
 
 const SKY = '#bfe6ee';
 const ROOM = '#5f5475';
-const GAMES = { flowers: flowersAct, scent: scentAct, cake: cakeAct };
+const GAMES = {
+  flowers: flowersAct, cap: capAct, butterflies: butterfliesAct, branches: branchesAct, scent: scentAct, stones: stonesAct, cake: cakeAct,
+};
 /** Later than this after a page opens, a fox that has to go back has gone. */
 const ARRIVE = 1.07;
 
@@ -66,7 +77,7 @@ export function createSet(theatre, sound) {
   const { scene, engine } = theatre;
   setDetail(engine.preset);
   const light = theatre.lamp;
-  const places = { house: house(), wood: wood(), room: room(light) };
+  const places = { house: house(), wood: wood(), glade: glade(), thicket: thicket(), room: room(light) };
   for (const place of Object.values(places)) {
     place.group.visible = false;
     scene.add(place.group);
@@ -92,9 +103,14 @@ export function createSet(theatre, sound) {
     places.room.chair.visible = false;
     places.room.dim(1);
     places.room.night(0, true);
-    for (const f of [...places.house.flowers, ...places.wood.flowers]) f.userData.x ??= f.position.x;
-    cast.regrow(places.house.flowers);
-    cast.regrow(places.wood.flowers);
+    places.room.entry(0, true);
+    places.room.door(0, true);
+    places.room.cover([], 0, true);
+    places.room.dip(0, 0);
+    for (const flowers of [places.house.flowers, places.wood.flowers, places.glade.flowers]) {
+      for (const f of flowers) f.userData.x ??= f.position.x;
+      cast.regrow(flowers);
+    }
     background.set(name === 'room' ? ROOM : SKY);
     theatre.background(background);
   }
@@ -141,7 +157,7 @@ export function createSet(theatre, sound) {
       sound('soft');
     });
     stands(red, 1.25, 0.75, 'red', () => {
-      if (page === 8) {
+      if (PAGES[page]?.id === 'night') {
         red.want.headR = -(red.want.headR ?? 0.3) || 0.3;
         sound('soft');
       } else {
@@ -158,6 +174,7 @@ export function createSet(theatre, sound) {
       sound('giggle');
     });
     if (place === places.room) roomThings(add);
+    else if (place === places.thicket) thicketThings(add);
     else {
       for (const f of place.flowers) {
         if (f.userData.gone) continue;
@@ -177,19 +194,30 @@ export function createSet(theatre, sound) {
       here.night(here.dark > 0.5 ? 0 : 1);
       sound('click');
     });
-    const { plate, pieces } = cast;
+    const { plate } = cast;
+    const { cake } = cast.things;
     if (plate.visible) {
-      add('cake', [plate.position.x, 0.2, plate.position.z], 0.55, () => {
-        const i = pieces.findIndex((piece) => !piece.userData.gone);
+      add('cake', [plate.position.x, 0.3, plate.position.z], 0.8, () => {
+        const i = cake.pieces.findIndex((piece) => !piece.gone);
         if (i >= 0) cast.eat(i);
         else cast.cake(true);
       });
     }
   }
 
+  function thicketThings(add) {
+    const { thicket: here } = places;
+    for (const i of [0, 1, 2]) {
+      add('branch', here.branches.middle(i), 0.9, () => {
+        here.branches.rustle(i);
+        sound('rattle');
+      });
+    }
+  }
+
   const sheets = (times) => {
     const tools = toolbox(stage, times);
-    return [...outside(tools), ...inside(tools)];
+    return { ...outside(tools), ...deepWood(tools), ...inside(tools), ...ending(tools) };
   };
 
   return {
@@ -205,7 +233,7 @@ export function createSet(theatre, sound) {
     open(next, times) {
       page = next;
       reset(PAGES[next].place);
-      sheets(times)[next]();
+      sheets(times)[PAGES[next].id]();
       theatre.arrive(ARRIVE);
     },
     /** The picture of the start screen: she and Pip in front of the cottage. */
