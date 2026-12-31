@@ -16,7 +16,7 @@
 
 /**
  * `linger`: seconds the page stays after the last word, when what happens takes longer than usual.
- * @typedef {{ place: string, lines: Line[], act?: PageAct, linger?: number }} Page
+ * @typedef {{ id?: string, place: string, lines: Line[], act?: PageAct, linger?: number }} Page
  */
 
 /** `gives`: what Pip has after it. `needs`: what he brings along. @typedef {{ id: string, pages: Page[], gives: string, needs: string|null }} Tale */
@@ -28,12 +28,19 @@
  */
 
 /**
+ * What a game shows without words: the places that may be touched now, as circles on the picture in CSS
+ * pixels (the hand starts on the first), what a finger does there, and where a drag goes.
+ * @typedef {{ kind: 'tap'|'hold'|'drag', at: { x: number, y: number, r: number }[], to?: { x: number, y: number } }} Coach
+ */
+
+/**
  * A game: an act of the story with several hands on it. The finger (`touch`), a key or button
  * (`step`) and the story itself (`byItself`) all drive the same act. `help` shows what to do.
  * `touch` gets every point of a finger on the picture, `down` on the first of a touch, and says whether
- * it was meant for the game. `steps` counts what the story waited for, `done` when nothing is left.
- * @typedef {{ start(): void, touch(x: number, y: number, down: boolean): boolean, step(): void,
- *   help(): void, byItself(): void, update(dt: number): void, readonly steps: number,
+ * it was meant for the game. `lift`, for a game that needs it: the finger left the picture. `steps` counts
+ * what the story waited for, `done` when nothing is left. `coach` says what to show now, or null.
+ * @typedef {{ start(): void, touch(x: number, y: number, down: boolean): boolean, lift?(): void, step(): void,
+ *   help(): void, coach?(): Coach|null, byItself(): void, update(dt: number): void, readonly steps: number,
  *   readonly done: boolean, stop(): void }} Act
  */
 
