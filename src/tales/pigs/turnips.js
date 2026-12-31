@@ -110,7 +110,7 @@ export function pullAct({ theatre, cast, places, sound }) {
         p.want = { tip: 0.75, headP: 0.4, upLx: -0.6, upRx: -0.6, upLz: 1.4, upRz: 1.4, mouth: 0.7, wide: 1 };
         p.seat = 0.16;
         p.sit = true;
-        go[who].put(px + 0.09, pz - 0.08, LINE.turn);
+        go[who].put(px + 0.02, pz - 0.02, LINE.turn);
       }
       sound('thud');
     }
@@ -155,7 +155,7 @@ export function pullAct({ theatre, cast, places, sound }) {
         else sound('grunt');
       }
       if (who === 'pip') {
-        pip.act('gather', 0.45 + 0.4 * shown, { ...go.pip.me, far: 0 });
+        go.pip.hold('gather', 0.45 + 0.4 * shown);
       } else {
         const p = actors[who];
         p.want = {
@@ -263,7 +263,7 @@ export function pullAct({ theatre, cast, places, sound }) {
           cast.party([LINE.at[3][0], 1.7, LINE.at[3][1]]);
         }
         // Flat under it, and pleased all the same.
-        if (arrived.has('pip')) pip.act('gather', 0.9, { ...go.pip.me, far: 0 });
+        if (arrived.has('pip')) go.pip.hold('gather', 0.9);
         return;
       }
       if (out >= turnips.length || busy > 0) return;
