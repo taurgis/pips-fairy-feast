@@ -9,7 +9,7 @@ import { SEAT } from './things.js';
 
 const [X, Z] = CHAIRS.b3;
 /** Where Pip stands to hold the chair: his tail behind him reaches its leg. */
-const HOLDS = Object.freeze([X + 0.88, Z + 0.66]);
+const HOLDS = Object.freeze([X + 0.76, Z + 0.8]);
 /** So many swings it takes. */
 const SWINGS = 5;
 
@@ -32,6 +32,8 @@ export function rockAct({ theatre, cast, sound }) {
   let time = 0;
   let twist = -1;
   let rolled = -1;
+  /** How long Pip has had hold of it. */
+  let caught = 0;
 
   const most = () => 0.12 + 0.035 * swings;
 
@@ -72,7 +74,6 @@ export function rockAct({ theatre, cast, sound }) {
       go.pip.go([[HOLDS[0], HOLDS[1]]], 1.75, 2.6);
       sound('yip');
     }
-    if (swings >= SWINGS) crack();
   }
 
   return {
@@ -133,6 +134,9 @@ export function rockAct({ theatre, cast, sound }) {
         if (Math.abs(lean) > most() * 0.6 && Math.sign(lean) !== side && broke < 0) swung(Math.sign(lean));
         if (push <= 0 && !grip) want = 0;
       }
+      // Only once Pip has had it by his tail long enough to be seen, does it give way after all.
+      if (broke < 0 && swings >= 4 && !go.pip.going) caught += dt;
+      if (broke < 0 && swings >= SWINGS && caught > 1.3) crack();
       if (broke < 0) {
         speed += ((want - lean) * 55 - speed * 6) * dt;
         lean += speed * dt;
