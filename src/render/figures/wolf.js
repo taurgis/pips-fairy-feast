@@ -184,9 +184,22 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
       .replace('vec3( 0.80, 0.19, 0.02 )', 'vec3( 0.19, 0.24, 0.31 )');
   };
   face.customProgramCacheKey = () => `${key.call(face)} wolf`;
+  /** How the cap sits: moved, turned, tipped, and how large; and how much of each ear is out. */
+  const hat = { x: 0, y: 0, turn: 0, tip: 0, size: 1, earL: 1, earR: 1 };
+  const hatAt = pip.bones.nightcap.position.clone();
+  let capOn = capped;
+  const wear = () => {
+    const { nightcap, earL, earR } = pip.bones;
+    nightcap.scale.setScalar(capOn ? hat.size : 0.0001);
+    nightcap.position.set(hatAt.x + hat.x, hatAt.y + hat.y, hatAt.z);
+    nightcap.rotation.set(0, hat.turn, hat.tip);
+    earL.scale.setScalar((capOn ? 1.55 : 1.12) * hat.earL);
+    earR.scale.setScalar((capOn ? 1.55 : 1.12) * hat.earR);
+  };
   const cap = (on) => {
-    pip.bones.nightcap.scale.setScalar(on ? 1 : 0.0001);
-    for (const ear of [pip.bones.earL, pip.bones.earR]) ear.scale.setScalar(on ? 1.55 : 1.12);
+    capOn = on;
+    Object.assign(hat, { x: 0, y: 0, turn: 0, tip: 0, size: 1, earL: 1, earR: 1 });
+    wear();
   };
   cap(capped);
   pip.group.scale.setScalar(1.68);
@@ -201,6 +214,8 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
   // The fox poses its bones anew for every picture it draws; what is added here is added once.
   /** How he holds his head and ears besides, for a tale that asks for it. */
   const turned = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0, wag: 0, stamp: 0 };
+  /** Where he was, so that his tummy wobbles after he has moved. */
+  const was = new Vector3(NaN);
   /** Time, for the beat of his tail. */
   let beat = 0;
   const fidgets = restlessness();
@@ -234,6 +249,8 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
   };
   return Object.assign(pip, {
     cap,
+    /** For a game: how the cap sits and how much of each ear is out; set, then it stays so. */
+    hat,
     /** Red in the face with temper, or himself again. @param {boolean} on */
     flush,
     belly,
@@ -269,9 +286,12 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
       // Asleep or full he does not fidget: a paw would go through his tummy.
       pip.hush(dozing || belly.size > 0);
       move(dt);
-      belly.update(dt, calm, dozing);
+      const { x, y, z } = pip.group.position;
+      belly.update(dt, calm, dozing, Number.isNaN(was.x) ? 0 : Math.hypot(x - was.x, y - was.y, z - was.z));
+      was.set(x, y, z);
       back += (want - back) * Math.min(1, dt * (calm ? 20 : 5));
       tip();
+      wear();
       if (dozing && lids) Object.assign(lids.value, { x: 1, y: 1, z: 0 });
       const { cross } = felt;
       // Brows down in a frown over narrowed eyes, the mouth turned down.

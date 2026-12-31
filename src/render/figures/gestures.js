@@ -148,8 +148,13 @@ export const GESTURES = {
   /** Pointing somewhere with one arm. */
   point: {
     long: 2.4,
-    move(W, t, _me, { lift = 1.35, out = 0.25 }) {
+    move(W, t, _me, { lift = 1.35, out = 0.25, squat = false }) {
       const k = during(t, 0.1, 0.38, 1.9, 2.3);
+      if (squat) {
+        const still = 1 - during(t, 1.6, 2.2, 3, 3);
+        W.hipY += -0.17 * still;
+        W.pitch += 0.2 * still;
+      }
       W.upRx += -0.3 * during(t, 0, 0.1, 0.12, 0.24) + lift * k;
       W.upRz += out * k;
       W.elR += -0.18 * k;
@@ -217,6 +222,53 @@ export const GESTURES = {
       W.headY += 0.5 * sin((t - 0.3) * 2.6) * k;
       W.pitch += 0.09 * k;
       W.worry += 0.4 * k;
+    },
+  },
+  /** Down on her heels, to be as small as a child: the knees take the hips down. */
+  squat: {
+    long: 4,
+    move(W, t, _me, { long = 4 }) {
+      const k = during(t, 0, 0.55, long - 0.7, long);
+      W.hipY += -0.17 * k;
+      W.pitch += 0.2 * k;
+      W.headP += -0.12 * k;
+    },
+  },
+  /** Both hands at the chin of somebody small, tying. */
+  tie: {
+    long: 2.2,
+    move(W, t, _me, { squat = false }) {
+      const k = during(t, 0, 0.4, 1.7, 2.2);
+      const knot = sin(t * 14) * during(t, 0.5, 0.7, 1.4, 1.7);
+      if (squat) {
+        W.hipY += -0.17;
+        W.pitch += 0.2;
+        W.headP += -0.12;
+      }
+      W.upLx += 1.1 * k + 0.08 * knot;
+      W.upRx += 1.1 * k - 0.08 * knot;
+      W.elL += 0.75 * k + 0.2 * knot;
+      W.elR += 0.75 * k - 0.2 * knot;
+      W.twL += 0.3 * k;
+      W.twR += 0.3 * k;
+    },
+  },
+  /** Both hands under her nose, eyes shut: how good it smells. */
+  smell: {
+    long: 2.6,
+    move(W, t) {
+      const k = during(t, 0, 0.5, 1.9, 2.5);
+      const breath = during(t, 0.6, 1.1, 1.5, 1.9);
+      W.upLx += 1.25 * k;
+      W.upRx += 1.25 * k;
+      W.elL += 1.55 * k;
+      W.elR += 1.55 * k;
+      W.twL += 0.5 * k;
+      W.twR += 0.5 * k;
+      W.headP += 0.22 * k - 0.2 * breath;
+      W.tall += 0.035 * breath;
+      W.lids = 0.95 * during(t, 0.4, 0.7, 1.9, 2.2);
+      W.glee = during(t, 1.6, 1.8, 2.4, 2.6);
     },
   },
   /** Cutting: chop, chop, chop. */

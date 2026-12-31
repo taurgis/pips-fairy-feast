@@ -10,7 +10,8 @@
 
 /**
  * A game on a page. It starts when sentence `after` has been read, and the story waits for it.
- * With `says`, the sentences after it are read one at a time, one for each thing the child does.
+ * With `says`, the sentences after it are read one at a time, one for each thing the child does; after
+ * the last of them the story waits again until the game is over.
  * @typedef {{ after: number, run: string, says?: number }} PageAct
  */
 

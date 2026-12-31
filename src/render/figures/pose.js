@@ -4,20 +4,22 @@
  */
 
 import { show } from './bake.js';
-import { clamp, ease } from './shapes.js';
+import { clamp } from './shapes.js';
 
 /** Lengths of thigh and shin, and of upper arm and forearm. */
 export const BONE = { thigh: 0.22, shin: 0.21, upper: 0.2, fore: 0.19, hip: 0.5, side: 0.13 };
 
-const { sin, max, min, atan2, hypot, sqrt, acos, floor, PI } = Math;
-/** A step: this much of it a foot stands on the ground. */
-const DOWN = 0.6;
-const frac = (v) => v - floor(v);
+const { sin, cos, max, min, atan2, hypot, sqrt, acos, exp, PI } = Math;
+
+/** As long as a leg is when it is all but straight. */
+const REACH = BONE.thigh + BONE.shin - 0.004;
 
 /** The hip and knee from where the foot has to be. */
 function leg(l, x, y, z, toe) {
   const dy = -y;
-  const d = min(BONE.thigh + BONE.shin - 0.002, hypot(dy, z));
+  // A leg comes to its full length gently: near straight a knee would snap for a hair's breadth.
+  const far = hypot(dy, z);
+  const d = far < REACH - 0.02 ? far : REACH - 0.02 + 0.022 * (1 - exp(-(far - REACH + 0.02) / 0.022));
   const a = acos(clamp((BONE.thigh ** 2 + d * d - BONE.shin ** 2) / (2 * BONE.thigh * d), -1, 1));
   const k = PI - acos(clamp((BONE.thigh ** 2 + BONE.shin ** 2 - d * d) / (2 * BONE.thigh * BONE.shin), -1, 1));
   const h = -atan2(z, dy) - a;
@@ -26,15 +28,54 @@ function leg(l, x, y, z, toe) {
   l.foot.rotation.x = -h - k + toe;
 }
 /**
+ * The legs: each foot where it stands in the world (feet.js), folded on a seat, stretched out in bed. From
+ * one to another they go over gently.
+ */
+function standing(b, self, { at, t, hop, live, hipY, s0, feet }) {
+  const { position, rotation } = b.group;
+  const s = sin(rotation.y);
+  const c = cos(rotation.y);
+  const lying = self.down;
+  const seat = self.seated * (1 - lying);
+  const air = hop > 0 ? min(1, hop * 14) : 0;
+  const goals = feet.map((foot) => {
+    const x = ((foot.x - position.x) * c - (foot.z - position.z) * s) / s0;
+    const z = ((foot.x - position.x) * s + (foot.z - position.z) * c) / s0;
+    return { side: x - foot.side, z: z - air * (foot.side > 0 ? -0.02 : 0.08), y: 0.045 + foot.y + air * (foot.side > 0 ? 0.03 : 0.08) };
+  });
+  // Hips no higher than a foot that stands can reach: that is the bob of a walk. Never much, and never at once.
+  let need = 0;
+  for (const goal of goals) {
+    const stands = air ? 0 : clamp((0.1 - goal.y) / 0.05, 0, 1);
+    need = max(need, stands * (hipY - goal.y - sqrt(max(0.05, REACH * REACH - goal.z * goal.z))));
+  }
+  self.low += clamp(min(need, 0.07) - self.low, -0.012, 0.012);
+  const drop = self.low * (1 - seat) * (1 - lying);
+  b.body.position.y -= drop;
+  b.legs.forEach((l, i) => {
+    const goal = goals[i];
+    leg(l, clamp((goal.side - at.hipX * 0.9) / 0.43, -0.35, 0.35), goal.y - (hipY - drop), goal.z, feet[i].toe + air * 0.5);
+    // Folded on the seat, or straight in bed.
+    const bend = (from, to) => from * (1 - seat) * (1 - lying) + to * seat;
+    l.thigh.rotation.x = bend(l.thigh.rotation.x, -1.4);
+    l.thigh.rotation.z *= (1 - seat) * (1 - lying);
+    l.shin.rotation.x = bend(l.shin.rotation.x, 1.35 + sin(t * 1.6 + i) * 0.05 * live);
+    l.foot.rotation.x = bend(l.foot.rotation.x, 0);
+  });
+}
+/**
  * Puts the body where the springs are.
  * @param {any} b the bones @param {any} self the person
  * @param {Object} now what moves beside the springs
  */
-export function pose(b, self, { at, t, hop, cape, swing, load, sz, blink, far, gait, stride, s0, feet }) {
+export function pose(b, self, { at, t, hop, cape, swing, load, sz, blink, s0, feet }) {
   const live = self.calm ? 0 : 1;
   const breathe = sin(t * (self.asleep ? 1.5 : 2.3)) * live;
   const hipY = BONE.hip - 0.035 + at.hipY;
-  b.body.position.set(at.hipX, hipY + hop, 0);
+  const lying = self.down;
+  b.body.position.set(at.hipX, hipY * (1 - lying) + hop, -hipY * lying);
+  // Flat on her back: over about her heels, and her chin down so that her face is still seen.
+  b.body.rotation.x = -1.5 * lying;
   const tall = 1 + at.tall;
   const thin = 1 / sqrt(max(0.5, tall));
   b.torso.scale.set(thin * (1 + breathe * 0.007), tall * (1 + breathe * 0.011), thin * (1 + breathe * 0.012));
@@ -45,7 +86,7 @@ export function pose(b, self, { at, t, hop, cape, swing, load, sz, blink, far, g
     -at.roll * 0.5 + cape.z * 0.4,
   );
   if (b.cloak) b.cloak.rotation.set(max(-0.05, cape.x) + max(0, -at.pitch) * 0.3, -at.twist * 0.3, cape.z);
-  b.head.rotation.set(at.headP + (self.asleep ? breathe * 0.03 : 0), at.headY, at.headR, 'YXZ');
+  b.head.rotation.set(at.headP + lying * 0.75 + (self.asleep ? breathe * 0.03 : 0), at.headY, at.headR * (1 - lying * 0.5), 'YXZ');
   b.loose.forEach(({ object }, i) => object.rotation.set(swing[i].x, 0, swing[i].z));
   b.arms.forEach(({ upper, fore, s }) => {
     const a = s > 0 ? 'L' : 'R';
@@ -56,40 +97,7 @@ export function pose(b, self, { at, t, hop, cape, swing, load, sz, blink, far, g
   if (self.held) {
     self.held.rotation.set(at.upLx + max(0.02, at.elL) - at.pitch + load.x, PI / 2, load.z, 'XYZ');
   }
-  const f = far / (stride * s0);
-  const reach = (stride * DOWN) / 2;
-  b.legs.forEach((l, i) => {
-    if (self.sit) {
-      l.thigh.rotation.set(-1.4, 0, 0);
-      l.shin.rotation.x = 1.35 + sin(t * 1.6 + i) * 0.04 * live;
-      l.foot.rotation.x = 0;
-      return;
-    }
-    const ph = frac(f + i / 2 + DOWN / 2);
-    let z = 0;
-    let y = 0;
-    let toe = 0;
-    if (ph < DOWN) {
-      const u = ph / DOWN;
-      z = reach - 2 * reach * u;
-      toe = max(0, u - 0.75) * 1.5;
-      y = max(0, u - 0.75) * 0.1;
-    } else {
-      const u = (ph - DOWN) / (1 - DOWN);
-      z = -reach + 2 * reach * ease(u);
-      y = sin(PI * u) * 0.1;
-      toe = 0.5 * (1 - u) - 0.3 * u * (1 - u) * 2;
-    }
-    const air = hop > 0 ? min(1, hop * 14) : 0;
-    const up = feet[i].up * 0.05;
-    leg(
-      l,
-      (-at.hipX * 0.9) / 0.43,
-      0.045 + y * gait + up - hipY - air * 0.0 + (air ? air * 0.05 * (i ? 1.6 : 0.6) : 0),
-      z * gait - air * (i ? 0.08 : -0.02),
-      toe * gait + air * 0.5,
-    );
-  });
+  standing(b, self, { at, t, hop, live, hipY, s0, feet });
   b.spot.scale.set(0.5 * (1 - min(0.4, hop)), 0.42 * (1 - min(0.4, hop)), 1);
   // Face
   const closed = at.lids > 0.6 || (blink < 0 && at.glee < 0.5);

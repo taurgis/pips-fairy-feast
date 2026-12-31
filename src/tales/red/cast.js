@@ -3,40 +3,30 @@
  * cake do, and the flowers that fly into the basket.
  */
 
-import { Group, Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three';
+import { Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three';
 import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
-import { bake, show } from '../../render/figures/bake.js';
+import { show } from '../../render/figures/bake.js';
 import { grandmother, mother, redHood } from '../../render/figures/people.js';
-import { ball, ease, shadow, solid } from '../../render/figures/shapes.js';
+import { ease, shadow } from '../../render/figures/shapes.js';
 import { createWolf } from '../../render/figures/wolf.js';
 import { puffs, walker } from '../../render/stage/walk.js';
 import { basket as makeBasket } from './places/parts.js';
-import {
-  bottle, capShapes, fallingCap, hanky, hunter as makeHunter, needle, scents, scissors,
-} from './props.js';
+import { cakeProps } from './cake-props.js';
+import { flutter } from './flutter.js';
+import { bees, hungHood, knife, rugBump, slipper, stones, tallFlowers } from './game-props.js';
+import { bottle, capShapes, fallingCap, hanky, hunter as makeHunter, needle, scissors } from './props.js';
+import { scentTrail } from './scent-trail.js';
+
+/** How the quilt lies over who is in the bed: each bump x, z, how wide, how long, how high. */
+const LUMPS = {
+  sitting: [[-2.7, -1.05, 0.75, 0.55, 0.12]],
+  lying: (n = 0) => [[-2.7, -0.35, 0.8, 0.7, -0.05 - n * 0.03], [-2.7, 0, 0.6, 0.3, 0.05]],
+  red: [[-2.7, -1.25, 0.45, 0.9, 0.24]],
+};
 
 /** How fast each of them walks. */
 const PACE = { pip: 1.8, wolf: 1.9, red: 1.4, mother: 1.4, grandma: 1.1, hunter: 1.6 };
-
-/** The cake on a plate, in four pieces that can each come off. */
-function cakeOnPlate() {
-  const whole = new Group();
-  whole.add(solid([ball([0, 0.02, 0], [0.42, 0.03, 0.42], '#fff8ea')]));
-  const parts = [0, 1, 2, 3].map((i) => {
-    const a = ((i + 0.5) * Math.PI) / 2;
-    const at = (r, y) => [Math.cos(a) * r, y, Math.sin(a) * r];
-    const piece = solid([
-      ball(at(0.15, 0.12), [0.14, 0.11, 0.14], '#d9984f'),
-      ball(at(0.15, 0.2), [0.115, 0.05, 0.115], '#fff3e2'),
-      ball(at(0.14, 0.26), 0.035, '#d8262f'),
-    ]);
-    whole.add(piece);
-    return piece;
-  });
-  const tree = bake(whole);
-  return { plate: tree.object, pieces: parts.map(tree.bone) };
-}
 
 /**
  * @param {import('three').Scene} scene
@@ -57,7 +47,9 @@ export function createCast(scene, { preset, sound, calm }) {
   for (const actor of Object.values(actors)) scene.add(actor.group);
 
   const basket = makeBasket();
-  const { plate, pieces } = cakeOnPlate();
+  const cakeSet = cakeProps();
+  const plate = cakeSet.object;
+  plate.visible = false;
   scene.add(plate);
   let bites = [];
 
@@ -84,9 +76,21 @@ export function createCast(scene, { preset, sound, calm }) {
     scissors: scissors(),
     needle: needle(),
     bottle: bottle(),
-    scents: scents(),
+    cake: cakeSet,
+    knife: knife(),
+    tall: tallFlowers(),
+    bees: bees(),
+    flutter: flutter(),
+    stones: stones(),
+    scent: scentTrail(),
+    slipper: slipper(),
+    rug: rugBump(),
+    hood: hungHood(),
   };
-  scene.add(things.cap, things.hanky, things.scents.object);
+  scene.add(
+    things.cap, things.hanky, things.knife, things.tall.object, things.bees.object, things.flutter.object,
+    things.stones.object, things.scent.object, things.slipper, things.rug.object, things.hood,
+  );
   /** What flies or hops in an arc. */
   let arcs = [];
 
@@ -140,19 +144,32 @@ export function createCast(scene, { preset, sound, calm }) {
   function cake(on) {
     plate.visible = on;
     bites = [];
-    for (const piece of pieces) {
-      show(piece, true);
-      piece.position.set(0, 0, 0);
-      piece.userData.gone = false;
-    }
+    if (on) cakeSet.cut();
   }
 
-  /** A piece of cake goes up, with a bite. */
+  /** A piece of cake goes up to whoever eats it, with a bite. */
   function eat(i, who) {
-    who?.do('eat');
-    pieces[i].userData.gone = true;
-    bites.push({ piece: pieces[i], t: 0 });
+    who?.do?.('eat');
+    const piece = cakeSet.pieces[i];
+    piece.gone = true;
+    const to = new Vector3();
+    if (who) {
+      to.copy(who.group.position);
+      to.y += who === pip || who === wolf ? 0.9 : 1.1 * who.group.scale.y;
+      plate.worldToLocal(to);
+      piece.target = to;
+    }
+    bites.push({ piece, t: 0, from: piece.slot.position.clone(), to: who ? to : null });
     sound('munch');
+  }
+
+  /** A sneeze: a jerk of the whole fox, a cloud, and the sound of it. */
+  function sneeze() {
+    pip.setPose('oops');
+    pip.hop(0.1);
+    const at = go.pip.me;
+    if (!calm()) cloud.at(at.x + Math.sin(at.turn) * 0.6, at.z + Math.cos(at.turn) * 0.6, 6, 1.2, 0.7);
+    sound('sneeze');
   }
 
   /**
@@ -223,7 +240,8 @@ export function createCast(scene, { preset, sound, calm }) {
     go,
     basket,
     plate,
-    pieces,
+    lumps: LUMPS,
+    sneeze,
     things,
     arc,
     poof,
@@ -247,8 +265,19 @@ export function createCast(scene, { preset, sound, calm }) {
       }
       show(grandma.cap, false);
       arcs = [];
-      things.scents.object.visible = false;
-      for (const thing of [things.cap, things.hanky, things.scissors, things.needle, things.bottle]) {
+      things.flutter.show(false);
+      things.bees.round(null);
+      things.tall.object.visible = false;
+      things.stones.object.visible = false;
+      things.scent.object.visible = false;
+      things.rug.object.visible = false;
+      basket.flower(-1);
+      for (const person of people) {
+        person.over = 0;
+        person.bare = false;
+        person.lying = 0;
+      }
+      for (const thing of [things.cap, things.hanky, things.scissors, things.needle, things.bottle, things.knife, things.slipper, things.hood]) {
         thing.visible = false;
         thing.rotation.set(0, 0, 0);
       }
@@ -296,11 +325,13 @@ export function createCast(scene, { preset, sound, calm }) {
       for (const flower of flowers) fly(flower, dt);
       for (const bite of bites) {
         bite.t += dt;
-        const k = ease(bite.t / 0.5);
-        bite.piece.position.y = k * 0.5;
-        bite.piece.scale.setScalar(Math.max(0.001, 1 - k));
-        if (bite.t > 0.5) show(bite.piece, false);
+        const k = ease(bite.t / 0.7);
+        if (bite.to) bite.piece.slot.position.lerpVectors(bite.from, bite.to, k);
+        bite.piece.slot.position.y += Math.sin(k * Math.PI) * 0.25;
+        bite.piece.slot.scale.setScalar(Math.max(0.001, 1 - ease((bite.t - 0.45) / 0.35)));
       }
+      if (plate.visible) cakeSet.update(dt);
+      things.flutter.update(dt, calm());
       for (const a of arcs) {
         a.t += dt;
         const k = ease(a.t / a.long);
