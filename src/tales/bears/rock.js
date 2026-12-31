@@ -8,6 +8,8 @@ import { CHAIRS } from './places/home.js';
 import { SEAT } from './things.js';
 
 const [X, Z] = CHAIRS.b3;
+/** Where Pip stands to hold the chair: his tail behind him reaches its leg. */
+const HOLDS = Object.freeze([X + 0.88, Z + 0.66]);
 /** So many swings it takes. */
 const SWINGS = 5;
 
@@ -47,7 +49,7 @@ export function rockAct({ theatre, cast, sound }) {
     fx.dust(X, Z + 0.2, 1.4);
     cast.sit('pip', false);
     pip.setPose(null);
-    go.pip.go([[X + 1.35, Z + 0.85]], -1.9, 2.4);
+    go.pip.go([[X + 0.95, Z + 1.0]], -1.9, 2.4);
     pip.look([X, 0.3, Z]);
   }
 
@@ -67,7 +69,7 @@ export function rockAct({ theatre, cast, sound }) {
     if (swings === 4) {
       // Pip holds the leg with his tail.
       cast.sit('pip', false);
-      go.pip.go([[X + 0.98, Z + 0.34]], 1.57, 2.6);
+      go.pip.go([[HOLDS[0], HOLDS[1]]], 1.75, 2.6);
       sound('yip');
     }
     if (swings >= SWINGS) crack();
@@ -81,7 +83,7 @@ export function rockAct({ theatre, cast, sound }) {
       return done;
     },
     start() {
-      theatre.box(3, 0.8, 3.6, 2.2, [2.9, 0.85, 2.6, 2.4]);
+      theatre.box(2.3, 0.8, 3.6, 2.2, [3, 0.85, 3.1, 2.4]);
       goud.do('laugh');
     },
     touch(px, py, first) {
@@ -140,6 +142,11 @@ export function rockAct({ theatre, cast, sound }) {
         const off = [edge - edge * Math.cos(a), -edge * Math.sin(a)];
         chair.position.set(X + off[0], off[1], Z);
         chair.rotation.z = a;
+        if (swings >= 4 && !go.pip.going) {
+          // The chair pulls him along by the tail, and he looks round at it.
+          go.pip.me.x = HOLDS[0] + lean * 0.7;
+          pip.look([X, 0.5, Z]);
+        }
         goud.group.position.x = X + off[0] - SEAT.b3 * Math.sin(a);
         goud.group.rotation.z = a;
       } else {

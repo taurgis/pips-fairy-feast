@@ -35,8 +35,11 @@ export function createCast(scene, { preset, sound, calm }) {
   const wolf = createWolf({ preset, restless: true });
   wolf.group.add(shadow(0.42, 0.5));
   wolf.group.scale.setScalar(WOLF_SIZE);
-  setDetail(BEAR_DETAIL[preset]);
-  const [b1, b2, b3] = BEARIES.map((who) => bear(BEARS[who]));
+  // The large one is large on the picture too: with fewer faces his head and back show edges.
+  const [b1, b2, b3] = BEARIES.map((who) => {
+    setDetail(who === 'b1' ? preset : BEAR_DETAIL[preset]);
+    return bear(BEARS[who]);
+  });
   setDetail(preset);
   const actors = { pip, wolf, goud: goldilocks(), b1, b2, b3 };
   for (const actor of Object.values(actors)) scene.add(actor.group);
@@ -166,7 +169,7 @@ export function createCast(scene, { preset, sound, calm }) {
     const { x, high, long } = BEDS[which];
     const g = actors.goud;
     g.group.visible = true;
-    g.group.position.set(x + long * 0.3, ROOM.up + high + 0.13, -0.6);
+    g.group.position.set(x + long * 0.43, ROOM.up + high + 0.13, -0.6);
     g.group.rotation.set(0, 0, Math.PI / 2);
     g.asleep = asleep;
     g.spot.visible = false;

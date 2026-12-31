@@ -7,13 +7,13 @@ import { ring } from './kit.js';
 import { DOOR, PIPE, ROOFTOP, WINDOW } from './places/front.js';
 
 const SPOTS = Object.freeze({
-  door: { at: [DOOR.x, 1.15, -1.05], r: 0.55, stand: [DOOR.x + 0.4, -0.55], turn: 3.45, noise: 'plank' },
-  window: { at: WINDOW, r: 0.55, stand: [WINDOW[0] - 0.15, -0.6], turn: 3.14, noise: 'clink' },
-  pipe: { at: PIPE, r: 0.45, stand: [PIPE[0] - 0.35, -0.55], turn: 2.55, noise: 'dong' },
-  roof: { at: ROOFTOP, r: 0.6, stand: [DOOR.x + 0.9, -0.3], turn: 3.3, noise: 'thud' },
+  door: { at: [DOOR.x, 1.15, -1.05], r: 0.55, stand: [DOOR.x - 0.4, -0.8], turn: 1.85, noise: 'plank' },
+  window: { at: WINDOW, r: 0.55, stand: [WINDOW[0] - 0.55, -0.85], turn: 1.85, noise: 'clink' },
+  pipe: { at: PIPE, r: 0.45, stand: [PIPE[0] - 0.55, -0.75], turn: 1.85, noise: 'dong' },
+  roof: { at: ROOFTOP, r: 0.6, stand: [DOOR.x + 0.7, -0.35], turn: 2.4, noise: 'thud' },
 });
-const FIST = Object.freeze({ upRx: 1.15, elR: 1.55 });
-const HIT = Object.freeze({ upRx: 1.55, elR: 0.55 });
+const FIST = Object.freeze({ upRx: 2, elR: 1.5 });
+const HIT = Object.freeze({ upRx: 2.3, elR: 0.6 });
 const DOWN = Object.freeze({ upLz: 0.3, upRz: 0.3 });
 const LISTEN = 1.3;
 
@@ -62,7 +62,7 @@ export function knockAct({ theatre, cast, places, sound }) {
       return done;
     },
     start() {
-      theatre.box(0.45, 1.55, 5.6, 3.6, [0.65, 1.55, 4.8, 3.9]);
+      theatre.box(0.45, 1.55, 5.6, 3.6, [0.45, 1.55, 5.1, 3.9]);
       goud.want = { ...FIST };
       pip.poke(1);
     },

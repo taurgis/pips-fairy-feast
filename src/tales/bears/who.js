@@ -4,7 +4,6 @@
  */
 
 import { clamp, far, onHead, ring } from './kit.js';
-import { CHAIRS } from './places/home.js';
 
 /** What is brought, to whom, and the sentences that follow. */
 const TURNS = /** @type {const} */ ([
@@ -16,12 +15,14 @@ const TURNS = /** @type {const} */ ([
 const WHO = /** @type {const} */ (['b1', 'b2', 'b3']);
 /** Where the thing hangs that waits to be brought. */
 const SHOW = Object.freeze([-0.6, 1.25, 0.55]);
+/** Where the chair in pieces is put down, near enough for one picture with all three. */
+export const PIECES = Object.freeze([0.8, 0.5]);
 /** How high the middle of the chair in pieces is above what moves it. */
 const LIFT = 0.3;
 
 /** @param {import('./set.js').Stage} stage */
 export function whoAct({ theatre, cast, sound }) {
-  const { actors, go, things, fx } = cast;
+  const { actors, things, fx } = cast;
   const chair = things.chairs.b3;
   let turn = 0;
   let held = false;
@@ -34,7 +35,7 @@ export function whoAct({ theatre, cast, sound }) {
 
   const now = () => TURNS[Math.min(turn, 3)];
   const object = () => (now().thing === 'chair' ? chair : things.bowls[now().thing]);
-  const home = () => (now().thing === 'chair' ? [CHAIRS.b3[0] - 0.45, 0.45, CHAIRS.b3[1] + 0.7] : SHOW);
+  const home = () => (now().thing === 'chair' ? [PIECES[0], 0.45, PIECES[1] + 0.15] : SHOW);
   const grip = () => [object().position.x, object().position.y + (now().thing === 'chair' ? LIFT : 0.1), object().position.z];
   const chest = (who) => {
     const g = actors[who].group.position;
@@ -56,7 +57,12 @@ export function whoAct({ theatre, cast, sound }) {
     const t = trip;
     t.t += dt;
     const to = chest(t.who);
-    if (now().thing === 'chair') to[1] -= LIFT;
+    if (now().thing === 'chair') {
+      // Held well out in front, clear of the table and of his own tummy.
+      to[0] += 0.3;
+      to[1] -= LIFT;
+      to[2] += 0.45;
+    }
     const fly = clamp(t.t / 0.45);
     if (!t.right) {
       // Not mine: a shake of the head, and it goes back.
@@ -104,17 +110,17 @@ export function whoAct({ theatre, cast, sound }) {
       if (u > 0.9) thing.rotation.z = Math.min(Math.PI, (u - 0.9) * 6);
     } else thing.position.set(to[0], to[1] + Math.sin(u * 9) * 0.04, to[2]);
     if (u > 1.7) {
-      // The chair goes back to where it lies; a bowl back on the table, so that the next can be shown.
-      if (t.spec.thing === 'chair') cast.arc(chair.position, { x: CHAIRS.b3[0], y: 0, z: CHAIRS.b3[1] }, 0.5, 0.3);
+      // The chair is put down before them; a bowl goes back on the table, so that the next can be shown.
+      if (t.spec.thing === 'chair') cast.arc(chair.position, { x: PIECES[0], y: 0, z: PIECES[1] }, 0.5, 0.3);
       if (t.spec.thing === 'b1' || t.spec.thing === 'b2') {
         const g = actors[t.who].group.position;
-        thing.position.set(g.x, 0.77, -0.5);
+        thing.position.set(clamp(g.x, -2.15, -0.35), 0.77, -0.5);
         thing.rotation.set(0, 0, 0);
       }
       trip = null;
       for (const w of WHO) actors[w].look(null);
-      // The chair lies over at the right: the camera has to see it.
-      if (turn === 3) theatre.box(0.45, 1.2, 6.2, 3.1, [0.35, 1.2, 5.6, 3.4]);
+      // The chair lies over at the right: it is fetched, and the camera moves to see it arrive.
+      if (turn === 3) theatre.box(-0.7, 1.25, 5.6, 3.1, [-0.85, 1.15, 4.9, 3.3]);
       if (turn < 4) {
         const at = home();
         const nextOne = object();
@@ -140,7 +146,7 @@ export function whoAct({ theatre, cast, sound }) {
       for (const who of WHO) actors[who].group.visible = true;
       cast.arc(object().position, { x: at[0], y: at[1], z: at[2] }, 0.5, 0.25);
       object().rotation.set(0.35, 0, 0);
-      theatre.box(-0.6, 1.3, 5.2, 3, [-1, 1.3, 3.8, 3.2]);
+      theatre.box(-0.7, 1.3, 5.2, 3, [-1.05, 1.2, 4.3, 3.2]);
     },
     touch(px, py, first) {
       if (done || trip) return false;

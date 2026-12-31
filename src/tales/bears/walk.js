@@ -18,7 +18,7 @@ const PACE = Object.freeze({ b1: 0.8, b2: 0.9, b3: 1.05 });
 const END = 5.2;
 
 /** As near as the large one's nose can come to the small one's back. */
-const CLOSE = 2.05;
+const CLOSE = 2.3;
 
 /** @param {import('./set.js').Stage} stage */
 export function walkAct({ theatre, cast, places, sound }) {
@@ -43,7 +43,7 @@ export function walkAct({ theatre, cast, places, sound }) {
   const paces = new Map();
 
   const x = (who) => go[who].me.x;
-  const body = (who) => [x(who), 0.75 * actors[who].group.scale.x + 0.1, LANE];
+  const body = (who) => [x(who) + 0.08, 0.48 * actors[who].group.scale.x, LANE];
   const next = () => WHO.find((who) => !counted.has(who)) ?? 'b1';
 
   function walk(who, on) {
@@ -95,9 +95,9 @@ export function walkAct({ theatre, cast, places, sound }) {
 
   /** The camera and the bird go along. @param {number} dt */
   function along(dt) {
-    const mid = (x('b1') + x('b2')) / 2 + 0.1;
+    const mid = (x('b1') + x('b2')) / 2 + 0.35;
     const span = x('b2') - x('b1');
-    theatre.box(mid, 0.95, Math.max(6.6, span + 2.8), 3, [mid, 0.95, Math.max(6, span + 2.6), 3.2]);
+    theatre.box(mid, 0.95, Math.max(6.8, span + 2.9), 3, [mid, 1.7, Math.max(5.9, span + 2.5), 3.2]);
     if (!things.bird.visible) return;
     beat = Math.max(0, beat - dt);
     things.bird.position.set(x('b2') + 0.75, 1.75 + Math.sin(beat * 16) * 0.18 + (theatre.calm ? 0 : Math.sin(clock * 3) * 0.05), LANE - 0.2);
@@ -186,7 +186,7 @@ export function walkAct({ theatre, cast, places, sound }) {
     coach() {
       if (done || down || paces.size) return null;
       const first = next();
-      return { kind: 'hold', at: [first, ...WHO.filter((w) => w !== first)].map((w) => ring(theatre, body(w), 0.45 * actors[w].group.scale.x)) };
+      return { kind: 'hold', at: [first, ...WHO.filter((w) => w !== first)].map((w) => ring(theatre, body(w), 0.36 * actors[w].group.scale.x)) };
     },
     update(dt) {
       clock += dt;

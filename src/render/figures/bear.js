@@ -118,7 +118,7 @@ function clothes(kind, colour) {
     list.push(patch(colour, 0.03, 0.34, (up) => 0.95 - 0.35 * up, 0.026));
     list.push(wrap('#fff6e4', 0.312, 0.345, () => 0, 0.016, [36, 6]));
     for (const [y, a] of [[0.22, -0.32], [0.22, 0.32], [0.15, 0], [0.09, -0.4], [0.09, 0.4]]) plain.push(flat(on(y, a, 0.033), [0.022, 0.022, 0.008], '#fff6e4', [0, a, 0]));
-    for (const s of [-1, 1]) list.push(ball([s * 0.05, 0.33, -front(0.33) - 0.045], [0.06, 0.04, 0.03], '#fff6e4', null, [0, 0, s * 0.5]));
+    for (const s of [-1, 1]) list.push(ball([s * 0.035, 0.325, -front(0.33) - 0.02], [0.042, 0.032, 0.022], '#f6c3cd', null, [0, 0, s * 0.5]));
   } else if (kind === 'overalls') {
     // Trousers on the belly, a bib in front and two straps over the shoulders.
     list.push(wrap(colour, -0.05, 0.215, () => 0, 0.018, [32, 12]));

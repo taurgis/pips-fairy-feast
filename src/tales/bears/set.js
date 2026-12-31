@@ -15,6 +15,7 @@ import { front } from './places/front.js';
 import { home } from './places/home.js';
 import { path } from './places/path.js';
 import { rockAct } from './rock.js';
+import { lastSheets } from './sheets-end.js';
 import { lateSheets } from './sheets-late.js';
 import { sheets } from './sheets.js';
 import { stirAct } from './stir.js';
@@ -177,7 +178,7 @@ export function createSet(theatre, sound) {
   /** The direction of every page, by its name. */
   const direct = (times) => {
     const tools = toolbox(stage, times);
-    return { ...sheets(tools), ...lateSheets(tools) };
+    return { ...sheets(tools), ...lateSheets(tools), ...lastSheets(tools) };
   };
 
   return {

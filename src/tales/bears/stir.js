@@ -4,14 +4,17 @@
  * blob is for Pip, on his nose.
  */
 
+import { Vector3 } from 'three';
 import { clamp, ring } from './kit.js';
 
-const POT = Object.freeze([-0.2, 0, 0.45]);
+export const POT = Object.freeze([-0.2, 0, 0.75]);
 const RIM = 0.5;
 const WIDE = 0.27;
 /** So far round in all, three times and a bit. */
 const ENOUGH = Math.PI * 6;
 const WHO = /** @type {const} */ (['b1', 'b2', 'b3']);
+/** Where each bowl comes to stand, in front of its bear and clear of the pot. */
+const SERVED = Object.freeze({ b1: [-1.45, 1.15], b2: [-0.9, 1.2], b3: [0.85, 1.2] });
 
 /** @param {import('./set.js').Stage} stage */
 export function stirAct({ theatre, cast, sound }) {
@@ -29,6 +32,7 @@ export function stirAct({ theatre, cast, sound }) {
   let after = -1;
   let done = false;
   let time = 0;
+  const snout = new Vector3();
 
   const thick = () => clamp(round / ENOUGH);
   const where = (a, r = WIDE) => [POT[0] + Math.cos(a) * r, RIM, POT[2] + Math.sin(a) * r * 0.6];
@@ -50,13 +54,12 @@ export function stirAct({ theatre, cast, sound }) {
     after = 0;
     sound('clink');
     WHO.forEach((who, i) => {
-      const g = actors[who].group.position;
       const b = things.bowls[who];
       b.visible = true;
       b.userData.left(1);
       b.rotation.set(0, 0, 0);
       b.position.set(POT[0], RIM, POT[2]);
-      cast.arc(b.position, { x: g.x + (g.x < POT[0] ? 0.55 : -0.45), y: 0.02, z: g.z + 0.55 }, 0.6 + i * 0.25, 0.7);
+      cast.arc(b.position, { x: SERVED[who][0], y: 0.02, z: SERVED[who][1] }, 0.6 + i * 0.25, 0.7);
     });
   }
 
@@ -68,7 +71,7 @@ export function stirAct({ theatre, cast, sound }) {
       return done;
     },
     start() {
-      theatre.box(0, 1, 5, 2.7, [0.05, 1, 4.3, 2.9]);
+      theatre.box(0.1, 1.05, 5.4, 2.7, [0.1, 1.05, 5.5, 2.9]);
       for (const who of WHO) things.bowls[who].visible = false;
     },
     touch(px, py, first) {
@@ -98,9 +101,11 @@ export function stirAct({ theatre, cast, sound }) {
     },
     coach() {
       if (done || after >= 0 || finger !== null) return null;
-      const via = theatre.onScreen(...where(angle + 1.6, 0.55));
-      const to = theatre.onScreen(...where(angle + 3.2, 0.55));
-      return { kind: 'drag', at: [ring(theatre, where(angle, 0.55), 0.35)], via: { x: via.x, y: via.y }, to: { x: to.x, y: to.y } };
+      const round_ = Array.from({ length: 13 }, (_, i) => {
+        const on = theatre.onScreen(...where(angle + (i / 12) * Math.PI * 2, 0.55));
+        return { x: on.x, y: on.y };
+      });
+      return { kind: 'drag', at: [ring(theatre, where(angle, 0.55), 0.35)], via: round_[3], to: round_[6], path: round_ };
     },
     update(dt) {
       time += dt;
@@ -128,7 +133,6 @@ export function stirAct({ theatre, cast, sound }) {
         }
         if (after > 2.6 && !done) {
           done = true;
-          pip.poke(1);
           sound('yip');
         }
       }
@@ -144,8 +148,8 @@ export function stirAct({ theatre, cast, sound }) {
       if (blob.visible) {
         // Flies out of the pot onto Pip's nose.
         const k = clamp((after - 1.8) / 0.7);
-        const turn = cast.go.pip.me.turn;
-        const nose = [pip.group.position.x + Math.sin(turn) * 0.42, 0.8, pip.group.position.z + Math.cos(turn) * 0.42];
+        pip.group.updateWorldMatrix(true, true);
+        const nose = pip.bones.head.localToWorld(snout.set(0, 0.07, 0.36)).toArray();
         blob.position.set(POT[0] + (nose[0] - POT[0]) * k, RIM + (nose[1] - RIM) * k + Math.sin(Math.PI * k) * 0.8, POT[2] + (nose[2] - POT[2]) * k);
         blob.scale.set(1, k >= 1 ? 0.7 + (theatre.calm ? 0 : Math.sin(time * 9) * 0.06) : 1, 1);
       }

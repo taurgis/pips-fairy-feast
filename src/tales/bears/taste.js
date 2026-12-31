@@ -4,6 +4,7 @@
  * small bowl chosen first is blown on and kept for last.
  */
 
+import { Quaternion, Vector3 } from 'three';
 import { clamp, far, onHead, ring } from './kit.js';
 import { BOWLS } from './places/home.js';
 import { SEAT } from './things.js';
@@ -13,6 +14,12 @@ const REST = Object.freeze([0.3, 0.98, 0.3]);
 const LINE = Object.freeze({ b1: 1, b2: 2, b3: 3 });
 const WHO = /** @type {const} */ (['b1', 'b2', 'b3']);
 const above = (who) => [BOWLS[who][0], BOWLS[who][1] + 0.26, BOWLS[who][2]];
+/** The way the handle of the spoon runs from its bowl, and how long it is at its own size. */
+const HANDLE = new Vector3(0.8, 0.68, 0).normalize();
+const LONG = 0.44;
+const EMPTY = Object.freeze({ upLz: 0.3, upRz: 0.3 });
+/** Her right hand up to her chin, round the handle. */
+const FEEDS = Object.freeze({ upLz: 0.3, upRz: 0.05, upRx: 1.1, elR: 2 });
 
 /** @param {import('./set.js').Stage} stage */
 export function tasteAct({ theatre, cast, sound }) {
@@ -27,6 +34,33 @@ export function tasteAct({ theatre, cast, sound }) {
   let time = 0;
   let puff = 0;
   let say = null;
+  /** How much the spoon is in her hand, 0 to 1. */
+  let hand = 0;
+  const grip = new Vector3();
+  const way = new Vector3();
+  const turned = new Quaternion();
+  const still = new Quaternion();
+
+  /**
+   * Once it is with her she holds it by the handle: the handle points down into her hand, and the spoon is
+   * a small one, so that it does not hide her face.
+   */
+  function hold(dt) {
+    const phase = bite?.phase;
+    const near = (phase === 'eat' && bite.t > 0.1) || (phase === 'b1' && bite.t < 0.35) || (phase === 'b2' && bite.t < 1.15) || (phase === 'b3' && bite.t < 0.35);
+    goud.want = near || (phase === 'dip' && bite.t > 0.15) ? { ...FEEDS } : { ...EMPTY };
+    hand += ((near ? 1 : 0) - hand) * Math.min(1, dt * 9);
+    let size = 1.5;
+    if (hand > 0.01) {
+      goud.group.updateWorldMatrix(true, true);
+      goud.arms[1].hand.getWorldPosition(grip);
+      way.copy(grip).sub(spoon.position);
+      size += (clamp(way.length() / LONG, 0.55, 0.85) - size) * hand;
+      turned.setFromUnitVectors(HANDLE, way.normalize());
+      spoon.quaternion.copy(still).slerp(turned, hand);
+    } else spoon.rotation.set(0, 0, spoon.rotation.z);
+    spoon.scale.setScalar(size);
+  }
 
   const next = () => WHO.find((who) => !tasted.has(who)) ?? 'b3';
   const mouth = () => onHead(goud, [0.04, 0.2, 0.46]);
@@ -150,8 +184,9 @@ export function tasteAct({ theatre, cast, sound }) {
       spoon.scale.setScalar(1.5);
       spoon.position.set(REST[0], REST[1], REST[2]);
       things.icicle.visible = true;
-      things.icicle.position.set(BOWLS.b2[0] + 0.19, BOWLS.b2[1] + 0.14, BOWLS.b2[2] + 0.07);
-      theatre.box(-0.75, 1.2, 4.6, 2.7, [-0.72, 1.2, 3.65, 2.9]);
+      // Over the front of the rim, outside the bowl.
+      things.icicle.position.set(BOWLS.b2[0] + 0.1, BOWLS.b2[1] + 0.15, BOWLS.b2[2] + 0.21);
+      theatre.box(-0.55, 1.2, 4.6, 2.7, [-0.3, 1.2, 4.4, 2.9]);
       pip.look(above('b2'));
     },
     touch(px, py, first) {
@@ -175,8 +210,11 @@ export function tasteAct({ theatre, cast, sound }) {
       if (!held) return;
       const at = theatre.onScreen(spoon.position.x, spoon.position.y, spoon.position.z);
       const who = WHO.reduce((a, b) => (far(theatre, above(a), at.x, at.y) < far(theatre, above(b), at.x, at.y) ? a : b));
-      if (held.moved && far(theatre, above(who), at.x, at.y) < 90) taste(who);
+      const { moved } = held;
       held = null;
+      // A tap on the spoon alone takes it to the next bowl.
+      if (!moved) taste(next());
+      else if (far(theatre, above(who), at.x, at.y) < 90) taste(who);
     },
     step: () => taste(next()),
     byItself: () => taste(next()),
@@ -192,12 +230,14 @@ export function tasteAct({ theatre, cast, sound }) {
     update(dt) {
       time += dt;
       if (bite) chew(dt);
+      // Only while a bite is on its way, or the last one is being let go of.
+      if (bite || hand > 0.01) hold(dt);
       else if (!held && !done) {
         // It hops, to be taken.
         const k = theatre.calm ? 0 : Math.abs(Math.sin(time * 3.2));
         spoon.position.set(REST[0], REST[1] + k * 0.14, REST[2]);
-        spoon.rotation.z = theatre.calm ? 0 : Math.sin(time * 3.2) * 0.14;
-      } else spoon.rotation.z = 0;
+        spoon.rotation.set(0, 0, theatre.calm ? 0 : Math.sin(time * 3.2) * 0.14);
+      } else if (held) spoon.rotation.set(0, 0, 0);
       if (done) spoon.visible = false;
       if (things.cheeks.visible) {
         const k = 1 + (theatre.calm ? 0 : Math.sin(time * 14) * 0.08);
@@ -211,6 +251,8 @@ export function tasteAct({ theatre, cast, sound }) {
     stop() {
       spoon.visible = false;
       spoon.scale.setScalar(1);
+      spoon.rotation.set(0, 0, 0);
+      goud.want = { ...EMPTY };
       things.icicle.visible = false;
       things.cheeks.visible = false;
     },

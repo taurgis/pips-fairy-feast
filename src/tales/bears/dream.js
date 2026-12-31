@@ -12,7 +12,7 @@ const NOISE = Object.freeze({ b1: ['rumble', 'thunder', 1.1], b2: ['mumble', 'wi
 /** Stroked this long, she has dreamed of it; and what was dreamed stays this long. */
 const LONG = 0.7;
 const STAYS = 1.4;
-const CLOUD = Object.freeze([BEDS.b3.x - 0.6, ROOM.up + 1.85, 0.2]);
+const CLOUD = Object.freeze([BEDS.b3.x - 0.6, ROOM.up + 2.05, 0.2]);
 /** It is the thing to look at, so it is large. */
 const SIZE = 1.45;
 
@@ -150,7 +150,6 @@ export function dreamAct({ theatre, cast, places, sound }) {
           sound('snore');
           const hump = home.covers.b3.hump;
           hump.scale.set(0.92, 1.12, 1);
-          actors.goud.group.position.x -= 0.1;
         }
         dream.scale.setScalar(SIZE * Math.max(0.001, 1 - Math.max(0, closing - 1.2) * 1.6));
         if (closing > 1.9) dream.visible = false;

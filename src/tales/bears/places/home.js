@@ -34,7 +34,8 @@ function shell() {
   const mid = (left + right) / 2;
   const width = right - left;
   const list = [
-    block([mid, -0.07, -0.25], [width + 0.2, 0.12, 2.9], '#7a4d2e', 0.02),
+    // The floor comes well forward: in an upright picture, and low in the keyhole, no grass shows indoors.
+    block([mid, -0.07, 0.9], [width + 0.2, 0.12, 5.2], '#7a4d2e', 0.02),
     block([mid, ceiling + 0.08, -0.6], [width + 0.3, 0.16, 2.3], BEAM, 0.04),
     block([mid, ceiling / 2, back - 0.09], [width, ceiling, 0.1], '#a87447', 0.02),
   ];
@@ -171,7 +172,7 @@ export function home() {
   const { left, right, back, ceiling, up } = ROOM;
   const g = new Group();
   const kitchen = createRoom({
-    paper: 'wall', open: true, scale: 0.7, back: back - 0.02, left, right, front: 1.3, tall: ceiling, lamp: [-2, 1.9, -0.7],
+    paper: 'wall', open: true, scale: 0.7, back: back - 0.02, left, right, front: 3.5, tall: ceiling, lamp: [-2, 1.9, -0.7],
     hung: [['clock', 0.45, 2.0, 0.55], ['shelf', -1.6, 2.15, 1.35], ['posy', 1.8, 2.15, 0.75], ['herbs', -3.5, 2.55, 1.0]],
     laid: [['rug', 1.3, 0.25, 3.1, 1.6], ['sun', -0.4, 0.4, 1.8, 1.3]],
   });
@@ -186,7 +187,7 @@ export function home() {
     trees: [[-7.2, -3, 1.2, 'oak'], [7.4, -3, 1.15, 'lime'], [-9.8, -5, 1.1, 'fir'], [10, -5.2, 1.1, 'fir2'], [-4.5, -7, 1.1, 'beech'], [4.8, -7.2, 1.05]],
     bushes: [[-5.8, -1.2, 1.1], [5.9, -1.3, 1.1], [-7.6, 0.6, 0.9], [7.8, 0.4, 0.9]],
     more: [[-5.4, 0.9, 1, 'bells'], [5.6, 1.1, 1, 'rocks'], [-6.6, 2.2, 1, 'verge'], [6.6, 2.2, 1, 'verge']],
-    free: [[0, -0.5, 5.2, 2.6]],
+    free: [[0, 0.8, 6.8, 4.1]],
   });
   const [tableList, squares] = table();
   const fire = flames();

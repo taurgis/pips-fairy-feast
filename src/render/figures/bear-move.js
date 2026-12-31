@@ -322,7 +322,8 @@ export function moveBear(b) {
     b.torso.scale.set(thin * (1 + breathe * 0.012), tall * (1 + breathe * 0.012), thin * (1 + breathe * 0.026));
     b.torso.rotation.set(pitch, -swung * 0.55 * up, roll, 'YXZ');
     // The head: on all four it hangs forward and low, stays level with the ground and swings from side to side.
-    b.head.position.set(BEAR.head[0], BEAR.head[1] + four * 0.07, BEAR.head[2] + four * 0.23);
+    // The large one holds it a little higher, or his chin drags below his paws when he comes towards us.
+    b.head.position.set(BEAR.head[0], BEAR.head[1] + four * 0.07, BEAR.head[2] + four * (self.temper === 'slow' ? 0.13 : 0.23));
     b.head.rotation.set(
       at.headP - pitch * 0.93 + four * 0.18 + 0.05 * lifted * up * live + dip * 0.045 + (self.asleep ? breathe * 0.02 : 0),
       at.headY - sway * 0.3,

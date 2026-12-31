@@ -153,18 +153,19 @@ export function sheets(S) {
 
     // nothing stirred | then I go in | said she | would you | asked Pip
     knock() {
-      go.goud.put(DOOR.x + 0.45, -0.45, 2.75);
-      go.pip.put(1.25, 0.3, -1.2);
+      go.goud.put(DOOR.x - 0.4, -0.8, 1.85);
+      // In front and to the left: between the camera and neither the door nor the window.
+      go.pip.put(-1.75, 0.75, 1.9);
       cast.sit('pip');
       pip.look([DOOR.x, 1.3, -1]);
       goud.look([DOOR.x, 1.2, -2]);
-      box(0, 1.45, 5.4, 3.5, [-0.1, 1.4, 3.4, 3.7]);
+      box(0, 1.45, 5.4, 3.5, [-0.35, 1.4, 3.9, 3.7]);
       later(L(1, -0.3), () => {
-        goud.look([1.25, 0.7, 0.3]);
+        goud.look([-1.75, 0.7, 0.75]);
         goud.do('nod');
       });
       later(L(3, -0.2), () => {
-        pip.look([DOOR.x + 0.45, 1.1, -0.45]);
+        pip.look([DOOR.x - 0.4, 1.1, -0.8]);
         pip.poke(1);
         sound('yip');
       });
@@ -184,10 +185,10 @@ export function sheets(S) {
       things.chairs.b3.position.set(TASTE_SEAT[0], 0, TASTE_SEAT[1]);
       cast.steams('b1');
       go.goud.put(-1.55, -1.12, 0.15);
-      go.pip.put(1.15, 0.45, -1);
+      go.pip.put(1.25, 0.55, -1);
       cast.sit('pip');
       pip.look([-1.25, 1, -0.4]);
-      box(-0.85, 1.2, 4.6, 2.7, [-0.9, 1.2, 3.6, 2.9]);
+      box(-0.65, 1.2, 4.6, 2.7, [-0.35, 1.2, 4.4, 2.9]);
       later(L(0), () => goud.do('gasp'));
       // She scrapes it empty, and the bowl ends on her nose.
       later(L(4, -0.2), () => {
@@ -215,9 +216,9 @@ export function sheets(S) {
       things.bowls.b3.userData.left(0);
       cast.seats();
       go.goud.put(-0.1, 0.35, 0.9);
-      go.pip.put(4.35, 0.45, -1.4);
+      go.pip.put(3.85, 0.75, -1.6);
       cast.sit('pip');
-      box(1.6, 1.05, 4.8, 2.8, [2.3, 1.05, 3.8, 3]);
+      box(1.6, 1.05, 4.8, 2.8, [2.15, 1.05, 4.6, 3]);
       /** She climbs onto the chair of `who`. */
       const climb = (who, when) => later(when, () => {
         cast.rise();
