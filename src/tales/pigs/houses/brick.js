@@ -113,13 +113,21 @@ function walls() {
     else {
       slope(-w * 0.74, w * 0.52 + 0.36);
       slope(w * 0.74, w * 0.52 + 0.36);
+      // Over the gable only the top of the slope, down to where its own roof takes over.
+      list.push(block([0, ridge - (ridge - eave.y) * 0.17 + 0.07, eave.z * 0.17], [w * 0.8, 0.1, long * 0.36], '#7b3f55', 0.04, [tilt, 0, 0]));
     }
   }
   list.push(rod([0, ridge + 0.14, 0], 0.09, w * 2 + 0.4, '#5f2f40', { axis: 'x' }));
   // The edges of the gable, a board along each.
   const edge = Math.hypot(w, ridge - wall);
   const lean = Math.atan2(ridge - wall, w);
-  for (const s of [-1, 1]) list.push(block([s * (w / 2 + 0.03), (wall + ridge) / 2 + 0.03, d + 0.09], [edge + 0.2, 0.13, 0.14], '#7b3f55', 0.04, [0, 0, -s * lean]));
+  for (const s of [-1, 1]) {
+    list.push(block([s * (w / 2 + 0.03), (wall + ridge) / 2 + 0.03, d + 0.09], [edge + 0.2, 0.13, 0.14], '#7b3f55', 0.04, [0, 0, -s * lean]));
+    // The gable has a roof of its own, back to the large one: else one sees into the dark beside it.
+    const reach = w * 0.62;
+    const low = ridge - ((ridge - wall) * reach) / w;
+    list.push(block([(s * reach) / 2, (ridge + low) / 2 + 0.07, d / 2 + 0.03], [Math.hypot(reach, ridge - low) + 0.06, 0.08, d + 0.1], s > 0 ? '#7b3f55' : '#8c4a61', 0.03, [0, 0, -s * lean]));
+  }
   // Frames, sills and the open shutters.
   for (const [x, y, ow, oh] of [OPENINGS.left, OPENINGS.right, OPENINGS.gable]) {
     for (const s of [-1, 1]) {
