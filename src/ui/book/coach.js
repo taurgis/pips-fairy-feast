@@ -18,7 +18,7 @@ export function createCoach(root) {
   const press = el('span', { class: 'coach-press' });
   const hand = icon('hand', 'coach');
   /** Dots along the way of a drag or a throw, so that one sees which way the stroke goes. */
-  const dots = Array.from({ length: 5 }, () => el('span', { class: 'coach-dot' }));
+  const dots = Array.from({ length: 7 }, () => el('span', { class: 'coach-dot' }));
   const layer = el('div', { class: 'coach', 'aria-hidden': 'true' }, [rings, press, ...dots]);
   layer.append(hand);
   root.append(layer);
@@ -29,11 +29,20 @@ export function createCoach(root) {
     moves = [];
   }
 
+  /** The point at `k` (0 to 1) of the stroke: straight, or bowed so that it passes through `via`. */
+  function along(from, to, via, k) {
+    const mid = via ? { x: 2 * via.x - (from.x + to.x) / 2, y: 2 * via.y - (from.y + to.y) / 2 } : { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+    const a = (1 - k) * (1 - k);
+    const b = 2 * (1 - k) * k;
+    return { x: a * from.x + b * mid.x + k * k * to.x, y: a * from.y + b * mid.y + k * k * to.y };
+  }
+
   /** One dot after the other lights up, from where the finger starts to where it goes. */
-  function trail(from, to, duration, iterations, calm) {
+  function trail(from, to, via, duration, iterations, calm) {
     dots.forEach((dot, i) => {
       const k = (i + 1) / (dots.length + 1);
-      Object.assign(dot.style, { left: `${from.x + (to.x - from.x) * k}px`, top: `${from.y + (to.y - from.y) * k}px` });
+      const p = along(from, to, via, k);
+      Object.assign(dot.style, { left: `${p.x}px`, top: `${p.y}px` });
       // Each at its own moment, while the hand passes it.
       const at = 0.26 + k * 0.44;
       moves.push(dot.animate(calm ? [{ opacity: 1 }, { opacity: 1 }] : [
@@ -57,23 +66,28 @@ export function createCoach(root) {
       });
     },
     /**
-     * @param {{ kind: 'tap'|'hold'|'drag', from: { x: number, y: number }, to?: { x: number, y: number } }} what
+     * @param {{ kind: 'tap'|'hold'|'drag', from: { x: number, y: number }, to?: { x: number, y: number },
+     *   via?: { x: number, y: number } }} what
      * @param {boolean} calm with less motion the hand only stands where it starts
      */
-    show({ kind, from, to = from }, calm) {
+    show({ kind, from, to = from, via }, calm) {
       still();
       if (!hand.animate) return;
       const low = { x: from.x + 20, y: from.y + 34 };
       const steps = {
         tap: [on(low, 0, 1, 0), on(from, 0.25), on(from, 0.36, 0.8), on(from, 0.5), on(from, 0.62, 0.8), on(from, 0.76), on(low, 1, 1, 0)],
         hold: [on(low, 0, 1, 0), on(from, 0.18), on(from, 0.28, 0.8), on(from, 0.86, 0.8), on(from, 0.92), on(low, 1, 1, 0)],
-        drag: [on(low, 0, 1, 0), on(from, 0.14), on(from, 0.24, 0.8), on(to, 0.72, 0.8), on(to, 0.84), on(to, 1, 1, 0)],
+        drag: [
+          on(low, 0, 1, 0), on(from, 0.14), on(from, 0.24, 0.8),
+          ...[0.2, 0.4, 0.6, 0.8].map((k) => on(along(from, to, via, k), 0.24 + k * 0.48, 0.8)),
+          on(to, 0.72, 0.8), on(to, 0.84), on(to, 1, 1, 0),
+        ],
       };
       const duration = LONG[kind] * 1000;
       // A stroke says less by itself than a tap does: it is shown three times over.
       const iterations = kind === 'drag' ? 3 : 1;
       moves.push(hand.animate(calm ? [on(from, 0), on(from, 1)] : steps[kind], { duration, iterations, easing: 'ease-in-out' }));
-      if (kind === 'drag') trail(from, to, duration, iterations, calm);
+      if (kind === 'drag') trail(from, to, via, duration, iterations, calm);
       if (kind !== 'hold' || calm) return;
       // While the finger stays down a ring grows: hold on.
       Object.assign(press.style, { left: `${from.x}px`, top: `${from.y}px` });

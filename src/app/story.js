@@ -91,7 +91,7 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
     coach?.rings(what.at.map(onPage));
     if (showIn > 0) {
       showIn -= dt;
-      if (showIn <= 0) coach?.show({ kind: what.kind, from: onPage(what.at[0]), to: what.to && onPage(what.to) }, theatre.calm);
+      if (showIn <= 0) coach?.show({ kind: what.kind, from: onPage(what.at[0]), to: what.to && onPage(what.to), via: what.via && onPage(what.via) }, theatre.calm);
     }
   }
 

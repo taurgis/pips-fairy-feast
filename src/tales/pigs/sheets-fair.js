@@ -36,7 +36,7 @@ export function fairSheets(S) {
         wolf.group.visible = false;
         cast.sit('wolf', false);
         cast.sit('pip', false);
-        cut('fair', [0.2, 1.65, 6.8, 4], [0.05, 1.65, 6.5, 4]);
+        cut('fair', [0.2, 1.65, 6.8, 4], [0.05, 1.65, 6.2, 4]);
         go.pip.put(-2.8, 1.15, 1.1);
         cast.sit('pip');
         places.fair.ride([p1, p2, p3], (i) => {
@@ -56,6 +56,7 @@ export function fairSheets(S) {
       });
       // Sold: over the grass to them.
       later(L(10, -0.3), () => {
+        box(0.5, 1.45, 6.8, 3.8, [0.55, 1.5, 5.6, 3.6]);
         const barrel = things.barrel;
         cast.arc(barrel.position, { x: BOUGHT[0], y: 0, z: BOUGHT[1] }, 0.8, 1.4, (k) => {
           barrel.scale.setScalar(0.55 + 0.35 * k);

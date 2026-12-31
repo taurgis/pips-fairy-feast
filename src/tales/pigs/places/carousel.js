@@ -11,9 +11,9 @@ import { ball, block, rod, rope, solid } from '../../../render/figures/shapes.js
 /** Where it stands. */
 export const POLE = Object.freeze([0.3, -0.7]);
 /** How far out the arms reach, how high they are, and how long the ropes are. */
-const REACH = 1.2;
-const TOP = 2.75;
-const HANG = 2.15;
+const REACH = 1.05;
+const TOP = 2.45;
+const HANG = 1.8;
 /** Three arms: one for each pig. */
 export const SEATS = 3;
 
@@ -23,7 +23,7 @@ function roof() {
   const wedges = 12;
   for (const [i, colour] of [[0, '#d8473f'], [1, '#fff2d8']]) {
     for (let k = i; k < wedges; k += 2) {
-      const cone = new ConeGeometry(1.5, 0.75, 3, 1, false, (k / wedges) * Math.PI * 2, (Math.PI * 2) / wedges);
+      const cone = new ConeGeometry(1.35, 0.7, 3, 1, false, (k / wedges) * Math.PI * 2, (Math.PI * 2) / wedges);
       cone.translate(0, TOP + 0.5, 0);
       const c = new Color(colour);
       const colours = new Float32Array(cone.attributes.position.count * 3);

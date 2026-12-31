@@ -4,6 +4,8 @@
  * When it has had enough turns it runs out by itself, and they climb off and do not walk straight.
  */
 
+import { Mesh, MeshBasicMaterial, OctahedronGeometry } from 'three';
+
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const TAU = Math.PI * 2;
 /** The fastest it goes, and the fastest for who likes it calm. */
@@ -13,8 +15,6 @@ const CALM = 2;
 const ENOUGH = TAU * 5;
 /** A note of the organ for so much turning. */
 const BEAT = 1.1;
-/** Where each pig comes to stand, after the ride. */
-const DOWN = Object.freeze({ p1: [0.1, 1.15], p2: [2.0, -0.1], p3: [-1.5, -0.1] });
 const WHO = /** @type {const} */ (['p1', 'p2', 'p3']);
 
 /**
@@ -62,6 +62,15 @@ export function rideAct({ theatre, cast, places, sound }) {
   let said = false;
   let soon = [];
   const later = (wait, run) => soon.push({ wait, run });
+  /** Who has stars going round. */
+  let dizzy = [];
+  const stars = Array.from({ length: 9 }, () => {
+    const one = new Mesh(new OctahedronGeometry(0.14), new MeshBasicMaterial({ color: '#ffd23f', toneMapped: false }));
+    one.scale.set(1, 1, 0.5);
+    one.visible = false;
+    cast.scene.add(one);
+    return one;
+  });
 
   const push = (by) => {
     if (phase !== 'ride') return;
@@ -85,7 +94,7 @@ export function rideAct({ theatre, cast, places, sound }) {
     if (Math.abs(drawn) > 0.004) {
       rest = 0;
       const against = speed && Math.sign(drawn) !== Math.sign(speed);
-      speed = clamp(speed + drawn * (against ? 3 : 2.2), -most, most);
+      speed = clamp(speed + drawn * (against ? 3.4 : 2.7), -most, most);
     } else {
       rest += dt;
       if (rest > 0.25) speed *= Math.exp(-dt * 3);
@@ -101,52 +110,85 @@ export function rideAct({ theatre, cast, places, sound }) {
     sound(`tune${((note % 8) + 8) % 8}`);
   }
 
-  /** Off their seats, down to the grass, and round in circles. */
+  /** Off their seats and down to the grass: dizzy, two of them into each other and one into the post. */
   function climbOff() {
     phase = 'off';
     const riders = [...fair.riders];
     fair.leave(cast.scene);
-    for (const [i, actor] of riders.entries()) {
-      const who = WHO[i];
-      const pig = cast.actors[who];
+    // Who comes down where goes by where the seat stands now.
+    const byX = riders.map((actor, i) => ({ actor, who: WHO[i] })).sort((a, b) => a.actor.group.position.x - b.actor.group.position.x);
+    const front = byX.reduce((best, one) => (one.actor.group.position.z > best.actor.group.position.z ? one : best));
+    const [left, right] = byX.filter((one) => one !== front);
+    const comes = (one, [x, z], long) => {
+      const { who, actor } = one;
       const at = actor.group.position;
-      const [x, z] = DOWN[who];
       go[who].put(at.x, at.z, Math.atan2(x - px, z - pz), at.y);
-      pig.want = {};
-      pig.spot.visible = true;
-      cast.arc(go[who].me, { x, y: 0, z }, 0.5 + i * 0.1, 0.35);
-      later(0.75 + i * 0.1, () => {
-        pig.want = { headR: 0.35, lids: 0.6, mouth: 0.4 };
-        // Dizzy: round in a little circle, and the first one straight into the post.
-        const round = [[x + 0.3, z + 0.15], [x + 0.1, z + 0.4], [x - 0.3, z + 0.2], [x, z]];
-        if (who === 'p1') go[who].go([[x - 0.5, z - 0.2], [px - 0.1, pz + 1.05]], Math.PI, 0.9);
-        else go[who].go(round, i === 1 ? -0.5 : 0.5, 0.8);
+      cast.actors[who].want = {};
+      cast.actors[who].spot.visible = true;
+      cast.arc(go[who].me, { x, y: 0, z }, long, 0.35);
+      later(long + 0.15, () => {
+        dizzy.push(cast.actors[who]);
+        sound('boing');
       });
-      later(2.2 + i * 0.2, () => {
-        pig.want = {};
-        if (who === 'p1') {
-          sound('thud');
-          pig.hop(0.1);
-          later(0.5, () => {
-            pig.do('nod');
-            sound('oink');
-          });
-        } else pig.do('laugh');
-      });
+    };
+    comes(front, [-0.1, 1.45], 0.5);
+    comes(right, [2.0, -0.1], 0.6);
+    comes(left, [-1.6, -0.2], 0.7);
+
+    /** A bump: a thud, and a step back. */
+    const bump = (one, back, turn) => {
+      const p = cast.actors[one.who];
+      sound('thud');
+      p.hop(0.12);
+      later(0.4, () => go[one.who].go([back], turn, 0.7));
+    };
+    later(0.95, () => {
+      // Not one of them walks straight.
+      go[front.who].go([[0.15, 1.75], [0.5, 1.4]], Math.PI / 2, 0.7);
+      go[right.who].go([[2.1, 0.9], [1.45, 1.4]], -Math.PI / 2, 0.8);
+      go[left.who].go([[-1.3, -0.75], [-0.6, -0.65]], Math.PI / 2, 0.6);
+    });
+    later(2.6, () => {
+      bump(front, [0.2, 1.45], 0.5);
+      bump(right, [1.75, 1.35], -0.5);
+    });
+    later(2.9, () => bump(left, [-1.15, -0.3], 0.3));
+    later(3.9, () => {
+      dizzy = [];
+      for (const actor of riders) cast.actors[WHO[riders.indexOf(actor)]].want = {};
+      cast.party([0.6, 1.6, 0.8]);
+      sound('oink');
+    });
+  }
+
+  /** Stars go round the head of who is dizzy, and it sways on its feet. */
+  function sway() {
+    for (const [i, one] of stars.entries()) {
+      const pig = dizzy[Math.floor(i / 3)];
+      one.visible = Boolean(pig);
+      if (!pig) continue;
+      const at = pig.group.position;
+      const a = (theatre.calm ? 0 : time * 4) + (i % 3) * (TAU / 3);
+      one.position.set(at.x + Math.cos(a) * 0.36, at.y + pig.height * 1.42 + Math.sin(a) * 0.08, at.z + Math.sin(a) * 0.36);
+      one.rotation.y = time * 3;
     }
+    if (theatre.calm) return;
+    for (const [i, pig] of dizzy.entries()) pig.want = { roll: Math.sin(time * 5 + i * 2) * 0.3, headR: Math.sin(time * 3.4 + i) * 0.4, lids: 0.55, mouth: 0.45 };
   }
 
   return {
     // One when it goes round, so that the story says so, and two when they are off it.
     get steps() {
-      if (phase === 'off' && off > 2.6) return 2;
+      if (phase === 'off' && off > 4.3) return 2;
       return said ? 1 : 0;
     },
     get done() {
-      return phase === 'off' && off > 2.6;
+      return phase === 'off' && off > 4.3;
     },
     start() {
       fair.drive(true);
+      // In close on the merry-go-round: who stands beside it can do without being seen for a moment.
+      theatre.box(0.3, 1.75, 6.2, 3.6, [0.3, 1.95, 5.2, 3.5]);
       sound('oink');
     },
     /** @param {number} x @param {number} y @param {boolean} down */
@@ -182,9 +224,9 @@ export function rideAct({ theatre, cast, places, sound }) {
     },
     coach() {
       if (phase !== 'ride' || finger) return null;
-      const from = theatre.onScreen(px - 1.1, 0.8, pz + 1.3);
-      const to = theatre.onScreen(px + 1.1, 0.8, pz + 1.3);
-      return { kind: 'drag', at: [{ x: from.x, y: from.y, r: Math.max(34, from.unit * 0.3) }], to: { x: to.x, y: to.y } };
+      // A bow round the front of it, left to right.
+      const [from, via, to] = [-1.15, 0, 1.15].map((a) => theatre.onScreen(px + Math.sin(a) * 1.7, 0.7, pz + Math.cos(a) * 1.7));
+      return { kind: 'drag', at: [{ x: from.x, y: from.y, r: Math.max(34, from.unit * 0.3) }], to: { x: to.x, y: to.y }, via: { x: via.x, y: via.y } };
     },
     help() {
       sound('oink');
@@ -197,6 +239,7 @@ export function rideAct({ theatre, cast, places, sound }) {
       for (const one of due) one.run();
       if (phase === 'off') {
         off += dt;
+        sway();
         fair.mill.turn(phi, 0.02, 0, time);
         return;
       }
@@ -226,7 +269,7 @@ export function rideAct({ theatre, cast, places, sound }) {
       phi += speed * dt;
       const target = theatre.calm ? Math.min(0.35, speed * speed * 0.05) : Math.min(0.95, speed * speed * 0.075);
       out += (target - out) * Math.min(1, dt * 2.5);
-      flat = theatre.calm ? 0 : clamp((out - 0.66) / 0.24, 0, 1);
+      flat = theatre.calm ? 0 : clamp((out - 0.52) / 0.26, 0, 1);
       play(dt);
       if (phase !== 'off') {
         for (const [i] of fair.riders.entries()) cast.actors[WHO[i]].want = riding(out, flat);
@@ -234,6 +277,7 @@ export function rideAct({ theatre, cast, places, sound }) {
       }
     },
     stop() {
+      for (const one of stars) one.removeFromParent();
       fair.drive(false);
     },
   };

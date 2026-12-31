@@ -4,7 +4,7 @@
  */
 
 import { Group } from 'three';
-import { ball, block, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { ball, block, loop, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { barrel } from '../things.js';
 import { carousel, POLE, SEATS } from './carousel.js';
 import { bush, flutterers, meadow, sky, tree } from './land.js';
@@ -12,7 +12,7 @@ import { reseed, still } from './parts.js';
 
 /** Where the stall stands, and where the barrel that is bought comes down. */
 export const STALL = Object.freeze([3.3, -2.7]);
-export const BOUGHT = Object.freeze([2.3, 1.15]);
+export const BOUGHT = Object.freeze([2.75, 0.75]);
 
 function stall() {
   const [x, z] = STALL;
@@ -28,8 +28,33 @@ function stall() {
 
 function tent() {
   const things = [rod([-4.6, 0.9, -5], 1.5, 1.8, '#fff2d8', { sides: 20 })];
+  // A smaller tent nearer by, with a flag on top, that a phone sees too.
+  things.push(rod([-1.7, 0.6, -3.8], 0.8, 1.2, '#4f8fbf', { sides: 16 }), rod([-1.7, 1.65, -3.8], 0.95, 0.9, '#fff2d8', { top: 0.03, sides: 16 }));
+  things.push(rod([-1.7, 2.35, -3.8], 0.025, 0.7, '#8a5c3b', { sides: 6 }), block([-1.45, 2.56, -3.8], [0.46, 0.26, 0.04], '#d8473f', 0.02), block([-1.7, 0.45, -3.02], [0.45, 0.9, 0.08], '#2c5575', 0.03));
   things.push(rod([-4.6, 2.45, -5], 1.75, 1.3, '#d8473f', { top: 0.04, sides: 20 }), ball([-4.6, 3.2, -5], 0.12, '#f2c14e'));
   things.push(block([-4.6, 0.6, -3.55], [0.8, 1.2, 0.1], '#7a2d2d', 0.04));
+  return things;
+}
+
+/** A bunch of balloons on a post, high over the stall side. */
+function balloons(x, z) {
+  const things = [rod([x, 0.55, z], 0.06, 1.1, '#8a5c3b', { sides: 8 })];
+  for (const [i, [dx, y]] of [[-0.45, 2.35], [0, 2.75], [0.45, 2.4], [-0.2, 1.95], [0.3, 1.9]].entries()) {
+    const colour = ['#d8473f', '#f2c14e', '#4f8fbf', '#5cab4f', '#c86fc0'][i];
+    things.push(rope([[x, 1.05, z], [x + dx * 0.4, (1.05 + y) / 2, z], [x + dx, y - 0.3, z]], 0.008, '#6b4a30', 8), ball([x + dx, y, z + (i % 2) * 0.1], [0.27, 0.33, 0.27], colour));
+  }
+  return things;
+}
+
+/** A big wheel far off, with a seat at every spoke. */
+function wheel(x, y, z, r) {
+  const things = [loop([x, y, z], r, 0.07, '#8f6bb5'), loop([x, y, z], r * 0.55, 0.04, '#8f6bb5'), ball([x, y, z], 0.16, '#f2c14e')];
+  for (const s of [-1, 1]) things.push(rod([x + s * r * 0.35, y / 2, z - 0.15], 0.07, Math.hypot(r * 0.7, y), '#8f6bb5', { rot: [0, 0, s * Math.atan2(r * 0.7, y)], sides: 6 }));
+  for (let i = 0; i < 8; i += 1) {
+    const a = (i / 8) * Math.PI * 2;
+    things.push(rod([x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5, z], 0.03, r, '#8f6bb5', { rot: [0, 0, a - Math.PI / 2], sides: 5 }));
+    things.push(ball([x + Math.cos(a) * r, y + Math.sin(a) * r - 0.16, z + 0.1], [0.22, 0.18, 0.18], ['#d8473f', '#f2c14e', '#4f8fbf', '#5cab4f'][i % 4]));
+  }
   return things;
 }
 
@@ -52,7 +77,7 @@ export function fair() {
   meadow(things, 2.2);
   for (const [x, z, s] of [[-6.8, -3.4, 1.2], [6.6, -4.6, 1.25], [1.4, -6.6, 1.05]]) things.push(...tree(x, z, s));
   for (const [x, z, s] of [[-5, -1.8, 0.5], [6, -1.4, 0.45]]) things.push(...bush(x, z, s));
-  g.add(still([...things, ...tent(), ...flags()]));
+  g.add(still([...things, ...tent(), ...wheel(2.3, 2.3, -7.5, 2), ...balloons(1.9, -3.2), ...flags()]));
   g.add(solid(stall()));
   // Two barrels more on the stall, so that one sees what is sold there.
   for (const dx of [-0.42, 0.34]) {
