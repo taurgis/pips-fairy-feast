@@ -48,6 +48,12 @@ function make(name) {
   };
 }
 
+/** What the land round a tale is painted with (land/land.js). */
+export const LAND_PICTURES = Object.freeze(['things', 'land', 'meadow', 'track']);
+
+/** Fetches the pictures of the land, so that a tale opens with its trees. It never rejects: without them it is a meadow. */
+export const fetchLand = () => Promise.all(LAND_PICTURES.map((name) => sheet(name).fetch())).then((came) => came.every(Boolean));
+
 /** A colour as it was painted. @param {string} hex */
 export const raw = (hex) => {
   const colour = new Color(hex);

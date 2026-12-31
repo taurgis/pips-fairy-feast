@@ -48,7 +48,8 @@ src/tales/index.js    the list: id, name, which house. The only file that names 
 src/render/stage/     camera, light, cues, walking, clouds of dust, warm-up. Knows no tale
 src/render/figures/   Pip, the wolf, people and beasts that more than one tale uses, what they wear and carry
 src/render/acts/      (when two tales need them) the hands that several games use: drag onto, tap in order, hold, draw round
-src/render/scenery.js the trees, paths and tufts that the wood and the places of a tale share
+src/render/scenery.js a sky, a flower and `still`, that the places of a tale share
+src/render/land/      the painted land round a tale: `createLand` with its trees, bushes, path, knolls and light (painted by `tools/wood/land.js`, `npm run paint land`)
 src/render/wood/      the wood: layout (where everything stands), planting (what grows where), painted (draws it), camera, lights, residents, items (what Pip
                       carries), and houses/<tale>.js with how a house looks before and after
 src/ui/               book, wood (the names over the houses), home, end, base (mostly the engine's), settings

@@ -8,7 +8,7 @@ import {
   BufferAttribute, BufferGeometry, CatmullRomCurve3, Group, Mesh, RepeatWrapping, ShaderMaterial, SphereGeometry, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { plants, raw, sheet } from '../pictures.js';
+import { fetchLand, LAND_PICTURES, plants, raw, sheet } from '../pictures.js';
 import { CELLS, SIZE } from '../wood/cells.js';
 import { backdrop } from '../scenery.js';
 import { LAND } from './cells.js';
@@ -200,7 +200,7 @@ export function createLand({ far = 'hills', trees = [], bushes = [], more = [], 
   const group = new Group();
   /** What is too far off to come nearer. */
   const still = long ? new Group() : group;
-  const [wood, land, meadow, track] = ['things', 'land', 'meadow', 'track'].map(sheet);
+  const [wood, land, meadow, track] = LAND_PICTURES.map(sheet);
   meadow.texture.wrapS = RepeatWrapping;
   meadow.texture.wrapT = RepeatWrapping;
   track.texture.wrapT = RepeatWrapping;
@@ -286,9 +286,9 @@ export function createLand({ far = 'hills', trees = [], bushes = [], more = [], 
     for (const mesh of painted) mesh.visible = here;
   };
   show();
-  const load = () => Promise.all([wood, land, meadow, track].map((one) => one.fetch())).then((came) => {
+  const load = () => fetchLand().then((came) => {
     show();
-    return came.every(Boolean);
+    return came;
   });
   load();
 
