@@ -4,7 +4,7 @@
  */
 
 import { restJoints } from 'pips-engine/fox/rig.js';
-import { ball, merge } from './shapes.js';
+import { ball, finely, merge } from './shapes.js';
 
 const STITCHES = 6;
 const MID = restJoints().mid;
@@ -35,8 +35,8 @@ export const BELLY = {
   parts: () => {
     const shapes = {
       belly: [
-        ball([X, Y, Z], [0.34, 0.31, 0.34], '#7f8c9d', null, null, FINE),
-        ball([X, Y + OUT[0] * PALE.out, Z + OUT[1] * PALE.out], [PALE.r, PALE.r, PALE.r], '#eef0ee', null, null, FINE),
+        ball([X, Y, Z], [0.34, 0.31, 0.34], '#7f8c9d', null, null, finely(FINE)),
+        ball([X, Y + OUT[0] * PALE.out, Z + OUT[1] * PALE.out], [PALE.r, PALE.r, PALE.r], '#eef0ee', null, null, finely(FINE)),
       ],
       gap: [ball(skin(0, -0.008), [0.035, 0.17, 0.02], '#5b6675', null, LEAN)],
     };
