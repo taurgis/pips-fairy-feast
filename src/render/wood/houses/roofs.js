@@ -119,7 +119,7 @@ export function moss(y, d, places) {
 const STONES = ['#a9aaa2', '#bdbbae', '#94989a', '#c9c3b2'];
 
 /** A foot of field stones along the front and the sides, open at the door. @param {number[]} open from and to */
-export function footing(w, front, open) {
+export function footing(w, front, open, sides = true) {
   const inked = [];
   for (let x = -w / 2 - 0.02; x < w / 2; ) {
     const wide = rnd(0.15, 0.27);
@@ -127,7 +127,7 @@ export function footing(w, front, open) {
     if (middle < open[0] || middle > open[1]) inked.push(ball([middle, 0.09, front + 0.01], [wide * 0.54, rnd(0.09, 0.13), 0.075], STONES[Math.floor(rnd(0, 3.99))], null, null, [8, 6]));
     x += wide * 0.94;
   }
-  for (const s of [-1, 1]) for (let i = 0; i < 5; i += 1) inked.push(ball([s * (w / 2 + 0.01), 0.09, front - 0.16 - i * 0.27], [0.075, rnd(0.09, 0.13), 0.14], STONES[i % 4], null, null, [7, 5]));
+  for (const s of sides ? [-1, 1] : []) for (let i = 0; i < 5; i += 1) inked.push(ball([s * (w / 2 + 0.01), 0.09, front - 0.16 - i * 0.27], [0.075, rnd(0.09, 0.13), 0.14], STONES[i % 4], null, null, [7, 5]));
   return inked;
 }
 

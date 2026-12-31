@@ -33,12 +33,12 @@ export const frame = (x, y, z, w, h, colour = '#8f5f3c') => block([x, y, z], [w 
  * A cottage without its roof: walls on a foot of field stones, gables, a chimney, one door and one window
  * with a sill. `chimneyTones`: of its stones.
  */
-export function cottage({ w = 2, wall = '#fff0d6', doorColour = '#2f8f8a', beam = '#8f5f3c', chimneyTones = undefined, lean = 0.05 } = {}) {
+export function cottage({ w = 2, wall = '#fff0d6', doorColour = '#2f8f8a', beam = '#8f5f3c', chimneyTones = undefined, lean = 0.05, sides = true } = {}) {
   const d = 1.5;
   const inked = [block([0, 0.72, 0], [w, 1.4, d], wall, 0.08)];
   inked.push(...shaped([1, -1].map((s) => block([s * (w / 2 - 0.14), 1.45, 0], [0.2, 0.66, 0.7], wall, 0.05)), w, 1.35));
   inked.push(
-    ...footing(w, d / 2, [-w * 0.2 - 0.34, -w * 0.2 + 0.34]),
+    ...footing(w, d / 2, [-w * 0.2 - 0.34, -w * 0.2 + 0.34], sides),
     ...chimney(w * 0.26, 2.2, -0.3, 0.8, chimneyTones, lean),
     ...door(-w * 0.2, d / 2, doorColour, beam),
     frame(w * 0.24, 0.78, d / 2, 0.5, 0.46, beam),

@@ -1,7 +1,9 @@
 /** @file The three pigs in the wood: before their tale each before his own house, after it at the three windows. */
 
 import { Group } from 'three';
+import { actorInk } from 'pips-engine/look/materials.js';
 import { pig, PIGS } from '../figures/pig.js';
+import { setDetail } from '../figures/shapes.js';
 import { BEFORE, WINDOWS } from './houses/pigs.js';
 
 /** How large they are beside the little houses; at a window only the head is seen. */
@@ -10,11 +12,23 @@ const AT_WINDOW = 0.64;
 /** From a pig's feet to the middle of his head, when he is 1 large. */
 const HEAD = 0.95;
 
-/** @param {{ calm(): boolean }} world */
-export function piggies({ calm }) {
+/**
+ * They stand a few dozen pixels high here, so they are made more coarsely than in the tale, and without an
+ * ink line on the lighter qualities, as the houses are.
+ *
+ * @param {{ calm(): boolean, preset?: 'high'|'balanced'|'saver' }} world
+ */
+export function piggies({ calm, preset = 'high' }) {
   const group = new Group();
+  setDetail(preset === 'high' ? 'balanced' : 'far');
   const all = PIGS.map((look) => pig(look));
-  for (const one of all) group.add(one.group);
+  setDetail(preset);
+  for (const one of all) {
+    group.add(one.group);
+    if (preset !== 'high') one.group.traverse((part) => {
+      if (/** @type {any} */ (part).material === actorInk) part.visible = false;
+    });
+  }
   let wait = 2;
   let turn = 0;
 

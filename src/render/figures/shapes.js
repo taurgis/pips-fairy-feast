@@ -7,20 +7,24 @@ import { actorInk, plainMaterial } from 'pips-engine/look/materials.js';
 export { cyl, merge };
 
 /** How finely round things are made: fewer faces on the lighter qualities, which have fewer to spare. */
-const FINE = { high: 0.84, balanced: 0.66, saver: 0.45 };
+/** `far`: for what stands small in the wood. */
+const FINE = { high: 0.84, balanced: 0.66, saver: 0.45, far: 0.34 };
 let fine = FINE.high;
 /** How often the edge of a block is cut to round it. */
 let round = 2;
 /** An edge that is hardly rounded is left sharp on the lightest quality. */
 let barely = 0;
+/** So much fewer than the least, for what is a few dozen pixels high. */
+let fewer = 0;
 
-/** Set before places and figures are built. @param {'high'|'balanced'|'saver'} preset */
+/** Set before places and figures are built. @param {'high'|'balanced'|'saver'|'far'} preset */
 export function setDetail(preset) {
   fine = FINE[preset];
   round = preset === 'high' ? 2 : 1;
-  barely = preset === 'saver' ? 0.05 : 0;
+  barely = preset === 'saver' || preset === 'far' ? 0.05 : 0;
+  fewer = preset === 'far' ? 2 : 0;
 }
-const faces_ = (n, least) => Math.max(least, Math.round(n * fine));
+const faces_ = (n, least) => Math.max(least - fewer, Math.round(n * fine));
 
 /** How many faces round a ball, by its size. */
 const BIG = [22, 15];

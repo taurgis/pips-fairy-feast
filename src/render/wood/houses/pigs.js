@@ -39,7 +39,8 @@ function straw() {
 
 /** A small cottage at `x`, shrunk, with what is put on it and glass in its window. */
 function small(inked, options, top, x) {
-  const made = cottage(options);
+  // No stones along the sides: nobody sees them between the three.
+  const made = cottage({ ...options, sides: false });
   const [at] = made.panes[0];
   const glass = [
     block([at[0], at[1], at[2] - 0.005], [0.44, 0.4, 0.02], GLASS, 0.01),

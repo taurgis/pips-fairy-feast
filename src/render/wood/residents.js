@@ -27,7 +27,7 @@ export function residents({ preset, sound, calm }) {
   const flies = [];
   let hop = 0;
   let waving = 0;
-  const pigs = piggies({ calm });
+  const pigs = piggies({ calm, preset });
   group.add(wolf.group, stump, pigs.group);
 
   return {
