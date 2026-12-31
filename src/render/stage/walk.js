@@ -27,7 +27,8 @@ export function walker(actor, { fox = false, speed = 1.2, stands = false } = {})
   const d = new Vector3();
   const place = () => {
     if (fox) {
-      if (held) actor.act(held.how, held.k, { ...me, far: 0 });
+      // Asked to sit while he is still on his way, he sits down when he has got there.
+      if (held && !way && !leap) actor.act(held.how, held.k, { ...me, far: 0 });
       else if (!leap) actor.act(k > 0.02 || stands ? 'go' : 'stand', k, { ...me, far });
     } else {
       actor.group.position.set(me.x, me.y, me.z);

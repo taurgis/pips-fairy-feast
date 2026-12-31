@@ -118,19 +118,34 @@ export function sheets(S) {
         box(0.45, 1.3, 7.5, 4, [0.85, 1.3, 6.2, 3.6]);
         pip.look([1.75, 1.3, 0.5]);
       });
+      // Hungry: down low, his nose along the ground towards the door.
+      later(L(1, -0.1), () => {
+        go.wolf.hold('gather', 0.5);
+        wolf.feel('sniff');
+      });
       later(L(1, 0.4), () => {
         wolf.look([-1.15, 0.7, -0.5]);
         wolf.perk();
         sound('sniff');
       });
-      later(L(2, -0.2), () => sound('knock'));
+      later(L(2, -0.2), () => {
+        // Down on his haunches, as good as gold.
+        cast.sit('wolf');
+        wolf.feel('sweet');
+        sound('knock');
+      });
       later(L(2, 0.1), () => p1.look([1.75, 1.2, 0.5]));
-      later(L(3, -0.1), () => p1.do('no'));
+      later(L(3, -0.1), () => {
+        p1.do('no');
+        wolf.feel('startled');
+      });
       later(L(4, -0.1), () => {
-        wolf.setPose('point');
+        cast.sit('wolf', false);
+        wolf.feel('boast');
         wolf.hop(0.05);
       });
-      later(L(5, -0.2), () => wolf.setPose(null));
+      later(L(5, -0.2), () => wolf.feel());
+      later(L(6, 0.3), () => wolf.feel('glad'));
       later(L(5, 0.3), () => {
         p1.look(null);
         p1.do('squeal');
@@ -161,14 +176,25 @@ export function sheets(S) {
       later(L(0, 3.9), () => house.door(false));
       arrives(L(0, 2.6));
       later(L(0, 4), () => box(0.45, 1.3, 7.5, 3.8, [0.85, 1.3, 6.2, 3.6]));
-      later(L(1, -0.2), () => sound('knock'));
+      later(L(1, -0.2), () => {
+        sound('knock');
+        cast.sit('wolf');
+        wolf.feel('sweet');
+      });
       later(L(1, 0.2), () => [p1, p2].forEach((p) => p.look([1.75, 1.2, 0.5])));
-      later(L(2, -0.1), () => p2.do('no'));
+      later(L(2, -0.1), () => {
+        p2.do('no');
+        wolf.feel('startled');
+      });
       later(L(3, -0.1), () => {
-        wolf.setPose('point');
+        cast.sit('wolf', false);
+        wolf.feel('boast');
         p1.do('shiver');
       });
-      later(L(4, -0.8), () => wolf.setPose(null));
+      later(L(4, -0.8), () => wolf.feel());
+      later(L(5, 0.2), () => wolf.feel('glad'));
+      // Where did they go? His nose after them.
+      later(L(5, 1.8), () => wolf.feel('sniff'));
       huff(L(4, -0.2), 1.4);
       later(L(4, 0.9), () => house.shake(1));
       later(L(5, -0.4), () => {

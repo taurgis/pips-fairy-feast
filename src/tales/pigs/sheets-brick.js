@@ -67,10 +67,20 @@ export function brickSheets(S) {
         [p1, p2].forEach((p) => p.hop(0.08));
       });
       later(L(3, 0.1), () => pigs.forEach((p) => p.look([2.05, 1.3, 0.55])));
-      later(L(3, -0.1), () => sound('knock'));
-      later(L(4, -0.1), () => p3.do('no'));
+      later(L(3, -0.1), () => {
+        sound('knock');
+        cast.sit('wolf');
+        wolf.feel('sweet');
+      });
+      later(L(4, -0.1), () => {
+        p3.do('no');
+        wolf.feel('startled');
+      });
       // After the blowing: once more, in vain.
-      later(L(5, 0.1), () => wolf.setPose(null));
+      later(L(5, 0.1), () => {
+        cast.sit('wolf', false);
+        wolf.feel();
+      });
       later(L(6, -0.1), () => {
         cast.sit('wolf', false);
         tricks.breath(0.6);
@@ -86,6 +96,7 @@ export function brickSheets(S) {
       });
       later(L(7, 0.2), () => {
         cast.sit('wolf');
+        wolf.feel('sulk');
         tricks.red(0.8);
         pigs.forEach((p) => p.do('laugh'));
         sound('giggle');

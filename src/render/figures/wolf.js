@@ -79,6 +79,19 @@ function restlessness() {
   };
 }
 
+/** How a wolf carries himself with what is said: his head down or up, on one side, ears back, tail going. */
+const FEELINGS = {
+  calm: {},
+  sniff: { headX: 0.45, ears: -0.1 },
+  // No waving paw: the fox's paw snaps down when a wave ends.
+  sweet: { headZ: 0.34, wag: 0.9 },
+  boast: { headX: -0.24, pose: 'point' },
+  startled: { headX: -0.16, ears: 0.8, pose: 'oops' },
+  glad: { headX: -0.12, headZ: -0.12, wag: 1 },
+  sulk: { headX: 0.42, ears: 1 },
+};
+const PLAIN = Object.freeze({ headX: 0, headZ: 0, ears: 0, wag: 0 });
+
 /** `more`: what a tale has him wear besides, as the engine takes extras; its bones are left out until shown.
  * `restless`: standing on his four legs he does small things by himself, so that he is never a statue.
  * @param {{ preset?: 'saver'|'balanced'|'high', capped?: boolean, more?: typeof EXTRAS, restless?: boolean }} [options] */
@@ -174,17 +187,20 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
   /** Time, for the beat of his tail. */
   let beat = 0;
   const fidgets = restlessness();
+  const felt = { ...PLAIN };
+  let feeling = PLAIN;
   let mine = fidgets.still;
+  const wag = () => (turned.wag + felt.wag) * (calm ? 0.2 : 1);
   const added = [
-    ['head', 'x', () => LIE.nod * back + turned.headX + mine.headX],
+    ['head', 'x', () => LIE.nod * back + turned.headX + mine.headX + felt.headX],
     ['head', 'y', () => turned.headY + mine.headY],
-    ['head', 'z', () => LIE.roll * back + turned.headZ + mine.headZ],
-    ['earL', 'z', () => turned.earL + mine.earL],
-    ['earR', 'z', () => -turned.earR - mine.earR],
-    ['tail1', 'y', () => Math.sin(beat * 11) * turned.wag * (calm ? 0.2 : 1) + mine.tail],
+    ['head', 'z', () => LIE.roll * back + turned.headZ + mine.headZ + felt.headZ],
+    ['earL', 'z', () => turned.earL + mine.earL + felt.ears],
+    ['earR', 'z', () => -turned.earR - mine.earR - felt.ears],
+    ['tail1', 'y', () => Math.sin(beat * 11) * wag() + mine.tail],
     // Up off the ground, so that the wag is seen when he sits.
-    ['tail1', 'x', () => turned.wag * 0.9],
-    ['tail3', 'y', () => Math.sin(beat * 11 - 1) * turned.wag * (calm ? 0.2 : 1)],
+    ['tail1', 'x', () => (turned.wag + felt.wag) * 0.9],
+    ['tail3', 'y', () => Math.sin(beat * 11 - 1) * wag()],
   ].map(([bone, axis, by]) => ({ bone, axis, by, base: 0, set: NaN }));
   const tip = () => {
     for (const a of added) {
@@ -214,6 +230,13 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
     },
     dozing: false,
     turned,
+    /** Takes on a feeling, gently. @param {keyof typeof FEELINGS} [name] @param {boolean} [atOnce] */
+    feel(name = 'calm', atOnce = false) {
+      const { pose = null, ...rest } = /** @type {{ pose?: string }} */ (FEELINGS[name]);
+      feeling = { ...PLAIN, ...rest };
+      if (atOnce) Object.assign(felt, feeling);
+      pip.setPose(pose);
+    },
     setCalm(next) {
       calm = next;
       settle(next);
@@ -221,6 +244,7 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
     /** @param {number} dt */
     update(dt) {
       beat += dt;
+      for (const part of Object.keys(felt)) felt[part] += (feeling[part] - felt[part]) * Math.min(1, dt * 4);
       mine = restless && !dozing && !calm ? fidgets.update(dt) : fidgets.still;
       // Asleep or full he does not fidget: a paw would go through his tummy.
       pip.hush(dozing || belly.size > 0);

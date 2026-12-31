@@ -32,15 +32,13 @@ export function turnipSheets(S) {
       pigs.forEach((p) => p.look(at));
       /** As good as gold: sitting, head on one side, tail going, eyes shut with sweetness. */
       const sweet = (on) => {
-        wolf.turned.headZ = on ? 0.34 : 0;
-        wolf.turned.wag = on ? 0.9 : 0;
-        wolf.setPose(on ? 'wave' : null);
+        wolf.feel(on ? 'sweet' : 'calm');
         // Full in the child's face, so that the tilt of his head is seen.
         wolf.look(on ? [2.7, 1.7, 7] : gable);
       };
       later(L(0, 0.3), () => {
         sound('pant');
-        wolf.setPose('oops');
+        wolf.feel('sulk');
       });
       later(L(1, -0.2), () => {
         cast.sit('wolf');
@@ -56,7 +54,7 @@ export function turnipSheets(S) {
       });
       later(L(2, 0.3), () => pigs.forEach((p) => p.look(at)));
       later(L(3, -0.1), () => {
-        wolf.setPose('point');
+        wolf.feel('boast');
         p1.do('shiver');
       });
       later(L(4, -0.1), () => sweet(true));
@@ -109,20 +107,21 @@ export function turnipSheets(S) {
       later(L(6, -0.1), () => {
         sound('growl');
         wolf.hop(0.14);
-        wolf.setPose('oops');
+        wolf.feel('startled');
       });
+      // He is cross and does not show it.
       later(L(7, 0.1), () => {
-        wolf.setPose(null);
+        wolf.feel('sweet');
         wolf.perk();
       });
       later(L(8, -0.2), () => {
-        wolf.setPose('point');
+        wolf.feel('boast');
         wolf.look(gable);
       });
-      later(L(9, 0.3), () => wolf.setPose(null));
-      later(L(10, -0.1), () => wolf.setPose('wave'));
+      later(L(9, 0.3), () => wolf.feel());
+      later(L(10, -0.1), () => wolf.feel('sweet'));
       later(L(11, -0.1), () => {
-        wolf.setPose(null);
+        wolf.feel();
         p2.do('nod');
       });
     },
