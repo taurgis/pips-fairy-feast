@@ -159,13 +159,14 @@ export function inside(S) {
       });
       later(L(11, 0.4), () => {
         cast.poof(-0.45, 0.75, 0.9);
+        // Swallowed: down on all fours at once, so that his tail stays clear of the bed.
+        wolf.setPose(null);
         red.group.visible = false;
         belly.set(TWO);
         dropped();
         pip.setPose('oops');
         go.pip.go([[2.3, 1.55]], -1.1, 2.4);
       });
-      later(L(12, 0.3), () => wolf.setPose(null));
       later(L(13, 0.3), () => go.wolf.leap(DOWN[0], DOWN[1], DOWN[3], DOWN[2], 0.9, 0.7));
       later(L(13, 1.5), () => {
         belly.wiggle(0.6);
@@ -218,12 +219,13 @@ export function inside(S) {
         sound('snip');
         belly.seam(true);
         belly.set(0.95);
+        // Before she jumps: the picture has time to make room over their heads.
+        box(-1.3, 2.08, 6.2, 4.5);
       });
       later(L(8, 0), () => {
         things.scissors.visible = false;
         cast.hopOut('red', TUMMY, [-3.95, 0.85], 0.55);
         belly.set(0.8);
-        box(-1.3, 2.02, 6.2, 4.35);
       });
       later(L(8, 1), () => {
         red.do('jump');
@@ -270,7 +272,7 @@ export function inside(S) {
       later(L(1, 0.4), () => grandma.look(seen(red)));
       // They step aside before he jumps up: she goes round by the back, and is past when he comes down.
       later(L(2, -0.9), () => {
-        go.grandma.go([[-0.5, -1.5], [1.5, -1.6], [2.55, 0.05]], -0.75, 1.9);
+        go.grandma.go([[-0.5, -1.38], [1.5, -1.6], [2.55, 0.05]], -0.75, 1.9);
         go.red.go([[-0.85, 0.6]], 0.6, 1.2);
         go.pip.go([[0, 1.75], [-1.95, 1.2]], 0.7, 2.4);
       });

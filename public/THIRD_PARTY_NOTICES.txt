@@ -8,6 +8,12 @@ own code.
 Parts of the code come from Pip's Post and the other Pip games (MIT), by the
 same author.
 
+The voice that reads aloud is a computer voice. It was made beforehand with
+VoxCPM2 (Apache License 2.0, https://github.com/OpenBMB/VoxCPM), and its sound
+follows a few seconds of the Piper voice nl_BE-rdh-medium, whose recordings
+their speaker gave away under CC0 1.0 (https://github.com/rhasspy/piper). The
+game holds no voice model and sends nothing anywhere.
+
 ----------------------------------------------------------------------
 three.js (MIT) - https://threejs.org
 May include three.js addons such as BufferGeometryUtils.
