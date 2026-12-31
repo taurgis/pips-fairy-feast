@@ -23,18 +23,46 @@ function stall() {
     const dx = -0.85 + i * 0.34;
     const colour = i % 2 ? '#fff2d8' : '#4f8fbf';
     things.push(block([x + dx, 2.3, z + 0.2], [0.34, 0.12, 0.9], colour, 0.04, [0.22, 0, 0]), ball([x + dx, 2.14, z + 0.64], [0.17, 0.12, 0.05], colour));
+    // The cloth that hangs in front of the counter.
+    things.push(block([x + dx * 0.98, 0.86, z + 0.37], [0.33, 0.44, 0.04], colour, 0.02), ball([x + dx * 0.98, 0.64, z + 0.37], [0.165, 0.09, 0.03], colour));
+  }
+  for (const dx of [-0.8, 0.8]) {
+    things.push(rod([x + dx, 2.62, z + 0.25], 0.018, 0.4, '#8a5c3b', { sides: 6 }), block([x + dx + 0.14, 2.74, z + 0.25], [0.27, 0.16, 0.03], dx < 0 ? '#d8473f' : '#f2c14e', 0.02));
   }
   return things;
 }
 
-function tent() {
-  const things = [rod([-4.6, 0.9, -5], 1.5, 1.8, '#fff2d8', { sides: 20 })];
-  // A smaller tent nearer by, with a flag on top, that a phone sees too.
-  things.push(rod([-1.7, 0.6, -3.8], 0.8, 1.2, '#4f8fbf', { sides: 16 }), rod([-1.7, 1.65, -3.8], 0.95, 0.9, '#fff2d8', { top: 0.03, sides: 16 }));
-  things.push(rod([-1.7, 2.35, -3.8], 0.025, 0.7, '#8a5c3b', { sides: 6 }), block([-1.45, 2.56, -3.8], [0.46, 0.26, 0.04], '#d8473f', 0.02), block([-1.7, 0.45, -3.02], [0.45, 0.9, 0.08], '#2c5575', 0.03));
-  things.push(rod([-4.6, 2.45, -5], 1.75, 1.3, '#d8473f', { top: 0.04, sides: 20 }), ball([-4.6, 3.2, -5], 0.12, '#f2c14e'));
-  things.push(block([-4.6, 0.6, -3.55], [0.8, 1.2, 0.1], '#7a2d2d', 0.04));
+/**
+ * A round tent of striped cloth: cloths side by side for its wall, ribs down its roof, a wavy edge under the
+ * eaves and a flag on top.
+ * @param {[number, number]} at where it stands
+ * @param {{ r: number, wall: number, roof: number, colour: string, n: number }} size
+ */
+function tent([x, z], { r, wall, roof, colour, n }) {
+  const cream = '#fff2d8';
+  const things = [rod([x, wall / 2, z], r - 0.03, wall, cream, { sides: n }), rod([x, wall + roof / 2, z], r * 1.14, roof, cream, { top: 0.04, sides: n })];
+  const lean = Math.atan2(r * 1.1, roof);
+  for (let i = 0; i < n; i += 1) {
+    const a = (i / n) * Math.PI * 2;
+    // Only what one can see: the front half and a bit.
+    if (Math.cos(a) < -0.3) continue;
+    const [sin, cos] = [Math.sin(a), Math.cos(a)];
+    const c = i % 2 ? cream : colour;
+    if (i % 2 === 0) {
+      things.push(block([x + sin * (r - 0.03), wall / 2, z + cos * (r - 0.03)], [(r * 5.6) / n, wall, 0.06], colour, 0.02, [0, a, 0]));
+      things.push(rod([x + sin * r * 0.57, wall + roof * 0.5 + 0.015, z + cos * r * 0.57], 0.02, Math.hypot(roof, r * 1.1), colour, { top: 0.02, sides: 4, rot: [-cos * lean, 0, sin * lean] }));
+    }
+    things.push(ball([x + sin * r * 1.12, wall - 0.03, z + cos * r * 1.12], [(r * 3.3) / n, 0.13, (r * 3.3) / n], c));
+  }
+  const top = wall + roof;
+  things.push(ball([x, top, z], 0.09, '#f2c14e'), rod([x, top + 0.3, z], 0.022, 0.6, '#8a5c3b', { sides: 6 }), block([x + 0.22, top + 0.46, z], [0.42, 0.24, 0.04], colour, 0.02));
+  things.push(block([x, wall * 0.38, z + r - 0.02], [r * 0.55, wall * 0.76, 0.08], '#3d2b3a', 0.04));
   return things;
+}
+
+function tents() {
+  // The small one stands nearer by, so that a phone sees a tent too.
+  return [...tent([-4.6, -5], { r: 1.5, wall: 1.8, roof: 1.35, colour: '#d8473f', n: 20 }), ...tent([-1.7, -3.8], { r: 0.85, wall: 1.2, roof: 0.95, colour: '#4f8fbf', n: 16 })];
 }
 
 /** A bunch of balloons on a post, high over the stall side. */
@@ -84,7 +112,7 @@ export function fair() {
     shade: [[0, -0.1, 5], [STALL[0] + 0.2, STALL[1] + 0.3, 2.8], [-1.6, -3.3, 2.8], [-4.4, -4, 4.4]],
   });
   g.add(land.group);
-  g.add(still([...tent(), ...wheel(2.3, 2.3, -7.5, 2), ...balloons(1.9, -3.2), ...flags()]));
+  g.add(still([...tents(), ...wheel(2.3, 2.3, -7.5, 2), ...balloons(1.9, -3.2), ...flags()]));
   g.add(solid(stall()));
   // Two barrels more on the stall, so that one sees what is sold there.
   for (const dx of [-0.42, 0.34]) {
