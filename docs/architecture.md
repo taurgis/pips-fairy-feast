@@ -113,6 +113,6 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 - The build machine has no graphics chip. It counts calls, and says nothing about frames per second.
 
 ## 7. Where code comes from
-- **pips-engine**, commit `3f7dfa029c685c1b30965f727c85c699e5c3452d` (version 0.46.0), the same as Pip's Post on the day of this plan. Its `docs/how-to.md` has a section for each part.
+- **pips-engine**, commit `1dbc03d80c9b634253312cd716791ae3e267d307` (version 0.48.0); the plan began on 0.46.0, moved for the knees and elbows of Pip and the wolf. Its `docs/how-to.md` has a section for each part.
 - **[Pip's Post](https://github.com/taurgis/pips-post)** (MIT, same author), commit `727ba83331bf7e7578820983ad62661dd98709c1`: the youngest game, so its scaffolding is the one to copy. Nothing of its sums, houses or letters.
 - **`docs/reference/`** here: the trial and the sketches.
