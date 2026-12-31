@@ -6,8 +6,10 @@
 
 /** Where the wolf sits in bed: x, z, which way, and how high. */
 const BED = [-2.7, -1.95, 0.1, 0.75];
+/** Where he is when he lies back: further down the bed, so that his head comes on the pillow. */
+const DOWN = [-2.7, -0.95, 0.1, 1];
 /** About where his tummy is then, for who looks at it and who jumps out of it. */
-const TUMMY = [-2.65, 1.5, -1.3];
+const TUMMY = [-2.68, 1.6, -1.15];
 /** How round he is after one gulp and after two, and while he is emptied and sewn. */
 const ONE = 1;
 const TWO = 1.22;
@@ -25,10 +27,12 @@ export function inside(S) {
     room.door(0, true);
     room.night(night, true);
   };
-  /** Sat up against the pillow with his eyes shut, asleep. */
+  /** Flat on his back against the pillow, tummy up, asleep. */
   const snoring = () => {
-    inBed(true);
+    go.wolf.put(DOWN[0], DOWN[1], DOWN[2], DOWN[3]);
+    wolf.cap(true);
     wolf.doze(true);
+    wolf.lie(true, true);
   };
   /** The basket that Little Red Riding Hood let go of. */
   const dropped = () => {
@@ -53,7 +57,7 @@ export function inside(S) {
       later(L(3, -0.9), () => {
         go.wolf.put(6.2, 1.2, -1.4);
         go.wolf.go([[4, 1.3], [2.1, 0.9]], -1.3, 1.7);
-        box(-0.3, 1.75, 7.2, 4.2);
+        box(-0.3, 1.9, 7.2, 4.5);
       });
       later(L(4, 0.2), () => wolf.setPose('wave'));
       later(L(5, -0.1), () => {
@@ -72,7 +76,7 @@ export function inside(S) {
           things.cap.rotation.y = k * 14;
           things.cap.rotation.z = Math.sin(k * 9) * 0.5 * (1 - k);
         });
-        box(-1.3, 1.6, 5.6, 3.6);
+        box(-1.3, 1.85, 5.6, 4.1);
       });
       later(L(7, 0.2), () => {
         go.wolf.leap(-0.12, 0.65, 0, 0.4, 0.6, 0.6);
@@ -91,7 +95,7 @@ export function inside(S) {
       later(L(9, 2.6), () => {
         belly.wiggle(0.6);
         sound('boing');
-        box(-1.8, 1.8, 4.8, 3.4);
+        box(-1.8, 2.05, 4.8, 3.9);
       });
     },
     // came in | It smells funny | said | ears | hear | eyes | see | hands | catch | mouth | GOBBLE | gulp | gone | hood and all
@@ -104,7 +108,7 @@ export function inside(S) {
       held(red);
       red.want.upLx = 0.3;
       red.want.elL = 0.4;
-      box(-0.35, 1.8, 6.6, 4);
+      box(-0.35, 2, 6.6, 4.4);
       later(0.05, () => {
         go.red.go([[1.8, 1.15], [0.1, 0.55]], -0.8, 1.5);
         go.pip.go([[2.9, 1.45], [1.25, 0.95]], -0.65, 1.7);
@@ -122,7 +126,7 @@ export function inside(S) {
         pip.setPose(null);
         red.look([-2.6, 1.9, -1.9]);
         red.do('big');
-        box(-1.75, 1.95, 4.3, 3.1);
+        box(-1.75, 2.2, 4.3, 3.6);
       });
       later(L(4, -0.1), () => {
         wolf.perk();
@@ -133,13 +137,13 @@ export function inside(S) {
       later(L(5, -0.15), () => red.do('big'));
       later(L(6, -0.1), () => {
         wolf.look([-1.6, 2.1, 6]);
-        box(-2.05, 2, 3.9, 2.8);
+        box(-2.05, 2.25, 3.9, 3.3);
         wolf.perk();
       });
       later(L(7, -0.15), () => red.do('big'));
       later(L(8, -0.1), () => {
         wolf.setPose('wave');
-        box(-1.6, 1.9, 4.4, 3.1);
+        box(-1.6, 2.15, 4.4, 3.6);
       });
       later(L(9, -0.15), () => {
         wolf.setPose(null);
@@ -148,7 +152,7 @@ export function inside(S) {
       later(L(10, -0.1), () => {
         wolf.setPose('jump');
         wolf.perk();
-        box(-1.3, 1.8, 5.4, 3.5);
+        box(-1.3, 2.05, 5.4, 4);
       });
       later(L(11, -0.5), () => {
         go.wolf.leap(-0.4, 0.8, 0, -0.2, 0.9, 0.6);
@@ -162,11 +166,12 @@ export function inside(S) {
         go.pip.go([[2.3, 1.55]], -1.1, 2.4);
       });
       later(L(12, 0.3), () => wolf.setPose(null));
-      later(L(13, 0.3), () => go.wolf.leap(BED[0], BED[1], BED[3], BED[2], 0.9, 0.7));
+      later(L(13, 0.3), () => go.wolf.leap(DOWN[0], DOWN[1], DOWN[3], DOWN[2], 0.9, 0.7));
       later(L(13, 1.5), () => {
         belly.wiggle(0.6);
         sound('boing');
         wolf.doze(true);
+        wolf.lie(true);
       });
     },
     // ran outside | Hunter! | snoring | a barrel | Something moves | said | scissors | snip | out jumped | dark | grandmother | warm
@@ -218,7 +223,7 @@ export function inside(S) {
         things.scissors.visible = false;
         cast.hopOut('red', TUMMY, [-3.95, 0.85], 0.55);
         belly.set(0.8);
-        box(-1.3, 1.75, 6.2, 3.8);
+        box(-1.3, 2.02, 6.2, 4.35);
       });
       later(L(8, 1), () => {
         red.do('jump');
@@ -250,7 +255,7 @@ export function inside(S) {
       go.pip.put(1.35, 1.6, -1.5);
       // His own place, clear of grandmother when she has come round with the cake.
       go.hunter.put(3.55, 0.4, -0.9);
-      box(0, 1.65, 7.6, 4.3);
+      box(0, 1.8, 7.6, 4.6);
       basket.visible = false;
       red.look(TUMMY);
       pip.look(TUMMY);
@@ -272,16 +277,17 @@ export function inside(S) {
       later(L(2, -0.1), () => {
         things.needle.visible = false;
         wolf.doze(false);
+        wolf.lie(false);
         wolf.perk();
       });
       later(L(2, 0.8), () => {
         // Empty again, and the seam is under his own fur.
         belly.set(0);
         belly.seam(false);
-        go.wolf.leap(0.6, -0.45, 0, 0.1, 0.62, 0.78);
+        go.wolf.leap(0.6, -0.45, 0, 0.1, 0.62, 0.55);
         red.look([0.8, 1.5, -0.4]);
         pip.look([0.8, 1.2, -0.4]);
-        box(0.55, 1.6, 7, 4.1);
+        box(0.55, 1.75, 7, 4.4);
       });
       later(L(3, 0.1), () => wolf.setPose('oops'));
       later(L(4, -0.05), () => {

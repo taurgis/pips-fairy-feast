@@ -30,6 +30,9 @@ const NIGHTCAP = {
   move() {},
 };
 
+/** Flat on his back against the pillow: how far he tips over, and how his head lies to be seen. */
+const LIE = { lean: 0.85, nod: 0.55, roll: 0.4 };
+
 /** What he wears besides a fox's own: the nightcap and the round tummy. */
 const EXTRAS = {
   bones: [...NIGHTCAP.bones, ...BELLY.bones],
@@ -101,6 +104,21 @@ export function createWolf({ preset = 'balanced', capped = false } = {}) {
   let dozing = false;
   let calm = false;
   const settle = pip.setCalm;
+  /** How far he lies back, 0 to 1, and where he is going. */
+  let back = 0;
+  let want = 0;
+  // The fox poses its bones anew for every picture it draws; what is added here is added once.
+  const added = [['x', LIE.nod], ['z', LIE.roll]].map(([axis, by]) => ({ axis, by, base: 0, set: NaN }));
+  const tip = () => {
+    const { rotation } = pip.bones.head;
+    for (const a of added) {
+      if (rotation[a.axis] !== a.set) a.base = rotation[a.axis];
+      rotation[a.axis] = a.set = a.base + a.by * back;
+    }
+    const body = skin.parent;
+    body.rotation.order = 'YXZ';
+    body.rotation.x = -LIE.lean * back;
+  };
   return Object.assign(pip, {
     cap,
     belly,
@@ -108,6 +126,11 @@ export function createWolf({ preset = 'balanced', capped = false } = {}) {
     doze(on) {
       dozing = on;
       pip.dozing = on;
+    },
+    /** Flop back against the pillow, tummy up, or sit up again. @param {boolean} on @param {boolean} [atOnce] */
+    lie(on, atOnce = false) {
+      want = on ? 1 : 0;
+      if (atOnce) back = want;
     },
     dozing: false,
     setCalm(next) {
@@ -119,7 +142,9 @@ export function createWolf({ preset = 'balanced', capped = false } = {}) {
       // Asleep or full he does not fidget: a paw would go through his tummy.
       pip.hush(dozing || belly.size > 0);
       move(dt);
-      belly.update(dt, calm);
+      belly.update(dt, calm, dozing);
+      back += (want - back) * Math.min(1, dt * (calm ? 20 : 5));
+      tip();
       if (dozing && lids) Object.assign(lids.value, { x: 1, y: 1, z: 0 });
     },
   });

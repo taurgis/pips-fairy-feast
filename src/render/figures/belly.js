@@ -84,14 +84,14 @@ export function tummy(bones) {
     wiggle(long = 1.6) {
       wiggle = long;
     },
-    /** @param {number} dt @param {boolean} calm */
-    update(dt, calm) {
+    /** @param {number} dt @param {boolean} calm @param {boolean} [asleep] */
+    update(dt, calm, asleep = false) {
       t += dt;
       size += (goal - size) * (1 - Math.exp(-dt * 6));
       wiggle = Math.max(0, wiggle - dt);
       const live = calm ? 0.3 : 1;
       // It breathes; what moves inside pushes it out of round.
-      const breath = Math.sin(t * 1.8) * 0.02 * live;
+      const breath = Math.sin(t * 1.8) * (asleep ? 0.05 : 0.02) * live;
       const push = wiggle > 0 ? Math.sin(t * 17) * 0.09 * Math.min(1, wiggle) * live : 0;
       const k = Math.max(GONE, size);
       bones.belly.scale.set(k * (1 + push), k * (1 + breath - push * 0.6), k * (1 + push * 0.4));

@@ -122,7 +122,7 @@ export function createCast(scene, { preset, sound, calm }) {
     const w = go[who];
     w.put(from[0], from[2], turn, from[1]);
     person.group.scale.setScalar(person.height * 0.3);
-    arc(w.me, { x: to[0], y: 0, z: to[1] }, 0.9, calm() ? 0.2 : 1.1, (k) => person.group.scale.setScalar(person.height * Math.min(1, 0.3 + k * 1.4)));
+    arc(w.me, { x: to[0], y: 0, z: to[1] }, 0.9, calm() ? 0.2 : 0.85, (k) => person.group.scale.setScalar(person.height * Math.min(1, 0.3 + k * 1.4)));
     sound('boing');
   }
 
@@ -260,6 +260,7 @@ export function createCast(scene, { preset, sound, calm }) {
       wolf.belly.set(0);
       wolf.belly.seam(false);
       wolf.doze(false);
+      wolf.lie(false, true);
       basket.cake.visible = true;
       held(red);
       landed.clear();

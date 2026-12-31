@@ -115,9 +115,10 @@ export function createSet(theatre, sound) {
       pip.hop(0.12);
       sound('yip');
     });
-    if (wolf.group.visible && go.wolf.me.z < -1.5) {
+    // Off the floor: he is in bed.
+    if (wolf.group.visible && go.wolf.me.y > 0.5) {
       // In bed: he answers from there, and his ears are worth a tap of their own.
-      if (wolf.dozing) add('wolf', [-2.7, 1.9, -1.8], 0.9, () => sound('snore'));
+      if (wolf.dozing) add('wolf', [-2.7, 1.9, -1.4], 0.9, () => sound('snore'));
       else {
         add('ears', [-2.7, 2.75, -1.95], 0.5, () => {
           wolf.perk();
