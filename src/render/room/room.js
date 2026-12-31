@@ -124,12 +124,15 @@ export function createRoom({ back, side = 14, hung = [], laid = [], lamp = [0, 1
   return {
     group,
     load,
-    /** One painted thing that hangs on something that moves, such as a door. @param {string} name @param {number} w */
-    decal(name, w) {
+    /**
+     * A painted thing on something that moves, such as a door, at each of these places.
+     * @param {string} name @param {number} w @param {[number, number][]} places
+     */
+    decal(name, w, places) {
       const [, , cw, ch] = INDOORS[name];
       const material = lit(indoors.texture, '#ffffff', true);
       material.uniforms.here.value = 1;
-      const mesh = new Mesh(pieces([[upright(0, 0, w, (w * ch) / cw, 0), cut(INDOORS[name])]]), material);
+      const mesh = new Mesh(pieces(places.map(([x, y]) => [upright(x, y, w, (w * ch) / cw, 0), cut(INDOORS[name])])), material);
       mesh.renderOrder = 1;
       mesh.visible = indoors.here;
       loose.push(mesh);

@@ -21,6 +21,7 @@ export function room(light) {
       ['mill', -2.05, 3.3, 0.98],
       ['clock', -0.72, 2.72, 0.66],
       ['shelf', -7.1, 2.5, 1.9],
+      ['posy', -2.7, 0.64, 0.62, 0.3],
       ['herbs', 7.3, 3, 2.3],
     ],
     laid: [
@@ -180,9 +181,9 @@ export function room(light) {
   g.add(tree.object);
   const swung = doors.map(tree.bone);
   for (const bone of swung) {
-    for (const y of [0.72, -0.72]) bone.add(placed(painted.decal('posy', 0.56), bone.userData.s * 0.5, y, 0.1));
+    const x = bone.userData.s * 0.5;
+    bone.add(placed(painted.decal('posy', 0.56, [[x, 0.72], [x, -0.72]]), 0, 0, 0.1));
   }
-  g.add(placed(painted.decal('posy', 0.62), -2.7, 0.64, 0.3));
   g.add(still([...strip, ...h]));
   const chair = solid([
     block([0, 0.3, 0], [1.25, 0.5, 1], '#3f8f8a', 0.14),
