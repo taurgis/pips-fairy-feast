@@ -85,7 +85,7 @@ const HABITS = {
     want.headR += 0.12 * sin(p * PI * 2);
   },
   scratch(want, k, p) {
-    want.upRx -= 2.1 * k;
+    want.upRx += 2.1 * k;
     want.upRz += 0.55 * k;
     want.elR += (1.6 + 0.35 * sin(p * 40)) * k;
     want.headR += 0.22 * k;

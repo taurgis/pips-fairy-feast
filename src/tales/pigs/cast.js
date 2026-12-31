@@ -23,6 +23,8 @@ import { PUFF, wolfTricks } from './wolf-tricks.js';
 export const SIZE = 1.5;
 const PACE = { pip: 1.8, wolf: 1.8, p1: 1.2, p2: 1.2, p3: 1.15, mama: 1 };
 export const RUN = 2.5;
+/** How long the one bounce of a thrown thing lasts. */
+const BOUNCE = 0.24;
 export const PIGGIES = Object.freeze(['p1', 'p2', 'p3']);
 
 /** Four or five pigs at once are the dearest thing on a page: each quality makes them a step coarser. */
@@ -75,9 +77,12 @@ export function createCast(scene, { preset, sound, calm }) {
    * Takes `at` (anything with x, y and z) to `to` in an arc.
    * @param {any} at @param {{ x: number, y: number, z: number }} to @param {number} long seconds
    * @param {number} up how high the arc goes @param {(k: number) => void} [also] with every step, 0 to 1
+   * @param {boolean} [gently] somebody moves himself: from rest and to rest, not thrown
    */
-  function arc(at, to, long, up, also) {
-    arcs.push({ at, from: { x: at.x, y: at.y, z: at.z }, to, long, up, also, t: 0 });
+  function arc(at, to, long, up, also, gently = false) {
+    // Where it goes now is what counts: an older throw of the same thing is over.
+    arcs = arcs.filter((a) => a.at !== at);
+    arcs.push({ at, from: { x: at.x, y: at.y, z: at.z }, to, long, up, also, t: 0, gently, bounces: !gently && up > 0.3 && to.y < 0.35 });
   }
 
   const asPig = (who) => /** @type {ReturnType<typeof pig>} */ (actors[who]);
@@ -163,7 +168,7 @@ export function createCast(scene, { preset, sound, calm }) {
         actor.group.visible = false;
         if (who === 'pip' || who === 'wolf') continue;
         const p = asPig(who);
-        Object.assign(p, { four: false, asleep: false, sit: false, seat: 0.3, want: {} });
+        Object.assign(p, { four: false, asleep: false, sit: false, seat: 0.3, emptyHands: false, want: {} });
         p.spot.visible = true;
         for (const item of Object.values(p.items)) item.scale.setScalar(1);
         p.settle();
@@ -231,13 +236,17 @@ export function createCast(scene, { preset, sound, calm }) {
       }
       for (const a of arcs) {
         a.t += dt;
-        const k = ease(a.t / a.long);
+        // What is thrown goes evenly along and up and down as a real throw; what is only put down eases in.
+        const k = a.up > 0 && !a.gently ? Math.min(1, a.t / a.long) : ease(a.t / a.long);
         a.at.x = a.from.x + (a.to.x - a.from.x) * k;
-        a.at.y = a.from.y + (a.to.y - a.from.y) * k + Math.sin(k * Math.PI) * a.up;
+        a.at.y = a.from.y + (a.to.y - a.from.y) * k + 4 * k * (1 - k) * a.up;
         a.at.z = a.from.z + (a.to.z - a.from.z) * k;
         a.also?.(k);
+        // Thrown to the ground, it bounces once and lies still.
+        const over = (a.t - a.long) / BOUNCE;
+        if (a.bounces && over > 0) a.at.y = a.to.y + 4 * over * Math.max(0, 1 - over) * a.up * 0.14;
       }
-      arcs = arcs.filter((a) => a.t < a.long);
+      arcs = arcs.filter((a) => a.t < a.long + (a.bounces ? BOUNCE : 0));
       fx.update(dt);
       dusty.update(dt);
     },

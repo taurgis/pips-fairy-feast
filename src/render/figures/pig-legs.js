@@ -68,7 +68,7 @@ function gallop(phase, { land, down, from, to, lift }, run, memory, came) {
   // leaves the ground and meets it without sliding over it.
   const pace = ((to - from) / down) * (1 - down) * run;
   const swung = start + (from * run - start) * u * u * (3 - 2 * u) + pace * u * (1 - u) * (1 - 2 * u);
-  return { z: swung, y: sin(PI * u) * lift * run, toe: 0.6 * (1 - u) * run };
+  return { z: swung, y: max(0, sin(PI * u)) ** 0.6 * lift * run, toe: 0.6 * (1 - u) * run };
 }
 
 /** Goes over from one set of angles into another. */
@@ -77,11 +77,12 @@ const mix = (from, to, k) => (k <= 0 ? from : from.map((v, i) => v + (to[i] - v)
 /**
  * The hind legs: walking upright, sitting, lying, or the back pair of the gallop.
  * @param {any} b the bones
- * @param {{ four: number, lie: number, sit: number, phase: number, came: number, walking: number, hipY: number, hop: number,
+ * @param {{ kick: number, t: number, four: number, lie: number, sit: number, phase: number, came: number, walking: number, hipY: number, hop: number,
  *   stamp: number, live: number, feet: { x: number, z: number, y: number }[] }} now
  */
-export function legs(b, { four, lie, sit, phase, came, walking, hipY, hop, stamp, live, feet }) {
-  const long = 1 + LONGER.hind * four;
+export function legs(b, { four, lie, sit, phase, came, walking, hipY, hop, stamp, live, feet, kick, t }) {
+  // Stretched to run, and let out a little on a seat, or nothing of them is seen under its tummy.
+  const long = 1 + LONGER.hind * four + 0.5 * sit;
   const [a, c] = [PIG.thigh * long, PIG.shin * long];
   const air = hop > 0 ? min(1, hop * 14) : 0;
   // Each of the four ways: thigh about x and z, shin about x, and the foot about x.
@@ -102,7 +103,12 @@ export function legs(b, { four, lie, sit, phase, came, walking, hipY, hop, stamp
       pose = mix(pose, stands(max(0.05, hipY - SOLE - k.y - air * 0.05), k.z - air * 0.04, 0, k.toe + air * 0.4), ease(four * 1.3));
     }
     if (lie > 0) pose = mix(pose, [-1.15 - i * 0.2, 0, 0.3 + i * 0.2, 0.25], ease(lie));
-    if (sit > 0) pose = mix(pose, [-1.45, 0, 1.4, 0.05], ease(sit));
+    // On a seat the knees are apart and the shins hang and swing a little.
+    if (sit > 0) pose = mix(pose, [-1.3, l.s * 0.5, 1.3 + sin(t * 2.1 + i * 1.8) * 0.3 * live, 0.25], ease(sit));
+    if (kick > 0) {
+      const paddle = sin(t * 11 + i * PI) * kick;
+      pose = [pose[0] + paddle * 0.55, pose[1], pose[2] + (1 - paddle) * 0.4 * kick, pose[3]];
+    }
     l.thigh.rotation.set(pose[0], 0, pose[1]);
     l.shin.rotation.x = pose[2];
     l.foot.rotation.x = pose[3];

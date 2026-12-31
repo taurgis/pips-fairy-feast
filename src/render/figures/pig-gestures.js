@@ -9,7 +9,7 @@ import { during, ease } from './shapes.js';
 const { sin, max, PI } = Math;
 const from = (t, a, b) => ease((t - a) / (b - a));
 
-/** Both arms the same. */
+/** Both arms the same: `x` forward, `z` out to the side, `el` bent. */
 function arms(W, x, z, el) {
   W.upLx += x;
   W.upRx += x;
@@ -81,7 +81,7 @@ export const PIG_GESTURES = {
       W.headP += -0.2 * during(t, 0.08, 0.18, 0.6, 0.9);
       W.hipY += -0.05 * during(t, 0.1, 0.2, 0.22, 0.3);
       W.tall += 0.06 * during(t, 0.26, 0.34, 0.55, 0.7);
-      arms(W, -0.5 * stiff, 1.0 * during(t, 0.24, 0.34, 0.8, 1.2), 0.6 * stiff);
+      arms(W, 0.5 * stiff, 1.0 * during(t, 0.24, 0.34, 0.8, 1.2), 0.6 * stiff);
       if (t > 0.3 && !me.leapt) {
         me.leapt = true;
         me.hop(0.14);
@@ -89,12 +89,23 @@ export const PIG_GESTURES = {
       if (t < 0.1) me.leapt = false;
     },
   },
+  /** Down through the knees with the arms back, looking where the jump goes. */
+  crouch: {
+    long: 0.45,
+    move(W, t) {
+      const k = during(t, 0, 0.22, 0.3, 0.45);
+      W.hipY -= 0.09 * k;
+      W.pitch += 0.3 * k;
+      W.headP -= 0.45 * k;
+      arms(W, -0.4 * k, 0.15 * k, 0.3 * k);
+    },
+  },
   /** Joy: two little hops with the arms up, the tail going round. */
   cheer: {
     long: 1.9,
     move(W, t, me) {
       const k = during(t, 0.05, 0.25, 1.5, 1.85);
-      arms(W, -0.3 * k, 2.0 * k, 0.4 * k);
+      arms(W, 0.3 * k, 2.0 * k, 0.4 * k);
       W.glee = max(W.glee, k);
       W.mouth = max(W.mouth, 0.8 * k);
       W.wag = max(W.wag, k);
@@ -122,7 +133,7 @@ export const PIG_GESTURES = {
       W.hipY += -0.05 * k;
       W.headP += 0.15 * k + 0.12 * sin(t * 7) * k;
       W.snout += k;
-      arms(W, -0.55 * k, 0, 0.3 * k);
+      arms(W, 0.55 * k, 0, 0.3 * k);
     },
   },
   /** Bends to put something down low in front of it, as a stone on a wall. */
@@ -133,7 +144,7 @@ export const PIG_GESTURES = {
       W.pitch += 0.55 * k;
       W.hipY += -0.06 * k;
       W.headP += -0.25 * k;
-      arms(W, -1.25 * k, -0.05 * k, -0.15 * k);
+      arms(W, 1.25 * k, -0.05 * k, -0.15 * k);
     },
   },
   /** Both arms out, leaning on what it pushes. */
@@ -143,7 +154,7 @@ export const PIG_GESTURES = {
       const k = during(t, 0, 0.3, 2.6, 3);
       W.pitch += 0.4 * k;
       W.headP += -0.2 * k;
-      arms(W, -1.45 * k, -0.15 * k, 0.25 * k + 0.12 * sin(t * 6) * k);
+      arms(W, 1.45 * k, -0.15 * k, 0.25 * k + 0.12 * sin(t * 6) * k);
       W.worry += 0.4 * k;
     },
   },
@@ -152,7 +163,7 @@ export const PIG_GESTURES = {
     move(W, t, me, more) {
       const k = during(t, 0, 0.3, 1.3, 1.8);
       const lift = more?.lift ?? 1.45;
-      W.upRx += -lift * k;
+      W.upRx += lift * k;
       W.upRz += (more?.out ?? 0.2) * k;
       W.elR += -0.2 * k;
     },
@@ -162,7 +173,7 @@ export const PIG_GESTURES = {
     long: 1.9,
     move(W, t) {
       const k = during(t, 0, 0.3, 1.4, 1.9);
-      W.upRx += -1.1 * k;
+      W.upRx += 1.1 * k;
       W.upRz += 0.35 * k;
       W.elR += -0.6 * k;
       W.headR += 0.1 * k;
@@ -179,7 +190,7 @@ export const PIG_GESTURES = {
       W.mouth = max(W.mouth, (0.6 + 0.3 * s) * k);
       W.tall += 0.035 * s * k;
       W.headP += -0.12 * k;
-      arms(W, -0.5 * k, -0.1 * k, 1.2 * k);
+      arms(W, 0.5 * k, -0.1 * k, 1.2 * k);
     },
   },
   /** Trembling, with the arms drawn in. */
@@ -193,7 +204,7 @@ export const PIG_GESTURES = {
       W.earR += 0.7 * k;
       W.curl -= 0.7 * k;
       W.worry += k;
-      arms(W, -0.9 * k, -0.25 * k, 1.5 * k);
+      arms(W, 0.9 * k, -0.25 * k, 1.5 * k);
     },
   },
   /** Head on one side, one ear up: what was that? */
@@ -215,7 +226,7 @@ export const PIG_GESTURES = {
       W.pitch += -0.1 * k;
       W.tall += 0.04 * k;
       W.headP += -0.18 * k;
-      arms(W, 0.25 * k, 0.55 * k, 1.1 * k);
+      arms(W, -0.25 * k, 0.55 * k, 1.1 * k);
       W.glee = max(W.glee, k);
       W.wag = max(W.wag, k);
     },
@@ -225,7 +236,7 @@ export const PIG_GESTURES = {
     long: 1.8,
     move(W, t) {
       const k = during(t, 0, 0.3, 1.3, 1.8);
-      W.upRx += -2.3 * k;
+      W.upRx += 2.3 * k;
       W.upRz += 0.2 * k + 0.25 * sin(t * 8) * k;
       W.elR += 1.5 * k;
       W.headP += 0.12 * k;

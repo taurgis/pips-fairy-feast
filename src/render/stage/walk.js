@@ -65,7 +65,9 @@ export function walker(actor, { fox = false, speed = 1.2, stands = false } = {})
       const curve = new CatmullRomCurve3(all, false, 'centripetal');
       const long = curve.getLength();
       // Already there: only turn.
-      way = long > 0.01 ? { curve, long, done: 0, turn, s } : null;
+      // Who has to go half a pace and can, goes sideways or backward and does not turn round for it.
+      const aside = Boolean(actor.sidesteps && !actor.four && long < 0.55);
+      way = long > 0.01 ? { curve, long, done: 0, turn, s: aside ? Math.min(s, 0.6) : s, aside } : null;
       face = way ? null : turn;
     },
     face(turn) {
@@ -119,7 +121,7 @@ export function walker(actor, { fox = false, speed = 1.2, stands = false } = {})
       if (way) {
         way.curve.getPointAt(clamp(way.done / way.long), p);
         way.curve.getTangentAt(clamp((way.done + 0.12) / way.long), d);
-        const off = near(me.turn, atan2(d.x, d.z));
+        const off = way.aside ? 0 : near(me.turn, atan2(d.x, d.z));
         me.turn += clamp(off * (1 - exp(-dt * 8)), -dt * 6.5, dt * 6.5);
         // Turn first, then go; and slow down in time.
         const most = min(way.s, sqrt(2 * 2.6 * max(0, way.long - way.done)) + 0.05) * (abs(off) > 0.9 ? 0.15 : 1);

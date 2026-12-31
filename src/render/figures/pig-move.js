@@ -25,6 +25,8 @@ const SPRINGS = {
   tip: [3.6, 0.5],
   hipY: [4.2, 0.55],
   hipX: [1.3, 0.8],
+  /** Hanging: the trotters paddle for a hold. */
+  kick: [3, 0.9],
   pitch: [3, 0.62],
   roll: [3, 0.55],
   tall: [5, 0.34],
@@ -94,6 +96,10 @@ export function movePig(b) {
     ...b,
     want: {},
     hand: b.arms[1]?.hand,
+    /** It has put down what it carries: it climbs. */
+    emptyHands: false,
+    /** It puts its trotters where it likes, so half a pace goes without turning round (walk.js). */
+    sidesteps: true,
     /** How it stands: on all four (frightened or running), lying on its side, or sitting on a seat. */
     four: false,
     asleep: false,
@@ -117,6 +123,8 @@ export function movePig(b) {
     stop() {
       act = null;
     },
+    /** Comes down from somewhere: into the knees, the ears after. */
+    land,
     /** Sinks first, then off. */
     hop(h = 0.14) {
       if (hop <= 0 && crouch <= 0 && !self.calm && !self.sit && !self.asleep) {
@@ -162,7 +170,7 @@ export function movePig(b) {
       jump(dt);
       // On two trotters each stays put until it steps; in every other way of standing they go with the pig.
       const flat = Math.abs(b.group.rotation.x) + Math.abs(b.group.rotation.z) < 0.01;
-      feet = ground.update(dt, flat && at.four < 0.5 && at.lie < 0.3 && at.sit < 0.3 && hop <= 0, at.hipX);
+      feet = ground.update(dt, flat && b.group.position.y < 0.05 && at.four < 0.5 && at.lie < 0.3 && at.sit < 0.3 && hop <= 0, at.hipX);
       voice = level;
       level *= Math.exp(-dt * 9);
       blink -= dt;
@@ -180,7 +188,10 @@ export function movePig(b) {
     if (hop <= 0) return;
     rise -= 5.2 * dt;
     hop = max(0, hop + rise * dt);
-    if (hop > 0) return;
+    if (hop === 0) land();
+  }
+
+  function land() {
     speed.hipY -= 1.3;
     speed.tall -= 1.4;
     speed.earL += 5;
@@ -347,13 +358,15 @@ export function movePig(b) {
       piece.rotation.set(curl * 1.12 + (i ? 0 : -0.35 - pitch * 0.35 * four), curl * 0.3 + (i ? 0 : wag * 0.8), 0);
       if (!i) piece.rotation.x += (1 - clamp(curl, 0, 1)) * -0.25;
     });
-    legs(b, { four, lie, sit, phase, came: paced / s0, walking, hipY, hop, stamp: at.stamp, live, feet });
+    legs(b, { four, lie, sit, phase, came: paced / s0, walking, hipY, hop, stamp: at.stamp, live, feet, kick: at.kick * live, t });
     arms(up, lie, swung);
     legsFour(b, { four, phase, came: paced / s0, walking, hipY, hop, pitch });
     showFace(b, at, blink);
     held(four, lie);
     b.spot.scale.set(0.36 * (1 + four * 0.2 + lie * 0.5) * (1 - min(0.4, hop)), 0.34 * (1 + four * 0.5) * (1 - min(0.4, hop)), 1);
     b.spot.position.z = four * 0.18;
+    // High up on a branch no shadow floats under it.
+    if (b.group.position.y > 0.3) b.spot.scale.setScalar(0.0001);
     b.spot.position.x = -lie * 0.08;
   }
 
@@ -374,7 +387,7 @@ export function movePig(b) {
       const arm = b.arms[1];
       const out = item === b.items.trowel ? 1.2 : 0.25;
       item.rotation.set(-arm.upper.rotation.x - arm.fore.rotation.x - b.torso.rotation.x + 0.2, 0, out);
-      show(item, lie < 0.4 && four < 0.4);
+      show(item, !self.emptyHands && lie < 0.4 && four < 0.4);
     }
     if (b.items.straw) show(b.items.straw, lie < 0.4);
   }

@@ -16,7 +16,7 @@ const STRIDE = 0.02;
 /** And so far that it may not wait for the other one. */
 const FAR = 0.2;
 /** How high it comes off the ground. */
-const LIFT = 0.06;
+const LIFT = 0.07;
 
 /** @param {{ group: import('three').Object3D, legs: { s: number }[] }} b */
 export function steps(b) {
@@ -68,7 +68,8 @@ export function steps(b) {
         if (f.u >= 1) continue;
         f.u = min(1, f.u + dt / f.long);
         rest(f, f.long / 2, f.to);
-        f.at.lerpVectors(f.from, f.to, ease(f.u));
+        // Up first, then over, then down: it does not scrape along the ground.
+        f.at.lerpVectors(f.from, f.to, ease((f.u - 0.15) / 0.7));
       }
       if (!fresh && dt > 0) {
         const busy = feet.some((f) => f.u < 1);
@@ -92,7 +93,7 @@ export function steps(b) {
         return {
           x: clamp(v.x - PIG.hipX * f.s - shift, -0.12, 0.12),
           z: clamp(v.z, -0.17, 0.17),
-          y: f.u < 1 ? max(0, sin(PI * f.u)) * LIFT : 0,
+          y: f.u < 1 ? max(0, sin(PI * f.u)) ** 0.6 * LIFT : 0,
         };
       });
     },

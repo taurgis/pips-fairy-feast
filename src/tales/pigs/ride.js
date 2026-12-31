@@ -24,8 +24,8 @@ const WHO = /** @type {const} */ (['p1', 'p2', 'p3']);
 export function riding(out, flat) {
   const fast = clamp(out / 0.8, 0, 1);
   return {
-    upLx: -1.45 - flat * 1.1,
-    upRx: -1.45 - flat * 1.1,
+    upLx: 1.45 + flat * 1.1,
+    upRx: 1.45 + flat * 1.1,
     upLz: 0.3,
     upRz: 0.3,
     elL: 0.3 - flat * 0.25,

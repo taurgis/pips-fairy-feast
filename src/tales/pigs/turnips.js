@@ -160,8 +160,8 @@ export function pullAct({ theatre, cast, places, sound }) {
         const p = actors[who];
         p.want = {
           pitch: -0.16 - 0.3 * shown,
-          upLx: -1.35,
-          upRx: -1.35,
+          upLx: 1.35,
+          upRx: 1.35,
           upLz: -0.05,
           upRz: -0.05,
           elL: 0.2,

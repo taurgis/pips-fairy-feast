@@ -264,7 +264,7 @@ export function applesAct({ theatre, cast, sound }) {
         // Her arm swings, ready to throw.
         const swing = Math.sin(time * (hint > 0 ? 11 : 4)) * (hint > 0 ? 0.6 : 0.3);
         const drawn = finger ? clamp((finger.y - finger.y0) / 90, -0.6, 0.6) : 0;
-        p2.want = { upRx: -1.55 + swing + drawn, upRz: 0.45, elR: 0.1, mouth: 0.4 };
+        p2.want = { upRx: 1.55 - swing - drawn, upRz: 0.45, elR: 0.1, mouth: 0.4 };
         hand();
         fruit.rotation.z = Math.sin(time * 2) * 0.12;
         watch();
