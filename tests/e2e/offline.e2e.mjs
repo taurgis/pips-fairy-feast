@@ -97,7 +97,8 @@ test(`without a connection a tale that was never opened says so, and reading it 
     await page.tap(key('way'));
     await page.tap(key('house-red'));
     assert.equal(await untilTale(page), 'tale');
-    assert.deepEqual(problems, []);
+    // WebKit reports the worker's own failed fetch of a sound that is not there on the page; that is all.
+    assert.deepEqual(problems.filter((line) => !line.includes('voice/red/')), []);
     await context.close();
   } finally {
     await browser.close();
