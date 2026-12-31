@@ -4,7 +4,7 @@ import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
 import { NAMES } from 'pips-engine/fox/shape.js';
 import { SCARF } from 'pips-engine/fox/coat.js';
-import { BELLY, tummy } from './belly.js';
+import { BELLY, PLAIN_BELLY, tummy } from './belly.js';
 import { ball, loop, merge } from './shapes.js';
 
 /** Grandmother's nightcap: a bone on his head, so that it can come off. His ears stick out above it. */
@@ -96,11 +96,19 @@ const HOT = [[new Vector3(-0.24, 0.85, 0.6), 0.22, 0.85], [new Vector3(0.24, 0.8
 
 const PLAIN = Object.freeze({ headX: 0, headZ: 0, ears: 0, wag: 0, cross: 0 });
 
-/** `more`: what a tale has him wear besides, as the engine takes extras; its bones are left out until shown.
+/** As he stands in the wood: nobody is ever in that tummy. */
+const OUTDOORS = {
+  bones: [...NIGHTCAP.bones, ...PLAIN_BELLY.bones],
+  parts: () => [...NIGHTCAP.parts(), ...PLAIN_BELLY.parts()],
+  move() {},
+};
+
+/** `plain`: the wolf of the wood, without what only his own tale shows. `more`: what a tale has him wear besides, as the engine takes extras; its bones are left out until shown.
  * `restless`: standing on his four legs he does small things by himself, so that he is never a statue.
- * @param {{ preset?: 'saver'|'balanced'|'high', capped?: boolean, more?: typeof EXTRAS, restless?: boolean }} [options] */
-export function createWolf({ preset = 'balanced', capped = false, more, restless = false } = {}) {
-  const extras = more ? { bones: [...EXTRAS.bones, ...more.bones], parts: () => [...EXTRAS.parts(), ...more.parts()], move() {} } : EXTRAS;
+ * @param {{ preset?: 'saver'|'balanced'|'high', capped?: boolean, more?: typeof EXTRAS, restless?: boolean, plain?: boolean }} [options] */
+export function createWolf({ preset = 'balanced', capped = false, more, restless = false, plain = false } = {}) {
+  const worn = plain ? OUTDOORS : EXTRAS;
+  const extras = more ? { bones: [...worn.bones, ...more.bones], parts: () => [...worn.parts(), ...more.parts()], move() {} } : worn;
   const pip = createPip({ preset, seed: 23, extras, steady: true, travel: TRAVEL });
   const skin = pip.group.getObjectByName('pip');
   const { position, color, skinIndex } = skin.geometry.attributes;

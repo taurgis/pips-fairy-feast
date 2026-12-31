@@ -12,7 +12,7 @@ const STUMP = 0.55;
 /** @param {{ preset: 'saver'|'balanced'|'high', sound(name: string): void, calm(): boolean }} world */
 export function residents({ preset, sound, calm }) {
   const group = new Group();
-  const wolf = createWolf({ preset });
+  const wolf = createWolf({ preset, plain: true });
   wolf.group.scale.setScalar(1.25);
   wolf.group.add(shadow(0.42, 0.5));
   const stump = solid([

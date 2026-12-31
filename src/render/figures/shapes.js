@@ -24,6 +24,8 @@ export function setDetail(preset) {
   barely = preset === 'saver' || preset === 'far' ? 0.05 : 0;
   fewer = preset === 'far' ? 2 : 0;
 }
+/** Whether the lightest quality draws: it goes without what is only for the look. */
+export const sparing = () => fine < FINE.balanced;
 /** The faces of something round that stands large in the picture; the lightest quality has none to spare. */
 export const finely = (seg) => (fine >= FINE.balanced ? seg : undefined);
 const faces_ = (n, least) => Math.max(least - fewer, Math.round(n * fine));

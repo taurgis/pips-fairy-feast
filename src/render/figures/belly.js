@@ -4,7 +4,7 @@
  */
 
 import { restJoints } from 'pips-engine/fox/rig.js';
-import { ball, block, finely, loop, merge } from './shapes.js';
+import { ball, block, finely, loop, merge, sparing } from './shapes.js';
 
 const STITCHES = 6;
 const MID = restJoints().mid;
@@ -33,15 +33,17 @@ const STONES = [[-0.08, -0.13, 0.8], [0.07, 0.13, 0.95], [0.12, -0.04, 1.1]];
 const LUMPS = STONES.map((_, i) => `lump${i}`);
 const names = ['belly', 'gap', 'mouth', ...LUMPS, ...Array.from({ length: STITCHES }, (_, i) => `stitch${i}`)];
 /** Fur that sticks out round the edge of the tummy, as tufts. */
-const tufts = () => Array.from({ length: 22 }, (_, i) => {
-  const a = (i / 22) * Math.PI * 2;
+const tufts = () => Array.from({ length: sparing() ? 0 : 18 }, (_, i) => {
+  const a = (i / 18) * Math.PI * 2;
   const [c, sn] = [Math.cos(a), Math.sin(a)];
   const at = [X + c * 0.335, Y + OUT[0] * sn * 0.27 + UP[0] * 0.02, Z + OUT[1] * sn * 0.27 + sn * 0.05];
-  return ball(at, [0.045, 0.028, 0.028], '#8c99a8', null, [-sn * 0.9, 0, a]);
+  // So small that the fewest faces do.
+  return ball(at, [0.048, 0.029, 0.029], '#8c99a8', null, [-sn * 0.9, 0, a], [6, 5]);
 });
 
-export const BELLY = {
-  bones: names.map((name) => ({ name, parent: name === 'belly' ? 'mid' : 'belly', at: AT })),
+/** The tummy, with or without what only the stones of the tale show. */
+const made = (all) => ({
+  bones: all.map((name) => ({ name, parent: name === 'belly' ? 'mid' : 'belly', at: AT })),
   parts: () => {
     const shapes = {
       belly: [
@@ -63,9 +65,13 @@ export const BELLY = {
     for (let i = 0; i < STITCHES; i++) {
       shapes[`stitch${i}`] = [ball(skin(high(i), 0.012), [0.08, 0.017, 0.017], '#d8262f', null, [0, 0, 0.45])];
     }
-    return names.map((name) => [name, merge(shapes[name])]);
+    return all.map((name) => [name, merge(shapes[name])]);
   },
-};
+});
+
+export const BELLY = made(names);
+/** For the wolf in the wood, whose tummy never opens: triangles that would not be seen. */
+export const PLAIN_BELLY = made(names.filter((name) => name !== 'mouth' && !LUMPS.includes(name)));
 
 /** A bone that is left out has no size. */
 const GONE = 0.00001;
@@ -85,8 +91,8 @@ export function tummy(bones) {
   let swayBy = 0;
   const paint = () => {
     bones.gap.scale.setScalar(open && !sewn && !gaping ? 1 : GONE);
-    bones.mouth.scale.setScalar(gaping ? 1 : GONE);
-    LUMPS.forEach((name, i) => bones[name].scale.setScalar(i < stones ? 1 : GONE));
+    bones.mouth?.scale.setScalar(gaping ? 1 : GONE);
+    LUMPS.forEach((name, i) => bones[name]?.scale.setScalar(i < stones ? 1 : GONE));
     for (let i = 0; i < STITCHES; i++) bones[`stitch${i}`].scale.setScalar(i < sewn ? 1 : GONE);
   };
   paint();

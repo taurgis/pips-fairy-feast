@@ -4,7 +4,7 @@
  * the cherry. Then everybody bites.
  */
 
-import { Group, Mesh, MeshBasicMaterial, BoxGeometry, Vector3 } from 'three';
+import { Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, BoxGeometry, Vector3 } from 'three';
 import { RADIUS } from '../cake-props.js';
 import { ease, spot } from './finger.js';
 
@@ -33,15 +33,20 @@ export function cakeAct({ theatre, cast, sound }) {
   let t = 0;
   /** Glints on the edge while it waits. */
   const line = new Mesh(new BoxGeometry(1, 0.012, 0.03), new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85 }));
-  const crumbs = new Group();
-  const crumb = new BoxGeometry(0.045, 0.045, 0.045);
-  const crumbed = new MeshBasicMaterial({ color: '#e3ae6a' });
-  const flying = Array.from({ length: 10 }, () => {
-    const m = new Mesh(crumb, crumbed);
-    m.visible = false;
-    crumbs.add(m);
-    return { m, v: new Vector3(), life: 0 };
-  });
+  // Ten crumbs, drawn in one go.
+  const crumbs = new InstancedMesh(new BoxGeometry(0.045, 0.045, 0.045), new MeshBasicMaterial({ color: '#e3ae6a' }), 10);
+  crumbs.frustumCulled = false;
+  crumbs.visible = false;
+  const flying = Array.from({ length: 10 }, () => ({ at: new Vector3(), v: new Vector3(), life: 0 }));
+  const where = new Matrix4();
+  const drawCrumbs = () => {
+    flying.forEach((one, i) => {
+      const size = one.life > 0 ? 1 : 0;
+      crumbs.setMatrixAt(i, where.makeScale(size, size, size).setPosition(one.at));
+    });
+    crumbs.instanceMatrix.needsUpdate = true;
+    crumbs.visible = !theatre.calm && flying.some((one) => one.life > 0);
+  };
   cake.object.parent.add(line, crumbs);
 
   /** The angle round the cake of a stroke: down on the picture is nearer along the floor, which looks flattened. */
@@ -71,11 +76,11 @@ export function cakeAct({ theatre, cast, sound }) {
     for (const [i, one] of flying.entries()) {
       const a = cuts.at(-1) + (i % 2 ? 0 : Math.PI);
       const r = ((i % 5) + 1) / 6 * RADIUS * SIZE;
-      one.m.position.set(centre[0] + Math.sin(a) * r, centre[1] + 0.1, centre[2] + Math.cos(a) * r);
+      one.at.set(centre[0] + Math.sin(a) * r, centre[1] + 0.1, centre[2] + Math.cos(a) * r);
       one.v.set(Math.cos(a) * (i % 3 - 1) * 0.6, 1.3 + (i % 4) * 0.25, -Math.sin(a) * (i % 3 - 1) * 0.6);
       one.life = 0.7;
-      one.m.visible = !theatre.calm;
     }
+    drawCrumbs();
     if (cuts.length === 2) {
       steps = 1;
       after = 0;
@@ -169,10 +174,10 @@ export function cakeAct({ theatre, cast, sound }) {
         if (one.life <= 0) continue;
         one.life -= dt;
         one.v.y -= 6 * dt;
-        one.m.position.addScaledVector(one.v, dt);
-        if (one.m.position.y < 0.08) one.m.position.y = 0.08;
-        one.m.visible = one.life > 0;
+        one.at.addScaledVector(one.v, dt);
+        if (one.at.y < 0.08) one.at.y = 0.08;
       }
+      if (crumbs.visible) drawCrumbs();
       // The line along which the knife waits, and along which it glides.
       const wait = cuts.length === 0 ? 0.15 : cuts[0] + Math.PI / 2;
       const a = slice ? slice.angle : wait;

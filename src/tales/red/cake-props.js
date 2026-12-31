@@ -6,10 +6,11 @@
 import { BoxGeometry, CylinderGeometry, Group } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paint, soft } from 'pips-engine/look/geo.js';
-import { bake } from '../../render/figures/bake.js';
-import { ball, rod, solid } from '../../render/figures/shapes.js';
+import { ball, rod, solid, sparing } from '../../render/figures/shapes.js';
 
 export const RADIUS = 0.5;
+/** The lightest quality draws the cake and its plate without the ink line. */
+const drawn = (shapes) => (sparing() ? solid([], shapes) : solid(shapes));
 const TAU = Math.PI * 2;
 
 /** A layer of a wedge: the round edge, the top and bottom, and the two faces where it was cut. */
@@ -40,15 +41,13 @@ const angle = (a) => ((a % TAU) + TAU) % TAU;
 
 export function cakeProps() {
   const object = new Group();
-  object.add(solid([rod([0, 0.015, 0], RADIUS * 1.22, 0.03, '#fff8ea', { sides: 36 })]));
+  object.add(drawn([rod([0, 0.015, 0], RADIUS * 1.22, 0.03, '#fff8ea', { sides: 36 })]));
   const slots = [0, 1, 2, 3].map(() => {
     const slot = new Group();
     object.add(slot);
     return slot;
   });
-  const cherryMade = new Group();
-  cherryMade.add(solid([ball([0, 0, 0], 0.065, '#d8262f'), ball([-0.02, 0.025, 0.04], 0.015, '#ffffff'), rod([0.02, 0.075, 0], 0.008, 0.09, '#5cab4f', { rot: [0, 0, -0.4] })]));
-  const cherry = bake(cherryMade).object;
+  const cherry = drawn([ball([0, 0, 0], 0.065, '#d8262f'), ball([-0.02, 0.025, 0.04], 0.015, '#ffffff'), rod([0.02, 0.075, 0], 0.008, 0.09, '#5cab4f', { rot: [0, 0, -0.4] })]);
   object.add(cherry);
   /** Where each piece is: from which angle to which, and whether it is still on the plate. */
   const pieces = slots.map((slot) => ({ slot, from: 0, to: 0, gone: false, out: 0, target: null }));
@@ -58,7 +57,7 @@ export function cakeProps() {
     const piece = pieces[i];
     piece.slot.clear();
     Object.assign(piece, { from, to });
-    if (to - from > 0.001) piece.slot.add(solid(wedge(from, to)));
+    if (to - from > 0.001) piece.slot.add(drawn(wedge(from, to)));
     piece.slot.visible = to - from > 0.001;
   }
 

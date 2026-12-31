@@ -1,6 +1,7 @@
 /** @file Grandmother's room: the bed, the lamp, the window with the night, and the wardrobe. */
 
 import { AdditiveBlending, CanvasTexture, Group, Mesh, MeshBasicMaterial, SphereGeometry, Sprite, SpriteMaterial } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bake } from '../../../render/figures/bake.js';
 import { ball, block, ease, loop, placed, rod, solid } from '../../../render/figures/shapes.js';
 import { drape, quilt } from '../../../render/room/quilt.js';
@@ -53,8 +54,9 @@ export function room(light) {
   }
   const stars = new Group();
   pane.add(stars);
-  const starMat = new MeshBasicMaterial({ color: '#fff6cf', toneMapped: false });
-  for (const [x, y, r] of [
+  // The stars are two pictures, which twinkle against each other.
+  const starMats = [0, 1].map(() => new MeshBasicMaterial({ color: '#fff6cf', toneMapped: false, transparent: true }));
+  const places = [
     [-0.6, 3.15, 0.045],
     [-0.25, 2.6, 0.03],
     [-0.72, 2.35, 0.03],
@@ -62,10 +64,10 @@ export function room(light) {
     [0.3, 2.25, 0.03],
     [0.75, 2.6, 0.04],
     [0.72, 3.25, 0.028],
-  ]) {
-    const m = new Mesh(new SphereGeometry(r, 8, 6), starMat);
-    m.position.set(x, y, -3.08);
-    stars.add(m);
+  ];
+  for (const [half, material] of starMats.entries()) {
+    const balls = places.filter((_, i) => i % 2 === half).map(([x, y, r]) => new SphereGeometry(r, 8, 6).translate(x, y, -3.08));
+    stars.add(new Mesh(mergeGeometries(balls), material));
   }
   const moon = new Mesh(
     new SphereGeometry(0.21, 20, 14),
@@ -186,13 +188,6 @@ export function room(light) {
     leaves.add(d);
     return d;
   });
-  const tree = bake(leaves);
-  g.add(tree.object);
-  const swung = doors.map(tree.bone);
-  for (const bone of swung) {
-    const x = bone.userData.s * 0.5;
-    bone.add(placed(painted.decal('posy', 0.56, [[x, 0.72], [x, -0.72]]), 0, 0, 0.1));
-  }
   // The door to outside, at the far end from the bed: everybody comes in and goes out by it.
   h.push(
     block([DOOR - 0.68, 1.45, -3.02], [0.16, 2.9, 0.16], '#8d5630', 0.04),
@@ -212,16 +207,21 @@ export function room(light) {
     ball([1.04, 1.35, 0.09], 0.06, '#ffd24d'),
   ]));
   way.position.set(DOOR - 0.6, 0, -2.97);
-  const hinge = bake(way);
-  g.add(hinge.object);
-  const leaf = hinge.bone(way);
   // The clock's pendulum, which swings below it.
   const beat = new Group();
   beat.position.set(-0.72, 2.3, -3.05);
   beat.add(solid([rod([0, -0.16, 0], 0.012, 0.32, '#8d5630')], [ball([0, -0.33, 0], [0.07, 0.07, 0.03], '#d9a550')]));
-  const swinging = bake(beat);
-  g.add(swinging.object);
-  const pendulum = swinging.bone(beat);
+  // Everything that swings is one picture: the wardrobe, the door to outside and the pendulum.
+  leaves.add(way, beat);
+  const tree = bake(leaves);
+  g.add(tree.object);
+  const swung = doors.map(tree.bone);
+  for (const bone of swung) {
+    const x = bone.userData.s * 0.5;
+    bone.add(placed(painted.decal('posy', 0.56, [[x, 0.72], [x, -0.72]]), 0, 0, 0.1));
+  }
+  const leaf = tree.bone(way);
+  const pendulum = tree.bone(beat);
   g.add(still([...strip, ...h]));
   const chair = solid([
     block([0, 0.3, 0], [1.25, 0.5, 1], '#3f8f8a', 0.14),
@@ -305,6 +305,8 @@ export function room(light) {
       });
       way0 += (wayTo - way0) * (1 - Math.exp(-dt * 3));
       leaf.rotation.y = -ease(way0) * 1.9;
+      // Behind a shut door there is nothing to see.
+      outdoors.visible = way0 > 0.01;
       pendulum.rotation.z = calm ? 0 : Math.sin(t * Math.PI) * 0.22;
       // The mattress: down with the weight and back up, a little less each time.
       give = Math.max(0, give - dt * 0.9);
@@ -320,8 +322,8 @@ export function room(light) {
       sky.night.material.transparent = true;
       sky.night.material.opacity = night;
       stars.visible = night > 0.4;
-      stars.children.forEach((s, i) => {
-        if (s !== moon) s.scale.setScalar(calm ? 1 : 1 + Math.sin(t * 1.7 + i * 2.1) * 0.3);
+      starMats.forEach((material, i) => {
+        material.opacity = calm ? 1 : 0.75 + Math.sin(t * 1.7 + i * 3.1) * 0.25;
       });
       glowNow += (glowTo - glowNow) * (1 - Math.exp(-dt * 0.7));
       painted.light(night, glowNow * night);
