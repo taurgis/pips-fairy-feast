@@ -40,9 +40,49 @@ const EXTRAS = {
   move() {},
 };
 
+/**
+ * What a wolf does of himself while he waits: he looks elsewhere, puts his head on one side, flicks an ear,
+ * swings his tail, or puts his nose down to smell at something. One thing after another, never a statue.
+ */
+function restlessness() {
+  const still = Object.freeze({ headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0, tail: 0 });
+  const now = { ...still };
+  const want = { ...still };
+  const DOES = [
+    { headY: 0.45 },
+    { headY: -0.4, headZ: 0.08 },
+    { headZ: 0.28, earL: 0.4 },
+    { headX: 0.4 },
+    { tail: 0.55 },
+    { earR: 0.5, headY: 0.15 },
+    { headX: -0.18, headY: -0.2 },
+  ];
+  let next = 1;
+  let n = 0;
+  let t = 0;
+  return {
+    still,
+    /** @param {number} dt */
+    update(dt) {
+      t += dt;
+      next -= dt;
+      if (next < 0) {
+        // One after another in an order of its own, the same each time the tale is told.
+        n = (n + 3) % DOES.length;
+        next = 1.2 + ((n * 7) % 5) * 0.18;
+        Object.assign(want, still, DOES[n]);
+      }
+      for (const key of Object.keys(now)) now[key] += (want[key] - now[key]) * Math.min(1, dt * 3.5);
+      // Nose down, it goes with short sniffs; the tail swings.
+      return { ...now, headX: now.headX + (want.headX > 0.3 ? Math.sin(t * 17) * 0.04 : 0), tail: Math.sin(t * 6) * now.tail };
+    },
+  };
+}
+
 /** `more`: what a tale has him wear besides, as the engine takes extras; its bones are left out until shown.
- * @param {{ preset?: 'saver'|'balanced'|'high', capped?: boolean, more?: typeof EXTRAS }} [options] */
-export function createWolf({ preset = 'balanced', capped = false, more } = {}) {
+ * `restless`: standing on his four legs he does small things by himself, so that he is never a statue.
+ * @param {{ preset?: 'saver'|'balanced'|'high', capped?: boolean, more?: typeof EXTRAS, restless?: boolean }} [options] */
+export function createWolf({ preset = 'balanced', capped = false, more, restless = false } = {}) {
   const extras = more ? { bones: [...EXTRAS.bones, ...more.bones], parts: () => [...EXTRAS.parts(), ...more.parts()], move() {} } : EXTRAS;
   const pip = createPip({ preset, seed: 23, extras, steady: true, travel: TRAVEL });
   const skin = pip.group.getObjectByName('pip');
@@ -133,13 +173,15 @@ export function createWolf({ preset = 'balanced', capped = false, more } = {}) {
   const turned = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0, wag: 0 };
   /** Time, for the beat of his tail. */
   let beat = 0;
+  const fidgets = restlessness();
+  let mine = fidgets.still;
   const added = [
-    ['head', 'x', () => LIE.nod * back + turned.headX],
-    ['head', 'y', () => turned.headY],
-    ['head', 'z', () => LIE.roll * back + turned.headZ],
-    ['earL', 'z', () => turned.earL],
-    ['earR', 'z', () => -turned.earR],
-    ['tail1', 'y', () => Math.sin(beat * 11) * turned.wag * (calm ? 0.2 : 1)],
+    ['head', 'x', () => LIE.nod * back + turned.headX + mine.headX],
+    ['head', 'y', () => turned.headY + mine.headY],
+    ['head', 'z', () => LIE.roll * back + turned.headZ + mine.headZ],
+    ['earL', 'z', () => turned.earL + mine.earL],
+    ['earR', 'z', () => -turned.earR - mine.earR],
+    ['tail1', 'y', () => Math.sin(beat * 11) * turned.wag * (calm ? 0.2 : 1) + mine.tail],
     // Up off the ground, so that the wag is seen when he sits.
     ['tail1', 'x', () => turned.wag * 0.9],
     ['tail3', 'y', () => Math.sin(beat * 11 - 1) * turned.wag * (calm ? 0.2 : 1)],
@@ -179,6 +221,7 @@ export function createWolf({ preset = 'balanced', capped = false, more } = {}) {
     /** @param {number} dt */
     update(dt) {
       beat += dt;
+      mine = restless && !dozing && !calm ? fidgets.update(dt) : fidgets.still;
       // Asleep or full he does not fidget: a paw would go through his tummy.
       pip.hush(dozing || belly.size > 0);
       move(dt);

@@ -38,7 +38,7 @@ export function createCast(scene, { preset, sound, calm }) {
   const pip = createPip({ preset, steady: true, travel: TRAVEL, extras: CARRIED });
   pip.group.scale.setScalar(1.12);
   pip.group.add(shadow(0.42, 0.5));
-  const wolf = createWolf({ preset, more: PUFF });
+  const wolf = createWolf({ preset, more: PUFF, restless: true });
   wolf.group.add(shadow(0.42, 0.5));
   const tricks = wolfTricks(wolf);
   setDetail(PIG_DETAIL[preset]);

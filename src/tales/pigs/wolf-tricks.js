@@ -70,6 +70,8 @@ export function wolfTricks(wolf) {
   const shade = new Color();
   const goal = { breath: 0, blow: 0, droop: 0, red: 0, wet: 0 };
   const now = { ...goal };
+  /** Where his body has got to in breathing in and out. */
+  const weight = { blow: 0, breath: 0 };
   let painted = '';
   let swollen = '';
   let sneeze = -1;
@@ -169,6 +171,7 @@ export function wolfTricks(wolf) {
       show('cheekR', 0);
       Object.assign(goal, { breath: 0, blow: 0, droop: 0, red: 0, wet: 0 });
       Object.assign(now, goal);
+      Object.assign(weight, { blow: 0, breath: 0 });
       sneeze = -1;
       shaken = 0;
       this.kerchief(null);
@@ -216,8 +219,12 @@ export function wolfTricks(wolf) {
       wolf.group.scale.y = wolf.group.scale.x * (1 - squash * 0.12 * live);
       // `wolf.update` has set the body anew, so this is added once for every picture.
       const body = wolf.skin.parent;
-      body.rotation.x += (0.24 * now.blow - 0.26 * now.breath) * live;
-      body.position.z = (0.32 * now.blow - 0.04 * now.breath) * live;
+      // His weight comes after the air: it starts gently, also when the puff does not.
+      const follow = Math.min(1, dt * 11);
+      weight.blow += (now.blow - weight.blow) * follow;
+      weight.breath += (now.breath - weight.breath) * follow;
+      body.rotation.x += (0.24 * weight.blow - 0.26 * weight.breath) * live;
+      body.position.z = (0.32 * weight.blow - 0.04 * weight.breath) * live;
       paint();
       puddle.visible = now.wet > 0.05 && wolf.group.position.y < 0.05;
       puddle.scale.set(now.wet, 1, now.wet * 0.75);
