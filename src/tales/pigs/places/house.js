@@ -4,8 +4,9 @@
  * where the wolf sleeps.
  */
 
-import { AdditiveBlending, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry } from 'three';
+import { Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
 import { ball, block, flat, rod, solid } from '../../../render/figures/shapes.js';
+import { fire } from './fire.js';
 import { bush, sky, tree } from './land.js';
 import { backdrop, ground, reseed, still, tuft, rnd } from './parts.js';
 import { puddle } from '../water.js';
@@ -69,17 +70,6 @@ export function bed(x, blanket) {
   ];
 }
 
-function fire(x, z) {
-  const flames = [['#ff9a3c', 0.15, 0], ['#ffd24d', 0.1, -0.12], ['#ffd24d', 0.09, 0.13]].map(([colour, r, dx]) => {
-    const m = new Mesh(new SphereGeometry(r, 10, 8), new MeshBasicMaterial({ color: colour, toneMapped: false }));
-    m.position.set(x + dx, 0.24, z);
-    return m;
-  });
-  const glow = new Mesh(new PlaneGeometry(1.5, 1.1), new MeshBasicMaterial({ color: '#ffb35c', transparent: true, opacity: 0.16, blending: AdditiveBlending, depthWrite: false }));
-  glow.position.set(x, 0.4, z + 0.42);
-  return { flames, glow };
-}
-
 export function house() {
   reseed(97);
   const g = new Group();
@@ -103,7 +93,7 @@ export function house() {
   g.add(still(outside, grass), still(shell()));
   const [fx, fz] = [ROOM.hearth, ROOM.back + 0.36];
   const flame = fire(fx, fz);
-  g.add(...flame.flames, flame.glow);
+  g.add(...flame.meshes);
   // The beds, only at night.
   const beds = still(BEDS.flatMap((x, i) => bed(x, BLANKETS[i])));
   // The blanket over who lies in the bed: a hump with the head out on the pillow.
@@ -147,11 +137,7 @@ export function house() {
       tucks[i].visible = true;
     },
     update(t, calm) {
-      flame.flames.forEach((m, i) => {
-        const k = calm ? 1 : 1 + Math.sin(t * (9 + i * 2) + i * 2) * 0.16 + Math.sin(t * 23 + i) * 0.07;
-        m.scale.set(0.8 + (k - 1) * 0.3, 1.35 * k, 0.6);
-      });
-      flame.glow.material.opacity = 0.14 + (calm ? 0 : Math.sin(t * 8) * 0.025);
+      flame.update(t, calm);
     },
   };
 }

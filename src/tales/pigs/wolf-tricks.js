@@ -39,7 +39,11 @@ const SHAPES = {
   cheekL: () => cheek('cheekL', -1),
   cheekR: () => cheek('cheekR', 1),
   // Hanging out to one side when he is out of breath.
-  tongue: () => [ball(twice(AT.tongue, 0.01, -0.07, 0.015), [0.045, 0.09, 0.022], '#f07f96', null, [0.25, 0, 0.3])],
+  tongue: () => [
+    ball(twice(AT.tongue, 0, -0.012, 0.012), [0.042, 0.06, 0.024], '#e96d86', null, [0.3, 0, 0.25]),
+    ball(twice(AT.tongue, 0.022, -0.075, 0.025), [0.05, 0.062, 0.02], '#f58ca0', null, [0.15, 0, 0.4]),
+    ball(twice(AT.tongue, 0.012, -0.046, 0.043), [0.007, 0.062, 0.006], '#c94f6a', null, [0.22, 0, 0.3]),
+  ],
   atNose: () => kerchief(twice(AT.atNose, 0, -0.05, 0.02), 0.95, [0.2, 0, 0.6]),
   // Knotted round his neck: a band, and the corner on his chest.
   atNeck: () => [loop([0, 0.76, 0.09], 0.175, 0.03, '#e2455a', { rot: [Math.PI / 2 + LEAN, 0, 0], seg: [6, 24] }), ...kerchief([0, 0.64, 0.245], 0.66, [0.3, 0, Math.PI / 4])],

@@ -5,20 +5,23 @@
 
 import {
   BackSide, BoxGeometry, Color, DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, OctahedronGeometry, PlaneGeometry, Quaternion,
-  SphereGeometry, Vector3,
+  Vector3,
 } from 'three';
+import { cloudShape } from '../../render/cloud.js';
 import { teardrop, WATER } from './water.js';
 
 const X = new Vector3(1, 0, 0);
+const Y = new Vector3(0, 1, 0);
 
 /**
- * A pool of one kind. `turn`: 'along' points it where it goes, 'spin' tumbles it, else it stays upright.
+ * A pool of one kind. `turn`: 'along' points it where it goes, 'spin' tumbles it, 'roll' turns it slowly while
+ * it swells (a cloud), else it stays upright.
  * `ink` draws a dark edge round each, as the figures have.
  * @param {import('three').Object3D} scene @param {import('three').BufferGeometry} shape
- * @param {{ colour: string|string[], n: number, turn?: 'along'|'spin', opacity?: number, ink?: string }} kind
+ * @param {{ colour: string|string[], n: number, turn?: 'along'|'spin'|'roll', opacity?: number, ink?: string }} kind
  */
 function pool(scene, shape, { colour, n, turn, opacity = 1, ink }) {
-  const material = new MeshBasicMaterial({ color: '#ffffff', toneMapped: false, side: DoubleSide, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
+  const material = new MeshBasicMaterial({ color: '#ffffff', vertexColors: Boolean(shape.getAttribute('color')), toneMapped: false, side: DoubleSide, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
   const mesh = new InstancedMesh(shape, material, n);
   mesh.frustumCulled = false;
   mesh.visible = false;
@@ -78,9 +81,10 @@ function pool(scene, shape, { colour, n, turn, opacity = 1, ink }) {
         }
         if (turn === 'along') quat.setFromUnitVectors(X, way.copy(q.speed).normalize());
         else if (turn === 'spin') quat.setFromAxisAngle(axis, q.spin + q.t * 9);
+        else if (turn === 'roll') quat.setFromAxisAngle(Y, q.spin + q.t * 1.5);
         else quat.identity();
         const grow = Math.min(1, q.t * 5) * Math.min(1, (1 - q.t) * 3);
-        const k = Math.max(0, q.size * grow);
+        const k = Math.max(0, q.size * grow * (turn === 'roll' ? 0.7 + q.t * 0.8 : 1));
         mesh.setMatrixAt(i, matrix.compose(q.at, quat, size.set(k * q.stretch, k, k)));
       });
       mesh.instanceMatrix.needsUpdate = true;
@@ -94,7 +98,7 @@ export function createFx(scene) {
   const lines = pool(scene, new BoxGeometry(0.46, 0.035, 0.014), { colour: '#ffffff', n: 70, turn: 'along', opacity: 0.85 });
   const leaves = pool(scene, new PlaneGeometry(0.13, 0.08), { colour: ['#79b455', '#d9a550', '#5ba845'], n: 30, turn: 'spin' });
   const drops = pool(scene, teardrop(), { colour: [WATER.fill, WATER.fill, '#bfe6f8'], n: 90, turn: 'along', ink: WATER.edge });
-  const steam = pool(scene, new SphereGeometry(0.11, 8, 6), { colour: '#ffffff', n: 24, opacity: 0.6 });
+  const steam = pool(scene, cloudShape(0.12), { colour: '#ffffff', n: 24, turn: 'roll', opacity: 0.72 });
   const stars = pool(scene, new OctahedronGeometry(0.075), { colour: ['#ffd24d', '#fff6c2', '#ff8fab'], n: 48, turn: 'spin' });
   const soot = pool(scene, new OctahedronGeometry(0.05), { colour: ['#3a3533', '#57504c'], n: 40, turn: 'spin' });
   const pools = [lines, leaves, drops, steam, stars, soot];

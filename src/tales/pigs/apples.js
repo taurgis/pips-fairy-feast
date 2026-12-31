@@ -18,12 +18,22 @@ const GALLOP = 3.4;
 /** How large the apple is in her trotter, far bigger than those in the tree, and on the ground. */
 const HELD = 2;
 const DOWN = 1.35;
+/** How high its middle is when it lies on the grass, and where by his feet the ones he brought lie. */
+const REST = 0.19;
+const LIES = [[-0.98, 0.42, 0.2], [-0.42, 0.8, -0.3]];
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+/** Pressed in at the stalk and underneath, and a little wider at the shoulders, as an apple is. */
+function dimpled(v, u) {
+  v.y *= 1 - 0.2 * Math.abs(u.y) ** 6;
+  v.x *= 1 + 0.07 * u.y;
+  v.z *= 1 + 0.07 * u.y;
+}
+
 function apple() {
   const red = solid(
-    [ball([0, 0, 0], [0.15, 0.14, 0.15], '#e2493f'), rod([0.01, 0.16, 0], 0.014, 0.09, '#7a4f30', { sides: 5 }), block([0.06, 0.18, 0], [0.09, 0.012, 0.05], '#5cab4f', 0.005, [0, 0, 0.5])],
+    [ball([0, 0, 0], [0.15, 0.14, 0.15], '#e2493f', dimpled), rod([0.01, 0.16, 0], 0.014, 0.09, '#7a4f30', { sides: 5 }), block([0.06, 0.18, 0], [0.09, 0.012, 0.05], '#5cab4f', 0.005, [0, 0, 0.5])],
     [flat([-0.055, 0.055, 0.125], [0.032, 0.042, 0.02], '#fff2ea')],
   );
   red.visible = false;
@@ -103,7 +113,7 @@ export function applesAct({ theatre, cast, sound }) {
     const x = clamp(WOLF_HOME[0] + 0.2 + dx * 1.9, 0.1, 2.9);
     const z = clamp(WOLF_HOME[1] + 0.2 + dy * 1.4, -0.7, 1.9);
     // Always far enough that he has to run for it.
-    land = [Math.abs(x - WOLF_HOME[0]) < 0.9 ? WOLF_HOME[0] + (dx < 0 ? -1.1 : 1.3) : x, 0.14, z];
+    land = [Math.abs(x - WOLF_HOME[0]) < 0.9 ? WOLF_HOME[0] + (dx < 0 ? -1.1 : 1.3) : x, REST, z];
     const to = { x: land[0], y: land[1], z: land[2] };
     if (thrown === 0) {
       cast.arc(fruit.position, to, 0.8, 1.0, (k) => {
@@ -164,8 +174,13 @@ export function applesAct({ theatre, cast, sound }) {
     cast.sit('wolf');
     wolf.look([p2.group.position.x, p2.group.position.y + 0.5, p2.group.position.z]);
     wolf.turned.wag = 0.8;
-    const at = [WOLF_HOME[0] - 0.62 + lying.length * 0.34, 0.13, WOLF_HOME[1] + 0.55];
-    cast.arc(fruit.position, { x: at[0], y: at[1], z: at[2] }, 0.35, 0.15);
+    const [dx, dz, tilt] = LIES[lying.length % LIES.length];
+    const at = [WOLF_HOME[0] + dx, REST, WOLF_HOME[1] + dz];
+    const from = fruit.rotation.z;
+    // Set down with its stalk up again, after all that tumbling.
+    cast.arc(fruit.position, { x: at[0], y: at[1], z: at[2] }, 0.35, 0.15, (k) => {
+      fruit.rotation.z = from + (Math.round(from / (Math.PI * 2)) * Math.PI * 2 + tilt - from) * k;
+    });
     later(0.35, () => {
       // It stays lying there; the next one is another.
       const one = fruit.clone();

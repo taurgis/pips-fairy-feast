@@ -5,7 +5,8 @@
 
 import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
-import { Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
+import { Mesh, MeshBasicMaterial } from 'three';
+import { cloudShape } from '../../render/cloud.js';
 import { motherPig, pig, PIGS } from '../../render/figures/pig.js';
 import { ease, setDetail, shadow } from '../../render/figures/shapes.js';
 import { createWolf } from '../../render/figures/wolf.js';
@@ -88,7 +89,7 @@ export function createCast(scene, { preset, sound, calm }) {
   const asPig = (who) => /** @type {ReturnType<typeof pig>} */ (actors[who]);
 
   /** Dust where something heavy lands. */
-  const dusty = puffs(scene, () => new Mesh(new SphereGeometry(1, 10, 8), new MeshBasicMaterial({ color: '#fff6e0', transparent: true, opacity: 0.85 })));
+  const dusty = puffs(scene, () => new Mesh(cloudShape(1), new MeshBasicMaterial({ color: '#fff6e0', vertexColors: true, transparent: true, opacity: 0.88 })));
 
   return {
     scene,
