@@ -7,7 +7,7 @@ import { HOUSE } from './places/yard.js';
 const [hx, hz] = HOUSE;
 
 /** Page 1: the pigs in front of the heaps, mother to the left, Pip to the right. */
-export const START = Object.freeze({ p1: [-1.15, 0.35], p2: [-0.1, 0.45], p3: [0.95, 0.35], mama: [-2.9, 0.25], pip: [3.15, 0.7] });
+export const START = Object.freeze({ p1: [-1.15, 0.35], p2: [-0.1, 0.45], p3: [0.95, 0.35], mama: [-2.9, 0.25], pip: [2.95, 0.7] });
 /** Where each of the three lifted things lies. */
 export const WEIGHTS = Object.freeze({ straw: [-2.05, 0.14, 1.5], wood: [0.1, 0.13, 1.7], stone: [2.2, 0.2, 1.5] });
 /** Page 2: where Pip takes a brick, and where the three go. */

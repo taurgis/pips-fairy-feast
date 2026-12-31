@@ -2,7 +2,7 @@
    shape on grass, wall and floor. */
 #ui-root .coach, #ui-root .coach * { pointer-events: none; }
 .coach { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; z-index: 2; }
-.coach-icon--hand { position: absolute; top: 0; left: 0; width: 56px; height: 70px; opacity: 0; transform-origin: 19px 5px; fill: #fff; stroke: #173f45; stroke-width: 1.8; stroke-linejoin: round; }
+#ui-root .coach-icon--hand { position: absolute; top: 0; left: 0; width: 56px; height: 70px; opacity: 0; transform-origin: 19px 5px; fill: #fff; overflow: visible; stroke: #173f45; stroke-width: 1.8; stroke-linejoin: round; }
 .coach-ring { position: absolute; box-sizing: border-box; border: 4px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px rgba(23, 63, 69, 0.8), inset 0 0 0 2px rgba(23, 63, 69, 0.8); animation: coach-beat 1.1s ease-in-out infinite; }
 .coach-ring[hidden] { display: none; }
 .coach-press { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; box-sizing: border-box; border: 6px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px rgba(23, 63, 69, 0.8); opacity: 0; }

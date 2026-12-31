@@ -52,24 +52,24 @@ export function sheets(S) {
       go.p3.put(START.p3[0], START.p3[1], -0.55);
       go.pip.put(START.pip[0], START.pip[1], -1.1);
       cast.sit('pip');
-      box(0, 1.0, 7.4, 3.7);
+      box(0.2, 1.0, 7.7, 3.7);
       pigs.forEach((p, i) => later(L(0, 0.5 + i * 0.35), () => p.hop(0.14)));
       later(L(1, 0.2), () => {
         look([-3.5, 1, -2.5]);
         p3.do('point');
-        box(-0.6, 1.2, 7, 3.7);
+        box(-0.2, 1.2, 7.4, 3.7);
       });
       later(L(2, -0.1), () => {
         look([-2.9, 1.1, 0.3]);
         mama.do('show');
-        box(-0.1, 1.0, 7, 3.4);
+        box(0.2, 1.0, 7.6, 3.6);
       });
       later(L(4, -0.1), () => mama.do('point'));
       later(L(4, 0.6), () => p1.do('shiver'));
       // After the lifting: each takes what he chose, and mother waves them off.
       later(L(5, -0.3), () => {
         look(null);
-        box(0.15, 1.0, 7.2, 3.7);
+        box(0.2, 1.0, 7.7, 3.7);
         p1.do('cheer');
       });
       later(L(5, 0.8), () => go.p1.go([[-1.9, 0.15]], 0.2, 1.1));
