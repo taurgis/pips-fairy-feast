@@ -53,7 +53,8 @@ export function createCast(scene, { preset, sound, calm }) {
   const hat = hats();
   const worn = { p1: hat.pot, p2: hat.straw, p3: shirt(), pip: hats().straw };
   for (const [who, one] of Object.entries(worn)) {
-    one.position.set(0, who === 'pip' ? 1.3 : 1.34, who === 'pip' ? 0.3 : 0.02);
+    // Pressed down a little: a pan or a sheaf that hovers over the ears is not worn.
+    one.position.set(0, { pip: 1.3, p1: 1.17, p2: 1.15 }[who] ?? 1.34, who === 'pip' ? 0.3 : 0.02);
     one.visible = false;
     const { group, bones, head } = /** @type {any} */ (actors[who]);
     group.add(one);

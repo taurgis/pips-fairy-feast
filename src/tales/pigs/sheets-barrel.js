@@ -22,7 +22,7 @@ export function barrelSheets(S) {
   /** Where each stands on the hill, and where after the ride. */
   const before = { p1: [-1.35, 1.35, 0.5], p2: [1.2, 1.1, -0.5], p3: [-1.5, 0.15, 0.9], pip: [1.65, 1.9, -0.6] };
   // Out of both ends, over the front and from behind it: `[from x, from z, to x, to z, turn]`.
-  const after = { p1: [-2.25, 0.8, -2.5, 1.0, 0.5], p2: [-1.15, 1.75, -1.2, 2.0, -0.1], p3: [0, 0.75, 0.25, 0.85, -0.5], pip: [0.7, 1.7, 0.95, 1.85, -0.7] };
+  const after = { p1: [-2.25, 0.8, -2.5, 1.0, 0.5], p2: [-1.15, 1.5, -1.2, 1.7, -0.1], p3: [0, 0.75, 0.25, 0.85, -0.5], pip: [0.7, 1.7, 0.95, 1.85, -0.7] };
 
   /** A movement of `long` seconds, `step` told how far it is. */
   const during = (long, step) => cast.arc({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, long, 0, step);
@@ -91,8 +91,10 @@ export function barrelSheets(S) {
     during(OUT, (k) => {
       const e = ease(k);
       limbs(who, { upLx: 2.6 * (1 - e), upRx: 2.6 * (1 - e), trail: 1 - e });
-      const y = 0.45 * (1 - e * e) + 4 * k * (1 - k) * 0.14;
-      hang(who, between(fx, x, e), between(fz, z, e), aim, y, 1.5 * (1 - e), k < 1 ? 0.5 + k / 2 : null);
+      // Pip's long nose would dig into the grass: he comes out higher and less head down.
+      const long = who === 'pip';
+      const y = 0.45 * (1 - e * e) + 4 * k * (1 - k) * (long ? 0.42 : 0.14);
+      hang(who, between(fx, x, e), between(fz, z, e), aim, y, (long ? 0.9 : 1.5) * (1 - e), k < 1 ? 0.5 + k / 2 : null);
       if (k < 1) return;
       limbs(who, {});
       hold(who, true);

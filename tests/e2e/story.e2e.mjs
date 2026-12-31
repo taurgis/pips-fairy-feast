@@ -135,7 +135,8 @@ for (const tale of TALES) {
     const { page, problems } = await opened(PHONE, 'aloud', tale.id);
     // Where a voice reads, the story follows its sound, which takes its own time.
     let s = await run(page, 1);
-    for (let i = 0; i < 6000 && s.screen !== 'end'; i += 1) {
+    // (Enough turns for the longest recording: the pigs talk for five minutes.)
+    for (let i = 0; i < 12_000 && s.screen !== 'end'; i += 1) {
       s = await run(page, 30);
       await page.waitForTimeout(40);
     }
