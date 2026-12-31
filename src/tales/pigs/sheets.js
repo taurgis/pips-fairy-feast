@@ -90,7 +90,7 @@ export function sheets(S) {
       go.p1.put(-2.75, 0.2, 0.1);
       go.p2.put(-0.1, 0.15, 0.05);
       go.p3.put(1.75, 0.35, 0.85);
-      go.pip.put(PILE.pip[0], PILE.pip[1], -1.4);
+      go.pip.put(PILE.pip[0], PILE.pip[1], PILE.turn);
       box(-1.9, 1.0, 4.6, 3.1, [-2.55, 1.0, 3.3, 3]);
       later(L(0, 0.6), () => p1.do('proud'));
       later(L(1, -0.3), () => {

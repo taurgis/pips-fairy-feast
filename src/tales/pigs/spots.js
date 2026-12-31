@@ -11,7 +11,7 @@ export const START = Object.freeze({ p1: [-1.05, 0.35], p2: [-0.05, 0.45], p3: [
 /** Where each of the three lifted things lies. */
 export const WEIGHTS = Object.freeze({ straw: [-1.4, 0.14, 1.5], wood: [0.05, 0.13, 1.7], stone: [1.5, 0.2, 1.5] });
 /** Page 2: where Pip takes a brick, and where the three go. */
-export const PILE = Object.freeze({ pip: [4.55, 0.45], turn: -1.65 });
+export const PILE = Object.freeze({ pip: [4.55, 0.45], turn: -0.85 });
 export const WALL = Object.freeze(GAPS.map(([x, y]) => [PLOTS[2][0] + x * SMALL, y * SMALL, PLOTS[2][1] + 0.68 * SMALL]));
 /** Where a pig stands inside a house: behind the half door, or at a window of the stone house. */
 export const INSIDE = Object.freeze({ straw: [hx, hz + 0.27], left: [hx - 0.4, hz + 0.27], right: [hx + 0.4, hz + 0.27] });
