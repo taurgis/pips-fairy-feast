@@ -58,6 +58,8 @@ const PLANS = {
   yelp: () => [soft(0, 0.18, 500, 1300, 0.09, 'triangle'), soft(0.18, 0.35, 1280, 620, 0.07, 'triangle')],
   // `Ha, ha, hatsjoe`.
   sneeze: () => [soft(0, 0.2, 330, 440, 0.05), soft(0.42, 0.24, 390, 580, 0.06), whoosh(1.05, 0.35, 3000, 600, 0.26, 0.7)],
+  // A barrel organ, note by note: the game plays them as fast as the merry-go-round turns.
+  ...Object.fromEntries([659, 784, 784, 880, 784, 659, 587, 523].map((f, i) => [`tune${i}`, () => [soft(0, 0.24, f, f, 0.06, 'triangle'), tone(0, 0.2, f * 2, f * 2, 0.018)]])),
   trumpet: () => [soft(0, 0.3, 233, 250, 0.11, 'sawtooth'), soft(0.34, 0.55, 310, 294, 0.11, 'sawtooth')],
 };
 

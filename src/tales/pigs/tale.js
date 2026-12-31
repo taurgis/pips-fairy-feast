@@ -22,6 +22,7 @@ export const PAGES = [
   sheet('turnips', [v, v, 'wolf', 'wolf', 'wolf', 'p3', v, v, v, v, v], { place: 'yard', act: { after: 7, run: 'pull', says: 3 }, cuts: [7] }),
   sheet('late', [v, 'wolf', 'p3', 'p3', v, 'p3', v, v, 'wolf', v, 'wolf', 'p2', v], { place: 'yard' }),
   sheet('apples', [v, v, v, 'wolf', 'wolf', 'p2', v, 'p2', v, v, v], { place: 'orchard', act: { after: 7, run: 'apples' }, cuts: [8] }),
+  sheet('fair', [v, 'wolf', 'wolf', 'wolf', 'p1', v, v, v, v, v, v], { place: 'yard', act: { after: 8, run: 'ride', says: 2 }, cuts: [6] }),
   sheet('chimney', ['wolf', v, v, 'p3', v, v, 'wolf', v, v], { place: 'house', act: { after: 4, run: 'pot' }, linger: 1.5, cuts: [3, 5] }),
   sheet('wet', [v, 'wolf', v, 'pip', v, v, 'wolf', v, 'p3', v, 'p3'], { place: 'yard' }),
   sheet('night', [v, v, v, v, 'p3', v, v, v, v, v, v], { place: 'house', linger: 2 }),

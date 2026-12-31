@@ -13,7 +13,7 @@ import { puffs, walker } from '../../render/stage/walk.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
 import { blowThings } from './blow-things.js';
 import { createFx } from './fx.js';
-import { cloth, hammer, pot, weights } from './things.js';
+import { barrel, cloth, hammer, pot, weights } from './things.js';
 import { PUFF, wolfTricks } from './wolf-tricks.js';
 
 /** How fast each of them walks, and how fast a frightened pig runs. */
@@ -43,7 +43,7 @@ export function createCast(scene, { preset, sound, calm }) {
   );
   const fx = createFx(scene);
   const { parts, ...blown } = blowThings();
-  const things = { pot: pot(), cloth: cloth(), hammer: hammer(), ...weights(), ...blown };
+  const things = { pot: pot(), cloth: cloth(), hammer: hammer(), barrel: barrel(), ...weights(), ...blown };
   for (const thing of Object.values(things)) scene.add(thing);
 
   /** Who is running and drops on two legs again when he is there. */
@@ -146,6 +146,7 @@ export function createCast(scene, { preset, sound, calm }) {
         if (who === 'pip' || who === 'wolf') continue;
         const p = asPig(who);
         Object.assign(p, { four: false, asleep: false, sit: false, seat: 0.3, want: {} });
+        p.spot.visible = true;
         for (const item of Object.values(p.items)) item.scale.setScalar(1);
         p.settle();
       }

@@ -1,7 +1,7 @@
 /** @file The loose things of this tale: the pot, the handkerchief, the hammer, and what the lifting game lifts. */
 
 import { Group, Mesh, MeshBasicMaterial, CircleGeometry } from 'three';
-import { ball, block, loop, rod, solid } from '../../render/figures/shapes.js';
+import { ball, block, loop, rod, rope, solid } from '../../render/figures/shapes.js';
 import { kerchief } from './wolf-tricks.js';
 
 /** A black pot with two ears, full of water. */
@@ -20,6 +20,29 @@ export function pot() {
   water.rotation.x = -Math.PI / 2;
   water.position.y = 0.425;
   g.add(body, water);
+  return g;
+}
+
+/** A wooden barrel with two iron hoops and an open top, standing. */
+export function barrel() {
+  const g = new Group();
+  const wide = 0.56;
+  /** How thick it is at `y` above its middle. */
+  const at = (y) => wide * Math.sqrt(1 - (y / 1.1) ** 2);
+  const body = [
+    ball([0, 0.62, 0], [wide, 1.1, wide], '#c4844a', (v) => {
+      // Flat below and above, so that it is a barrel and not an egg.
+      v.y = Math.max(-0.62, Math.min(0.62, v.y));
+    }, null, [22, 16]),
+  ];
+  // The seams between its staves, and three iron hoops.
+  for (let i = 0; i < 10; i += 1) {
+    const a = (i / 10) * Math.PI * 2;
+    body.push(rope([-0.6, -0.3, 0, 0.3, 0.6].map((y) => [Math.sin(a) * at(y), 0.62 + y, Math.cos(a) * at(y)]), 0.012, '#7a4a24', 8));
+  }
+  for (const y of [-0.42, 0.42, 0.61]) body.push(loop([0, 0.62 + y, 0], at(y) + 0.012, 0.04, '#4d5563', { rot: [Math.PI / 2, 0, 0] }));
+  body.push(rod([0, 1.23, 0], at(0.6) - 0.05, 0.03, '#7a4a24', { sides: 20 }));
+  g.add(solid(body));
   return g;
 }
 
