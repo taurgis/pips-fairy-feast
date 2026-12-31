@@ -12,14 +12,20 @@ import { barrel } from './things.js';
 export const HALF = 0.62;
 export const ROUND = 0.57;
 
-/** A pig's snout and ears peeking out, or the two ears of a fox; `+y` is out of the barrel. */
+/** A pig's snout and ears peeking out, or the whole face of a fox; `+y` is out of the barrel. */
 function peek(fox) {
   const g = new Group();
   if (fox) {
-    g.add(solid([-1, 1].flatMap((s) => [
-      rod([s * 0.09, 0.12, 0], 0.085, 0.26, '#f58b36', { top: 0.005, sides: 8 }),
-      rod([s * 0.09, 0.2, 0], 0.04, 0.1, '#4a2f25', { top: 0.003, sides: 6 }),
-    ])));
+    // His face, or two ears alone would look like spikes.
+    g.add(solid(
+      [
+        ball([0, 0.02, 0], [0.17, 0.11, 0.15], '#f58b36'),
+        rod([0, 0.15, 0.02], 0.085, 0.13, '#fff6ec', { top: 0.035, sides: 12 }),
+        ball([0, 0.225, 0.02], [0.04, 0.032, 0.036], '#4a2f25'),
+        ...[-1, 1].map((s) => rod([s * 0.11, 0.04, -0.17], 0.065, 0.17, '#f58b36', { top: 0.008, rot: [-1.35, 0, -s * 0.3], sides: 8 })),
+      ],
+      [-1, 1].map((s) => flat([s * 0.075, 0.125, -0.055], [0.026, 0.02, 0.032], '#2b1c16')),
+    ));
     return g;
   }
   g.add(solid(
