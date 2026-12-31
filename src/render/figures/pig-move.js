@@ -227,7 +227,7 @@ export function movePig(b) {
     }
     Object.assign(want, self.want);
     // Its arms are free for a habit of its own when nothing else asks them.
-    if (!self.asleep && live && !self.four) waits.update(want, dt, !act && talk <= 0 && !b.items.stick && !b.items.trowel && gait < 0.1);
+    if (!want.lie && live && !self.four) waits.update(want, dt, !act && talk <= 0 && !b.items.stick && !b.items.trowel && gait < 0.1);
     look();
     if (crouch > 0) {
       want.hipY -= 0.07;

@@ -234,11 +234,12 @@ export function brickSheets(S) {
       places.house.night(true);
       go.p1.put(BEDS[0] + 0.1, 0.05, 0, 0.37);
       go.p2.put(BEDS[1] + 0.1, 0.05, 0, 0.37);
-      go.p3.put(1.15, 0.95, 1.0);
-      p1.asleep = true;
-      p2.asleep = true;
-      p1.settle();
-      p2.settle();
+      go.p3.put(1.15, 0.95, 0.55);
+      // In a row under their blankets with their eyes still open; they drop off one by one.
+      for (const p of [p1, p2]) {
+        p.want = { lie: 1 };
+        p.settle();
+      }
       places.house.tuck(0);
       places.house.tuck(1);
       go.pip.put(2.55, 1.35, -1.45);
@@ -251,30 +252,61 @@ export function brickSheets(S) {
       cast.sit('wolf');
       wolf.setPose('tired');
       box(1.4, 0.95, 8.2, 3.8, [0.2, 1.0, 5.6, 3.4]);
-      later(L(1, 0.2), () => sound('wind'));
+      const sleeps = (p) => {
+        p.want = {};
+        p.asleep = true;
+        sound('soft');
+      };
+      // The hammer goes from the third pig's trotter to Pip's paws.
+      const { hammer } = things;
+      const grip = hammer.position.clone();
+      hammer.visible = true;
+      hammer.scale.setScalar(1.5);
+      hammer.rotation.set(0, 0, 0);
+      const inTrotter = (long) => cast.arc(grip, { x: 0, y: 0, z: 0 }, long, 0, () => {
+        p3.hand.getWorldPosition(hammer.position);
+        hammer.position.y += 0.15;
+      });
+      // The trowel is put away for the night.
+      Object.assign(p3, { want: { upRx: 0.4, upRz: 0.5, elR: 0.7 }, emptyHands: true });
+      p3.settle();
+      p3.group.updateWorldMatrix(true, true);
+      inTrotter(L(3, 1.5));
+      later(L(1, 0.2), () => {
+        sound('wind');
+        p1.do('yawn');
+      });
+      later(L(1, 2.6), () => sleeps(p1));
+      later(L(2, 0.6), () => p2.do('yawn'));
       later(L(3, -0.3), () => {
         box(2.2, 0.85, 5, 3.0, [1.7, 0.85, 4, 3]);
+        go.p3.face(0.75);
         p3.do('show');
         pip.look([1.15, 0.7, 0.95]);
       });
-      later(L(3, 0.7), () => {
-        things.hammer.visible = true;
-        things.hammer.scale.setScalar(1.5);
-        things.hammer.position.set(1.45, 0.6, 1.05);
-        // It turns over once and stands on its head in the grass before Pip, free of everybody.
-        cast.arc(things.hammer.position, { x: 1.7, y: 0.36, z: 1.5 }, 1, 0.5, (k) => {
-          things.hammer.rotation.z = k * Math.PI * 3;
+      // It turns over once and stands on its head in the grass before Pip, free of everybody.
+      later(L(3, 1.5), () => {
+        cast.arc(hammer.position, { x: 1.85, y: 0.36, z: 1.55 }, 0.9, 0.45, (k) => {
+          hammer.rotation.z = k * Math.PI * 3;
         });
+        pip.look([1.85, 0.4, 1.55]);
       });
-      later(L(3, 1.8), () => {
+      later(L(3, 2.45), () => {
         sound('clink');
-        pip.look([1.7, 0.3, 1.5]);
+        pip.hop(0.08);
+        sleeps(p2);
       });
-      later(L(5, 1), () => {
+      later(L(4, 0.4), () => {
+        p3.want = {};
+        pip.look([1.15, 0.7, 0.95]);
+        p3.do('nod');
+      });
+      later(L(5, -0.2), () => p3.do('yawn'));
+      later(L(5, 2.4), () => {
         cast.arc(go.p3.me, { x: BEDS[2] + 0.1, y: 0.37, z: 0.05 }, 0.9, 0.7);
         go.p3.face(0);
       });
-      later(L(5, 2), () => {
+      later(L(5, 3.4), () => {
         p3.asleep = true;
         places.house.tuck(2);
         sound('soft');
@@ -284,6 +316,8 @@ export function brickSheets(S) {
         box(3.7, 1.0, 4.6, 3.0, [4.7, 1.0, 3.6, 3]);
       });
       later(L(8, -0.2), () => box(1.4, 1.1, 8.4, 4, [1.5, 1.1, 8, 4]));
+      // Last of all the fox, his chin on his paws.
+      later(L(9, 0.2), () => pip.setPose('tired'));
       later(L(10, 0.2), () => sound('snore'));
     },
   };
