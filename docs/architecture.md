@@ -56,7 +56,8 @@ src/audio/            voice, effects, music
 src/app/              screens (start, wood, tale), story, library (fetches a tale), state, input, recovery
 src/platform/         store (what is in the save), pwa
 src/shared/, src/i18n/
-public/voice/<tale>/<language>/<page>.mp3   pages counted from 0
+public/voice/<tale>/<language>/<page>.mp3   pages counted from 0; the pigs give every page a name
+                                            (home, straw, ...), so that one can be put in between
 tests/<same folders>/ tests/e2e/ in a browser; tests/tooling/ guards the rules below
 ```
 

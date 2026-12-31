@@ -32,11 +32,11 @@ export const untilTale = (page, most = 30) => page.evaluate(async (frames) => {
   return screens.screen;
 }, most * 30);
 
-/** From the start into the wood and to grandmother's house. @param {import('../../src/contracts.js').Way} [way] */
-export async function openTale(page, way = 'self') {
+/** From the start into the wood and to the house of a tale. @param {import('../../src/contracts.js').Way} [way] */
+export async function openTale(page, way = 'self', tale = 'red') {
   if (await page.isVisible('[data-key="go"]')) await page.click('[data-key="go"]');
   await page.evaluate((chosen) => /** @type {any} */ (window).__pip.state.change({ way: chosen }), way);
-  await page.click('[data-key="house-red"]');
+  await page.click(`[data-key="house-${tale}"]`);
   const screen = await untilTale(page);
   if (screen !== 'tale') throw new Error(`the tale did not open: ${screen}`);
 }

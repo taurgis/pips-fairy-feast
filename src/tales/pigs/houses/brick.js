@@ -1,0 +1,194 @@
+/**
+ * @file The house of stone: brick walls with real openings for two windows, the door and a window in the
+ * gable, so that the pigs look out from inside; a tiled roof, a chimney, and three places where the last
+ * bricks still have to go.
+ */
+
+import { Group } from 'three';
+import { bake, show } from '../../../render/figures/bake.js';
+import { still } from '../places/parts.js';
+import { ball, block, board_, flat, rod, solid } from './boards.js';
+
+const MORTAR = '#ead0b8';
+const BRICKS = ['#c4604a', '#b9553f', '#cc6a52', '#b45a46'];
+const DARK = '#3b2620';
+const WOOD = '#8d5a35';
+
+/** Half the width, half the depth, and how high the walls and the ridge are. */
+export const BRICK = Object.freeze({ w: 1.45, d: 0.62, wall: 1.55, ridge: 2.75 });
+/** The openings in the front: `[x, y, width, height]`, the middle of each. */
+export const OPENINGS = Object.freeze({
+  left: [-0.9, 0.82, 0.6, 0.6],
+  right: [0.9, 0.82, 0.6, 0.6],
+  door: [0, 0.6, 0.68, 1.2],
+  gable: [0, 1.93, 0.66, 0.54],
+});
+/** Where the three last bricks go, in front of the wall. */
+export const GAPS = Object.freeze([[0.62, 1.42], [0.93, 1.42], [1.24, 1.42]]);
+const BRICK_SIZE = [0.28, 0.12];
+
+/** How wide the front is at a height: under the eaves the whole wall, above that the gable. */
+const half = (y) => (y <= BRICK.wall ? BRICK.w : BRICK.w * ((BRICK.ridge - y) / (BRICK.ridge - BRICK.wall)));
+
+/** The front wall in strips, leaving the openings out. */
+function front() {
+  const list = [];
+  const open = Object.values(OPENINGS);
+  const step = 0.1;
+  for (let y = 0; y < BRICK.ridge - 0.12; y += step) {
+    const reach = half(y + step / 2);
+    /** The stretches of this strip that are wall. */
+    let spans = [[-reach, reach]];
+    for (const [x, cy, w, h] of open) {
+      if (y + step / 2 <= cy - h / 2 || y + step / 2 >= cy + h / 2) continue;
+      spans = spans.flatMap(([a, b]) => [[a, Math.min(b, x - w / 2)], [Math.max(a, x + w / 2), b]]).filter(([a, b]) => b - a > 0.02);
+    }
+    for (const [a, b] of spans) list.push(board_([(a + b) / 2, y + step / 2, BRICK.d], [b - a, step + 0.004, 0.1], MORTAR));
+  }
+  return list;
+}
+
+/** Whether a brick at `x`, `y` would hang over an opening or out of the wall. */
+function blocked(x, y, w) {
+  if (Math.abs(x) + w / 2 > half(y + 0.06) + 0.02) return true;
+  if (GAPS.some(([gx, gy]) => Math.abs(x - gx) < (w + BRICK_SIZE[0]) / 2 && Math.abs(y - gy) < 0.1)) return true;
+  return Object.values(OPENINGS).some(([ox, oy, ow, oh]) => Math.abs(x - ox) < (w + ow) / 2 + 0.03 && Math.abs(y - oy) < (BRICK_SIZE[1] + oh) / 2 + 0.03);
+}
+
+function bricks() {
+  const list = [];
+  let row = 0;
+  for (let y = 0.08; y < BRICK.ridge - 0.25; y += 0.142) {
+    for (let x = -BRICK.w - 0.1 + (row % 2) * 0.155; x < BRICK.w + 0.1; x += 0.31) {
+      // Cut short at the edges and the openings, rather than left out.
+      for (const [cx, w] of [[x, BRICK_SIZE[0]], [x - 0.07, 0.13], [x + 0.07, 0.13]]) {
+        if (blocked(cx, y, w)) continue;
+        list.push(board_([cx, y, BRICK.d + 0.06], [w, BRICK_SIZE[1], 0.035], BRICKS[(row * 3 + Math.round(x * 10) + 20) % 4]));
+        break;
+      }
+    }
+    row += 1;
+  }
+  return list;
+}
+
+function walls() {
+  const { w, d, wall, ridge } = BRICK;
+  const list = [...front()];
+  for (const s of [-1, 1]) {
+    list.push(block([s * w, wall / 2, 0], [0.12, wall, d * 2], '#b9553f', 0.03));
+    for (let y = 0.15; y < wall - 0.1; y += 0.28) {
+      for (let z = -d + 0.2; z < d - 0.15; z += 0.36) list.push(board_([s * (w + 0.065), y, z + ((y * 10) % 2 > 1 ? 0.1 : 0)], [0.012, 0.11, 0.26], BRICKS[2]));
+    }
+  }
+  list.push(block([0, wall / 2, -d], [w * 2, wall, 0.1], '#a94f3d', 0.02));
+  // Dark inside, behind whoever looks out.
+  list.push(board_([0, 0.85, -0.2], [w * 2 - 0.2, 1.5, 0.04], DARK), board_([0, 1.95, -0.05], [1, 0.7, 0.04], DARK), board_([0, 1.56, 0.1], [w * 2 - 0.2, 0.06, 0.9], DARK));
+  // The roof, overhanging, with rows of tiles.
+  const eave = { y: wall - 0.04, z: d + 0.26 };
+  const long = Math.hypot(ridge - eave.y, eave.z);
+  const tilt = Math.atan2(ridge - eave.y, eave.z);
+  // The slopes are cut away over the gable in front, so that its window shows: two strips beside it.
+  for (const s of [1, -1]) {
+    const slope = (x, width) => {
+      list.push(block([x, (ridge + eave.y) / 2 + 0.08, (s * eave.z) / 2], [width, 0.12, long + 0.1], s > 0 ? '#7b3f55' : '#6d3649', 0.05, [s * tilt, 0, 0]));
+      for (let k = 0.12; k < 0.95; k += 0.2) {
+        list.push(rod([x, ridge - (ridge - eave.y) * k + 0.15, s * eave.z * k], 0.035, width, '#8c4a61', { axis: 'x', sides: 7 }));
+      }
+    };
+    if (s < 0) slope(0, w * 2 + 0.36);
+    else {
+      slope(-w * 0.74, w * 0.52 + 0.36);
+      slope(w * 0.74, w * 0.52 + 0.36);
+    }
+  }
+  list.push(rod([0, ridge + 0.14, 0], 0.09, w * 2 + 0.4, '#5f2f40', { axis: 'x' }));
+  // The edges of the gable, a board along each.
+  const edge = Math.hypot(w, ridge - wall);
+  const lean = Math.atan2(ridge - wall, w);
+  for (const s of [-1, 1]) list.push(block([s * (w / 2 + 0.03), (wall + ridge) / 2 + 0.03, d + 0.09], [edge + 0.2, 0.13, 0.14], '#7b3f55', 0.04, [0, 0, -s * lean]));
+  // Frames, sills and the open shutters.
+  for (const [x, y, ow, oh] of [OPENINGS.left, OPENINGS.right, OPENINGS.gable]) {
+    for (const s of [-1, 1]) {
+      list.push(block([x + (s * (ow + 0.05)) / 2, y, d + 0.08], [0.06, oh + 0.1, 0.06], '#fff3df', 0.02));
+      list.push(block([x, y + (s * (oh + 0.05)) / 2, d + 0.08], [ow + 0.1, 0.06, 0.06], '#fff3df', 0.02));
+    }
+    list.push(block([x, y - oh / 2 - 0.08, d + 0.13], [ow + 0.2, 0.07, 0.16], WOOD, 0.02));
+    for (const s of [-1, 1]) {
+      const sx = x + s * (ow / 2 + 0.14);
+      if (y > 1.5) continue;
+      list.push(block([sx, y, d + 0.1], [0.17, oh + 0.04, 0.05], '#2f8f8a', 0.02));
+      for (const i of [-1, 0, 1]) list.push(board_([sx, y + i * oh * 0.28, d + 0.135], [0.12, 0.035, 0.02], '#1f6a66'));
+    }
+  }
+  // The door frame and the step.
+  const [dx, , dw, dh] = OPENINGS.door;
+  for (const s of [-1, 1]) list.push(block([dx + (s * (dw + 0.08)) / 2, dh / 2, d + 0.08], [0.08, dh, 0.08], WOOD, 0.02));
+  list.push(block([dx, dh + 0.04, d + 0.08], [dw + 0.24, 0.1, 0.1], WOOD, 0.02));
+  list.push(block([dx, 0.02, d + 0.2], [dw + 0.3, 0.07, 0.3], '#b9b2a8', 0.03));
+  return list;
+}
+
+/** The chimney, on the slope at `x`. */
+export const CHIMNEY = Object.freeze({ x: 0.85, y: 3.05, z: -0.15 });
+
+export function brickHouse() {
+  const { d } = BRICK;
+  const chimney = [
+    block([CHIMNEY.x, 2.55, CHIMNEY.z], [0.36, 0.9, 0.36], '#b9553f', 0.03),
+    block([CHIMNEY.x, 3.02, CHIMNEY.z], [0.46, 0.1, 0.46], '#8c4a61', 0.02),
+    flat([CHIMNEY.x, 3.075, CHIMNEY.z], [0.13, 0.01, 0.13], DARK),
+  ];
+  for (let y = 2.35; y < 2.95; y += 0.18) chimney.push(board_([CHIMNEY.x, y, CHIMNEY.z + 0.19], [0.3, 0.03, 0.012], MORTAR));
+  const group = new Group();
+  group.add(still([...walls(), ...chimney], bricks()));
+
+  // What moves: the door on its hinge, and the three bricks.
+  const root = new Group();
+  const [dx, , dw, dh] = OPENINGS.door;
+  const door = new Group();
+  door.position.set(dx - dw / 2, 0, d + 0.05);
+  door.add(solid([
+    block([dw / 2, dh / 2, 0], [dw, dh - 0.02, 0.07], '#2f8f8a', 0.03),
+    board_([dw * 0.33, dh / 2, 0.04], [0.03, dh - 0.2, 0.012], '#1f6a66'),
+    board_([dw * 0.66, dh / 2, 0.04], [0.03, dh - 0.2, 0.012], '#1f6a66'),
+    ball([dw - 0.13, 0.62, 0.07], 0.045, '#ffd24d'),
+    ball([dw / 2, 0.95, 0.05], [0.09, 0.09, 0.03], DARK),
+    rod([dw / 2, 0.95, 0.07], 0.01, 0.2, '#5c5f66', { axis: 'x' }),
+  ]));
+  root.add(door);
+  const last = GAPS.map(([x, y]) => {
+    const g = new Group();
+    g.position.set(x, y, d + 0.06);
+    g.add(solid([block([0, 0, 0], [BRICK_SIZE[0], BRICK_SIZE[1], 0.05], '#c4604a', 0.012)]));
+    root.add(g);
+    return g;
+  });
+  const tree = bake(root);
+  group.add(tree.object);
+  const hinge = tree.bone(door);
+  const gaps = last.map(tree.bone);
+  let open = 0;
+  let want = 0;
+
+  return {
+    object: group,
+    /** How many of the last bricks are in the wall. */
+    laid(n) {
+      gaps.forEach((g, i) => show(g, i < n));
+    },
+    /** Open or shut the door; it opens inwards. @param {boolean} on @param {boolean} [atOnce] */
+    door(on, atOnce = false) {
+      want = on ? 1 : 0;
+      if (atOnce) open = want;
+      hinge.rotation.y = open * 1.7;
+    },
+    update(dt) {
+      open += (want - open) * Math.min(1, dt * 7);
+      hinge.rotation.y = open * 1.7;
+    },
+  };
+}
+
+/** The dark of the three gaps, for the wall that is not finished. */
+export const gapShadows = () => GAPS.map(([x, y]) => flat([x, y, BRICK.d + 0.052], [BRICK_SIZE[0] / 2 + 0.005, BRICK_SIZE[1] / 2 + 0.008, 0.004], '#6b3f33'));

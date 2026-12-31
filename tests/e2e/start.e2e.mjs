@@ -46,7 +46,8 @@ for (const [name, size] of Object.entries({ small: SMALL, phone: PHONE, sideways
     }
     // Every house says its tale and how it stands, for a screen reader too.
     assert.match(await page.getAttribute(key('house-red'), 'aria-label'), /Roodkapje, hier brandt licht/);
-    assert.match(await page.getAttribute(key('house-pigs'), 'aria-label'), /De drie biggetjes, nog niet klaar/);
+    assert.match(await page.getAttribute(key('house-pigs'), 'aria-label'), /^De drie biggetjes$/);
+    assert.match(await page.getAttribute(key('house-bears'), 'aria-label'), /nog niet klaar/);
     await shot(page, `wood-${name}`);
     await page.tap(key('wood-home'));
     await whole(page, 'go', size);

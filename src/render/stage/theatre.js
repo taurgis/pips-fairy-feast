@@ -129,6 +129,18 @@ export function createTheatre(engine) {
       };
     },
     /**
+     * The point of the world under a finger, on the upright plane at depth `z`: where a thing that is dragged
+     * comes to.
+     * @param {number} px @param {number} py @param {number} z
+     */
+    atDepth(px, py, z) {
+      const { width, height } = engine.canvas.getBoundingClientRect();
+      camera.updateMatrixWorld();
+      point.set((px / width) * 2 - 1, 1 - (py / height) * 2, 0.5).unproject(camera).sub(camera.position);
+      const far = (z - camera.position.z) / point.z;
+      return [camera.position.x + point.x * far, camera.position.y + point.y * far, z];
+    },
+    /**
      * The thing nearest to a finger, or null: a finger never has to aim.
      * @param {{ at: number[], r: number, what: string, run(): void }[]} things
      */

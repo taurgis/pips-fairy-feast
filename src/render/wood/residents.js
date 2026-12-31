@@ -5,6 +5,7 @@ import { butterflies } from 'pips-engine/world/life/butterflies.js';
 import { owl } from 'pips-engine/world/life/owls.js';
 import { rod, shadow, solid } from '../figures/shapes.js';
 import { createWolf } from '../figures/wolf.js';
+import { piggies } from './piggies.js';
 
 const STUMP = 0.55;
 
@@ -26,11 +27,13 @@ export function residents({ preset, sound, calm }) {
   const flies = [];
   let hop = 0;
   let waving = 0;
-  group.add(wolf.group, stump);
+  const pigs = piggies({ calm });
+  group.add(wolf.group, stump, pigs.group);
 
   return {
     group,
     wolf,
+    pigs,
     /** @param {import('./layout.js').Layout} layout */
     place(layout) {
       stump.position.set(layout.owl[0], 0, layout.owl[1]);
@@ -85,6 +88,7 @@ export function residents({ preset, sound, calm }) {
       bird.object.position.y = STUMP + 0.02 + Math.abs(Math.sin((hop / 0.6) * Math.PI * 2)) * 0.14;
       bird.update(t, still);
       for (const made of flies) made.update(t, still);
+      pigs.update(dt);
     },
   };
 }

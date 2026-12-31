@@ -6,6 +6,7 @@
 import { onLocale, t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { drawing } from '../base/icons.js';
+import { createCoach } from './coach.js';
 import './messages.js';
 import './book.css';
 import { parts, rows } from './words.js';
@@ -35,6 +36,7 @@ export function createBook(root, on, end) {
 
   const page = el('section', { class: 'book-page' }, [nav, text, end.node, back, next]);
   root.append(page, anew);
+  const coach = createCoach(root);
 
   /** What the page shows now, to draw it again in another language or size. */
   let shown = { lines: [], all: [], index: 0, count: 0 };
@@ -125,6 +127,7 @@ export function createBook(root, on, end) {
 
   return {
     screen,
+    coach,
     fit,
     /** Measure again, for a letter that arrived late. */
     refit() {

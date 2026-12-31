@@ -196,6 +196,10 @@ export function createScreens({ engine, theatre, wood, home, bar, book, audio, l
       const what = wood.touch(x, y);
       if (screen === 'wood' && tales.some((tale) => tale.id === what)) tap(what);
     },
+    /** The finger left the picture. */
+    lift() {
+      if (screen === 'tale') current.story.lift();
+    },
     /** The tale that is up, or null. */
     get story() {
       return screen === 'tale' ? current.story : null;

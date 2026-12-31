@@ -27,7 +27,9 @@ export function wireHands({ canvas, screens, marks, audio }) {
     if (event.pointerId === finger) point(event, false);
   });
   const lift = (event) => {
-    if (event.pointerId === finger) finger = null;
+    if (event.pointerId !== finger) return;
+    finger = null;
+    screens.lift();
   };
   canvas.addEventListener('pointerup', lift);
   canvas.addEventListener('pointercancel', lift);

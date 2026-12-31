@@ -109,6 +109,15 @@ test('who does nothing is shown after a while, and later Pip does it', () => {
   assert.equal(s.seen.filter((e) => e === 'itself').length, 1);
 });
 
+test('a child who keeps waiting is shown again before Pip does it', () => {
+  const s = setup();
+  s.open(1);
+  s.run(2);
+  s.run(2 * HELP_AFTER + 1);
+  assert.equal(s.seen.filter((e) => e === 'help').length, 2);
+  assert.ok(!s.seen.includes('itself'));
+});
+
 test('a touch on the game gives the child more time', () => {
   const s = setup();
   s.open(1);

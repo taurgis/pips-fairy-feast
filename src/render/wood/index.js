@@ -121,6 +121,7 @@ export function createWood(theatre, { sound }) {
     }
     scenery = still(ground.inked, ground.plain);
     root.add(scenery);
+    live.pigs.place(layout.houses.pigs, shown.looks.pigs ?? 'before');
     dress();
   }
 

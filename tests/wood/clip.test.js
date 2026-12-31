@@ -14,6 +14,7 @@ import { HOUSES } from '../../src/render/wood/houses/index.js';
 import { LANTERN, lanternPost } from '../../src/render/wood/houses/parts.js';
 import { land } from '../../src/render/wood/land.js';
 import { LAYOUTS } from '../../src/render/wood/layout.js';
+import { piggies } from '../../src/render/wood/piggies.js';
 
 const FRAME = 1 / 30;
 /** What is lower than this lies on the ground: grass, paths, a doorstep. */
@@ -101,6 +102,10 @@ for (const [name, layout] of Object.entries(LAYOUTS)) {
     wolf.update(FRAME);
     const beast = boxOf(skin(wolf, 3));
     const solids = [...standing(layout), { name: 'the wolf', ...beast, round: false }];
+    // The three pigs before their houses, as long as their tale is not read.
+    const three = piggies({ calm: () => true });
+    three.place(layout.houses.pigs, 'before');
+    for (const [i, one] of three.all.entries()) solids.push({ name: `pig ${i + 1}`, ...boxOf(skin(one, 3)), round: false });
     const pip = createPip({ preset: 'saver', steady: true, travel: TRAVEL });
     const legs = walker(pip, { fox: true, speed: 2.7 });
     const hits = new Set();

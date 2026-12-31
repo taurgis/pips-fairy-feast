@@ -15,7 +15,7 @@ import './messages.js';
 /** @type {readonly Readonly<Entry>[]} */
 export const TALES = Object.freeze([
   { id: 'red', load: () => import('./red/index.js'), spoken: ['nl'] },
-  { id: 'pigs', load: null },
+  { id: 'pigs', load: () => import('./pigs/index.js') },
   { id: 'bears', load: null },
   { id: 'cake', load: null },
   { id: 'band', load: null },

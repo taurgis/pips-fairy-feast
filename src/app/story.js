@@ -51,8 +51,13 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
     },
     act: (run) => {
       act = set.start(run);
+      // Once the camera has found the game, the hand shows it.
+      showIn = 0.9;
     },
-    help: () => act?.help(),
+    help: () => {
+      act?.help();
+      showIn = 0.01;
+    },
     itself: () => act?.byItself(),
     read: () => {
       ui.ready();
@@ -65,6 +70,27 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
       open(reader.page + 1, reader.way);
     },
   });
+
+  /** Seconds until the hand shows the game, or 0. */
+  let showIn = 0;
+
+  /** Rings round what may be touched, and the hand when it is time. @param {number} dt */
+  function guide(dt) {
+    const coach = ui.coach;
+    const what = screen === 'story' && act && !act.done ? act.coach?.() : null;
+    if (!what) {
+      coach?.hide();
+      return;
+    }
+    const box = theatre.engine.canvas.getBoundingClientRect();
+    const onPage = (p) => ({ ...p, x: p.x + box.left, y: p.y + box.top });
+    coach?.calm(theatre.calm);
+    coach?.rings(what.at.map(onPage));
+    if (showIn > 0) {
+      showIn -= dt;
+      if (showIn <= 0) coach?.show({ kind: what.kind, from: onPage(what.at[0]), to: what.to && onPage(what.to) }, theatre.calm);
+    }
+  }
 
   /** @param {number} page @param {import('../contracts.js').Way} way */
   function open(page, way) {
@@ -109,6 +135,7 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
     leave() {
       screen = 'away';
       act = null;
+      ui.coach?.hide();
       ending = 0;
       voice.pause();
     },
@@ -162,14 +189,24 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
      */
     touch(x, y, down) {
       const what = set.touch(x, y, down);
-      if (what === 'game') reader.touched();
+      if (what === 'game') {
+        reader.touched();
+        ui.coach?.still();
+        showIn = 0;
+      }
       return what;
+    },
+    /** The finger left the picture: a game that holds something lets go. */
+    lift() {
+      act?.lift?.();
     },
     /** A key does what the game asks for. Says whether there was a game. */
     step() {
       if (!act || act.done || screen !== 'story') return false;
       act.step();
       reader.touched();
+      ui.coach?.still();
+      showIn = 0;
       return true;
     },
     /** The window goes out of sight: the voice waits and nothing is lost. */
@@ -202,6 +239,7 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
       ui.playing(voice.playing);
       // Behind the end buttons the night goes on.
       set.update(dt, screen === 'end' ? Infinity : reader.at);
+      guide(dt);
     },
     /** For tests and films. */
     get state() {

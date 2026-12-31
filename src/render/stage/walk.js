@@ -11,8 +11,8 @@ const near = (from, to) => {
   return ((d + 3 * PI) % (2 * PI)) - PI;
 };
 
-/** Gives a figure legs. `fox`: a fox or wolf, moved by `act`. */
-export function walker(actor, { fox = false, speed = 1.2 } = {}) {
+/** Gives a figure legs. `fox`: a fox or wolf, moved by `act`; with `stands` he stays on his four legs where he stops. */
+export function walker(actor, { fox = false, speed = 1.2, stands = false } = {}) {
   const me = { x: 0, y: 0, z: 0, turn: 0 };
   let far = 0;
   let v = 0;
@@ -25,7 +25,7 @@ export function walker(actor, { fox = false, speed = 1.2 } = {}) {
   const d = new Vector3();
   const place = () => {
     if (fox) {
-      if (!leap) actor.act(k > 0.02 ? 'go' : 'stand', k, { ...me, far });
+      if (!leap) actor.act(k > 0.02 || stands ? 'go' : 'stand', k, { ...me, far });
     } else {
       actor.group.position.set(me.x, me.y, me.z);
       actor.group.rotation.set(0, me.turn, 0);
@@ -52,8 +52,10 @@ export function walker(actor, { fox = false, speed = 1.2 } = {}) {
     go(points, turn, s = speed) {
       const all = [[me.x, me.z], ...points].map(([x, z]) => new Vector3(x, 0, z));
       const curve = new CatmullRomCurve3(all, false, 'centripetal');
-      way = { curve, long: curve.getLength(), done: 0, turn, s };
-      face = null;
+      const long = curve.getLength();
+      // Already there: only turn.
+      way = long > 0.01 ? { curve, long, done: 0, turn, s } : null;
+      face = way ? null : turn;
     },
     face(turn) {
       face = turn;

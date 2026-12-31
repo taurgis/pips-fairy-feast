@@ -1,0 +1,208 @@
+/**
+ * @file Who plays in this tale: the three pigs and their mother, the wolf and Pip; how they walk and run, what
+ * flies through the air between them, and the loose things they hand on.
+ */
+
+import { createPip } from 'pips-engine/fox/Pip.js';
+import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
+import { Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
+import { motherPig, pig, PIGS } from '../../render/figures/pig.js';
+import { ease, shadow } from '../../render/figures/shapes.js';
+import { createWolf } from '../../render/figures/wolf.js';
+import { puffs, walker } from '../../render/stage/walk.js';
+import { carry, CARRIED } from '../../render/wood/items.js';
+import { createFx } from './fx.js';
+import { cloth, hammer, pot, weights } from './things.js';
+import { PUFF, wolfTricks } from './wolf-tricks.js';
+
+/** How fast each of them walks, and how fast a frightened pig runs. */
+/** The wolf of this tale is a little smaller than grandmother's, or the houses would be toys beside him. */
+export const SIZE = 1.5;
+const PACE = { pip: 1.8, wolf: 1.8, p1: 1.2, p2: 1.2, p3: 1.15, mama: 1 };
+export const RUN = 2.5;
+export const PIGGIES = Object.freeze(['p1', 'p2', 'p3']);
+
+/**
+ * @param {import('three').Object3D} scene
+ * @param {{ preset: 'saver'|'balanced'|'high', sound(name: string): void, calm(): boolean }} world
+ */
+export function createCast(scene, { preset, sound, calm }) {
+  const pip = createPip({ preset, steady: true, travel: TRAVEL, extras: CARRIED });
+  pip.group.scale.setScalar(1.12);
+  pip.group.add(shadow(0.42, 0.5));
+  const wolf = createWolf({ preset, more: PUFF });
+  wolf.group.add(shadow(0.42, 0.5));
+  const tricks = wolfTricks(wolf);
+  const [p1, p2, p3] = PIGS.map((look) => pig(look));
+  const actors = { pip, wolf, p1, p2, p3, mama: motherPig() };
+  for (const actor of Object.values(actors)) scene.add(actor.group);
+
+  const go = Object.fromEntries(
+    Object.entries(actors).map(([who, actor]) => [who, walker(actor, { fox: who === 'pip' || who === 'wolf', stands: who === 'wolf', speed: PACE[who] })]),
+  );
+  const fx = createFx(scene);
+  const things = { pot: pot(), cloth: cloth(), hammer: hammer(), ...weights() };
+  for (const thing of Object.values(things)) scene.add(thing);
+
+  /** Who is running and drops on two legs again when he is there. */
+  const running = new Set();
+  /** Who sits: a fox does not sit while he has legs to walk with. */
+  const sitting = new Set();
+  let arcs = [];
+  let dripping = false;
+  let drip = 0;
+  /** What the story has him blow at, or draw breath for. */
+  let wind = null;
+
+  /**
+   * Takes `at` (anything with x, y and z) to `to` in an arc.
+   * @param {any} at @param {{ x: number, y: number, z: number }} to @param {number} long seconds
+   * @param {number} up how high the arc goes @param {(k: number) => void} [also] with every step, 0 to 1
+   */
+  function arc(at, to, long, up, also) {
+    arcs.push({ at, from: { x: at.x, y: at.y, z: at.z }, to, long, up, also, t: 0 });
+  }
+
+  const asPig = (who) => /** @type {ReturnType<typeof pig>} */ (actors[who]);
+
+  /** Dust where something heavy lands. */
+  const dusty = puffs(scene, () => new Mesh(new SphereGeometry(1, 10, 8), new MeshBasicMaterial({ color: '#fff6e0', transparent: true, opacity: 0.85 })));
+
+  return {
+    scene,
+    dust: (x, z, size = 1, y = 0) => {
+      if (!calm()) dusty.at(x, z, 5, size, y);
+    },
+    actors,
+    go,
+    fx,
+    things,
+    tricks,
+    arc,
+    /** A pig drops on all fours and runs. @param {string} who @param {number[][]} points */
+    run(who, points, turn, speed = RUN) {
+      const p = asPig(who);
+      p.stop();
+      p.four = true;
+      running.add(who);
+      go[who].go(points, turn, speed);
+    },
+    /** Wolf or Pip sits down where he is, or gets up. */
+    sit(who, on = true) {
+      if (!on) {
+        sitting.delete(who);
+        return;
+      }
+      sitting.add(who);
+      actors[who].act(null);
+    },
+    sitting: (who) => sitting.has(who),
+    /** Shows the breath of the wolf: in for `'in'`, out towards `[x, y, z]`, nothing for null. @param {'in'|number[]|null} to */
+    wind(to) {
+      wind = to;
+    },
+    /** A game ends well: stars over `at`, and every pig who is there cheers. @param {number[]} at */
+    party(at) {
+      if (!calm()) fx.stars(at);
+      for (const who of [...PIGGIES, 'mama']) {
+        const p = asPig(who);
+        if (p.group.visible && !p.asleep) p.do(who === 'mama' ? 'wave' : 'cheer');
+      }
+      sound('yay');
+    },
+    /** Water runs off the wolf. @param {boolean} on */
+    drips(on) {
+      dripping = on;
+    },
+    /** What Pip carries. @param {string[]} list */
+    carries(list) {
+      carry(pip.bones, list);
+    },
+    /** Everybody leaves the stage and forgets the page before. */
+    clear() {
+      fx.clear();
+      dusty.clear();
+      arcs = [];
+      running.clear();
+      sitting.clear();
+      dripping = false;
+      wind = null;
+      tricks.reset();
+      for (const [who, actor] of Object.entries(actors)) {
+        actor.group.visible = false;
+        if (who === 'pip' || who === 'wolf') continue;
+        const p = asPig(who);
+        Object.assign(p, { four: false, asleep: false, sit: false, want: {} });
+        p.settle();
+      }
+      for (const fox of [pip, wolf]) {
+        fox.setPose(null);
+        fox.look(null);
+      }
+      wolf.cap(false);
+      wolf.belly.set(0);
+      wolf.doze(false);
+      wolf.lie(false, true);
+      wolf.group.scale.setScalar(SIZE);
+      for (const thing of Object.values(things)) {
+        thing.visible = false;
+        thing.rotation.set(0, 0, 0);
+        thing.scale.setScalar(1);
+      }
+      carry(pip.bones, ['hanky']);
+    },
+    setCalm(value) {
+      pip.setCalm(value);
+      wolf.setCalm(value);
+      for (const who of [...PIGGIES, 'mama']) asPig(who).calm = value;
+    },
+    /** A figure starts to speak a sentence of `seconds`. */
+    say(who, seconds) {
+      actors[who]?.say(seconds);
+    },
+    /** How loud the voice is now, 0 to 1: mouths move along. */
+    loud(who, level) {
+      if (who === 'pip' || who === 'wolf') {
+        if (level > 0.2) actors[who].say(0.12);
+      } else if (actors[who]) asPig(who).loud(level);
+    },
+    sound,
+    /** @param {number} dt */
+    update(dt) {
+      for (const [who, w] of Object.entries(go)) {
+        if (!actors[who].group.visible || sitting.has(who)) continue;
+        w.update(dt, calm());
+        if (running.has(who) && !w.going) {
+          running.delete(who);
+          asPig(who).four = false;
+        }
+      }
+      for (const actor of Object.values(actors)) if (actor.group.visible) actor.update(dt);
+      if (wolf.group.visible) tricks.update(dt, calm());
+      if (wind && !calm()) {
+        const facing = wolf.group.rotation.y;
+        if (wind === 'in') fx.suck(tricks.mouth(), [Math.sin(facing), 0, Math.cos(facing)], 1);
+        else fx.gust(tricks.mouth(), wind, 1);
+      }
+      if (dripping) {
+        drip -= dt;
+        if (drip <= 0 && !calm()) {
+          drip = 0.16;
+          const p = wolf.group.position;
+          fx.drip([p.x, p.y + 0.9, p.z]);
+        }
+      }
+      for (const a of arcs) {
+        a.t += dt;
+        const k = ease(a.t / a.long);
+        a.at.x = a.from.x + (a.to.x - a.from.x) * k;
+        a.at.y = a.from.y + (a.to.y - a.from.y) * k + Math.sin(k * Math.PI) * a.up;
+        a.at.z = a.from.z + (a.to.z - a.from.z) * k;
+        a.also?.(k);
+      }
+      arcs = arcs.filter((a) => a.t < a.long);
+      fx.update(dt);
+      dusty.update(dt);
+    },
+  };
+}

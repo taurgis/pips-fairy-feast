@@ -15,6 +15,7 @@ const PLANS = {
   growl: () => [soft(0, 0.32, 170, 120, 0.12, 'triangle'), soft(0.28, 0.25, 120, 165, 0.09, 'triangle')],
   giggle: () => [660, 780, 700, 880].map((f, i) => soft(i * 0.085, 0.08, f, f * 1.12, 0.05, 'triangle')),
   soft: () => [soft(0, 0.3, 520, 660, 0.05)],
+  yay: () => [523, 659, 784, 1046].map((f, i) => soft(i * 0.1, i === 3 ? 0.4 : 0.14, f, f * 1.02, 0.06, 'triangle')),
   rattle: () => each([0, 0.11, 0.2, 0.33, 0.42], (at) => noise(at, 0.06, 420, 0.5)),
   door: () => [soft(0, 0.5, 210, 330, 0.03, 'sawtooth'), noise(0.42, 0.1, 300, 0.3)],
   click: () => [noise(0, 0.03, 1900, 0.4), soft(0.02, 0.25, 880, 880, 0.03)],
@@ -32,6 +33,31 @@ const PLANS = {
   boing: () => [soft(0, 0.22, 240, 620, 0.09, 'triangle')],
   // The owl: two soft calls, the second one longer.
   hoot: () => [soft(0, 0.22, 420, 380, 0.09), soft(0.36, 0.45, 400, 340, 0.1)],
+  oink: () => [tone(0, 0.1, 330, 250, 0.1, 'sawtooth', 0.01), tone(0.14, 0.13, 360, 230, 0.09, 'sawtooth', 0.01)],
+  // A frightened pig: two high notes that shoot up.
+  squeal: () => [soft(0, 0.2, 800, 1500, 0.06, 'triangle'), soft(0.22, 0.3, 950, 1750, 0.05, 'triangle')],
+  // The wolf draws breath, blows a little, blows hard, and the wind passes.
+  inhale: () => [whoosh(0, 1, 350, 1600, 0.13, 1.1)],
+  puff: () => [whoosh(0, 0.8, 1500, 500, 0.2, 0.8)],
+  gust: () => [whoosh(0, 1.5, 1800, 450, 0.28, 0.6), noise(0.05, 0.9, 900, 0.1)],
+  wind: () => [whoosh(0, 1.2, 300, 900, 0.09, 0.8), whoosh(1.1, 1.3, 850, 260, 0.08, 0.8)],
+  pant: () => each([0, 0.34, 0.68, 1.02], (at) => whoosh(at, 0.2, 1400, 700, 0.09, 0.9)),
+  // Stalks, a board and many boards.
+  straw: () => each([0, 0.07, 0.13, 0.22, 0.34, 0.5], (at) => noise(at, 0.09, 3000, 0.14)),
+  creak: () => [soft(0, 0.3, 260, 390, 0.05, 'sawtooth')],
+  plank: () => [tone(0, 0.14, 240, 160, 0.16, 'triangle'), noise(0, 0.05, 700, 0.2)],
+  planks: () => each([0, 0.11, 0.19, 0.33, 0.47, 0.66], (at) => tone(at, 0.13, 260 - at * 130, 150, 0.13, 'triangle')),
+  grunt: () => [soft(0, 0.3, 190, 140, 0.09, 'sawtooth')],
+  thud: () => [tone(0, 0.3, 140, 55, 0.3), noise(0, 0.14, 600, 0.25)],
+  stomp: () => [tone(0, 0.16, 170, 80, 0.22), noise(0.01, 0.07, 800, 0.2)],
+  scrape: () => [whoosh(0, 0.3, 900, 1300, 0.08, 2), noise(0.02, 0.25, 700, 0.12)],
+  clink: () => [tone(0, 0.18, 1250, 1180, 0.07), tone(0.03, 0.14, 1900, 1860, 0.04)],
+  splash: () => [whoosh(0, 0.7, 3200, 700, 0.24, 0.7), noise(0.05, 0.4, 1800, 0.18), ...[0.3, 0.42, 0.57].map((at, i) => tone(at, 0.07, 700 + i * 180, 1200 + i * 250, 0.05))],
+  // `Heet!`: up and over.
+  yelp: () => [soft(0, 0.18, 500, 1300, 0.09, 'triangle'), soft(0.18, 0.35, 1280, 620, 0.07, 'triangle')],
+  // `Ha, ha, hatsjoe`.
+  sneeze: () => [soft(0, 0.2, 330, 440, 0.05), soft(0.42, 0.24, 390, 580, 0.06), whoosh(1.05, 0.35, 3000, 600, 0.26, 0.7)],
+  trumpet: () => [soft(0, 0.3, 233, 250, 0.11, 'sawtooth'), soft(0.34, 0.55, 310, 294, 0.11, 'sawtooth')],
 };
 
 /** @type {Readonly<Record<string, import('pips-engine/audio/effects.js').Sound>>} */

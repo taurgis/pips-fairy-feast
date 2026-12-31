@@ -1,0 +1,28 @@
+/**
+ * @file The three little pigs, page by page: the place, who says which sentence, and where a game starts.
+ * The words are in text.js, key by key.
+ */
+
+const v = 'narrator';
+/**
+ * The sentences of the page of this name, said by `who` in turn. A page has a name and no number, in its
+ * words, its direction and its recording, so that one can be put in between.
+ */
+const page = (id, who) => who.map((speaker, i) => /** @type {[string, string]} */ ([speaker, `pigs.${id}_${i + 1}`]));
+/** @param {string} id @param {string[]} who @param {Omit<import('../../contracts.js').Page, 'id'|'lines'>} rest */
+const sheet = (id, who, rest) => ({ id, ...rest, lines: page(id, who) });
+
+/** @type {import('../../contracts.js').Page[]} */
+export const PAGES = [
+  sheet('home', [v, v, 'mama', v, 'mama', 'p1', v, 'p1', 'p2', v, 'p3', v, 'p3'], { place: 'clearing', act: { after: 4, run: 'lift' } }),
+  sheet('building', [v, v, v, v, 'p3', 'p3', 'p3'], { place: 'clearing', act: { after: 3, run: 'bricks', says: 3 } }),
+  sheet('straw', [v, v, 'wolf', 'p1', 'wolf', v, v], { place: 'yard', act: { after: 4, run: 'blow' } }),
+  sheet('wood', [v, 'wolf', 'p2', 'wolf', v, v], { place: 'yard' }),
+  sheet('stone', [v, 'p1', v, 'wolf', 'p3', v, v, v], { place: 'yard', act: { after: 4, run: 'blow' } }),
+  sheet('chimney', ['wolf', v, v, 'p3', v, v, 'wolf', v, v], { place: 'house', act: { after: 4, run: 'pot' }, linger: 1.5 }),
+  sheet('wet', [v, 'wolf', v, 'pip', v, v, 'wolf', v, 'p3', v, 'p3'], { place: 'yard' }),
+  sheet('night', [v, v, v, v, 'p3', v, v, v, v, v, v], { place: 'house', linger: 2 }),
+];
+
+/** @type {import('../../contracts.js').Tale} */
+export const PIGS_TALE = { id: 'pigs', pages: PAGES, gives: 'hammer', needs: 'handkerchief' };

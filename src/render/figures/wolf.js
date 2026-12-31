@@ -40,9 +40,11 @@ const EXTRAS = {
   move() {},
 };
 
-/** @param {{ preset?: 'saver'|'balanced'|'high', capped?: boolean }} [options] */
-export function createWolf({ preset = 'balanced', capped = false } = {}) {
-  const pip = createPip({ preset, seed: 23, extras: EXTRAS, steady: true, travel: TRAVEL });
+/** `more`: what a tale has him wear besides, as the engine takes extras; its bones are left out until shown.
+ * @param {{ preset?: 'saver'|'balanced'|'high', capped?: boolean, more?: typeof EXTRAS }} [options] */
+export function createWolf({ preset = 'balanced', capped = false, more } = {}) {
+  const extras = more ? { bones: [...EXTRAS.bones, ...more.bones], parts: () => [...EXTRAS.parts(), ...more.parts()], move() {} } : EXTRAS;
+  const pip = createPip({ preset, seed: 23, extras, steady: true, travel: TRAVEL });
   const skin = pip.group.getObjectByName('pip');
   const { position, color, skinIndex } = skin.geometry.attributes;
   const c = new Color();
@@ -108,12 +110,20 @@ export function createWolf({ preset = 'balanced', capped = false } = {}) {
   let back = 0;
   let want = 0;
   // The fox poses its bones anew for every picture it draws; what is added here is added once.
-  const added = [['x', LIE.nod], ['z', LIE.roll]].map(([axis, by]) => ({ axis, by, base: 0, set: NaN }));
+  /** How he holds his head and ears besides, for a tale that asks for it. */
+  const turned = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0 };
+  const added = [
+    ['head', 'x', () => LIE.nod * back + turned.headX],
+    ['head', 'y', () => turned.headY],
+    ['head', 'z', () => LIE.roll * back + turned.headZ],
+    ['earL', 'z', () => turned.earL],
+    ['earR', 'z', () => -turned.earR],
+  ].map(([bone, axis, by]) => ({ bone, axis, by, base: 0, set: NaN }));
   const tip = () => {
-    const { rotation } = pip.bones.head;
     for (const a of added) {
+      const { rotation } = pip.bones[a.bone];
       if (rotation[a.axis] !== a.set) a.base = rotation[a.axis];
-      rotation[a.axis] = a.set = a.base + a.by * back;
+      rotation[a.axis] = a.set = a.base + a.by();
     }
     const body = skin.parent;
     body.rotation.order = 'YXZ';
@@ -122,6 +132,7 @@ export function createWolf({ preset = 'balanced', capped = false } = {}) {
   return Object.assign(pip, {
     cap,
     belly,
+    skin,
     /** Shut his eyes where he sits, or open them. @param {boolean} on */
     doze(on) {
       dozing = on;
@@ -133,6 +144,7 @@ export function createWolf({ preset = 'balanced', capped = false } = {}) {
       if (atOnce) back = want;
     },
     dozing: false,
+    turned,
     setCalm(next) {
       calm = next;
       settle(next);
