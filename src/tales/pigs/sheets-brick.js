@@ -9,6 +9,8 @@ import { DOOR, LOOSE, WINDOW } from './spots.js';
 
 /** How large the wolf is up on the roof, far back. */
 const ON_ROOF = 1.1;
+/** The way he flies from the chimney to the grass. */
+const FLOWN = 1.4;
 
 /** @param {import('./set.js').Toolbox} S */
 export function brickSheets(S) {
@@ -23,6 +25,13 @@ export function brickSheets(S) {
   };
   /** The wolf hops over the roof to a place on it, and lands with a thud. */
   const stomp = (when, [x, y, z], turn = -1.57) => later(when, () => go.wolf.leap(x, z, y, turn, 0.4, 0.45));
+
+  /** The wolf in the air at `at`, stretched and leant over, turning about his middle. */
+  const tumble = (at, lean, part) => {
+    go.wolf.hold(part === null ? null : 'leap', part ?? 0);
+    go.wolf.put(at.x, at.z, FLOWN, at.y);
+    cast.lean('wolf', lean, 0.45 * wolf.group.scale.y);
+  };
 
   return {
     // two ran | open up | the wolf again | let me in | no, no | he huffed | and he huffed | stood firm
@@ -162,9 +171,29 @@ export function brickSheets(S) {
         sound('boing');
         sound('pop');
         steam(3.4, z);
-        cast.arc(go.wolf.me, { x, y: y + 0.25, z }, 0.55, 0);
+        // Nose first, stretched, his hind paws last out of it.
+        const out = { x, y: ROOF.top[1] - DOWN, z };
+        cast.arc(out, { x, y: y + 0.25, z }, 0.55, 0, (k) => tumble(out, -1.3, 0.15 + k * 0.25));
       });
-      later(L(8, 0.6), () => cast.arc(go.wolf.me, { x: 3.85, y: 0, z: 0.45 }, 1.6, 0.9));
+      // Over the roof, once right round, and down on his behind with a bounce.
+      later(L(8, 0.6), () => {
+        const at = { x: ROOF.top[0], y: ROOF.top[1] + 0.25, z: ROOF.top[2] };
+        const to = { x: 3.65, y: 0, z: 1.3 };
+        cast.arc(at, to, 1.6, 0.9, (k) => {
+          // Out to the front at once, so that he passes before the roof and not through it.
+          at.z = ROOF.top[2] + (to.z - ROOF.top[2]) * Math.min(1, k * 2.4);
+          if (k < 1) {
+            tumble(at, cast.calm() ? -0.3 : -1.3 + (2 * Math.PI + 1.3) * k, 0.4 + k * 0.6);
+            return;
+          }
+          tumble(at, 0, null);
+          cast.sit('wolf');
+          sound('thud');
+          cast.dust(to.x, to.z, 1.2);
+          const down = { x: to.x, y: 0, z: to.z };
+          cast.arc(down, to, 0.32, cast.calm() ? 0 : 0.2, () => go.wolf.put(down.x, down.z, FLOWN, down.y));
+        });
+      });
       // A trail of steam behind him.
       for (let t = 0.1; t < 2; t += 0.12) {
         later(L(8, t), () => {
@@ -173,11 +202,10 @@ export function brickSheets(S) {
         });
       }
       later(L(8, 2.2), () => {
-        go.wolf.face(-0.9);
-        sound('thud');
         pigs.forEach((p) => p.do('cheer'));
         pip.setPose('cheer');
       });
+      later(L(8, 2.6), () => go.wolf.face(-0.9));
     },
     // wet in the grass | atchoo | Pip gave | from grandmother | blew his nose | trumpet | may I | asked | no | cried | learn to knock
     wet() {

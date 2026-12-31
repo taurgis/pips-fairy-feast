@@ -16,8 +16,8 @@ import { puddles } from '../water.js';
 export const ROOM = Object.freeze({ left: -2.7, right: 2.5, ceiling: 2.25, back: -1.35, hearth: -1.55 });
 /** Where the wolf can stand on the roof, from the eave to the chimney: `[x, y, z]`. */
 export const ROOF = Object.freeze({ start: [2.45, 2.6, -0.3], middle: [0.7, 2.6, -0.3], near: [-0.75, 2.6, -0.3], top: [-1.55, 3.3, -0.5] });
-/** How far down the chimney somebody is out of sight. */
-export const DOWN = 1.35;
+/** How far down the chimney somebody is out of sight: any lower and his paws would hang out under the beam. */
+export const DOWN = 0.88;
 const BLANKETS = ['#e2a43b', '#3f8f8a', '#c9455a'];
 /** Where the three beds stand, and the tree of the wolf. */
 export const BEDS = Object.freeze([-1.75, -0.25, 1.25]);

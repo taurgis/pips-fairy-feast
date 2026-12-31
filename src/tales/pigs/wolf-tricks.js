@@ -82,10 +82,11 @@ export function wolfTricks(wolf) {
   let shaken = 0;
   let t = 0;
   const show = (bone, k) => wolf.bones[bone].scale.setScalar(k > 0.02 ? k : GONE);
-  // A puddle round him while he is wet: that one can see it without the colour of his fur.
+  // A puddle round him while he is wet: that one can see it without the colour of his fur. It lies on the
+  // ground, not on him, so it does not tip when he does.
   const puddle = pool(0.44, 4);
   puddle.visible = false;
-  wolf.group.add(puddle);
+  let spread = 0;
 
   function paint() {
     const key = `${now.wet.toFixed(1)} ${now.red.toFixed(1)}`;
@@ -133,6 +134,7 @@ export function wolfTricks(wolf) {
   }
 
   return {
+    puddle,
     /** Draws breath, 0 to 1. */
     breath(k) {
       goal.breath = k;
@@ -147,6 +149,7 @@ export function wolfTricks(wolf) {
       goal.wet = on ? 1 : 0;
       goal.droop = on ? 1 : 0;
       if (atOnce) Object.assign(now, goal);
+      spread = atOnce && on ? 1 : 0;
     },
     /** 0 to 1: how red he is with effort. */
     red(k) {
@@ -173,6 +176,8 @@ export function wolfTricks(wolf) {
       this.tongue(false);
       show('cheekL', 0);
       show('cheekR', 0);
+      puddle.visible = false;
+      spread = 0;
       Object.assign(goal, { breath: 0, blow: 0, droop: 0, red: 0, wet: 0 });
       Object.assign(now, goal);
       Object.assign(weight, { blow: 0, breath: 0 });
@@ -230,8 +235,15 @@ export function wolfTricks(wolf) {
       body.rotation.x += (0.24 * weight.blow - 0.26 * weight.breath) * live;
       body.position.z = (0.32 * weight.blow - 0.04 * weight.breath) * live;
       paint();
-      puddle.visible = now.wet > 0.05 && wolf.group.position.y < 0.05;
-      puddle.scale.set(now.wet, 1, now.wet * 0.75);
+      // It grows from where he comes down, as the water runs off him.
+      const { position: at, scale, visible } = wolf.group;
+      const down = visible && now.wet > 0.05 && at.y < 0.05;
+      spread = down ? Math.min(1, spread + dt * 0.9) : 0;
+      puddle.visible = spread > 0.02;
+      puddle.position.set(at.x, 0, at.z);
+      puddle.rotation.y = wolf.group.rotation.y;
+      const wide = (1 - (1 - spread) ** 2) * now.wet * scale.x;
+      puddle.scale.set(wide, scale.x, wide * 0.75);
     },
   };
 }

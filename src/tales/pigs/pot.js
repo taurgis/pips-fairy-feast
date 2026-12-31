@@ -178,8 +178,10 @@ export function potAct({ theatre, cast, sound }) {
       if (time > 0.8 && time < 2) {
         const k = Math.min(1, (time - 0.8) / 0.8);
         cast.go.wolf.me.y = ROOF.top[1] - k * DOWN;
-        const thin = 1 - 0.25 * Math.min(1, k * 3);
-        wolf.group.scale.set(ON_ROOF * thin, ON_ROOF, ON_ROOF * thin);
+        // He turns to us as he goes, so that neither nose nor tail sticks out at a side.
+        cast.go.wolf.me.turn = -1.2 * (1 - Math.min(1, k * 2));
+        // And smaller, so that his ears too are under the rim when he is gone.
+        wolf.group.scale.setScalar(ON_ROOF * (1 - 0.5 * k));
         if (k >= 1) {
           wolf.group.visible = false;
           // He is gone: close to the fire, where his feet come down.

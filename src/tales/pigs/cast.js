@@ -38,10 +38,12 @@ const PIG_DETAIL = Object.freeze({ high: 'balanced', balanced: 'saver', saver: '
 export function createCast(scene, { preset, sound, calm }) {
   const pip = createPip({ preset, steady: true, travel: TRAVEL, extras: CARRIED });
   pip.group.scale.setScalar(1.12);
-  pip.group.add(shadow(0.42, 0.5));
+  const shade = { pip: shadow(0.42, 0.5), wolf: shadow(0.42, 0.5) };
+  pip.group.add(shade.pip);
   const wolf = createWolf({ preset, more: PUFF, restless: true });
-  wolf.group.add(shadow(0.42, 0.5));
+  wolf.group.add(shade.wolf);
   const tricks = wolfTricks(wolf);
+  scene.add(tricks.puddle);
   setDetail(PIG_DETAIL[preset]);
   const [p1, p2, p3] = PIGS.map((look) => pig(look));
   const actors = { pip, wolf, p1, p2, p3, mama: motherPig() };
@@ -92,6 +94,19 @@ export function createCast(scene, { preset, sound, calm }) {
 
   const asPig = (who) => /** @type {ReturnType<typeof pig>} */ (actors[who]);
 
+  /** Leans somebody head first (`by` > 0) or head up, about a point `h` above the feet: once a frame, after he is placed. */
+  function lean(who, by, h = 0) {
+    const { group } = actors[who];
+    // The shade at the feet would tip along and hang in the air.
+    (shade[who] ?? asPig(who).spot).visible = by === 0;
+    group.rotation.order = 'YXZ';
+    group.rotation.x = by;
+    const back = -h * Math.sin(by);
+    group.position.x += Math.sin(group.rotation.y) * back;
+    group.position.y += h * (1 - Math.cos(by));
+    group.position.z += Math.cos(group.rotation.y) * back;
+  }
+
   /** Dust where something heavy lands. */
   const dusty = puffs(scene, () => new Mesh(cloudShape(1), new MeshBasicMaterial({ color: '#fff6e0', vertexColors: true, transparent: true, opacity: 0.88 })));
 
@@ -109,6 +124,9 @@ export function createCast(scene, { preset, sound, calm }) {
     parts,
     tricks,
     arc,
+    lean,
+    /** Whoever asked for less movement. */
+    calm,
     /** A pig drops on all fours and runs. @param {string} who @param {number[][]} points */
     run(who, points, turn, speed = RUN) {
       const p = asPig(who);
@@ -171,6 +189,7 @@ export function createCast(scene, { preset, sound, calm }) {
       tricks.reset();
       for (const [who, actor] of Object.entries(actors)) {
         actor.group.visible = false;
+        actor.group.rotation.set(0, 0, 0);
         if (who === 'pip' || who === 'wolf') continue;
         const p = asPig(who);
         Object.assign(p, { four: false, asleep: false, sit: false, seat: 0.3, emptyHands: false, want: {} });
@@ -178,6 +197,8 @@ export function createCast(scene, { preset, sound, calm }) {
         for (const item of Object.values(p.items)) item.scale.setScalar(1);
         p.settle();
       }
+      shade.pip.visible = true;
+      shade.wolf.visible = true;
       for (const fox of [pip, wolf]) {
         fox.setPose(null);
         fox.look(null);
