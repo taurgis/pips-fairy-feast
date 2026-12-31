@@ -87,6 +87,7 @@ const ITEMS = { straw, stick, trowel };
  * @property {'strap'|'braces'|'bib'} [wear] one strap, two braces, or a bib: each pig can be told by shape
  * @property {keyof typeof ITEMS | null} [item] what it carries, its second mark besides the clothes
  * @property {boolean} [mother] a dress, an apron and a scarf on her head
+ * @property {'quick'|'copy'|'steady'|'slow'} [temper] how it waits: each of them in its own way
  * @property {boolean} [face] without legs, arms and tail, for who is seen at a window
  */
 
@@ -136,7 +137,7 @@ function clothes({ trousers, wear, mother }) {
 }
 
 /** @param {PigLook} [look] */
-export function pig({ scale = 1, trousers = '#e2a43b', wear = 'braces', item = null, mother = false, face: onlyFace = false } = {}) {
+export function pig({ scale = 1, trousers = '#e2a43b', wear = 'braces', item = null, mother = false, face: onlyFace = false, temper = 'steady' } = {}) {
   const group = new Group();
   const body = new Group();
   group.add(body);
@@ -283,14 +284,17 @@ export function pig({ scale = 1, trousers = '#e2a43b', wear = 'braces', item = n
     items: Object.fromEntries(Object.entries(items).map(([k, v]) => [k, b(v)])),
     spot,
     height: scale,
+    temper,
+    /** Where each foot of the gallop landed (pig-legs.js). */
+    contacts: [],
   });
 }
 
 /** The three little pigs, the smallest first. */
 export const PIGS = Object.freeze([
-  Object.freeze({ scale: 0.8, trousers: '#e2a43b', wear: 'strap', item: 'straw' }),
-  Object.freeze({ scale: 0.88, trousers: '#3f8f8a', wear: 'braces', item: 'stick' }),
-  Object.freeze({ scale: 0.96, trousers: '#c9455a', wear: 'bib', item: 'trowel' }),
+  Object.freeze({ scale: 0.8, trousers: '#e2a43b', wear: 'strap', item: 'straw', temper: 'quick' }),
+  Object.freeze({ scale: 0.88, trousers: '#3f8f8a', wear: 'braces', item: 'stick', temper: 'copy' }),
+  Object.freeze({ scale: 0.96, trousers: '#c9455a', wear: 'bib', item: 'trowel', temper: 'steady' }),
 ]);
 
-export const motherPig = () => pig({ scale: 1.2, mother: true });
+export const motherPig = () => pig({ scale: 1.2, mother: true, temper: 'slow' });

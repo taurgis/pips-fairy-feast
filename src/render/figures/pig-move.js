@@ -8,10 +8,13 @@
 import { Vector3 } from 'three';
 import { show } from './bake.js';
 import { PIG_GESTURES } from './pig-gestures.js';
+import { idling } from './pig-idle.js';
+import { showFace } from './pig-face.js';
 import { legs, legsFour, PIG } from './pig-legs.js';
+import { steps } from './pig-steps.js';
 import { clamp, ease } from './shapes.js';
 
-const { sin, cos, PI, abs, max, min, atan2, hypot, sqrt, floor } = Math;
+const { sin, cos, PI, max, min, atan2, hypot, sqrt, floor } = Math;
 
 /** Beats a second, damping (1 does not overshoot) and rest. */
 const SPRINGS = {
@@ -21,6 +24,7 @@ const SPRINGS = {
   /** Fallen on its bottom, trotters in the air: how far it has tipped back. */
   tip: [3.6, 0.5],
   hipY: [4.2, 0.55],
+  hipX: [1.3, 0.8],
   pitch: [3, 0.62],
   roll: [3, 0.55],
   tall: [5, 0.34],
@@ -69,20 +73,21 @@ export function movePig(b) {
   let blink = 1.8;
   let act = null;
   let since = 0;
-  let glance = 0;
-  let glanceIn = 2;
-  let flick = 3;
-  let flickSide = 0;
-  let sniff = 4;
+  const waits = idling(b.temper, s0 * 3.7 % 1);
+  const ground = steps(b);
+  /** Where each hind trotter is, from under its hip. */
+  let feet = b.legs.map(() => ({ x: 0, z: 0, y: 0 }));
+  /** Sinking before a jump. */
+  let crouch = 0;
   let hop = 0;
   let rise = 0;
   let goal = null;
-  /** How far was walked, for where each foot stands, and how much of a walk it is. */
+  /** How far was walked, where the gallop is in its stride, and how much of a walk it is. */
   let far = 0;
+  let paced = 0;
+  let phase = 0;
   let gait = 0;
   let turned = 0;
-  let shuffle = 0;
-  const was = new Vector3(NaN);
   const v = new Vector3();
 
   const self = {
@@ -112,10 +117,11 @@ export function movePig(b) {
     stop() {
       act = null;
     },
+    /** Sinks first, then off. */
     hop(h = 0.14) {
-      if (hop <= 0 && !self.calm && !self.sit && !self.asleep) {
+      if (hop <= 0 && crouch <= 0 && !self.calm && !self.sit && !self.asleep) {
         rise = sqrt(2 * 5.2 * h);
-        hop = 0.0001;
+        crouch = 0.11;
       }
     },
     /** Looks at a point of the world, or again round about. */
@@ -132,14 +138,15 @@ export function movePig(b) {
       for (const n of NAMES) speed[n] = 0;
       act = null;
       hop = 0;
+      crouch = 0;
       gait = 0;
       far = 0;
+      paced = 0;
       talk = 0;
       level = 0;
       goal = null;
-      was.set(NaN, NaN, NaN);
-      turned = 0;
-      ask();
+      turned = b.group.rotation.y;
+      ask(0);
       for (const n of NAMES) at[n] = want[n];
       self.update(0);
     },
@@ -148,15 +155,14 @@ export function movePig(b) {
       since += dt;
       talk = max(0, talk - dt);
       if (act && since > act.long) act = null;
-      ask();
+      ask(dt);
       moved(dt);
       const h = min(dt, 0.05);
       for (let i = 0; i < Math.ceil(h / STEP); i++) step(min(STEP, h - i * STEP));
-      if (hop > 0) {
-        rise -= 5.2 * dt;
-        hop = max(0, hop + rise * dt);
-        if (hop === 0) speed.tall -= 1.2;
-      }
+      jump(dt);
+      // On two trotters each stays put until it steps; in every other way of standing they go with the pig.
+      const flat = Math.abs(b.group.rotation.x) + Math.abs(b.group.rotation.z) < 0.01;
+      feet = ground.update(dt, flat && at.four < 0.5 && at.lie < 0.3 && at.sit < 0.3 && hop <= 0, at.hipX);
       voice = level;
       level *= Math.exp(-dt * 9);
       blink -= dt;
@@ -165,8 +171,24 @@ export function movePig(b) {
     },
   };
 
+  /** Down, off, and into the knees again, the ears coming after. */
+  function jump(dt) {
+    if (crouch > 0) {
+      crouch -= dt;
+      if (crouch <= 0) hop = 0.0001;
+    }
+    if (hop <= 0) return;
+    rise -= 5.2 * dt;
+    hop = max(0, hop + rise * dt);
+    if (hop > 0) return;
+    speed.hipY -= 1.3;
+    speed.tall -= 1.4;
+    speed.earL += 5;
+    speed.earR += 5;
+  }
+
   /** What it wants now: how it rests, and what the gesture, the look and the talking add. */
-  function ask() {
+  function ask(dt) {
     const live = self.calm ? 0 : 1;
     for (const n of NAMES) want[n] = SPRINGS[n][2] ?? 0;
     want.four = self.four ? 1 : 0;
@@ -178,8 +200,6 @@ export function movePig(b) {
       want.earR = 0.6;
       want.curl = 0.45;
       want.headR = -0.3;
-    } else {
-      idle(live);
     }
     // What it holds, it holds up in front of it.
     if (b.items.stick) {
@@ -193,7 +213,17 @@ export function movePig(b) {
       want.upRz = 0.66;
     }
     Object.assign(want, self.want);
+    // Its arms are free for a habit of its own when nothing else asks them.
+    if (!self.asleep && live && !self.four) waits.update(want, dt, !act && talk <= 0 && !b.items.stick && !b.items.trowel && gait < 0.1);
     look();
+    if (crouch > 0) {
+      want.hipY -= 0.07;
+      want.tall -= 0.07;
+    } else if (hop > 0) {
+      want.tall += 0.05;
+      want.earL += 0.3;
+      want.earR += 0.3;
+    }
     if (talk > 0 && !self.asleep) {
       const loud = level > 0.01 || voice > 0.01 ? voice : 0.5 + 0.5 * sin(t * 12);
       want.mouth = max(want.mouth, 0.2 + loud * 0.9);
@@ -221,16 +251,6 @@ export function movePig(b) {
     }
   }
 
-  /** Waiting: it looks about, an ear flicks, the snout sniffs the air. */
-  function idle(live) {
-    glanceIn -= STEP;
-    want.headY += glance;
-    want.earL += sin(t * 0.7) * 0.04 * live;
-    want.earR += sin(t * 0.7 + 1) * 0.04 * live;
-    if (flickSide && flick > -0.18) want[flickSide > 0 ? 'earL' : 'earR'] += 0.55;
-    if (sniff < 0.9 && sniff > 0) want.snout += 1;
-  }
-
   /** The head turns to what it looks at. */
   function look() {
     if (!goal || self.asleep) return;
@@ -243,31 +263,18 @@ export function movePig(b) {
     want.headP += clamp(-atan2(goal[1] - v.y - 0.9 * s0, max(0.4, hypot(dx, dz))), -0.45, 0.4);
   }
 
-  /** How fast it turns: who turns on the spot takes little steps, and the ears follow late. */
+  /** How far it went since the last picture, and how fast it turns: the ears follow late. */
   function moved(dt) {
-    b.group.getWorldPosition(v);
+    const d = far - paced;
+    paced = far;
+    // The gallop goes on as far as it got, never back to another place in its stride. Short steps are many,
+    // so that a trotter on the ground does not slide while it gets going.
+    if (Math.abs(d) < 0.5) phase += d / s0 / (0.34 + clamp(at.four, 0, 1) * 0.9) / max(0.45, gait);
     const turn = b.group.rotation.y;
-    if (Number.isFinite(was.x) && dt > 0) {
-      let spin = turn - turned;
-      spin = atan2(sin(spin), cos(spin)) / dt;
-      if (abs(spin) > 0.9 && gait < 0.3) {
-        shuffle = min(1, shuffle + dt * 6);
-        far += abs(spin) * 0.08 * dt;
-      } else shuffle = max(0, shuffle - dt * 4);
+    if (dt > 0) {
+      const spin = atan2(sin(turn - turned), cos(turn - turned)) / dt;
       speed.roll += clamp(spin, -6, 6) * 0.012;
-    }
-    was.copy(v);
-    turned = turn;
-    flick -= dt;
-    if (flick < -0.2) {
-      flick = 2.2 + frac(t * 0.71) * 3.5;
-      flickSide = frac(t * 1.37) < 0.5 ? 1 : -1;
-    }
-    sniff -= dt;
-    if (sniff < 0) sniff = 4 + frac(t * 0.53) * 5;
-    if (glanceIn < 0) {
-      glanceIn = 1.6 + frac(t * 0.29) * 3;
-      glance = [-0.35, 0, 0.3, 0, 0][floor(frac(t * 0.83) * 5)];
+      turned = turn;
     }
   }
 
@@ -287,28 +294,32 @@ export function movePig(b) {
     const lie = clamp(at.lie, 0, 1);
     const sit = clamp(at.sit, 0, 1);
     const up = 1 - four;
-    const walking = max(gait, shuffle * 0.6);
+    const walking = gait;
     const scale = s0;
-    // Upright it takes short steps; on all four each stride of the gallop carries it further.
-    const phase = far / scale / (0.34 + four * 0.9);
-    const bounce = abs(sin(phase * PI * 2)) * walking * live;
+    // Upright it bobs with each step and waddles over the foot that stays; the arms swing against the feet.
+    const lifted = max(0, ...feet.map((f) => f.y)) / 0.06;
+    const waddle = feet.length ? (feet[1].y - feet[0].y) / 0.06 : 0;
+    const bounce = lifted * up * live;
+    const swung = feet.length ? clamp((feet[1].z - feet[0].z) * 2.6, -0.5, 0.5) * live : 0;
     // All four off the ground, around the start of each stride; and the back rocks a little with it.
     const flight = max(0, cos(phase * PI * 2)) * walking * four * live;
+    // Going down on all four, or getting up, it goes through its knees.
+    const dip = sin(PI * four) * 0.05;
     const rock = sin(phase * PI * 2) * walking * four * live;
-    const hipStand = PIG.hip + at.hipY - 0.008 * bounce * up;
+    const hipStand = PIG.hip + at.hipY + 0.012 * bounce - 0.02;
     const hipFour = 0.38 + at.hipY * 0.3 + 0.09 * flight;
     const hipLie = 0.27;
-    let hipY = hipStand * up + hipFour * four;
+    let hipY = hipStand * up + hipFour * four - dip;
     hipY += (hipLie - hipY) * lie;
     hipY += (self.seat / scale - hipY) * sit;
-    const pitch = at.pitch * up + (1.5 + at.pitch * 0.25 - rock * 0.1) * four;
-    const roll = at.roll + sin(phase * PI * 2) * 0.09 * walking * up * live;
+    const pitch = at.pitch * up + (1.5 + at.pitch * 0.25 - rock * 0.1) * ease((four - 0.15) / 0.85);
+    const roll = at.roll + waddle * 0.06 * up * live;
 
-    b.body.position.set(lie * 0.24, hipY + hop + 0.012 * bounce * up, 0);
+    b.body.position.set(at.hipX * up + lie * 0.24, hipY + hop, 0);
     b.body.rotation.set(-at.tip, 0, lie * 1.45);
     const tall = 1 + at.tall;
     const thin = 1 / sqrt(max(0.5, tall));
-    b.torso.scale.set(thin * (1 + breathe * 0.012), tall * (1 + breathe * 0.008), thin * (1 + breathe * 0.02));
+    b.torso.scale.set(thin * (1 + breathe * 0.02), tall * (1 + breathe * 0.022), thin * (1 + breathe * 0.035));
     b.torso.rotation.set(pitch, 0, roll * up, 'YXZ');
     // On all four the back is flat and the belly no rounder than a running pig's.
     // It reaches out long as the front trotters go forward.
@@ -327,7 +338,7 @@ export function movePig(b) {
       const s = i ? -1 : 1;
       const k = i ? at.earR : at.earL;
       // Back and flat when it is afraid, forward when it listens. They flap with each step.
-      e.rotation.set(-k * 0.95 - bounce * 0.12, 0, s * (k * 0.35 + bounce * 0.14));
+      e.rotation.set(-k * 0.95 - bounce * 0.16, 0, s * (k * 0.35 + bounce * 0.16));
     });
     const wag = sin(t * 14) * clamp(at.wag, 0, 1) * live;
     b.tail.forEach((piece, i) => {
@@ -336,22 +347,21 @@ export function movePig(b) {
       piece.rotation.set(curl * 1.12 + (i ? 0 : -0.35 - pitch * 0.35 * four), curl * 0.3 + (i ? 0 : wag * 0.8), 0);
       if (!i) piece.rotation.x += (1 - clamp(curl, 0, 1)) * -0.25;
     });
-    legs(b, { four, lie, sit, phase, walking, hipY, hop, stamp: at.stamp, live });
-    if (four > 0.01) legsFour(b, { four, phase, walking, hipY, hop, pitch });
-    arms(up, four, lie, phase, walking);
-    face(live);
+    legs(b, { four, lie, sit, phase, came: paced / s0, walking, hipY, hop, stamp: at.stamp, live, feet });
+    arms(up, lie, swung);
+    legsFour(b, { four, phase, came: paced / s0, walking, hipY, hop, pitch });
+    showFace(b, at, blink);
     held(four, lie);
     b.spot.scale.set(0.36 * (1 + four * 0.2 + lie * 0.5) * (1 - min(0.4, hop)), 0.34 * (1 + four * 0.5) * (1 - min(0.4, hop)), 1);
     b.spot.position.z = four * 0.18;
     b.spot.position.x = -lie * 0.08;
   }
 
-  /** The arms upright; on all four they are front legs (pig-legs.js). */
-  function arms(up, four, lie, phase, walking) {
+  /** The arms upright; on all four they go over into front legs (pig-legs.js). */
+  function arms(up, lie, swung) {
     b.arms.forEach(({ upper, fore, s }) => {
       const a = s > 0 ? 'L' : 'R';
-      const swing = sin(phase * PI * 2 + (s > 0 ? PI : 0)) * walking * 0.45;
-      if (four > 0.5) return;
+      const swing = s * swung;
       upper.rotation.set(-at[`up${a}x`] - swing * up - lie * 1.25, 0, s * at[`up${a}z`] * (1 - lie), 'XZY');
       fore.rotation.set(-max(0.02, at[`el${a}`]) * (1 - lie * 0.7), 0, 0);
     });
@@ -367,29 +377,6 @@ export function movePig(b) {
       show(item, lie < 0.4 && four < 0.4);
     }
     if (b.items.straw) show(b.items.straw, lie < 0.4);
-  }
-
-  function face() {
-    const closed = at.lids > 0.55 || (blink < 0 && at.glee < 0.5);
-    const glad = !closed && at.glee > 0.5;
-    show(b.shut, closed);
-    show(b.glee, glad);
-    for (const e of b.eyes) {
-      const w = 1 + at.wide * 0.6;
-      if (closed || glad) show(e, false);
-      else e.scale.set(w, w, 1);
-    }
-    b.brows.forEach((br, i) => {
-      br.position.y = 0.375 + at.brow * 0.03 + at.wide * 0.03;
-      // Frightened, the inner ends go up.
-      br.rotation.z = (i ? 1 : -1) * at.worry * 0.6;
-    });
-    const open = clamp(at.mouth, 0, 1.3);
-    const talking = open > 0.2;
-    show(b.smile, !talking);
-    if (talking) b.mouth.scale.set(1.1 - open * 0.25 + at.glee * 0.3, max(0.4, open) * (1 + ease((open - 1) / 0.3) * 0.5), 1);
-    else show(b.mouth, false);
-    b.smile.position.y = at.worry > 0.5 ? -0.006 : 0;
   }
 
   self.update(0);
