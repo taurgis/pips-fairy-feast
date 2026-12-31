@@ -30,8 +30,9 @@
 
 /**
  * What a game shows without words: the places that may be touched now, as circles on the picture in CSS
- * pixels (the hand starts on the first), what a finger does there, and where a drag goes.
- * @typedef {{ kind: 'tap'|'hold'|'drag', at: { x: number, y: number, r: number }[], to?: { x: number, y: number } }} Coach
+ * pixels (the hand starts on the first), what a finger does there, where a drag goes, and a point it bows through.
+ * @typedef {{ kind: 'tap'|'hold'|'drag', at: { x: number, y: number, r: number }[], to?: { x: number, y: number },
+ *   via?: { x: number, y: number } }} Coach
  */
 
 /**
