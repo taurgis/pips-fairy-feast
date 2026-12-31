@@ -9,14 +9,14 @@ The skill is installed from the engine with [forward-nexus](https://www.npmjs.co
 
 ## The game in four lines
 - A wood with six houses. Tap one, and Pip trots there: a fairy tale begins.
-- Eight pages, read aloud, with the words lighting up. Three or four times the child does what the story does.
+- Twelve or thirteen pages, read aloud, with the words lighting up. Seven to eleven times the child does what the story does.
 - What Pip is given at the end is needed in the next tale. The same wolf learns, tale by tale, to ask.
 - The last tale is the feast. Everybody whose tale was read sits at the table, and then the wood goes to sleep.
 
 ## Rules that are never negotiable
 1. No ads, tracking, accounts, purchases, or runtime requests to other servers. This game has no crash reports either.
 2. No timers, lives, streaks, "come back tomorrow", stars or points. Nothing can fail. A lasting reward comes only for a whole tale or the feast.
-3. **The story comes first.** A game in it asks for what the story does at that moment, takes about ten seconds, and moves the story on. No loose memory, jigsaw or seek-and-find games. When in doubt, leave it out.
+3. **The story comes first.** A game in it asks for what the story does at that moment, takes about ten seconds, and moves the story on. It is fun at every touch, looks good, and a child sees what to do without reading ([`docs/games/README.md`](docs/games/README.md)). No loose memory, jigsaw or seek-and-find games. When in doubt, leave it out.
 4. **Close to the old tale, and nobody comes to harm.** The owner chose: swallowed, and out again whole. No blood, no wound, no pain, nobody dies, nobody is only bad. Every tale ends calmly, with everybody asleep (`docs/tales.md`).
 5. **Own words, from old sources.** Nothing that comes from a film: no known dress, song or name of a side figure.
 6. Colour is never the only signal. A finger never has to aim.

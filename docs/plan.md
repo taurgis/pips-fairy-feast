@@ -1,4 +1,4 @@
-# Plan: twelve tasks
+# Plan: thirteen tasks
 
 Each task has a file of its own in [`tasks/`](tasks/): what to read, what to make, what not to do, and when it is done. **You need only that file and what it tells you to read.**
 
@@ -17,6 +17,7 @@ Each task has a file of its own in [`tasks/`](tasks/): what to read, what to mak
 | [T09](tasks/T09-ways.md) | Read myself, and the evening | T04 | T05 to T08, T10 | sees it |
 | [T10](tasks/T10-start.md) | Start screen, name, icon, settings, grown-ups corner, privacy page | T04 | T05 to T09 | chooses |
 | [T11](tasks/T11-languages.md) | Sixteen languages, music and effects | texts: T08, T09, T10. Music: T03 | | listens |
+| [T13](tasks/T13-red-longer.md) | Little Red Riding Hood, four pages and four games longer | T04 | T05, T06, T07 | hears, sees |
 | [T12](tasks/T12-release.md) | The last check, and `main` | all | | says that it may go |
 
 ```mermaid
@@ -24,6 +25,7 @@ flowchart LR
   T01 --> T02 --> T03 --> T04
   T04 --> T05 & T06 & T07 --> T08
   T04 --> T09 & T10
+  T04 --> T13 --> T08
   T08 & T09 & T10 --> T11 --> T12
 ```
 
@@ -40,7 +42,7 @@ flowchart LR
 2. Small steps: after every step `npm run lint && npm run typecheck && npm test`.
 3. When something fails, read the **first** error, fix its cause, and run it again. Never delete, skip or weaken a test.
 4. Look at what you made with your own eyes (`AGENTS.md`, "Before you call a change done").
-5. **The owner sees it before it is finished, not after.** A text before its voice, one page before the other seven, one picture before the drawing of the rest.
+5. **The owner sees it before it is finished, not after.** A text before its voice, one page before the others, one picture before the drawing of the rest.
 6. Write the report and push (`AGENTS.md`, "Which branch").
 
 ## Stop and ask the owner when
@@ -52,7 +54,7 @@ flowchart LR
 While you wait, go on with what does not need the answer.
 
 ## What is done
-The plan is of 2026-12-30. That evening the owner asked for tales closer to the old versions: all six texts are approved in `texts/`, and the tasks follow them.
+The plan is of 2026-12-30. That evening the owner asked for tales closer to the old versions: all six texts are approved in `texts/`, and the tasks follow them. On 2026-12-31 the owner asked for tales four or five pages longer, with fun games that look good and are clear to children: the longer texts are approved in `texts/`, and [`games/`](games/README.md) says what every game must be.
 
 | Task | Report |
 | --- | --- |

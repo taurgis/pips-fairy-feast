@@ -8,19 +8,21 @@
 | | |
 | --- | --- |
 | **Figures** | Cinderella, her stepmother (page 1 only), two sisters, the prince, the fairy: the people of T02. **Of our own making, and nothing like a film:** an apron with leaves on it; the ball gown ochre with leaves that shine, never blue; the slipper is of glass, as Perrault has it, with a button. Six mice and six small horses: one merged mesh of each, and the horses keep something of the mouse (round ears, long tail) |
-| **The wolf** | on page 7: combed, with a bow tie, nervous. He knocks first |
-| **Places** | The kitchen with the hearth, the wood in the evening with the coach, the hall with its stairs, before the houses by day, the table, the wood that goes to sleep |
+| **The wolf** | on page 12: combed, with a bow tie, nervous. He knocks first |
+| **Places** | The room of the sisters with a mirror, the kitchen with the hearth, the long table in the castle, six feet under a curtain, the wood in the evening with the coach, the hall with its stairs, before the houses by day, the table, the wood that goes to sleep |
 | **Voice** | The numbers one to twelve as separate short pieces. The approved text names no guest, so that it is right for whoever is there; "Wie is dat?" is read in three heights |
 | **Sound** | A dance in three beats made by the engine's music, the clock |
 | **In the wood** | Before: the castle dark, one window lit. After: flags, and everybody's light in the evening |
 
+**The games are in [`docs/games/feast.md`](../games/feast.md), and [`docs/games/README.md`](../games/README.md) says what each must be: clear without reading, fun at every touch, good to look at.** That is a wish of the owner in so many words. The games that were planned first have some more rules:
+
 | Page | Game | How |
 | --- | --- | --- |
-| 2 | Circles round the pumpkin | Three rounds with a finger, or three taps. It grows into the coach; **the face from tale 5 becomes its windows and its door** (who skipped tale 5: the face of the sketch) |
-| 3 | The lights in the houses | The coach passes the houses. A tap: the light goes on, and who lives there looks out and wonders |
-| 4 | Tap along to the beat | Every tap makes everybody turn, hop or clap, in time: a tap beside the beat is moved to the next one. No score, nothing wrong |
-| 5 | Count to twelve | A tap for each stroke, or none: the clock strikes on by itself. The number stands large in the picture |
-| 6 | The slipper | Slide it to her foot; it goes on by itself when it is near. The sisters tried first: a foot too long, a foot too broad, for a laugh and not a shame |
+| 4 | Circles round the pumpkin | Three rounds with a finger, or three taps. It grows into the coach; **the face from tale 5 becomes its windows and its door** (who skipped tale 5: the face of the sketch) |
+| 5 | The lights in the houses | The child drives the coach past the houses with a finger, there and back. Where it passes the light goes on, and who lives there looks out and wonders |
+| 7 | Tap along to the beat | Every tap makes everybody turn, hop or clap, in time: a tap beside the beat is moved to the next one. No score, nothing wrong |
+| 8 | Count to twelve | A pull at the bell rope for each stroke, or none: the clock strikes on by itself. The number stands large in the picture |
+| 10 | The slipper | Slide it to her foot; it goes on by itself when it is near. The sisters tried first: a foot too long, a foot too broad, for a laugh and not a shame |
 
 ## The feast for every number of tales
 - `core/journey.js` says who is there; T03 tested all 64 sets. Here every set is **looked at** in a table of small pictures: none, one, some, all.
@@ -32,6 +34,7 @@
 House by house the lights of the wood go out, in the order the child read them. The last is Pip's. After that the wood, the next time, is as it was, with flags on the castle. Everything can be read again.
 
 ## Done when
+- [ ] Every game passes the list at the end of `docs/games/README.md`, and the report says who looked.
 - [ ] What T04 asks under "Done when", for this tale, without the child test.
 - [ ] The table with pictures of the feast for none, one, three and all tales, seen by the owner.
 - [ ] The fullest table is within the budget at every quality.

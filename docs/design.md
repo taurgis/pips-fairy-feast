@@ -32,20 +32,22 @@ Page by page: [`tales.md`](tales.md).
 
 ## 3. One tale, from beginning to end
 1. Pip arrives and smells something. That is the invitation.
-2. Eight pages (Little Red Riding Hood has nine), as in `texts/`. The voice reads and the words light up along with it. A tap on a word says it again.
-3. Three to five games, where the story asks for them.
+2. Thirteen pages (the musicians have twelve), as in `texts/`; the owner asked for four or five more on 2026-12-31. The voice reads and the words light up along with it. A tap on a word says it again.
+3. Seven to eleven games, where the story asks for them, and nearly every one with another movement of the hand. There are always pages between them only to listen to.
 4. The trouble is solved by the hands of the child: sharing, making, a clever trick.
 5. Everybody yawns and goes to sleep. The end is always calm.
 
-About three minutes of reading (370 to 450 words) and five to seven minutes with the games. Both are estimates.
+About three to four and a half minutes of reading (460 to 630 words) and eight to eleven minutes with the games. Both are estimates.
 
 A page turns by itself about two seconds after the last word, and later when a game is still going on. Back, forward and reading again are always there. Leaving is always possible, and nothing is lost: the house opens at that page again, with a button to begin anew.
 
 ## 4. Games in the story
+**What each game must be, and all of them one by one: [`games/`](games/README.md).** Fun, good to look at and clear to a child without reading: a wish of the owner in so many words.
+
 **The hand does what the story does.** The child knocks, lets the wolf blow, cuts the cake. Why: [`research.md`](research.md).
 
 1. The story asks for it, and goes on because of what the child did.
-2. It takes about ten seconds, and there are three to five in a tale.
+2. It takes about ten seconds, and there are seven to eleven in a tale.
 3. It cannot fail. A finger never has to aim: what is nearest takes the touch.
 4. There is no clock. Who does nothing is shown it by Pip after about six seconds, and after about fifteen he does it himself and the story goes on.
 5. In the evening way of reading they are off, and the story simply tells itself.
@@ -55,11 +57,13 @@ What they practise, without feeling like a lesson:
 
 | What | Where |
 | --- | --- |
-| Counting and sharing fairly | flowers, bricks, pebbles, cake in four, twelve strokes of the clock |
+| Counting and sharing fairly | flowers, bricks, turnips, pebbles there and back, six mice, oranges, spoons, cake in four, twelve strokes of the clock |
 | Putting in order of size | the things of the bears, the tower of donkey, dog, cat and cock |
 | Expecting, cause and effect | lifting straw, wood and stone, the wolf who breathes in, the pot under the chimney |
 | Opposites | too hot, too cold, just right; soft and loud |
-| Listening and rhythm | the voices of the animals, tapping along at the ball |
+| Listening and rhythm | the voices of the animals, the steps of the bears, singing back to the bird, lute and drum, tapping along at the ball |
+| Force and direction | throwing an apple, turning the carousel, steering the barrel |
+| Holding still | a butterfly that comes to sit on a finger |
 | Making it good again | sharing the cake, mending the chair |
 
 ## 5. The screens
