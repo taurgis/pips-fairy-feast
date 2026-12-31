@@ -86,7 +86,8 @@ export function scentAct({ theatre, cast, sound }) {
         }
       }
       curls.forEach((curl, i) => {
-        const passed = i + 1 < at || (i + 1 === at && !cast.go.pip.going);
+        // Once he has found it out, nothing is left to smell: also not when he walks away.
+        const passed = steps > 0 || i + 1 < at || (i + 1 === at && !cast.go.pip.going);
         if (passed) {
           show(curl, false);
           return;

@@ -1,10 +1,10 @@
 /**
- * @file The things of the new pages: the hunter, grandmother's nightcap, the wolf's round tummy with its
- * seam, and what hands hold. Nothing sharp is near anybody: the scissors cut a seam, as in cloth.
+ * @file The things of the new pages: the hunter, grandmother's nightcap, the curls of scent, and what
+ * hands hold. Nothing sharp is near anybody: the scissors cut a seam, as in cloth.
  */
 
 import { Group } from 'three';
-import { bake, show } from '../../render/figures/bake.js';
+import { bake } from '../../render/figures/bake.js';
 import { person } from '../../render/figures/people.js';
 import { ball, block, flat, loop, placed, rod, rope, solid } from '../../render/figures/shapes.js';
 
@@ -125,102 +125,13 @@ export const hanky = () =>
   );
 
 /** How many stitches close the seam. */
-const STITCHES = 6;
-
-/**
- * The wolf's tummy on top of the blanket: round as a barrel, then cut along its seam like cloth, and
- * sewn shut with red thread.
- */
-export function tummy() {
-  const root = new Group();
-  const round = solid([
-    ball([0, 0, 0], [0.66, 0.6, 0.62], '#7f8c9d'),
-    ball([0, 0, 0.27], [0.5, 0.49, 0.47], '#eef0ee'),
-  ]);
-  root.add(round);
-  // The seam runs down the front, on the pale patch.
-  const on = (y) => 0.27 + 0.47 * Math.sqrt(Math.max(0, 1 - (y / 0.49) ** 2)) + 0.008;
-  const ys = Array.from({ length: STITCHES }, (_, i) => 0.3 - i * 0.12);
-  const seam = solid([], [rope([0.36, 0.2, 0.04, -0.12, -0.28, -0.36].map((y) => [0, y, on(y)]), 0.012, '#5b6675', 16)]);
-  root.add(seam);
-  const gap = solid([], [flat([0, 0, 0.735], [0.09, 0.34, 0.035], '#5b6675')]);
-  root.add(gap);
-  const stitches = ys.map((y) => {
-    const s = solid([], [rope([[-0.075, y + 0.025, on(y) - 0.004], [0, y, on(y) + 0.012], [0.075, y - 0.025, on(y) - 0.004]], 0.012, '#d8262f', 6)]);
-    root.add(s);
-    return s;
-  });
-  const tree = bake(root);
-  const [bGap, bStitches] = [tree.bone(gap), stitches.map(tree.bone)];
-  let size = 1;
-  let goal = 1;
-  let open = false;
-  let sewn = 0;
-  let wiggle = 0;
-  let t = 0;
-  const paint = () => {
-    show(bGap, open);
-    bStitches.forEach((s, i) => show(s, i < sewn));
-  };
-  tree.object.visible = false;
-  return {
-    object: tree.object,
-    /** On the bed, `full` from 0 (flat again) to 1 (round as a barrel), with `stitched` stitches. */
-    put(full, stitched = 0) {
-      size = full;
-      goal = full;
-      open = false;
-      wiggle = 0;
-      sewn = stitched;
-      tree.object.visible = true;
-      paint();
-    },
-    hide() {
-      tree.object.visible = false;
-    },
-    /** Something moves in there. */
-    wiggle(long = 1.6) {
-      wiggle = long;
-    },
-    /** The seam opens, and the tummy goes down. */
-    open() {
-      open = true;
-      goal = 0.55;
-      paint();
-    },
-    sew() {
-      open = false;
-      sewn = Math.min(STITCHES, sewn + 1);
-      paint();
-    },
-    get sewn() {
-      return sewn;
-    },
-    /** @param {number} dt @param {boolean} calm */
-    update(dt, calm) {
-      t += dt;
-      size += (goal - size) * (1 - Math.exp(-dt * 5));
-      wiggle = Math.max(0, wiggle - dt);
-      const live = calm ? 0.3 : 1;
-      // It breathes as he snores; what moves inside pushes it out of round.
-      const breath = Math.sin(t * 1.5) * 0.025 * live;
-      const push = wiggle > 0 ? Math.sin(t * 17) * 0.07 * Math.min(1, wiggle) * live : 0;
-      tree.object.scale.set(
-        (0.75 + size * 0.25 + push) * 1,
-        (0.3 + size * 0.7) * (1 + breath - push * 0.6),
-        0.75 + size * 0.25 + push * 0.4,
-      );
-    },
-  };
-}
-
 /** The way of the scent from where Pip stands to the bed. It passes in front of her, not through her. */
 export const TRAIL = [
   [1.25, 0.95],
   [0.75, 1.5],
   [-0.1, 1.6],
   [-0.9, 1.3],
-  [-1.45, 0.4],
+  [-0.95, 1],
 ];
 const SCENT_AT = 0.62;
 

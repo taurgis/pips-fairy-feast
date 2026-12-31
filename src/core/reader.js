@@ -171,11 +171,13 @@ export function createReader({ tale, sentences }, on) {
     /**
      * @param {number} dt
      * @param {number|null} heard where the sound of the voice is, or null when it does not play
+     * @param {number} [until] who reads alone is waited for here: the story does not run ahead of the words
+     *   that are shown
      */
-    tick(dt, heard) {
+    tick(dt, heard, until = Infinity) {
       if (!holding) {
         if (voiced && !ended) at = heard ?? at;
-        else at += dt;
+        else at = Math.max(at, Math.min(at + dt, until));
       }
       if (act && !started && at >= holdAt()) {
         started = true;

@@ -158,3 +158,22 @@ test('a voice that stops for good leaves the page to the reader', () => {
   assert.ok(s.seen.includes('read'));
   assert.ok(!s.seen.includes('turn'));
 });
+
+test('who reads alone is waited for: the story does not run past the words that are shown', () => {
+  const s = setup('self');
+  s.open(1);
+  const until = s.reader.times.lines[1][1];
+  const tick = (seconds, stop) => {
+    for (let t = 0; t < seconds; t += DT) s.reader.tick(DT, null, stop);
+  };
+  s.reader.tick(DT, null, until);
+  // The game of this page comes after its first sentence.
+  tick(30, until);
+  s.reader.acted({ steps: 3, done: true });
+  tick(30, until);
+  assert.equal(s.reader.at, until);
+  assert.equal(s.reader.read, false);
+  // The next words are shown: it goes on where it was.
+  tick(30);
+  assert.equal(s.reader.read, true);
+});

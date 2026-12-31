@@ -55,6 +55,8 @@ export function createBook(root, on, end) {
   /** The first sentence of each part of this page, and the part that is shown. */
   let starts = [0];
   let part = 0;
+  /** The furthest part of this page that was shown. */
+  let furthest = 0;
   let playing = false;
   let sized = '';
 
@@ -109,6 +111,7 @@ export function createBook(root, on, end) {
   function turnTo(to) {
     if (to < 0 || to >= starts.length) return false;
     part = to;
+    furthest = Math.max(furthest, to);
     write();
     return true;
   }
@@ -155,6 +158,7 @@ export function createBook(root, on, end) {
       play.style.visibility = voiced ? '' : 'hidden';
       starts = parts(lines);
       part = 0;
+      furthest = 0;
       write();
       fit();
     },
@@ -176,6 +180,8 @@ export function createBook(root, on, end) {
       if (turn) turnTo(to);
       else next.classList.add('ready');
     },
+    /** The first sentence of this page that was not shown yet, or null when all were. */
+    unseen: () => starts[furthest + 1] ?? null,
     /** The next part of this page; false when there is none. */
     more: () => turnTo(part + 1),
     /** The part before; false on the first. */

@@ -39,7 +39,6 @@ function toolbox({ theatre, cast, places, sound }, times) {
     grandma,
     hunter,
     cast,
-    belly: cast.things.belly,
     things: cast.things,
     go: cast.go,
     basket: cast.basket,
@@ -118,7 +117,7 @@ export function createSet(theatre, sound) {
     });
     if (wolf.group.visible && go.wolf.me.z < -1.5) {
       // In bed: he answers from there, and his ears are worth a tap of their own.
-      if (wolf.pose === 'tired') add('wolf', [-2.7, 1.9, -1.8], 0.9, () => sound('snore'));
+      if (wolf.dozing) add('wolf', [-2.7, 1.9, -1.8], 0.9, () => sound('snore'));
       else {
         add('ears', [-2.7, 2.75, -1.95], 0.5, () => {
           wolf.perk();

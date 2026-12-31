@@ -4,6 +4,7 @@ import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
 import { NAMES } from 'pips-engine/fox/shape.js';
 import { SCARF } from 'pips-engine/fox/coat.js';
+import { BELLY, tummy } from './belly.js';
 import { ball, loop, merge } from './shapes.js';
 
 /** Grandmother's nightcap: a bone on his head, so that it can come off. His ears stick out above it. */
@@ -29,9 +30,16 @@ const NIGHTCAP = {
   move() {},
 };
 
+/** What he wears besides a fox's own: the nightcap and the round tummy. */
+const EXTRAS = {
+  bones: [...NIGHTCAP.bones, ...BELLY.bones],
+  parts: () => [...NIGHTCAP.parts(), ...BELLY.parts()],
+  move() {},
+};
+
 /** @param {{ preset?: 'saver'|'balanced'|'high', capped?: boolean }} [options] */
 export function createWolf({ preset = 'balanced', capped = false } = {}) {
-  const pip = createPip({ preset, seed: 23, extras: NIGHTCAP, steady: true, travel: TRAVEL });
+  const pip = createPip({ preset, seed: 23, extras: EXTRAS, steady: true, travel: TRAVEL });
   const skin = pip.group.getObjectByName('pip');
   const { position, color, skinIndex } = skin.geometry.attributes;
   const c = new Color();
@@ -45,7 +53,8 @@ export function createWolf({ preset = 'balanced', capped = false } = {}) {
   const pale = new Color('#eef0ee');
   for (let i = 0; i < position.count; i++) {
     const bone = skinIndex.getX(i);
-    if (bone === capBone) continue;
+    // What he wears keeps its own colours.
+    if (bone >= capBone) continue;
     c.fromBufferAttribute(color, i);
     if (bone === scarfBone || Math.abs(c.r - scarf.r) + Math.abs(c.g - scarf.g) + Math.abs(c.b - scarf.b) < 0.02) {
       // The scarf disappears into his neck.
@@ -70,9 +79,12 @@ export function createWolf({ preset = 'balanced', capped = false } = {}) {
   // Brows in his own grey, and ears to talk about.
   const face = skin.material[1];
   const before = face.onBeforeCompile;
+  /** His eyelids, once the face is made: a sleeping wolf sits with them shut. */
+  let lids = null;
   const key = face.customProgramCacheKey;
   face.onBeforeCompile = (shader, renderer) => {
     before.call(face, shader, renderer);
+    lids = shader.uniforms.uLid;
     shader.fragmentShader = shader.fragmentShader
       .replace('mix( col, dark,', 'mix( col, vec3( 0.05, 0.07, 0.11 ),')
       .replace('vec3( 0.80, 0.19, 0.02 )', 'vec3( 0.19, 0.24, 0.31 )');
@@ -84,5 +96,31 @@ export function createWolf({ preset = 'balanced', capped = false } = {}) {
   };
   cap(capped);
   pip.group.scale.setScalar(1.68);
-  return Object.assign(pip, { cap });
+  const belly = tummy(pip.bones);
+  const move = pip.update;
+  let dozing = false;
+  let calm = false;
+  const settle = pip.setCalm;
+  return Object.assign(pip, {
+    cap,
+    belly,
+    /** Shut his eyes where he sits, or open them. @param {boolean} on */
+    doze(on) {
+      dozing = on;
+      pip.dozing = on;
+    },
+    dozing: false,
+    setCalm(next) {
+      calm = next;
+      settle(next);
+    },
+    /** @param {number} dt */
+    update(dt) {
+      // Asleep or full he does not fidget: a paw would go through his tummy.
+      pip.hush(dozing || belly.size > 0);
+      move(dt);
+      belly.update(dt, calm);
+      if (dozing && lids) Object.assign(lids.value, { x: 1, y: 1, z: 0 });
+    },
+  });
 }

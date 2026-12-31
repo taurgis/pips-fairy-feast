@@ -13,7 +13,7 @@ import { createWolf } from '../../render/figures/wolf.js';
 import { puffs, walker } from '../../render/stage/walk.js';
 import { basket as makeBasket } from './places/parts.js';
 import {
-  bottle, capShapes, fallingCap, hanky, hunter as makeHunter, needle, scents, scissors, tummy,
+  bottle, capShapes, fallingCap, hanky, hunter as makeHunter, needle, scents, scissors,
 } from './props.js';
 
 /** How fast each of them walks. */
@@ -79,7 +79,6 @@ export function createCast(scene, { preset, sound, calm }) {
   const landed = new Map();
 
   const things = {
-    belly: tummy(),
     cap: fallingCap(),
     hanky: hanky(),
     scissors: scissors(),
@@ -87,7 +86,7 @@ export function createCast(scene, { preset, sound, calm }) {
     bottle: bottle(),
     scents: scents(),
   };
-  scene.add(things.belly.object, things.cap, things.hanky, things.scents.object);
+  scene.add(things.cap, things.hanky, things.scents.object);
   /** What flies or hops in an arc. */
   let arcs = [];
 
@@ -248,7 +247,6 @@ export function createCast(scene, { preset, sound, calm }) {
       }
       show(grandma.cap, false);
       arcs = [];
-      things.belly.hide();
       things.scents.object.visible = false;
       for (const thing of [things.cap, things.hanky, things.scissors, things.needle, things.bottle]) {
         thing.visible = false;
@@ -259,6 +257,9 @@ export function createCast(scene, { preset, sound, calm }) {
         fox.look(null);
       }
       wolf.cap(false);
+      wolf.belly.set(0);
+      wolf.belly.seam(false);
+      wolf.doze(false);
       basket.cake.visible = true;
       held(red);
       landed.clear();
@@ -308,7 +309,6 @@ export function createCast(scene, { preset, sound, calm }) {
         a.also?.(k);
       }
       arcs = arcs.filter((a) => a.t < a.long);
-      things.belly.update(dt, calm());
       cloud.update(dt);
     },
   };

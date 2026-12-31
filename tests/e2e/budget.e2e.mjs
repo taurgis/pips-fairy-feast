@@ -34,6 +34,8 @@ for (const [quality, [calls, triangles]] of Object.entries(BUDGET)) {
           story.update(frame);
           // The game is played while it is looked at.
           if (story.state.holding && i % 45 === 0) story.step();
+          // Who reads alone is waited for at the end of each part of a page.
+          if (story.state.waiting) story.next();
           if (story.state.read) waited += frame;
           if (i % Math.round(look / frame)) continue;
           engine.render(true);

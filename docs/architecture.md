@@ -20,6 +20,7 @@ flowchart LR
 ```
 
 - **`core/reader` decides where the story is:** which page, which sentence, whether it waits for a game, when Pip helps. It gets the time handed in and is tested without a browser. The picture never decides it.
+- **Who reads alone turns the words.** The story runs no further than the end of the part that is shown, so the picture and a game never run ahead of the text.
 - The sentences and buttons are HTML: sharp, reachable with Tab and a screen reader. The canvas is a picture with shortcuts.
 - **One clock.** While the voice reads, the time of the sound leads (`audio.currentTime`). Who reads alone gets estimated times, as in the trial.
 

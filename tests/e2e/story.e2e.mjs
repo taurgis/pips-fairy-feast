@@ -27,7 +27,7 @@ const run = (page, frames = 6000) => page.evaluate(([most, frame]) => {
   for (let i = 0; i < most; i += 1) {
     story.update(frame);
     const s = story.state;
-    if (most > 100 && (s.holding || s.read || s.screen !== 'story')) break;
+    if (most > 100 && (s.holding || s.read || s.waiting || s.screen !== 'story')) break;
   }
   // A tap is measured against the picture as it is now.
   engine.camera.updateMatrixWorld();
@@ -53,14 +53,14 @@ async function tapThrough(page) {
 async function toTheEnd(page, hand) {
   const seen = new Set();
   let games = 0;
-  for (let turns = 0; turns < 60; turns += 1) {
+  for (let turns = 0; turns < 80; turns += 1) {
     const s = await run(page);
     if (s.screen === 'end') return { pages: seen.size, games };
     seen.add(s.page);
     if (s.holding) {
       games += 1;
       await hand.play(page);
-    } else if (s.read) await hand.turn(page);
+    } else if (s.read || s.waiting) await hand.turn(page);
   }
   return assert.fail('the tale did not reach its end');
 }

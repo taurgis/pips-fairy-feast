@@ -164,7 +164,7 @@ export function cakeAct({ theatre, cast, sound }) {
     start() {
       cast.cake(true);
       plate.position.set(...CAKE_AT);
-      theatre.box(0.45, 1.36, 6, 4);
+      theatre.box(0.55, 1.36, 7, 4.1);
       sound('pop');
       for (const person of [grandma, red]) person.look([at[0], 0.2, at[2]]);
       wolf.look([at[0], 0.2, at[2]]);

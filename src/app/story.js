@@ -35,6 +35,8 @@ export function createStory({ book, theatre, ui, audio, state }) {
   let ending = 0;
   /** Seconds that the cover has been shown. */
   let covered = 0;
+  /** The story stands still until the next part of the page is shown. */
+  let waiting = false;
 
   const voice = createVoice({
     onEnded: () => reader.voiceEnded(),
@@ -76,6 +78,7 @@ export function createStory({ book, theatre, ui, audio, state }) {
     act = null;
     paused = false;
     ending = 0;
+    waiting = false;
     const heard = way === 'self' ? null : voiceOf(page);
     reader.open(page, way, heard?.times ?? null);
     ui.page({ lines: written(page), all: tale.pages.map((_, i) => written(i)), index: page, voiced: Boolean(voiceOf(page)) });
@@ -193,7 +196,12 @@ export function createStory({ book, theatre, ui, audio, state }) {
       if (voice.update()) ui.light(-1);
       if (screen === 'story') {
         if (act) reader.acted(act);
-        reader.tick(dt, voice.playing ? voice.time : null);
+        // Who reads alone turns the words; the picture waits for them, a game with it.
+        const next = reader.way === 'self' ? ui.unseen() : null;
+        const until = next === null ? Infinity : reader.times.lines[next - 1][1];
+        reader.tick(dt, voice.playing ? voice.time : null, until);
+        waiting = !reader.holding && reader.at >= until;
+        if (waiting) ui.ready();
         const speaker = who();
         if (voice.playing && reader.voiced && speaker && lineAt(reader.times.lines, reader.at) >= 0) {
           set.loud(speaker, loudAt(reader.times.loud, reader.at));
@@ -209,7 +217,7 @@ export function createStory({ book, theatre, ui, audio, state }) {
     },
     /** For tests and films. */
     get state() {
-      return { screen, page: reader.page, at: reader.at, line: reader.line, holding: reader.holding, read: reader.read, game: Boolean(act && !act.done) };
+      return { screen, page: reader.page, at: reader.at, line: reader.line, holding: reader.holding, read: reader.read, waiting, game: Boolean(act && !act.done) };
     },
   };
 }
