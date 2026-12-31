@@ -262,8 +262,8 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
       const { cross } = felt;
       // Brows down in a frown over narrowed eyes, the mouth turned down.
       if (cross > 0.01 && lids && mouth) {
-        Object.assign(lids.value, { x: Math.max(lids.value.x, 0.3 * cross), y: 0, z: 0, w: -cross });
-        Object.assign(mouth.value, { x: mouth.value.x + (-1 - mouth.value.x) * cross, z: mouth.value.z + (-1.3 - mouth.value.z) * cross });
+        Object.assign(lids.value, { x: Math.max(lids.value.x, 0.42 * cross), y: 0, z: 0, w: -0.6 * cross });
+        Object.assign(mouth.value, { x: mouth.value.x + (-1 - mouth.value.x) * cross, z: mouth.value.z + (-2.4 - mouth.value.z) * cross });
       }
     },
   });

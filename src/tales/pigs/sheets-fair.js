@@ -23,7 +23,7 @@ export function fairSheets(S) {
       go.pip.put(3.8, 0.95, -1.75);
       cast.sit('pip');
       box(0.6, 1.3, 7, 3.8, [0.75, 1.3, 4.8, 3.8]);
-      later(L(0, 0.2), () => pigs.forEach((p) => p.look([2.05, 1.3, 0.55])));
+      later(L(0, 0.2), () => pigs.forEach((p) => p.look([1, 1.3, 6])));
       later(L(1, -0.1), () => {
         cast.sit('wolf');
         wolf.turned.wag = 0.8;

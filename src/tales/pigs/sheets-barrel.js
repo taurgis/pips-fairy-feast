@@ -112,8 +112,9 @@ export function barrelSheets(S) {
       });
       later(L(14, -0.6), () => {
         go.wolf.put(5.2, 0.2, -1.57);
-        go.wolf.go([[2.3, 0.15]], -0.8, 2.4);
-        pigs.forEach((p) => p.look([2.3, 1.2, 0.15]));
+        go.wolf.go([[3.1, 0.1]], -0.8, 2.4);
+        box(0.45, 1.4, 6.8, 3.8, [0.5, 1.35, 6.4, 3.4]);
+        pigs.forEach((p) => p.look([3.1, 1.2, 0.1]));
       });
       // Red in the face, ears flat, and stamping.
       later(L(14, 0.3), () => {

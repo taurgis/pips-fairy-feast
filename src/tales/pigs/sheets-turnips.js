@@ -28,7 +28,8 @@ export function turnipSheets(S) {
       go.pip.put(3.8, 0.95, -1.75);
       cast.sit('pip');
       box(near[0], near[1], near[2], near[3], closer);
-      const at = [2.05, 1.3, 0.55];
+      // Out past the wolf's shoulder, so that both their eyes are seen.
+      const at = [1, 1.3, 6];
       pigs.forEach((p) => p.look(at));
       /** As good as gold: sitting, head on one side, tail going, eyes shut with sweetness. */
       const sweet = (on) => {
@@ -93,7 +94,7 @@ export function turnipSheets(S) {
         sound('knock');
         wolf.look([HOUSE[0], 0.7, HOUSE[1] + 0.3]);
       });
-      later(L(1, 0.3), () => pigs.forEach((p) => p.look([2.05, 1.3, 0.55])));
+      later(L(1, 0.3), () => pigs.forEach((p) => p.look([1, 1.3, 6])));
       later(L(2, -0.1), () => p3.do('laugh'));
       later(L(3, 0.1), () => {
         sound('giggle');
