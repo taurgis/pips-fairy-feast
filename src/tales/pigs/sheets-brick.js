@@ -34,7 +34,7 @@ export function brickSheets(S) {
       go.p2.put(-7, 0.8, 1.57);
       go.p3.put(WINDOW.gable[0], WINDOW.gable[2], 0, WINDOW.gable[1]);
       go.wolf.put(7, -1.3, -1.45);
-      go.pip.put(3.55, 0.85, -1.75);
+      go.pip.put(3.8, 0.95, -1.75);
       cast.sit('pip');
       box(-1.5, 1.3, 6.2, 3.7, [-1.6, 1.3, 4.8, 3.7]);
       later(L(0, -0.3), () => {
@@ -54,7 +54,7 @@ export function brickSheets(S) {
       later(L(2, 0.7), () => go.p2.go([[-1.3, 0.45], [DOOR.in[0], DOOR.in[1]]], 3.14, 1.8));
       later(L(2, 0.5), () => {
         go.wolf.go([[3.8, -0.65], [2.05, 0.55]], -1.5, 1.9);
-        box(0.5, 1.35, 7.5, 3.9, [0.55, 1.35, 6.2, 3.8]);
+        box(0.5, 1.35, 7.5, 3.9, [0.7, 1.35, 6.5, 3.9]);
         p1.group.visible = false;
       });
       later(L(2, 2.3), () => {
