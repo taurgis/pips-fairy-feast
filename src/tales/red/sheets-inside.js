@@ -3,6 +3,7 @@
  * quick and funny: a cloud, a cap that whirls down, and a tummy round as a barrel.
  */
 
+import { show } from '../../render/figures/bake.js';
 import { gulp } from './gulp.js';
 import { BED, DOORWAY, DOWN, inRoom, INSIDE, ONE, TWO } from './rooms.js';
 
@@ -62,17 +63,22 @@ export function inside(S) {
       });
       gulp(S, L(6, -0.45), 'grandma', {
         head: 1.25,
+        // Her cap stays behind: up, past the front of his head, and down on the rug.
+        off: () => {
+          show(grandma.cap, false);
+          things.cap.position.set(-3.35, 2.75, -1.95);
+          things.cap.visible = true;
+          cast.arc(things.cap.position, { x: 1.2, y: 0.09, z: 0.55 }, 1.7, 2.3, (k) => {
+            things.cap.position.z += Math.sin(k * Math.PI) * 1.3;
+            things.cap.rotation.y = k * 14;
+            things.cap.rotation.z = Math.sin(k * 9) * 0.5 * (1 - k);
+          });
+        },
         down: () => {
           go.wolf.hold(null);
           here.cover(cast.lumps.sitting);
           belly.set(ONE);
           belly.bounce(1.4);
-          things.cap.position.set(-3.35, 2.5, -2);
-          things.cap.visible = true;
-          cast.arc(things.cap.position, { x: 1.2, y: 0.09, z: 0.55 }, 2.2, 1.2, (k) => {
-            things.cap.rotation.y = k * 14;
-            things.cap.rotation.z = Math.sin(k * 9) * 0.5 * (1 - k);
-          });
           box(-1.3, 1.85, 5.6, 4.1);
         },
       });

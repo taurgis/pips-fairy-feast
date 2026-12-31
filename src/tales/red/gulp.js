@@ -1,19 +1,24 @@
 /**
  * @file The gulp, the same for both who go in. He draws back, opens wide and is still for a moment; who he swallows
- * grows small and slides into his mouth before his snout is near; then it snaps, and a lump goes down his neck.
+ * sails up into his mouth, growing small on the way, before his snout is near; then it snaps, and a lump goes down
+ * his neck.
  */
 import { Vector3 } from 'three';
+import { ease } from '../../render/figures/shapes.js';
 
 /** Seconds from the first drawing back: still and wide, the slide, the snap, and all down. */
-export const GULP = { wide: 0.3, slide: 0.7, snap: 0.86, down: 1.2 };
+export const GULP = { wide: 0.3, slide: 0.66, snap: 0.98, down: 1.34 };
+/** From somebody's feet to their middle. */
+const MIDDLE = 0.85;
 
 /**
  * @param {import('./set.js').Toolbox} S
  * @param {number} at where in the story he draws back
  * @param {'grandma' | 'red'} who
- * @param {{ head: number, down: () => void }} how `head`: how far his head comes round to us; `down`: she is inside
+ * @param {{ head: number, off?: () => void, down: () => void }} how `head`: how far his head comes round to us;
+ * `off`: her feet leave the floor; `down`: she is inside
  */
-export function gulp(S, at, who, { head, down }) {
+export function gulp(S, at, who, { head, off, down }) {
   const { wolf, go, cast, later, sound } = S;
   const person = cast.actors[who];
   const throat = new Vector3();
@@ -28,9 +33,12 @@ export function gulp(S, at, who, { head, down }) {
   later(at + GULP.slide, () => {
     wolf.throat(throat);
     const size = person.group.scale.x;
-    // Small as she gets, her middle goes to the middle of his mouth.
-    cast.arc(go[who].me, { x: throat.x, y: throat.y - 0.08, z: throat.z }, GULP.snap - GULP.slide - 0.02, 0, (k) => {
-      person.group.scale.setScalar(size * (1 - 0.92 * k));
+    off?.();
+    // First she goes, then she grows small: in an arc up and in, until she is behind his lower jaw.
+    cast.arc(go[who].me, { x: throat.x, y: throat.y, z: throat.z }, GULP.snap - GULP.slide - 0.02, 0.45, (k) => {
+      const small = 1 - 0.9 * ease((k - 0.2) / 0.8);
+      go[who].me.y -= MIDDLE * small * k;
+      person.group.scale.setScalar(size * small);
       if (k < 1) return;
       person.group.visible = false;
       person.group.scale.setScalar(size);
