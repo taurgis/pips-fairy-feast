@@ -41,7 +41,7 @@
  * `touch` gets every point of a finger on the picture, `down` on the first of a touch, and says whether
  * it was meant for the game. `lift`, for a game that needs it: the finger left the picture. `steps` counts
  * what the story waited for, `done` when nothing is left. `coach` says what to show now, or null. `tune`: the
- * game makes music of its own, so the tale's tune keeps still.
+ * game makes music of its own, so the tale's tune is not there.
  * @typedef {{ start(): void, touch(x: number, y: number, down: boolean): boolean, lift?(): void, step(): void,
  *   help(): void, coach?(): Coach|null, readonly tune?: boolean, byItself(): void, update(dt: number): void, readonly steps: number,
  *   readonly done: boolean, stop(): void }} Act

@@ -9,7 +9,7 @@ import { getLocale, t } from '../i18n/index.js';
 
 /** After the last word of the last page the buttons come, when a voice or the evening turns the pages. */
 const END_AFTER = 4;
-/** The voice has to be silent this long before the tune comes, so that it does not come between two sentences. */
+/** The voice has to be silent this long before the tune comes up, so that it does not swell between two sentences. */
 const TUNE_AFTER = 1.2;
 
 /**
@@ -17,7 +17,7 @@ const TUNE_AFTER = 1.2;
  * @param {Pick<typeof import('../tales/red/index.js'), 'tale'|'createSet'|'voiceOf'>} parts.book the tale
  * @param {any} parts.theatre the theatre of this tale's own stage
  * @param {ReturnType<typeof import('../ui/book/index.js').createBook>} parts.ui
- * @param {{ unlock(): void, sfx(name: string): void, hush(still: boolean): void }} parts.audio
+ * @param {{ unlock(): void, sfx(name: string): void, music(loud: 'full'|'soft'|'off'): void }} parts.audio
  * @param {ReturnType<typeof import('../audio/voice.js').createVoice>} parts.voice one for all tales: iOS only
  *   lets an element play that a finger started once
  * @param {ReturnType<typeof import('./state.js').createState>} parts.state
@@ -41,7 +41,7 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
   let ending = 0;
   /** The story stands still until the next part of the page is shown. */
   let waiting = false;
-  /** Seconds until the tune of the tale may sound. */
+  /** Seconds until the tune of the tale may come up. */
   let tuneIn = TUNE_AFTER;
 
   const who = () => tale.pages[reader.page].lines[reader.line]?.[0];
@@ -100,14 +100,16 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
   }
 
   /**
-   * The tune sounds round the story and not through it: in a game, and after the last word. Not while the
-   * voice reads, nor while the child or somebody beside it does. @param {number} dt
+   * The tune comes up in a game and after the last word. While the voice reads, or the child or somebody
+   * beside it, it goes on very softly. A game with music of its own has it to itself. @param {number} dt
    */
   function tune(dt) {
-    const playing = reader.holding && act && !act.done && !act.tune;
+    const game = act && !act.done;
+    const playing = reader.holding && game;
     const over = screen === 'end' || (reader.read && reader.page === last);
     tuneIn = !voice.playing && (playing || over) ? tuneIn - dt : TUNE_AFTER;
-    audio.hush(tuneIn > 0);
+    if (game && act.tune) audio.music('off');
+    else audio.music(tuneIn > 0 ? 'soft' : 'full');
   }
 
   /** @param {number} page @param {import('../contracts.js').Way} way */

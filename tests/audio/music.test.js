@@ -1,7 +1,8 @@
-/** The door before the music: shut while the voice reads, and a tune that begins again when it opens. */
+/** The door before the music: very soft while the voice reads, or shut, and then the tune begins again when it opens. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeContext } from 'pips-engine/testing/fake-audio.js';
+import { DUCK_UNDER_SPEECH } from 'pips-engine/audio/mixer.js';
 import { TaleMusic } from '../../src/audio/music.js';
 import { THEMES, themeForScene } from '../../src/audio/themes.js';
 
@@ -35,11 +36,30 @@ test('each scene has a theme', () => {
   assert.equal(themeForScene('toString'), 'menu');
 });
 
+test('under the reading it goes on, as soft in a pause as under the voice, and does not begin again', () => {
+  const { ctx, music, run } = setup();
+  run(20);
+  const { song } = music;
+  /** What is left of the music: the door, and what the mix takes off while a voice speaks. */
+  const left = (speaking) => music.door.gain.at(ctx.currentTime) * (speaking ? DUCK_UNDER_SPEECH : 1);
+  music.under(true);
+  music.play('soft');
+  assert.ok(run(40) > 0, 'it goes on');
+  assert.ok(Math.abs(left(true) - 0.1) < 0.01);
+  music.under(false);
+  run(10);
+  assert.ok(Math.abs(left(false) - 0.1) < 0.01);
+  music.play('full');
+  run(20);
+  assert.ok(left(false) > 0.95);
+  assert.equal(music.song, song);
+});
+
 test('behind a shut door it dies away and then no note is made', () => {
   const { ctx, music, run } = setup();
   assert.ok(run(32) > 0);
   const at = ctx.currentTime;
-  music.hush(true);
+  music.play('off');
   assert.ok(music.door.gain.at(at + 1.5) < 0.01);
   run(24);
   assert.equal(run(64), 0);
@@ -49,9 +69,9 @@ test('when the door opens the tune begins again, by turns with its variation', (
   const { ctx, music, run } = setup('red');
   run(20);
   for (const bar of [8, 0, 8]) {
-    music.hush(true);
+    music.play('off');
     run(40);
-    music.hush(false);
+    music.play('full');
     assert.ok(run(1) >= 0);
     assert.equal(music.bar.barIndex, bar);
     run(20);
@@ -63,9 +83,9 @@ test('a short silence does not begin the tune again', () => {
   const { music, run } = setup();
   run(20);
   const { song } = music;
-  music.hush(true);
+  music.play('off');
   run(4);
-  music.hush(false);
+  music.play('full');
   run(4);
   assert.equal(music.song, song);
 });
@@ -78,7 +98,7 @@ test('another tune comes on the next beat, also behind a shut door', () => {
   assert.equal(music.song.theme.id, 'menu');
   run(1);
   assert.equal(music.song.theme.id, 'bears');
-  music.hush(true);
+  music.play('off');
   run(40);
   music.setTheme('pigs');
   run(4);

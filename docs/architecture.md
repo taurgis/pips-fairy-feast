@@ -56,7 +56,7 @@ src/render/room/      a painted room in a tale: `createRoom` with its wall, floo
 src/render/wood/      the wood: layout (where everything stands), planting (what grows where), painted (draws it), camera, lights, residents, items (what Pip
                       carries), and houses/<tale>.js with how a house looks before and after
 src/ui/               book, wood (the names over the houses), home, end, base (mostly the engine's), settings
-src/audio/            voice, effects, tunes (the written notes), themes (which instruments play them), music (keeps the tune still under the voice)
+src/audio/            voice, effects, tunes (the written notes), themes (which instruments play them), music (keeps the tune very soft under the voice)
 src/app/              screens (start, wood, tale), story, library (fetches a tale), state, input, recovery
 src/platform/         store (what is in the save), pwa
 src/shared/, src/i18n/

@@ -18,11 +18,9 @@ Several can do this side by side, one group of languages each.
 ## Part B: music and effects
 **Read first.** The engine's how-to, "A game takes the sound".
 1. Eight tunes: one for the start screen and the wood and a soft one for each of the six tales (the owner said yes to that on 2026-12-31), and a slow one for the evening. The tune of tale 6 is its dance, in three beats. The engine's instruments; the tunes from the owner, as in the other games.
-   - **While the voice reads there is no tune,** only the place: wind, birds, a fire. Proposed, not yet judged by the owner: the tune of a tale sounds when Pip arrives, during a game while the voice is silent, and on the last page after the last word. It comes and goes softly.
-2. The effects of all tales beside each other: as loud as each other, never sudden, softer in the evening.
-3. Sound is off until chosen, except the voice: who taps "Read to me" chose it.
-   - **Built on 2026-12-31:** the eight tunes of the owner (`src/audio/tunes.js`), who plays them (`themes.js`), and the door that keeps them still under the voice (`music.js`). `app/story.js` (`tune`) says when. Also still while the child reads alone, because somebody may be reading along. Not heard by the owner yet. The report is [`T11-music.md`](../progress/T11-music.md).
-   - A game that makes music itself says `tune: true` (`contracts.js`), and the tune keeps still: the merry-go-round of the pigs does.
+   - **While the voice reads, the tune goes on very softly** (the owner's choice on 2026-12-31, after hearing it with silence there). It comes up on the way to the house, during a game while the voice is silent, and on the last page after the last word.
+   - **Built on 2026-12-31:** the eight tunes of the owner (`src/audio/tunes.js`), who plays them (`themes.js`), and the door that keeps them soft under the voice (`music.js`). `app/story.js` (`tune`) says when. Also soft while the child reads alone, because somebody may be reading along. The owner heard all eight and said yes. The report is [`T11-music.md`](../progress/T11-music.md).
+   - A game that makes music itself says `tune: true` (`contracts.js`), and the tune is not there: the merry-go-round of the pigs does.
 4. The tunes come from AI-made tracks: README and `THIRD_PARTY_NOTICES.txt` say so, and keep saying so.
 
 ## Done when

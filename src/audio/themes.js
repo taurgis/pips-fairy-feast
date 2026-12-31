@@ -1,7 +1,7 @@
 /**
  * @file The music: one theme for the start screen and the wood, one for each tale, and one for the evening.
- * Each has a written tune (tunes.js). They are soft (-23 to -25 LUFS, about as loud as the voice), and the tune
- * of a tale sounds round the story, not through it (music.js).
+ * Each has a written tune (tunes.js). They are soft (-23 to -25 LUFS, about as loud as the voice), and
+ * under the voice they are softer still (music.js).
  */
 
 import { composeSongBar, songRanges } from 'pips-engine/audio/music/song.js';

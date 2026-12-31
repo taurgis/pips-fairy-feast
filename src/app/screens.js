@@ -20,7 +20,7 @@ const SNIFF_AFTER = 350;
  * @param {ReturnType<typeof import('../ui/home/index.js').createHome>} parts.home
  * @param {ReturnType<typeof import('../ui/wood/index.js').createWoodBar>} parts.bar
  * @param {ReturnType<typeof import('../ui/book/index.js').createBook>} parts.book
- * @param {{ unlock(): void, sfx(name: string): void, scene(name: string): void, hush(still: boolean): void }} parts.audio
+ * @param {{ unlock(): void, sfx(name: string): void, scene(name: string): void, music(loud: 'full'|'soft'|'off'): void }} parts.audio
  * @param {ReturnType<typeof import('./library.js').createLibrary>} parts.library
  * @param {ReturnType<typeof import('./state.js').createState>} parts.state
  * @param {readonly import('../tales/index.js').Entry[]} parts.tales
@@ -56,7 +56,7 @@ export function createScreens({ engine, theatre, wood, home, bar, book, audio, l
   /** The tune of the wood ('menu') or of a tale; the evening has one of its own. @param {string} name */
   function tune(name) {
     audio.scene(state.save.way === 'evening' ? 'evening' : name);
-    audio.hush(false);
+    audio.music('full');
   }
 
   /** The start or the wood comes up. @param {'start'|'wood'} name */
@@ -145,7 +145,7 @@ export function createScreens({ engine, theatre, wood, home, bar, book, audio, l
     const page = at?.tale === id ? at.page : 0;
     const loading = library.load(id, page, way);
     loading.catch(() => {});
-    // The tune of the tale is heard on the way there; when the story begins it keeps still.
+    // The tune of the tale is heard on the way there; when the story begins it goes on softly.
     tune(id);
     wood.go(id, async () => {
       const late = window.setTimeout(() => {

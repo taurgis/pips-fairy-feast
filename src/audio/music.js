@@ -1,13 +1,19 @@
 /**
- * @file The music engine with a door in front of it. While the voice reads, the door is shut and nothing is
- * played; when it opens, the tune begins again. Both go softly.
+ * @file The music engine with a door in front of it. While the voice reads, the door is nearly shut and the
+ * tune goes on very softly; shut altogether, nothing is played, and the tune begins again when it opens.
  */
 
 import { MusicEngine } from 'pips-engine/audio/music/engine.js';
+import { DUCK_UNDER_SPEECH } from 'pips-engine/audio/mixer.js';
 
-/** How fast the music goes and comes (time constants, in seconds). */
+/** @typedef {'full'|'soft'|'off'} Loud how loud the tune is: by itself, under the reading, or not there */
+
+/** What is left of the tune under the reading: about 17 dB below the voice, which has to stay clear. */
+const SOFT = 0.1;
+/** How fast the music goes and comes, and how fast the mix turns it down under a voice (time constants, s). */
 const GOES = 0.3;
 const COMES = 0.35;
+const MIX = 0.05;
 /** After this long behind a shut door nothing is heard any more, and no note is made. */
 const GONE = 2.5;
 /** Steps in a beat: a tune that was asked for waits for the beat, not for the bar. */
@@ -24,6 +30,10 @@ export class TaleMusic extends MusicEngine {
     door.connect(graph.musicIn);
     super(ctx, { ...graph, musicIn: door }, options);
     this.door = door;
+    /** @type {Loud} */
+    this.loud = 'full';
+    /** While a voice speaks, the mix itself has turned the music down. */
+    this.speaking = false;
     /** Since when the door is shut (s), or null. @type {number | null} */
     this.shutAt = null;
     /** How often each tune was begun. @type {Record<string, number>} */
@@ -37,13 +47,27 @@ export class TaleMusic extends MusicEngine {
     return times % 2 ? 8 : 0;
   }
 
-  /** @param {boolean} shut */
-  hush(shut) {
-    if (shut === (this.shutAt !== null)) return;
+  /** Soft is as soft between two pages as under the voice, where the mix takes its part. @param {number} seconds */
+  turn(seconds) {
+    const level = { full: 1, soft: this.speaking ? SOFT / DUCK_UNDER_SPEECH : SOFT, off: 0 }[this.loud];
+    this.door.gain.setTargetAtTime(level, this.ctx.currentTime, seconds);
+  }
+
+  /** @param {Loud} loud */
+  play(loud) {
+    if (loud === this.loud) return;
     const now = this.ctx.currentTime;
-    if (!shut && now - this.shutAt > GONE) this.restart();
-    this.shutAt = shut ? now : null;
-    this.door.gain.setTargetAtTime(shut ? 0 : 1, now, shut ? GOES : COMES);
+    const comes = loud === 'full' || this.loud === 'off';
+    if (this.shutAt !== null && now - this.shutAt > GONE) this.restart();
+    this.loud = loud;
+    this.shutAt = loud === 'off' ? now : null;
+    this.turn(comes ? COMES : GOES);
+  }
+
+  /** @param {boolean} speaking */
+  under(speaking) {
+    this.speaking = speaking;
+    this.turn(MIX);
   }
 
   /** @param {number} step @param {number} time */
