@@ -80,7 +80,7 @@ const mix = (from, to, k) => (k <= 0 ? from : from.map((v, i) => v + (to[i] - v)
  * @param {{ kick: number, t: number, four: number, lie: number, sit: number, phase: number, came: number, walking: number, hipY: number, hop: number,
  *   stamp: number, live: number, feet: { x: number, z: number, y: number }[] }} now
  */
-export function legs(b, { four, lie, sit, phase, came, walking, hipY, hop, stamp, live, feet, kick, t }) {
+export function legs(b, { four, lie, sit, phase, came, walking, hipY, hop, stamp, live, feet, kick, trail = 0, t }) {
   // Stretched to run, and let out a little on a seat, or nothing of them is seen under its tummy.
   const long = 1 + LONGER.hind * four + 0.5 * sit;
   const [a, c] = [PIG.thigh * long, PIG.shin * long];
@@ -104,7 +104,7 @@ export function legs(b, { four, lie, sit, phase, came, walking, hipY, hop, stamp
     }
     if (lie > 0) pose = mix(pose, [-1.15 - i * 0.2, 0, 0.3 + i * 0.2, 0.25], ease(lie));
     // On a seat the knees are apart and the shins hang and swing a little.
-    if (sit > 0) pose = mix(pose, [-1.3, l.s * 0.5, 1.3 + sin(t * 2.1 + i * 1.8) * 0.3 * live, 0.25], ease(sit));
+    if (sit > 0) pose = mix(pose, [-1.3 + trail * 1.7, l.s * 0.5, 1.3 - trail * 0.7 + sin(t * 2.1 + i * 1.8) * 0.3 * live, 0.25], ease(sit));
     if (kick > 0) {
       const paddle = sin(t * 11 + i * PI) * kick;
       pose = [pose[0] + paddle * 0.55, pose[1], pose[2] + (1 - paddle) * 0.4 * kick, pose[3]];

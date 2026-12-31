@@ -43,10 +43,10 @@ export function fairSheets(S) {
           const who = ['p1', 'p2', 'p3'][i];
           go[who].put(0, 0, Math.PI / 2);
           const p = cast.actors[who];
-          for (const item of [p.items.stick, p.items.trowel]) item?.scale.setScalar(0.0001);
           p.spot.visible = false;
           p.look(null);
-          p.want = riding(0, 0);
+          // On the seat, its legs over the front edge.
+          Object.assign(p, { want: riding(0, 0), sit: true, seat: 0.04, emptyHands: true });
         });
         const barrel = things.barrel;
         barrel.position.set(STALL[0], 1.1, STALL[1] + 0.3);

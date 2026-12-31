@@ -24,12 +24,16 @@ const WHO = /** @type {const} */ (['p1', 'p2', 'p3']);
 export function riding(out, flat) {
   const fast = clamp(out / 0.8, 0, 1);
   return {
-    upLx: 1.45 + flat * 1.1,
-    upRx: 1.45 + flat * 1.1,
-    upLz: 0.3,
-    upRz: 0.3,
-    elL: 0.3 - flat * 0.25,
-    elR: 0.3 - flat * 0.25,
+    // A trotter out to each rope; flat out they are stretched before it.
+    upLx: 0.5 + flat * 2.05,
+    upRx: 0.5 + flat * 2.05,
+    upLz: 0.8 - flat * 0.5,
+    upRz: 0.8 - flat * 0.5,
+    elL: 0.15 - flat * 0.1,
+    elR: 0.15 - flat * 0.1,
+    reach: 0.3 + flat * 0.3,
+    // The faster, the further its legs stream out behind.
+    trail: fast,
     earL: fast * 1.1,
     earR: fast * 1.1,
     curl: 1 - fast * 0.8,
@@ -123,7 +127,7 @@ export function rideAct({ theatre, cast, places, sound }) {
       const { who, actor } = one;
       const at = actor.group.position;
       go[who].put(at.x, at.z, Math.atan2(x - px, z - pz), at.y);
-      cast.actors[who].want = {};
+      Object.assign(cast.actors[who], { want: {}, sit: false, seat: 0.3 });
       cast.actors[who].spot.visible = true;
       cast.arc(go[who].me, { x, y: 0, z }, long, 0.35);
       later(long + 0.15, () => {
