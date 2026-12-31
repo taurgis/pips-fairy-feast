@@ -124,6 +124,7 @@ export function house() {
       night.visible = on;
       beds.visible = on;
       lamp.visible = on;
+      flame.bank(on);
       for (const tuck of tucks) tuck.visible = false;
       wet.visible = false;
     },

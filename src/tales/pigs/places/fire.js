@@ -51,6 +51,8 @@ export function fire(x, z) {
   floor.rotation.x = -Math.PI / 2;
   floor.scale.y = 0.6;
   floor.position.set(x, 0.075, z + 0.22);
+  /** 1 for a fire that burns, little for what glows on in it at night. */
+  let strong = 1;
 
   /** @param {number} t @param {number} live 0 for a fire that stands still */
   const shape = (t, live) => {
@@ -62,7 +64,7 @@ export function fire(x, z) {
         const wave = (Math.sin(t * 9.5 - h * 6 + n * 2.6) * 0.035 * live + lean) * h;
         for (let s = 0; s < SIDES; s += 1) {
           const a = (s / SIDES) * Math.PI * 2;
-          position.setXYZ(n * RINGS.length * SIDES + r * SIDES + s, x + dx + wave + Math.cos(a) * wide * w, 0.1 + h * high * up, z + forward + Math.sin(a) * wide * w * 0.5);
+          position.setXYZ(n * RINGS.length * SIDES + r * SIDES + s, x + dx + wave + Math.cos(a) * wide * w, 0.1 + h * high * up * strong, z + forward + Math.sin(a) * wide * w * 0.5);
         }
       });
     });
@@ -72,11 +74,18 @@ export function fire(x, z) {
 
   return {
     meshes: [flames, glow, floor],
+    /** Banked for the night: only the embers, low, and a faint light. @param {boolean} on */
+    bank(on) {
+      strong = on ? 0.14 : 1;
+      flames.material.color.setScalar(on ? 0.8 : 1);
+    },
     /** @param {number} t @param {boolean} calm */
     update(t, calm) {
-      shape(t, calm ? 0.15 : 1);
-      glow.material.opacity = 0.09 + (calm ? 0 : Math.sin(t * 8) * 0.02 + Math.sin(t * 19) * 0.01);
-      floor.material.opacity = 0.18 + (calm ? 0 : Math.sin(t * 8) * 0.045 + Math.sin(t * 19) * 0.02);
+      // Embers breathe slowly; flames lick.
+      shape(strong < 1 ? t * 0.2 : t, calm ? 0.15 : 1);
+      const flicker = calm ? 0 : strong;
+      glow.material.opacity = 0.09 * (0.35 + 0.65 * strong) + (Math.sin(t * 8) * 0.02 + Math.sin(t * 19) * 0.01) * flicker;
+      floor.material.opacity = 0.18 * (0.35 + 0.65 * strong) + (Math.sin(t * 8) * 0.045 + Math.sin(t * 19) * 0.02) * flicker;
     },
   };
 }
