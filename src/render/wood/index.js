@@ -14,9 +14,10 @@ import { frameOf, place, reach } from './camera.js';
 import { HOUSES } from './houses/index.js';
 import { LANTERN, lanternPost } from './houses/parts.js';
 import { CARRIED, carry } from './items.js';
-import { land } from './land.js';
 import { LAYOUTS, layoutFor } from './layout.js';
 import { lights } from './lights.js';
+import { painted } from './painted.js';
+import { planting } from './planting.js';
 import { residents } from './residents.js';
 
 /** Pip's pace, and how fast he goes when a second tap asks him to hurry. */
@@ -26,7 +27,7 @@ const HURRY = 4.6;
 const NEAR = 0.62;
 /** Where the flame is in the lantern, from the foot of its post. */
 const FLAME = [0.31, 0.75, 0];
-const SKY = '#cfeaf0';
+const SKY = '#cfe9cf';
 
 /**
  * @param {ReturnType<typeof import('../stage/theatre.js').createTheatre>} theatre
@@ -47,7 +48,8 @@ export function createWood(theatre, { sound }) {
   const live = residents({ preset: engine.preset, sound, calm });
   const glow = lights();
   const dust = puffs(root, () => new Mesh(new SphereGeometry(1, 10, 8), new MeshBasicMaterial({ color: '#fff6e0', transparent: true, opacity: 0.85 })));
-  root.add(pip.group, live.group, glow.group);
+  const wood = painted();
+  root.add(wood.group, pip.group, live.group, glow.group);
   carry(pip.bones, []);
 
   let name = '';
@@ -104,8 +106,7 @@ export function createWood(theatre, { sound }) {
       for (const mesh of scenery.children) mesh.geometry.dispose();
     }
     houses = Object.fromEntries(Object.keys(layout.houses).map((id) => [id, HOUSES[id](shown.looks[id] ?? 'before')]));
-    const doors = Object.fromEntries(Object.entries(houses).map(([id, house]) => [id, house.door]));
-    const ground = land(layout, doors, engine.preset === 'saver' ? 0.45 : 1);
+    const ground = { inked: [], plain: [] };
     for (const [id, [x, z]] of Object.entries(layout.houses)) {
       const house = houses[id];
       for (const shape of [...house.inked, ...house.plain]) shape.translate(x, 0, z);
@@ -232,6 +233,7 @@ export function createWood(theatre, { sound }) {
         name = next;
         layout = LAYOUTS[name];
         live.place(layout);
+        wood.set(name, planting(layout, name, engine.preset === 'saver' ? 0.6 : 1), layout.pitch);
         build();
         // A screen that is turned while he walks: he is there at once.
         stand(going ?? spot);
@@ -387,6 +389,7 @@ export function createWood(theatre, { sound }) {
         spot = going;
         arrive();
       }
+      wood.update(t, calm());
       live.update(dt, t);
       glow.update(t, calm());
       look(dt);

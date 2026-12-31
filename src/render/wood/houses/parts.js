@@ -5,6 +5,7 @@
  */
 
 import { ball, plank as block, flat, rod } from '../../figures/shapes.js';
+import { chimney, doorstep, footing, shaped } from './roofs.js';
 
 /**
  * A house as the wood takes it. `panes`: its windows, `[centre, [width, height]]`; `tag`: where its name
@@ -16,42 +17,34 @@ import { ball, plank as block, flat, rod } from '../../figures/shapes.js';
  *   smoke?: number[] | null, zz?: number[] | null }} House
  */
 
-export const roof = (w, y, d, colour, under) => [
-  block([0, y + 0.42, d * 0.27], [w, 0.2, d * 0.78], colour, 0.09, [0.78, 0, 0]),
-  block([0, y + 0.42, -d * 0.27], [w, 0.2, d * 0.78], under, 0.09, [-0.78, 0, 0]),
-  rod([0, y + 0.8, 0], 0.11, w + 0.06, under, { axis: 'x' }),
-];
-
 /** A door with a frame and a knob, in the front wall at `z`. */
 export const door = (x, z, colour, frame = '#8f5f3c') => [
-  block([x, 0.5, z], [0.56, 1, 0.1], frame, 0.06),
-  block([x, 0.49, z + 0.04], [0.44, 0.9, 0.08], colour, 0.06),
-  ball([x + 0.14, 0.5, z + 0.1], 0.035, '#ffd24d'),
+  block([x, 0.53, z], [0.6, 1.08, 0.13], frame, 0.12),
+  block([x, 0.5, z + 0.04], [0.45, 0.96, 0.13], colour, 0.1),
+  ...[-0.075, 0.075].map((dx) => block([x + dx, 0.48, z + 0.108], [0.018, 0.84, 0.012], frame)),
+  ...[0.24, 0.76].map((y) => block([x - 0.08, y, z + 0.115], [0.26, 0.05, 0.02], '#3d5a63')),
+  ball([x + 0.15, 0.5, z + 0.12], 0.04, '#ffd24d'),
+  ...doorstep(x, z + 0.02),
 ];
 
 export const frame = (x, y, z, w, h, colour = '#8f5f3c') => block([x, y, z], [w + 0.1, h + 0.1, 0.08], colour, 0.04);
 
-/** A plain cottage: walls, a roof, gables, a chimney, one door and one window. */
-export function cottage({
-  w = 2, wall = '#fff0d6', top = '#d9a550', under = '#b67f38', doorColour = '#2f8f8a', beam = '#8f5f3c', brick = false,
-} = {}) {
+/**
+ * A cottage without its roof: walls on a foot of field stones, gables, a chimney, one door and one window
+ * with a sill. `chimneyTones`: of its stones.
+ */
+export function cottage({ w = 2, wall = '#fff0d6', doorColour = '#2f8f8a', beam = '#8f5f3c', chimneyTones = undefined, lean = 0.05 } = {}) {
   const d = 1.5;
-  const inked = [block([0, 0.7, 0], [w, 1.4, d], wall, 0.08), ...roof(w + 0.4, 1.35, d, top, under)];
-  for (const s of [1, -1]) inked.push(block([s * (w / 2 - 0.12), 1.5, 0], [0.2, 0.7, 0.75], wall, 0.05));
+  const inked = [block([0, 0.72, 0], [w, 1.4, d], wall, 0.08)];
+  inked.push(...shaped([1, -1].map((s) => block([s * (w / 2 - 0.14), 1.45, 0], [0.2, 0.66, 0.7], wall, 0.05)), w, 1.35));
   inked.push(
-    block([w * 0.26, 2.25, -0.3], [0.26, 0.7, 0.26], '#c96f56', 0.04),
+    ...footing(w, d / 2, [-w * 0.2 - 0.34, -w * 0.2 + 0.34]),
+    ...chimney(w * 0.26, 2.2, -0.3, 0.8, chimneyTones, lean),
     ...door(-w * 0.2, d / 2, doorColour, beam),
     frame(w * 0.24, 0.78, d / 2, 0.5, 0.46, beam),
+    block([w * 0.24, 0.49, d / 2 + 0.05], [0.7, 0.07, 0.14], beam, 0.02),
   );
-  if (brick) {
-    for (let row = 0; row < 5; row += 1) {
-      for (let i = 0; i < 6; i += 1) {
-        const x = -w / 2 + 0.2 + i * 0.34 + (row % 2) * 0.14;
-        if (x < w / 2 - 0.12 && (row + i) % 3 === 0) inked.push(block([x, 0.2 + row * 0.26, d / 2 + 0.005], [0.26, 0.13, 0.03], '#a94f3d', 0.02));
-      }
-    }
-  }
-  return { inked, plain: [], panes: [[[w * 0.24, 0.78, d / 2 + 0.05], [0.5, 0.46]]], chimney: [w * 0.26, 2.62, -0.3], front: d / 2 };
+  return { inked, plain: [], panes: [[[w * 0.24, 0.78, d / 2 + 0.05], [0.5, 0.46]]], chimney: [w * 0.26 - lean * 0.4, 2.7, -0.3], front: d / 2 };
 }
 
 /** Two leaves shut over a window, with slats: the shape says closed, not the colour. */

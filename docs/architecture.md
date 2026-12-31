@@ -49,7 +49,7 @@ src/render/stage/     camera, light, cues, walking, clouds of dust, warm-up. Kno
 src/render/figures/   Pip, the wolf, people and beasts that more than one tale uses, what they wear and carry
 src/render/acts/      (when two tales need them) the hands that several games use: drag onto, tap in order, hold, draw round
 src/render/scenery.js the trees, paths and tufts that the wood and the places of a tale share
-src/render/wood/      the wood: layout (where everything stands), land, camera, lights, residents, items (what Pip
+src/render/wood/      the wood: layout (where everything stands), planting (what grows where), painted (draws it), camera, lights, residents, items (what Pip
                       carries), and houses/<tale>.js with how a house looks before and after
 src/ui/               book, wood (the names over the houses), home, end, base (mostly the engine's), settings
 src/audio/            voice, effects, music
@@ -101,7 +101,7 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 
 - Counted with shadow and line passes, at the fullest moment of a page. The same table as Pip's Penguins.
 - **The trial was over it** (64 to 109 calls and up to 178,000 triangles without shadows). The game is within it (`docs/progress/T02.md`): what stands still is one mesh, round things have fewer faces on the lighter qualities (`render/figures/shapes.js`, `setDetail`), and only High draws a line round the scenery. `tests/e2e/budget.e2e.mjs` guards every page.
-- **The wood** costs 21 to 28 draw calls, and about 177,000 triangles on High, 90,000 on Balanced and 34,000 on Battery saver, at rest and while Pip walks. What stands still is one mesh, and Battery saver grows fewer bushes and flowers.
+- **The wood** costs 25 to 32 draw calls, and about 161,000 triangles on High, 80,000 on Balanced and 39,800 on Battery saver, at rest and while Pip walks (Battery saver is close to its limit of 40,000). Trees, plants and the ground are painted pictures: `tools/wood` paints them (`npm run paint`) into `public/wood/`, one sheet of plants and one ground for each layout, and all plants are one mesh. After moving a house, a path or a tree, paint the ground again: the shade and the paths are in it. Houses, Pip and the animals are real shapes.
 - The feast is the hardest: about fifteen figures at one table. Who sits still at the back is one merged mesh (T08).
 - No step over 50 ms on the page while the voice reads. Prepare a page's shapes and shaders during the page before.
 - Nothing moves: 30 pictures a second are enough for breathing and blinking.
