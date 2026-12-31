@@ -12,3 +12,4 @@ skills-lock.json.lock
 skills-lock.json.*.tmp
 skills.json.*.tmp
 .forward-nexus-remove-*/
+moves/

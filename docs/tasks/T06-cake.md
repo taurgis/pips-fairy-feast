@@ -33,6 +33,7 @@
 - The six numbers, up on page 1 and down on page 12, are separate short pieces, in one height, so that they fit in any tempo.
 
 ## Done when
+- [ ] Every page passes the list at the end of `docs/motion.md`: `npm run moves -- <tale>` finds nothing, and the report says who looked at the films.
 - [ ] Every game passes the list at the end of `docs/games/README.md`, and the report says who looked.
 - [ ] What T04 asks under "Done when", for this tale, without the child test.
 - [ ] Somebody who does not know the plan looks at pages 6 to 9 and laughs, or at least is not frightened. The owner sees page 9 first.

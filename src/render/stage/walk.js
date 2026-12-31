@@ -14,6 +14,8 @@ const near = (from, to) => {
 /** Gives a figure legs. `fox`: a fox or wolf, moved by `act`; with `stands` he stays on his four legs where he stops. */
 export function walker(actor, { fox = false, speed = 1.2, stands = false } = {}) {
   const me = { x: 0, y: 0, z: 0, turn: 0 };
+  /** What a fox is held in where he is, such as sitting. @type {{ how: string, k: number } | null} */
+  let held = null;
   let far = 0;
   let v = 0;
   let k = 0;
@@ -25,7 +27,8 @@ export function walker(actor, { fox = false, speed = 1.2, stands = false } = {})
   const d = new Vector3();
   const place = () => {
     if (fox) {
-      if (!leap) actor.act(k > 0.02 || stands ? 'go' : 'stand', k, { ...me, far });
+      if (held) actor.act(held.how, held.k, { ...me, far: 0 });
+      else if (!leap) actor.act(k > 0.02 || stands ? 'go' : 'stand', k, { ...me, far });
     } else {
       actor.group.position.set(me.x, me.y, me.z);
       actor.group.rotation.set(0, me.turn, 0);
@@ -34,6 +37,14 @@ export function walker(actor, { fox = false, speed = 1.2, stands = false } = {})
   };
   return {
     me,
+    /**
+     * Holds a fox in one act, or lets him go again. He is still told where he is: told nothing, he would snap
+     * to another turn.
+     * @param {string | null} how `stand` sits @param {number} [part]
+     */
+    hold(how, part = 0) {
+      held = how ? { how, k: part } : null;
+    },
     get going() {
       return Boolean(way);
     },

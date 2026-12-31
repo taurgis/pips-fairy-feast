@@ -26,7 +26,7 @@ export const HELPERS = Object.freeze(/** @type {const} */ (['p1', 'p2', 'p3', 'p
 export const WAIT = Object.freeze({ p1: [1.2, -0.65], p2: [2.0, -0.85], p3: [2.8, -0.85], pip: [3.25, 0.35] });
 /** The row that pulls runs back and to the right from the big turnip. `under` is how high Pip is lying. */
 export const LINE = Object.freeze({
-  at: Object.freeze([[1.1, 0.45], [1.75, -0.12], [2.4, -0.68], [3.22, -1.29]]),
+  at: Object.freeze([[1.1, 0.45], [1.75, -0.12], [2.4, -0.68], [3.6, -1.58]]),
   turn: -0.85,
   under: 0.62,
 });

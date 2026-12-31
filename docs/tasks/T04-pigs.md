@@ -47,6 +47,7 @@
 After this task a child of the owner's choice plays both tales. Make a page for the owner, `docs/playtest.md`: six things to look at (does it want to go on, where does it get stuck, does it touch by itself, does it stay with the story, what does it say, is it calm at the end), and nothing for the child to fill in. **T05 to T08 wait for what comes out, their texts do not.**
 
 ## Done when
+- [ ] Every page passes the list at the end of `docs/motion.md`: `npm run moves -- <tale>` finds nothing, and the report says who looked at the films.
 - [ ] Every game passes the list at the end of `docs/games/README.md`, and the report says who looked.
 - [ ] The owner said yes to the voice and the first page.
 - [ ] Every line under "The way of working" is in the report, with what it took.

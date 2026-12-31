@@ -109,12 +109,12 @@ export function createCast(scene, { preset, sound, calm }) {
     },
     /** Wolf or Pip sits down where he is, or gets up. */
     sit(who, on = true) {
+      go[who].hold(on ? 'stand' : null);
       if (!on) {
         sitting.delete(who);
         return;
       }
       sitting.add(who);
-      actors[who].act(null);
     },
     sitting: (who) => sitting.has(who),
     /** Shows the breath of the wolf: in for `'in'`, out towards `[x, y, z]`, nothing for null. @param {'in'|number[]|null} to */
@@ -154,6 +154,8 @@ export function createCast(scene, { preset, sound, calm }) {
       arcs = [];
       running.clear();
       sitting.clear();
+      go.pip.hold(null);
+      go.wolf.hold(null);
       dripping = false;
       wind = null;
       tricks.reset();
@@ -205,7 +207,7 @@ export function createCast(scene, { preset, sound, calm }) {
     /** @param {number} dt */
     update(dt) {
       for (const [who, w] of Object.entries(go)) {
-        if (!actors[who].group.visible || sitting.has(who)) continue;
+        if (!actors[who].group.visible) continue;
         w.update(dt, calm());
         if (running.has(who) && !w.going) {
           running.delete(who);

@@ -31,6 +31,7 @@
 - Two games on page 6: the second begins when the tower stands.
 
 ## Done when
+- [ ] Every page passes the list at the end of `docs/motion.md`: `npm run moves -- <tale>` finds nothing, and the report says who looked at the films.
 - [ ] Every game passes the list at the end of `docs/games/README.md`, and the report says who looked.
 - [ ] What T04 asks under "Done when", for this tale, without the child test.
 - [ ] A row of pictures of each of the four gaits, beside what was found about the real animal.
