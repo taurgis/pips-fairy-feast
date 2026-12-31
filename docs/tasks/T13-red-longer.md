@@ -17,6 +17,7 @@
 - An owl, a squirrel and butterflies: look up how they move. The wood has an owl and butterflies already (`src/render/wood/residents.js`): take those.
 
 ## Done when
+- [ ] Every page passes the list at the end of `docs/motion.md`: `npm run moves -- <tale>` finds nothing, and the report says who looked at the films.
 - [ ] Every game passes the list at the end of `docs/games/README.md`, and the report says who looked.
 - [ ] The owner heard the new sentences, and saw one new page before the rest.
 - [ ] The nine pages that were there are as they were: rows of pictures, before and after.

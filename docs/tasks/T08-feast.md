@@ -34,6 +34,7 @@
 House by house the lights of the wood go out, in the order the child read them. The last is Pip's. After that the wood, the next time, is as it was, with flags on the castle. Everything can be read again.
 
 ## Done when
+- [ ] Every page passes the list at the end of `docs/motion.md`: `npm run moves -- <tale>` finds nothing, and the report says who looked at the films.
 - [ ] Every game passes the list at the end of `docs/games/README.md`, and the report says who looked.
 - [ ] What T04 asks under "Done when", for this tale, without the child test.
 - [ ] The table with pictures of the feast for none, one, three and all tales, seen by the owner.

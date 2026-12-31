@@ -54,7 +54,7 @@ flowchart LR
 While you wait, go on with what does not need the answer.
 
 ## What is done
-The plan is of 2026-12-30. That evening the owner asked for tales closer to the old versions: all six texts are approved in `texts/`, and the tasks follow them. On 2026-12-31 the owner asked for tales four or five pages longer, with fun games that look good and are clear to children: the longer texts are approved in `texts/`, and [`games/`](games/README.md) says what every game must be.
+The plan is of 2026-12-30. That evening the owner asked for tales closer to the old versions: all six texts are approved in `texts/`, and the tasks follow them. On 2026-12-31 the owner asked for tales four or five pages longer, with fun games that look good and are clear to children: the longer texts are approved in `texts/`, and [`games/`](games/README.md) says what every game must be. The same day the owner asked for fluid, beautiful movement and beautiful models in every tale and game: [`motion.md`](motion.md) says what that is and how it is measured, and it holds for every task.
 
 | Task | Report |
 | --- | --- |

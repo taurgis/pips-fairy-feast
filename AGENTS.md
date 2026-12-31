@@ -21,7 +21,7 @@ The skill is installed from the engine with [forward-nexus](https://www.npmjs.co
 5. **Own words, from old sources.** Nothing that comes from a film: no known dress, song or name of a side figure.
 6. Colour is never the only signal. A finger never has to aim.
 7. Runs on Safari/iOS 15 and an iPad Air 2. See the budgets in `docs/architecture.md`.
-8. **Every animal moves like the real one,** never like a statue that slides. Look up how it moves before you make it. Nobody passes through anybody or anything. With a calm version.
+8. **Every animal moves like the real one,** never like a statue that slides. Look up how it moves before you make it. Nobody passes through anybody or anything. With a calm version. Movement is fluid and models are beautiful, in the tales and in the games: [`docs/motion.md`](docs/motion.md) says what that asks and how it is measured.
 9. `src/core/` and `src/shared/` import no DOM, no Three.js and no `Math.random()`.
 10. Only `src/platform/store.js` touches `localStorage`. Never call `localStorage.clear()`: the other Pip games live on the same origin.
 11. Every text on screen is a message key, in all sixteen languages when the game is finished. Every page says `translate="no"` and has `<meta name="google" content="notranslate">`.

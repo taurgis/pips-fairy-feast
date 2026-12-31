@@ -11,3 +11,7 @@ Looked up on 2026-12-30. It is what studies of digital picture books say; none o
 
 ## Sources of the tales
 Told in our own words from old texts without copyright: [Grimm](https://archive.vcu.edu/germanstories/grimm/grimm_menu.html) (Little Red Riding Hood, Hansel and Gretel, the Bremen town musicians), [Jacobs](https://gutenberg.org/cache/epub/7439/pg7439-images.html) (the three little pigs), [Southey, 1837](https://surlalunefairytales.com/oldsite/goldilocks/history.html) (the three bears), [Perrault, 1697](https://en.wikipedia.org/wiki/Cinderella) (Cinderella). Modern translations and retellings do have copyright: do not take sentences from them.
+
+## How pigs and wolves move
+- A pig walks hind right, front right, hind left, front left; at a walk a foot is on the ground for about 68% of a stride: [Boakye and others, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC9836690), measured on minipigs. Piglets that trot put more weight on their front legs: [Meijer and others, 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC3925128).
+- What a wolf says with ears, tail and back: [Living with Wolves](https://www.livingwithwolves.org/body-language-of-wolves/), [Wolf communication](https://en.wikipedia.org/wiki/Wolf_communication).
