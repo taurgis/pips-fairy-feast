@@ -27,4 +27,5 @@ Several can do this side by side, one group of languages each.
 - [ ] No message is missing in any language, and none is still in English: tested.
 - [ ] Every page of every tale fits, measured.
 - [ ] The report says which languages nobody read who speaks them.
-- [ ] The owner heard the music and the effects.
+- [x] The owner heard the music (2026-12-31).
+- [ ] The owner heard the effects.

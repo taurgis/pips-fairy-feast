@@ -1,5 +1,5 @@
 # T11, part B: the music
-Status: the eight tunes are in the game. The owner heard them on 2026-12-31 and said yes to each. Missing: the effects of all tales beside each other (point 2), and everything of part A.
+Status: the eight tunes are in the game. The owner heard them on 2026-12-31 and said yes to each, and to how soft they are under the voice. Missing: the effects of all tales beside each other (point 2), and everything of part A.
 
 ## What is there
 | Theme | Tune | Tempo, key | Who plays it |
@@ -28,7 +28,6 @@ Status: the eight tunes are in the game. The owner heard them on 2026-12-31 and 
 | Green | `npm run verify`, and the browser tests and screens |
 
 ## What was not checked
-- The owner has not heard yet how soft it is under the voice; that was measured.
 - Real speakers, a real tablet, and how much work the music costs there.
 - The evening's tune has no place yet: the evening is T09. The theme is ready, and `app/screens.js` plays it when the save says `evening`.
 
