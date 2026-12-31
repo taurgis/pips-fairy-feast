@@ -11,6 +11,7 @@ import { ease, shadow } from '../../render/figures/shapes.js';
 import { createWolf } from '../../render/figures/wolf.js';
 import { puffs, walker } from '../../render/stage/walk.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
+import { blowThings } from './blow-things.js';
 import { createFx } from './fx.js';
 import { cloth, hammer, pot, weights } from './things.js';
 import { PUFF, wolfTricks } from './wolf-tricks.js';
@@ -41,7 +42,8 @@ export function createCast(scene, { preset, sound, calm }) {
     Object.entries(actors).map(([who, actor]) => [who, walker(actor, { fox: who === 'pip' || who === 'wolf', stands: who === 'wolf', speed: PACE[who] })]),
   );
   const fx = createFx(scene);
-  const things = { pot: pot(), cloth: cloth(), hammer: hammer(), ...weights() };
+  const { parts, ...blown } = blowThings();
+  const things = { pot: pot(), cloth: cloth(), hammer: hammer(), ...weights(), ...blown };
   for (const thing of Object.values(things)) scene.add(thing);
 
   /** Who is running and drops on two legs again when he is there. */
@@ -77,6 +79,8 @@ export function createCast(scene, { preset, sound, calm }) {
     go,
     fx,
     things,
+    /** The wings, head and door leaf of what is blown about. */
+    parts,
     tricks,
     arc,
     /** A pig drops on all fours and runs. @param {string} who @param {number[][]} points */
@@ -109,6 +113,15 @@ export function createCast(scene, { preset, sound, calm }) {
         if (p.group.visible && !p.asleep) p.do(who === 'mama' ? 'wave' : 'cheer');
       }
       sound('yay');
+    },
+    /** The hen and the hats of a windy day, where they lie before it blows. @param {Record<string, readonly number[]>} spots */
+    loose(spots) {
+      for (const [name, at] of Object.entries(spots)) {
+        things[name].visible = true;
+        things[name].position.set(at[0], at[1], at[2]);
+        // She looks away from the wolf: she would rather not.
+        if (name === 'hen') things[name].rotation.y = Math.PI;
+      }
     },
     /** Water runs off the wolf. @param {boolean} on */
     drips(on) {

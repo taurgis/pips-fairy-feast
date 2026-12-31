@@ -5,7 +5,7 @@
 
 import { BEDS, DOWN, ROOF, ROOM } from './places/house.js';
 import { HOUSE } from './places/yard.js';
-import { DOOR, WINDOW } from './spots.js';
+import { DOOR, LOOSE, WINDOW } from './spots.js';
 
 /** How large the wolf is up on the roof, far back. */
 const ON_ROOF = 1.1;
@@ -28,6 +28,7 @@ export function brickSheets(S) {
     // two ran | open up | the wolf again | let me in | no, no | he huffed | and he huffed | stood firm
     stone() {
       places.yard.show('brick');
+      cast.loose(LOOSE);
       const house = places.yard.houses.brick;
       go.p1.put(-6, 0.6, 1.57);
       go.p2.put(-7, 0.8, 1.57);

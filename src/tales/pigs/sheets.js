@@ -5,7 +5,7 @@
  */
 
 import { HOUSE } from './places/yard.js';
-import { DOOR, INSIDE, PILE, START, WEIGHTS } from './spots.js';
+import { DOOR, INSIDE, LOOSE, PILE, START, WEIGHTS } from './spots.js';
 
 /** @param {import('./set.js').Toolbox} S */
 export function sheets(S) {
@@ -106,6 +106,7 @@ export function sheets(S) {
     // the wolf came | hungry | let me in | no, no | huff and puff | he huffed | and away
     straw() {
       places.yard.show('straw');
+      cast.loose(LOOSE);
       go.p1.put(INSIDE.straw[0], INSIDE.straw[1], 0.1);
       go.pip.put(3.4, 0.85, -1.75);
       cast.sit('pip');
