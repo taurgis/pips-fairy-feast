@@ -1,6 +1,7 @@
 /** @file Water as the rest of the picture is drawn: one colour, a darker edge and a spot of light. */
 
-import { Group, LatheGeometry, Mesh, MeshBasicMaterial, Shape, ShapeGeometry, Vector2 } from 'three';
+import { BufferAttribute, Color, LatheGeometry, Mesh, MeshBasicMaterial, Shape, ShapeGeometry, Vector2 } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const WATER = Object.freeze({ fill: '#7ec8ea', edge: '#2f6d93', light: '#e6f7ff' });
 
@@ -15,22 +16,24 @@ function outline(r, seed) {
   return shape;
 }
 
-const flat = (colour) => new MeshBasicMaterial({ color: colour, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1 });
+const flat = new MeshBasicMaterial({ vertexColors: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1 });
 
 /** A puddle of radius `r` round [0, 0] on the floor, wider than it is deep. */
 export function puddle(r, seed = 1) {
-  const group = new Group();
   const layer = (shape, colour, y, x = 0, z = 0) => {
-    const mesh = new Mesh(new ShapeGeometry(shape), flat(colour));
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.position.set(x, y, z);
-    group.add(mesh);
+    const { r: red, g, b } = new Color(colour);
+    const geometry = new ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(x, y, z);
+    geometry.setAttribute('color', new BufferAttribute(new Float32Array(Array.from({ length: geometry.attributes.position.count }, () => [red, g, b]).flat()), 3));
+    return geometry;
   };
-  layer(outline(r + 0.035, seed), WATER.edge, 0.012);
-  layer(outline(r, seed), WATER.fill, 0.018);
-  layer(outline(r * 0.2, seed * 3), WATER.light, 0.024, -r * 0.35, -r * 0.25);
-  group.scale.z = 0.6;
-  return group;
+  // One picture: a room full of puddles is not dearer than its furniture.
+  const mesh = new Mesh(mergeGeometries([
+    layer(outline(r + 0.035, seed), WATER.edge, 0.012),
+    layer(outline(r, seed), WATER.fill, 0.018),
+    layer(outline(r * 0.2, seed * 3), WATER.light, 0.024, -r * 0.35, -r * 0.25),
+  ]), flat);
+  mesh.scale.z = 0.6;
+  return mesh;
 }
 
 /** A drop, round in front and pointed behind: it goes along +x. */
