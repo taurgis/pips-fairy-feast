@@ -53,7 +53,7 @@ export function sheets(S) {
       go.pip.put(START.pip[0], START.pip[1], -1.1);
       cast.sit('pip');
       // Upright, everybody stays in one closer picture, mother to Pip.
-      const all = [-0.1, 1.05, 5.3, 3.2];
+      const all = [-0.05, 1.05, 5.4, 3.2];
       box(0.2, 1.0, 7.2, 3.7, all);
       pigs.forEach((p, i) => later(L(0, 0.5 + i * 0.35), () => p.hop(0.14)));
       later(L(1, 0.2), () => {
