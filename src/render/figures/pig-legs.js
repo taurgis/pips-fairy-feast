@@ -80,7 +80,7 @@ const mix = (from, to, k) => (k <= 0 ? from : from.map((v, i) => v + (to[i] - v)
  * @param {{ kick: number, t: number, four: number, lie: number, sit: number, phase: number, came: number, walking: number, hipY: number, hop: number,
  *   stamp: number, live: number, feet: { x: number, z: number, y: number }[] }} now
  */
-export function legs(b, { four, lie, sit, phase, came, walking, hipY, hop, stamp, live, feet, kick, t }) {
+export function legs(b, { four, lie, sit, phase, came, walking, hipY, hop, stamp, live, feet, kick, trail = 0, t }) {
   // Stretched to run, and let out a little on a seat, or nothing of them is seen under its tummy.
   const long = 1 + LONGER.hind * four + 0.5 * sit;
   const [a, c] = [PIG.thigh * long, PIG.shin * long];
@@ -104,7 +104,7 @@ export function legs(b, { four, lie, sit, phase, came, walking, hipY, hop, stamp
     }
     if (lie > 0) pose = mix(pose, [-1.15 - i * 0.2, 0, 0.3 + i * 0.2, 0.25], ease(lie));
     // On a seat the knees are apart and the shins hang and swing a little.
-    if (sit > 0) pose = mix(pose, [-1.3, l.s * 0.5, 1.3 + sin(t * 2.1 + i * 1.8) * 0.3 * live, 0.25], ease(sit));
+    if (sit > 0) pose = mix(pose, [-1.3 + trail * 1.7, l.s * 0.5, 1.3 - trail * 0.7 + sin(t * 2.1 + i * 1.8) * 0.3 * live, 0.25], ease(sit));
     if (kick > 0) {
       const paddle = sin(t * 11 + i * PI) * kick;
       pose = [pose[0] + paddle * 0.55, pose[1], pose[2] + (1 - paddle) * 0.4 * kick, pose[3]];
@@ -118,7 +118,7 @@ export function legs(b, { four, lie, sit, phase, came, walking, hipY, hop, stamp
 /**
  * On all four the arms reach the ground: the front pair of the gallop, gone over into from where they hang.
  */
-export function legsFour(b, { four, phase, came, walking, hipY, hop, pitch }) {
+export function legsFour(b, { four, phase, came, walking, hipY, hop, pitch, reach = 0 }) {
   const [, sy, sz] = PIG.shoulder;
   const long = 1 + LONGER.front * four;
   // First down through the knees, then over onto the hands.
@@ -126,6 +126,9 @@ export function legsFour(b, { four, phase, came, walking, hipY, hop, pitch }) {
   b.arms.forEach(({ upper, fore, paw }, i) => {
     fore.position.y = -PIG.upper * long;
     paw.position.y = -(PIG.fore + 0.012) * long;
+    // A stretched arm keeps its trotter the shape it was.
+    upper.scale.y = 1 + reach;
+    paw.scale.y = 1 / (1 + reach);
     if (over <= 0) return;
     const run = walking * ease((four - 0.5) * 2);
     const k = gallop(phase - i * APART, FRONT, run, (b.contacts[2 + i] ??= {}), came);

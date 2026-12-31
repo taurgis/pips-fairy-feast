@@ -25,8 +25,10 @@ const SPRINGS = {
   tip: [3.6, 0.5],
   hipY: [4.2, 0.55],
   hipX: [1.3, 0.8],
-  /** Hanging: the trotters paddle for a hold. */
+  /** Hanging, the trotters paddle for a hold and the arms are longer; on a swing the legs stream behind. */
   kick: [3, 0.9],
+  reach: [3.2, 0.95],
+  trail: [2.4, 0.8],
   pitch: [3, 0.62],
   roll: [3, 0.55],
   tall: [5, 0.34],
@@ -358,9 +360,9 @@ export function movePig(b) {
       piece.rotation.set(curl * 1.12 + (i ? 0 : -0.35 - pitch * 0.35 * four), curl * 0.3 + (i ? 0 : wag * 0.8), 0);
       if (!i) piece.rotation.x += (1 - clamp(curl, 0, 1)) * -0.25;
     });
-    legs(b, { four, lie, sit, phase, came: paced / s0, walking, hipY, hop, stamp: at.stamp, live, feet, kick: at.kick * live, t });
+    legs(b, { four, lie, sit, phase, came: paced / s0, walking, hipY, hop, stamp: at.stamp, live, feet, kick: at.kick * live, trail: at.trail, t });
     arms(up, lie, swung);
-    legsFour(b, { four, phase, came: paced / s0, walking, hipY, hop, pitch });
+    legsFour(b, { four, phase, came: paced / s0, walking, hipY, hop, pitch, reach: at.reach });
     showFace(b, at, blink);
     held(four, lie);
     b.spot.scale.set(0.36 * (1 + four * 0.2 + lie * 0.5) * (1 - min(0.4, hop)), 0.34 * (1 + four * 0.5) * (1 - min(0.4, hop)), 1);

@@ -89,8 +89,9 @@ const FEELINGS = {
   startled: { headX: -0.16, ears: 0.8, pose: 'oops' },
   glad: { headX: -0.12, headZ: -0.12, wag: 1 },
   sulk: { headX: 0.42, ears: 1 },
+  angry: { headX: 0.24, ears: 1.2, cross: 1 },
 };
-const PLAIN = Object.freeze({ headX: 0, headZ: 0, ears: 0, wag: 0 });
+const PLAIN = Object.freeze({ headX: 0, headZ: 0, ears: 0, wag: 0, cross: 0 });
 
 /** `more`: what a tale has him wear besides, as the engine takes extras; its bones are left out until shown.
  * `restless`: standing on his four legs he does small things by himself, so that he is never a statue.
@@ -156,12 +157,14 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
   // Brows in his own grey, and ears to talk about.
   const face = skin.material[1];
   const before = face.onBeforeCompile;
-  /** His eyelids, once the face is made: a sleeping wolf sits with them shut. */
+  /** His eyelids and his mouth, once the face is made: asleep the lids are shut, and cross he frowns. */
   let lids = null;
+  let mouth = null;
   const key = face.customProgramCacheKey;
   face.onBeforeCompile = (shader, renderer) => {
     before.call(face, shader, renderer);
     lids = shader.uniforms.uLid;
+    mouth = shader.uniforms.uMouth;
     shader.fragmentShader = shader.fragmentShader
       .replace('mix( col, dark,', 'mix( col, vec3( 0.05, 0.07, 0.11 ),')
       .replace('vec3( 0.80, 0.19, 0.02 )', 'vec3( 0.19, 0.24, 0.31 )');
@@ -183,7 +186,7 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
   let want = 0;
   // The fox poses its bones anew for every picture it draws; what is added here is added once.
   /** How he holds his head and ears besides, for a tale that asks for it. */
-  const turned = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0, wag: 0 };
+  const turned = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0, wag: 0, stamp: 0 };
   /** Time, for the beat of his tail. */
   let beat = 0;
   const fidgets = restlessness();
@@ -192,6 +195,9 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
   let mine = fidgets.still;
   const wag = () => (turned.wag + felt.wag) * (calm ? 0.2 : 1);
   const added = [
+    // One front paw up, to bring it down hard.
+    ['upperR', 'x', () => -0.95 * turned.stamp],
+    ['foreR', 'x', () => 1.5 * turned.stamp],
     ['head', 'x', () => LIE.nod * back + turned.headX + mine.headX + felt.headX],
     ['head', 'y', () => turned.headY + mine.headY],
     ['head', 'z', () => LIE.roll * back + turned.headZ + mine.headZ + felt.headZ],
@@ -253,6 +259,12 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
       back += (want - back) * Math.min(1, dt * (calm ? 20 : 5));
       tip();
       if (dozing && lids) Object.assign(lids.value, { x: 1, y: 1, z: 0 });
+      const { cross } = felt;
+      // Brows down in a frown over narrowed eyes, the mouth turned down.
+      if (cross > 0.01 && lids && mouth) {
+        Object.assign(lids.value, { x: Math.max(lids.value.x, 0.42 * cross), y: 0, z: 0, w: -0.6 * cross });
+        Object.assign(mouth.value, { x: mouth.value.x + (-1 - mouth.value.x) * cross, z: mouth.value.z + (-2.4 - mouth.value.z) * cross });
+      }
     },
   });
 }

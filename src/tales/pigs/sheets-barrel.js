@@ -106,27 +106,34 @@ export function barrelSheets(S) {
       later(L(12, 0.2), () => pigs.forEach((p) => p.do('laugh')));
       later(L(13, -0.1), () => {
         p3.do('cheer');
-        pip.hop(0.2);
+        const { me } = go.pip;
+        go.pip.leap(me.x, me.z, me.y, me.turn, 0.22, 0.45);
         sound('yip');
       });
       later(L(14, -0.6), () => {
         go.wolf.put(5.2, 0.2, -1.57);
-        go.wolf.go([[2.3, 0.15]], -0.8, 2.4);
-        pigs.forEach((p) => p.look([2.3, 1.2, 0.15]));
+        go.wolf.go([[3.1, 0.1]], -0.8, 2.4);
+        box(0.45, 1.4, 6.8, 3.8, [0.5, 1.35, 6.4, 3.4]);
+        pigs.forEach((p) => p.look([3.1, 1.2, 0.1]));
       });
       // Red in the face, ears flat, and stamping.
       later(L(14, 0.3), () => {
         wolf.flush(true);
-        Object.assign(wolf.turned, { earL: 1.15, earR: 1.15, headX: 0.22 });
+        wolf.feel('angry');
         wolf.look([0, 1.2, 4]);
         sound('growl');
       });
-      for (let i = 0; i < 6; i += 1) {
-        later(L(14, 0.6 + i * 0.45), () => {
-          wolf.hop(0.22);
+      // One front paw, up slowly and down hard, four times, with a toss of his head.
+      for (let i = 0; i < 4; i += 1) {
+        const at = 0.6 + i * 0.7;
+        later(L(14, at), () => cast.arc({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, 0.5, 0, (k) => {
+          wolf.turned.stamp = k < 0.75 ? Math.sin((k / 0.75) * (Math.PI / 2)) : Math.max(0, 1 - (k - 0.75) / 0.14);
+        }));
+        later(L(14, at + 0.45), () => {
           sound('stomp');
           const { x, z } = wolf.group.position;
-          cast.dust(x - 0.2, z + 0.3, 0.7);
+          cast.dust(x - 0.35, z + 0.45, 0.8);
+          cast.tricks.honk();
           if (i % 2 === 0) for (const s of [-0.3, 0.3]) cast.fx.puff([x - 0.5 + s, 2.2, z + 0.2]);
         });
       }

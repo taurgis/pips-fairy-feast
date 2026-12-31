@@ -66,7 +66,7 @@ export function brickSheets(S) {
         atWindows();
         [p1, p2].forEach((p) => p.hop(0.08));
       });
-      later(L(3, 0.1), () => pigs.forEach((p) => p.look([2.05, 1.3, 0.55])));
+      later(L(3, 0.1), () => pigs.forEach((p) => p.look([1, 1.3, 6])));
       later(L(3, -0.1), () => {
         sound('knock');
         cast.sit('wolf');

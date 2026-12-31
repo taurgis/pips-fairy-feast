@@ -45,6 +45,8 @@ export function pullAct({ theatre, cast, places, sound }) {
   let auto = 0;
   let hint = 0;
   let time = 0;
+  /** Who has yet to topple, and when after the big one gave way. */
+  let falls = [];
   /** Since the big one left the ground, or -1. */
   let flown = -1;
   let busy = 0;
@@ -106,13 +108,19 @@ export function pullAct({ theatre, cast, places, sound }) {
         if (who === 'pip') continue;
         const p = actors[who];
         const [px, pz] = LINE.at[i];
-        // Down on their bottoms, a little further back.
-        p.want = { tip: 0.75, headP: 0.4, upLx: -0.6, upRx: -0.6, upLz: 1.4, upRz: 1.4, mouth: 0.7, wide: 1 };
-        p.seat = 0.16;
-        p.sit = true;
-        go[who].put(px + 0.02, pz - 0.02, LINE.turn);
+        // One, two, three, like dominoes: down on their bottoms, a little further back.
+        falls.push({
+          at: 0.1 + i * 0.24,
+          run() {
+            p.want = { tip: 0.75, headP: 0.4, upLx: -0.6, upRx: -0.6, upLz: 1.4, upRz: 1.4, mouth: 0.7, wide: 1 };
+            p.seat = 0.16;
+            p.sit = true;
+            go[who].put(px + 0.02, pz - 0.02, LINE.turn);
+            cast.dust(px, pz + 0.15, 0.6);
+            sound('thud');
+          },
+        });
       }
-      sound('thud');
     }
     out += 1;
     pulls = 0;
@@ -258,12 +266,15 @@ export function pullAct({ theatre, cast, places, sound }) {
 
       if (flown >= 0) {
         flown += dt;
+        for (const one of falls) if (one.at <= flown) one.run();
+        falls = falls.filter((one) => one.at > flown);
         if (flown >= BIG_FLY && flown - dt < BIG_FLY) {
           sound('thud');
           cast.party([LINE.at[3][0], 1.7, LINE.at[3][1]]);
         }
-        // Flat under it, and pleased all the same.
-        if (arrived.has('pip')) go.pip.hold('gather', 0.9);
+        // It lands on him: deep down he gives, and comes half up again, pleased all the same.
+        const under = flown - BIG_FLY;
+        if (arrived.has('pip')) go.pip.hold('gather', under < 0 ? 0.5 : 0.6 + 0.4 * Math.exp(-under * 3) * Math.cos(under * 11));
         return;
       }
       if (out >= turnips.length || busy > 0) return;

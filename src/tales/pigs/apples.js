@@ -20,7 +20,8 @@ const HELD = 2;
 const DOWN = 1.35;
 /** How high its middle is when it lies on the grass, and where by his feet the ones he brought lie. */
 const REST = 0.19;
-const LIES = [[-0.98, 0.42, 0.2], [-0.42, 0.8, -0.3]];
+/** The first rolls on to the foot of the tree, the second stays by his feet. */
+const LIES = [[-2.1, -0.85, 0.2], [-0.35, 0.82, -0.3]];
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -178,10 +179,10 @@ export function applesAct({ theatre, cast, sound }) {
     const at = [WOLF_HOME[0] + dx, REST, WOLF_HOME[1] + dz];
     const from = fruit.rotation.z;
     // Set down with its stalk up again, after all that tumbling.
-    cast.arc(fruit.position, { x: at[0], y: at[1], z: at[2] }, 0.35, 0.15, (k) => {
+    cast.arc(fruit.position, { x: at[0], y: at[1], z: at[2] }, lying.length ? 0.35 : 0.7, 0.15, (k) => {
       fruit.rotation.z = from + (Math.round(from / (Math.PI * 2)) * Math.PI * 2 + tilt - from) * k;
     });
-    later(0.35, () => {
+    later(lying.length ? 0.35 : 0.72, () => {
       // It stays lying there; the next one is another.
       const one = fruit.clone();
       one.position.copy(fruit.position);
