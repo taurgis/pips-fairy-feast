@@ -145,7 +145,8 @@ export function createCast(scene, { preset, sound, calm }) {
         actor.group.visible = false;
         if (who === 'pip' || who === 'wolf') continue;
         const p = asPig(who);
-        Object.assign(p, { four: false, asleep: false, sit: false, want: {} });
+        Object.assign(p, { four: false, asleep: false, sit: false, seat: 0.3, want: {} });
+        for (const item of Object.values(p.items)) item.scale.setScalar(1);
         p.settle();
       }
       for (const fox of [pip, wolf]) {

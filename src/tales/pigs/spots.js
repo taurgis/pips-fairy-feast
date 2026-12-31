@@ -30,3 +30,10 @@ export const LINE = Object.freeze({
   turn: -0.85,
   under: 0.62,
 });
+
+/** The order in which they climb and come down. */
+export const PIGGIES_ORDER = Object.freeze(/** @type {const} */ (['p1', 'p2', 'p3']));
+
+/** The orchard: where the pigs sit, `[x, height, z, turn]`, and where the wolf waits below. */
+export const BRANCH = Object.freeze({ p1: [-2.15, 0.93, 0.1, 0.55], p2: [-0.3, 1.03, 0.1, 0.5], p3: [-1.2, 1.8, 0.15, 0.1] });
+export const WOLF_HOME = Object.freeze([1.3, 0.85]);

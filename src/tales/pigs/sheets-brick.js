@@ -217,7 +217,7 @@ export function brickSheets(S) {
       p2.settle();
       places.house.tuck(0);
       places.house.tuck(1);
-      go.pip.put(2.4, 1.3, -1.45);
+      go.pip.put(2.55, 1.35, -1.45);
       cast.sit('pip');
       cast.carries([]);
       // Curled up under the tree, his chin on his paws and the handkerchief round his neck.
