@@ -1,5 +1,5 @@
 /** @file The wolf: Pip's body and movements, larger and grey, with a longer snout and no scarf. */
-import { Color } from 'three';
+import { Color, Vector3 } from 'three';
 import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
 import { NAMES } from 'pips-engine/fox/shape.js';
@@ -91,6 +91,9 @@ const FEELINGS = {
   sulk: { headX: 0.42, ears: 1 },
   angry: { headX: 0.24, ears: 1.2, cross: 1 },
 };
+/** Where a cross wolf turns red, in the points of his skin: `[middle, reach, how much]`. */
+const HOT = [[new Vector3(-0.24, 0.85, 0.6), 0.22, 0.85], [new Vector3(0.24, 0.85, 0.6), 0.22, 0.85], [new Vector3(0, 0.84, 0.88), 0.13, 0.35]];
+
 const PLAIN = Object.freeze({ headX: 0, headZ: 0, ears: 0, wag: 0, cross: 0 });
 
 /** `more`: what a tale has him wear besides, as the engine takes extras; its bones are left out until shown.
@@ -138,17 +141,23 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
   // For going red in the face: the head, but not its darks, its eyes and nose.
   const own = color.array.slice();
   const red = new Color('#e0382f');
-  const face_ = [];
+  /** How much of the red each point of his head takes: his cheeks, and a little the tip of his nose. */
+  const hot = [];
+  const at = new Vector3();
   for (let i = 0; i < position.count; i += 1) {
     if (!headBones.has(skinIndex.getX(i))) continue;
     c.fromBufferAttribute(color, i).getHSL(hsl);
-    if (hsl.l > 0.12) face_.push(i);
+    if (hsl.l <= 0.12) continue;
+    at.fromBufferAttribute(position, i);
+    let much = 0;
+    for (const [spot, reach, strong] of HOT) much = Math.max(much, strong * Math.min(1, 2 * (1 - at.distanceTo(spot) / reach)));
+    if (much > 0.02) hot.push([i, much]);
   }
   const flush = (on) => {
     color.array.set(own);
     if (on) {
-      for (const i of face_) {
-        c.fromBufferAttribute(color, i).lerp(red, 0.62);
+      for (const [i, much] of hot) {
+        c.fromBufferAttribute(color, i).lerp(red, much);
         color.setXYZ(i, c.r, c.g, c.b);
       }
     }
@@ -165,7 +174,12 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
     before.call(face, shader, renderer);
     lids = shader.uniforms.uLid;
     mouth = shader.uniforms.uMouth;
-    shader.fragmentShader = shader.fragmentShader
+    // Cross, his lids come down towards his nose: as they are they droop outwards, and that looks sad.
+    const lean = (code) => code.replace('- x * 0.45', '- x * ( 0.45 + min( uLid.w, 0.0 ) * 1.5 )');
+    shader.vertexShader = lean(shader.vertexShader);
+    shader.fragmentShader = lean(shader.fragmentShader)
+      // And his brows are thick then, to be read from across the clearing.
+      .replace('vec2( 0.021, 0.0068 )', 'vec2( 0.021, 0.0068 ) * ( 1.0 - min( uLid.w, 0.0 ) * vec2( 0.6, 1.4 ) )')
       .replace('mix( col, dark,', 'mix( col, vec3( 0.05, 0.07, 0.11 ),')
       .replace('vec3( 0.80, 0.19, 0.02 )', 'vec3( 0.19, 0.24, 0.31 )');
   };
@@ -262,8 +276,8 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
       const { cross } = felt;
       // Brows down in a frown over narrowed eyes, the mouth turned down.
       if (cross > 0.01 && lids && mouth) {
-        Object.assign(lids.value, { x: Math.max(lids.value.x, 0.42 * cross), y: 0, z: 0, w: -0.6 * cross });
-        Object.assign(mouth.value, { x: mouth.value.x + (-1 - mouth.value.x) * cross, z: mouth.value.z + (-2.4 - mouth.value.z) * cross });
+        Object.assign(lids.value, { x: Math.max(lids.value.x, 0.42 * cross), y: 0, z: 0, w: -0.8 * cross });
+        Object.assign(mouth.value, { x: mouth.value.x + (-1 - mouth.value.x) * cross, z: mouth.value.z + (-2.1 - mouth.value.z) * cross });
       }
     },
   });

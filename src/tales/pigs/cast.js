@@ -53,7 +53,11 @@ export function createCast(scene, { preset, sound, calm }) {
   for (const [who, one] of Object.entries(worn)) {
     one.position.set(0, who === 'pip' ? 1.3 : 1.34, who === 'pip' ? 0.3 : 0.02);
     one.visible = false;
-    actors[who].group.add(one);
+    const { group, bones, head } = /** @type {any} */ (actors[who]);
+    group.add(one);
+    // On the head, so that it goes along when who wears it bows or looks up.
+    group.updateMatrixWorld(true);
+    (who === 'pip' ? bones.head : head).attach(one);
   }
 
   const go = Object.fromEntries(
