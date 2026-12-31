@@ -57,13 +57,18 @@ export function turnipSheets(S) {
       later(L(3, -0.1), () => {
         wolf.feel('boast');
         p1.do('shiver');
+        // On a narrow screen Pip sits outside the picture: here it draws back to take him in.
+        box(near[0], near[1], near[2], near[3], [1.5, 1.3, 6.4, 3.8]);
       });
       later(L(4, -0.1), () => sweet(true));
       later(L(5, -0.1), () => {
         pigs.forEach((p) => Object.assign(p, { want: {} }));
         p3.do('nod');
       });
-      later(L(6, 0.4), () => sweet(false));
+      later(L(6, 0.4), () => {
+        sweet(false);
+        box(near[0], near[1], near[2], near[3], closer);
+      });
       // An hour before six, in the field, while the wolf still sleeps.
       later(L(7, -0.3), () => {
         wolf.group.visible = false;
@@ -110,15 +115,33 @@ export function turnipSheets(S) {
         wolf.hop(0.14);
         wolf.feel('startled');
       });
-      // He is cross and does not show it.
-      later(L(7, 0.1), () => {
-        wolf.feel('sweet');
-        wolf.perk();
+      // He is cross, turns from the house and shows only us: a frown and one stamp.
+      later(L(6, 0.5), () => {
+        go.wolf.face(0.15);
+        wolf.feel('angry');
+        wolf.look([2.2, 1, 9]);
       });
+      later(L(6, 1.2), () => cast.arc({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, 0.6, 0, (k) => {
+        wolf.turned.stamp = k < 0.7 ? Math.sin((k / 0.7) * (Math.PI / 2)) : Math.max(0, 1 - (k - 0.7) / 0.16);
+        if (k >= 1) {
+          sound('stomp');
+          cast.dust(1.85, 1, 0.8);
+        }
+      }));
+      // ...and he does not let it be seen: he shakes it off, and sits down at his sweetest.
+      later(L(7, 0.1), () => cast.tricks.honk());
+      later(L(7, 0.9), () => {
+        go.wolf.face(-1.5);
+        cast.sit('wolf');
+        wolf.feel('sweet');
+        wolf.look([2.7, 1.7, 7]);
+      });
+      // A tree full of apples: up at the tree behind him, and back.
       later(L(8, -0.2), () => {
         wolf.feel('boast');
-        wolf.look(gable);
+        wolf.look([6, 3.6, -2]);
       });
+      later(L(8, 2.2), () => wolf.look(gable));
       later(L(9, 0.3), () => wolf.feel());
       later(L(10, -0.1), () => wolf.feel('sweet'));
       later(L(11, -0.1), () => {
