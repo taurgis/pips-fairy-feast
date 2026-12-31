@@ -52,31 +52,33 @@ export function sheets(S) {
       go.p3.put(START.p3[0], START.p3[1], -0.55);
       go.pip.put(START.pip[0], START.pip[1], -1.1);
       cast.sit('pip');
-      box(0.2, 1.0, 7.7, 3.7);
+      // Upright, everybody stays in one closer picture, mother to Pip.
+      const all = [-0.1, 1.05, 5.3, 3.2];
+      box(0.2, 1.0, 7.2, 3.7, all);
       pigs.forEach((p, i) => later(L(0, 0.5 + i * 0.35), () => p.hop(0.14)));
       later(L(1, 0.2), () => {
         look([-3.5, 1, -2.5]);
         p3.do('point');
-        box(-0.2, 1.2, 7.4, 3.7);
+        box(-0.2, 1.2, 7, 3.7, [-0.3, 1.2, 5.2, 3.3]);
       });
       later(L(2, -0.1), () => {
         look([-2.9, 1.1, 0.3]);
         mama.do('show');
-        box(0.2, 1.0, 7.6, 3.6);
+        box(0, 1.0, 7, 3.6, all);
       });
       later(L(4, -0.1), () => mama.do('point'));
       later(L(4, 0.6), () => p1.do('shiver'));
       // After the lifting: each takes what he chose, and mother waves them off.
       later(L(5, -0.3), () => {
         look(null);
-        box(0.2, 1.0, 7.7, 3.7);
+        box(0.2, 1.0, 7.2, 3.7, all);
         p1.do('cheer');
       });
-      later(L(5, 0.8), () => go.p1.go([[-1.9, 0.15]], 0.2, 1.1));
+      later(L(5, 0.8), () => go.p1.go([[-1.2, 0.15]], 0.2, 1.1));
       later(L(8, -0.1), () => p2.do('cheer'));
       later(L(8, 0.8), () => go.p2.go([[0, 0.05]], 0, 1));
       later(L(10, -0.1), () => p3.do('cheer'));
-      later(L(10, 0.8), () => go.p3.go([[1.9, 0.2]], -0.2, 1));
+      later(L(10, 0.8), () => go.p3.go([[1.1, 0.2]], -0.2, 1));
       later(L(11, 0.2), () => mama.do('wave'));
     },
     // straw by lunch | wood by supper | and stone? | took and took | one more stone | and one more | and one more
@@ -87,14 +89,14 @@ export function sheets(S) {
       go.p2.put(-0.1, 0.15, 0.05);
       go.p3.put(1.75, 0.35, 0.85);
       go.pip.put(PILE.pip[0], PILE.pip[1], -1.4);
-      box(-1.9, 1.0, 4.6, 3.1);
+      box(-1.9, 1.0, 4.6, 3.1, [-2.55, 1.0, 3.3, 3]);
       later(L(0, 0.6), () => p1.do('proud'));
       later(L(1, -0.3), () => {
-        box(0, 1.0, 4.6, 3.1);
+        box(0, 1.0, 4.6, 3.1, [-0.05, 1.0, 3.3, 3]);
         p2.do('proud');
       });
       later(L(2, -0.3), () => {
-        box(3.2, 1.1, 5, 3.2);
+        box(3.2, 1.1, 5, 3.2, [3.35, 1.1, 4.4, 3.2]);
         p3.do('wipe');
       });
       later(L(3, 0.1), () => p3.do('push'));
@@ -107,10 +109,10 @@ export function sheets(S) {
       go.p1.put(INSIDE.straw[0], INSIDE.straw[1], 0.1);
       go.pip.put(3.4, 0.85, -1.75);
       cast.sit('pip');
-      box(0.45, 1.2, 7.4, 3.8);
+      box(0.45, 1.2, 7.4, 3.8, [0.85, 1.2, 6.2, 3.4]);
       arrives(L(0, -0.2));
       later(L(0, 0.9), () => {
-        box(0.45, 1.3, 7.5, 4);
+        box(0.45, 1.3, 7.5, 4, [0.85, 1.3, 6.2, 3.6]);
         pip.look([1.75, 1.3, 0.5]);
       });
       later(L(1, 0.4), () => {
@@ -129,7 +131,7 @@ export function sheets(S) {
       later(L(5, 0.3), () => {
         p1.look(null);
         p1.do('squeal');
-        box(0, 1.1, 8, 3.8);
+        box(0, 1.1, 8, 3.8, [-0.4, 1.2, 6, 3.6]);
       });
       later(L(5, 1.6), () => {
         sound('squeal');
@@ -145,7 +147,7 @@ export function sheets(S) {
       go.p1.put(-6.4, 0.7, 1.57);
       go.pip.put(3.4, 0.85, -1.75);
       cast.sit('pip');
-      box(0, 1.2, 8, 3.6);
+      box(0, 1.2, 8, 3.6, [-0.7, 1.2, 5.6, 3.6]);
       later(L(0, -0.3), () => cast.run('p1', [[-3.4, 0.9], [INSIDE.left[0], DOOR.out[1]]], 3.14, 2.4));
       later(L(0, 2), () => {
         house.door(true);
@@ -155,7 +157,7 @@ export function sheets(S) {
       later(L(0, 2.6), () => go.p1.go([[INSIDE.left[0], INSIDE.left[1]]], 0.1, 1.4));
       later(L(0, 3.9), () => house.door(false));
       arrives(L(0, 2.6));
-      later(L(0, 4), () => box(0.45, 1.3, 7.5, 3.8));
+      later(L(0, 4), () => box(0.45, 1.3, 7.5, 3.8, [0.85, 1.3, 6.2, 3.6]));
       later(L(1, -0.2), () => sound('knock'));
       later(L(1, 0.2), () => [p1, p2].forEach((p) => p.look([1.75, 1.2, 0.5])));
       later(L(2, -0.1), () => p2.do('no'));
@@ -170,14 +172,15 @@ export function sheets(S) {
         house.blow(-1);
         sound('planks');
         [p1, p2].forEach((p) => p.do('squeal'));
-        box(0, 1.1, 8, 3.8);
+        box(0, 1.1, 8, 3.8, [-0.4, 1.2, 6, 3.6]);
       });
       later(L(5, 1), () => {
         sound('squeal');
         cast.run('p1', [[-2.9, -0.7], [-6.8, -0.2]], -1.6);
-        cast.run('p2', [[-1.9, -0.85], [-6, -0.5]], -1.6, 2.2);
         pip.look([-6, 0.5, 0]);
       });
+      // A moment behind the first, so that they do not run into each other.
+      later(L(5, 1.4), () => cast.run('p2', [[-1.9, -1], [-5.3, -1.1]], -1.6, 2.2));
     },
   };
 }

@@ -55,7 +55,7 @@ export function potAct({ theatre, cast, sound }) {
       return done;
     },
     start() {
-      theatre.box(-0.2, 2.15, 6.6, 5.5);
+      theatre.box(-0.2, 2.15, 6.6, 5.5, [-0.2, 2.1, 5.5, 4.8]);
     },
     /** A drag along the way to the hearth, or a tap on the pot. @param {number} px @param {number} py @param {boolean} down */
     touch(px, py, down) {

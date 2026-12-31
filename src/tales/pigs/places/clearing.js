@@ -13,7 +13,7 @@ import { bush, flutterers, meadow, sky, tree } from './land.js';
 import { path, reseed, rnd, still } from './parts.js';
 
 /** Where the three heaps lie, and where the three houses come to stand. */
-export const HEAPS = Object.freeze([[-2.35, -0.55], [0.05, -0.75], [2.4, -0.55]]);
+export const HEAPS = Object.freeze([[-1.7, -0.6], [0.05, -0.75], [1.75, -0.6]]);
 export const PLOTS = Object.freeze([[-2.75, -1.1], [0, -1.25], [2.8, -1.1]]);
 /** How large the houses are built here. */
 export const SMALL = 0.66;

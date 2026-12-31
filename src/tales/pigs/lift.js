@@ -53,7 +53,7 @@ export function liftAct({ theatre, cast, sound }) {
       return party <= 0 && NAMES.every((name) => items[name].counted && !items[name].up && items[name].h === 0);
     },
     start() {
-      theatre.box(0.1, 1.15, 6.8, 3.4);
+      theatre.box(0.1, 1.15, 6.4, 3.4, [0, 1.05, 4.9, 3]);
     },
     /** @param {number} px @param {number} py @param {boolean} down */
     touch(px, py, down) {

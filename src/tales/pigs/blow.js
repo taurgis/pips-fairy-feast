@@ -85,7 +85,8 @@ export function blowAct({ theatre, cast, places, page, sound }) {
       return done;
     },
     start() {
-      theatre.box(stone ? 0.5 : 0.4, 1.3, 7.3, 3.8);
+      // Upright, only the house and the wolf: they are the game.
+      theatre.box(stone ? 0.5 : 0.4, 1.3, 7.3, 3.8, stone ? [0.35, 1.4, 5.5, 3.8] : [0.2, 1.2, 5.1, 3.4]);
       wolf.setPose(null);
     },
     /** @param {number} px @param {number} py @param {boolean} down */

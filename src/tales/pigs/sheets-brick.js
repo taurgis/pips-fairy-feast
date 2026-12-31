@@ -35,7 +35,7 @@ export function brickSheets(S) {
       go.wolf.put(7, -1.3, -1.45);
       go.pip.put(3.55, 0.85, -1.75);
       cast.sit('pip');
-      box(-1.5, 1.3, 6.2, 3.7);
+      box(-1.5, 1.3, 6.2, 3.7, [-1.6, 1.3, 4.8, 3.7]);
       later(L(0, -0.3), () => {
         cast.run('p1', [[-3.4, 0.7], [DOOR.out[0], DOOR.out[1]]], 3.14);
         cast.run('p2', [[-4.4, 1.0], [-2.3, 0.75]], 2.3);
@@ -53,7 +53,7 @@ export function brickSheets(S) {
       later(L(2, 0.7), () => go.p2.go([[-1.3, 0.45], [DOOR.in[0], DOOR.in[1]]], 3.14, 1.8));
       later(L(2, 0.5), () => {
         go.wolf.go([[3.8, -0.65], [2.05, 0.55]], -1.5, 1.9);
-        box(0.5, 1.35, 7.5, 3.9);
+        box(0.5, 1.35, 7.5, 3.9, [0.55, 1.35, 6.2, 3.8]);
         p1.group.visible = false;
       });
       later(L(2, 2.3), () => {
@@ -94,17 +94,17 @@ export function brickSheets(S) {
     chimney() {
       places.house.night(false);
       // The three side by side, the third in front, so that all three are seen.
-      go.p3.put(0.8, 0.2, -1.2);
-      go.p1.put(1.75, 0.65, -1.25);
-      go.p2.put(2.65, 1.05, -1.3);
-      go.pip.put(-2.75, 1.2, 0.95);
+      go.p3.put(0.65, 0.2, -1.2);
+      go.p1.put(1.35, 0.7, -1.25);
+      go.p2.put(2.05, 1.15, -1.3);
+      go.pip.put(-2.35, 1.2, 0.95);
       cast.sit('pip');
       things.pot.visible = true;
       things.pot.position.set(0.2, 0, 0.9);
       things.pot.scale.setScalar(1.3);
       go.wolf.put(4.7, -0.35, -1.57, 1.6);
       wolf.group.scale.setScalar(ON_ROOF);
-      box(-0.2, 2.15, 6.6, 5.5);
+      box(-0.2, 2.15, 6.6, 5.5, [-0.2, 2.1, 5.5, 4.8]);
       wolf.onLand = () => sound('stomp');
       later(L(0, -0.3), () => go.wolf.leap(ROOF.start[0], ROOF.start[2], ROOF.start[1], -1.57, 1.2, 0.8));
       later(L(0, 1.2), () => pigs.forEach((p) => p.look([1, 3, 0])));
@@ -144,7 +144,7 @@ export function brickSheets(S) {
         sound('boing');
         steam(3.4, z);
         cast.arc(go.wolf.me, { x, y: y + 0.25, z }, 0.55, 0);
-        box(0.5, 2.25, 7.8, 5.6);
+        box(0.5, 2.25, 7.8, 5.6, [0.9, 2.2, 7, 5.4]);
       });
       later(L(8, 0.6), () => cast.arc(go.wolf.me, { x: 3.85, y: 0, z: 0.45 }, 1.6, 0.9));
       later(L(8, 2.2), () => {
@@ -162,10 +162,10 @@ export function brickSheets(S) {
       tricks.wet(true, true);
       cast.drips(true);
       cast.sit('wolf');
-      go.pip.put(5.6, 1.1, -1.6);
-      box(0.4, 1.3, 6.2, 3.7);
+      go.pip.put(5.2, 1.1, -1.6);
+      box(0.4, 1.3, 6.2, 3.7, [1, 1.3, 6, 3.6]);
       pigs.forEach((p) => p.look([1.85, 1.1, 0.75]));
-      later(L(0, 0.4), () => go.pip.go([[4.4, 1.2], [3.5, 1.05]], -1.7, 1.8));
+      later(L(0, 0.4), () => go.pip.go([[4.2, 1.2], [3.3, 1.05]], -1.7, 1.8));
       later(L(1, -0.1), () => {
         tricks.sneeze();
         sound('sneeze');
@@ -225,10 +225,10 @@ export function brickSheets(S) {
       wolf.doze(true);
       cast.sit('wolf');
       wolf.setPose('tired');
-      box(1.4, 0.95, 8.2, 3.8);
+      box(1.4, 0.95, 8.2, 3.8, [0.2, 1.0, 5.6, 3.4]);
       later(L(1, 0.2), () => sound('wind'));
       later(L(3, -0.3), () => {
-        box(2.2, 0.85, 5, 3.0);
+        box(2.2, 0.85, 5, 3.0, [1.7, 0.85, 4, 3]);
         p3.do('show');
         pip.look([1.15, 0.7, 0.95]);
       });
@@ -256,9 +256,9 @@ export function brickSheets(S) {
       });
       later(L(6, -0.2), () => {
         pip.look(null);
-        box(3.7, 1.0, 4.6, 3.0);
+        box(3.7, 1.0, 4.6, 3.0, [4.7, 1.0, 3.6, 3]);
       });
-      later(L(8, -0.2), () => box(1.4, 1.1, 8.4, 4));
+      later(L(8, -0.2), () => box(1.4, 1.1, 8.4, 4, [1.5, 1.1, 8, 4]));
       later(L(10, 0.2), () => sound('snore'));
     },
   };

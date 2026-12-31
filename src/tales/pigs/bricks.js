@@ -70,7 +70,7 @@ export function bricksAct({ theatre, cast, places, sound }) {
       return laid >= WALL.length;
     },
     start() {
-      theatre.box(3.5, 1.05, 4.8, 3);
+      theatre.box(3.4, 1.05, 4.8, 3, [3.25, 1.0, 4.1, 3]);
       cast.sit('pip', false);
       cast.go.pip.go([[PILE.pip[0], PILE.pip[1]]], PILE.turn, 1.4);
     },

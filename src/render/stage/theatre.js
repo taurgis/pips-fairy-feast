@@ -13,6 +13,8 @@ const FAR = 80;
 const FOLLOW = 1.5;
 /** A finger counts as on a thing within its radius, and never within less than this many pixels. */
 const FINGER = 24;
+/** A picture narrower than this, a phone upright, takes the closer framing where a moment has one. */
+const TALL = 1.3;
 
 /** @param {ReturnType<typeof import('./engine.js').createEngine>} engine */
 export function createTheatre(engine) {
@@ -31,15 +33,19 @@ export function createTheatre(engine) {
   /** Whether the camera has not been framed yet on this page. */
   let fresh = true;
   const cam = { x: 0, y: 1.6, w: 7, h: 4 };
-  const goal = { ...cam };
+  /** What the camera has to keep in sight, and the closer framing of the same moment for a tall picture. */
+  let wide = { ...cam };
+  let near = null;
+  const goal = () => (near && camera.aspect < TALL ? near : wide);
   const point = new Vector3();
   const from = new Vector3();
 
   /** Puts the camera where `cam` says. */
   function place() {
     const tan = Math.tan((camera.fov * Math.PI) / 360);
-    const wide = camera.aspect < 1.3 ? 1.12 : 1;
-    const far = Math.max(cam.h / 2 / tan, (cam.w * wide) / 2 / tan / camera.aspect);
+    // A closer framing is measured to the edge; any other gets a margin in a tall picture.
+    const margin = camera.aspect < TALL && !near ? 1.12 : 1;
+    const far = Math.max(cam.h / 2 / tan, (cam.w * margin) / 2 / tan / camera.aspect);
     const sway = calm ? 0 : Math.sin(t * 0.22) * 0.12;
     camera.position.set(cam.x + sway, cam.y + far * 0.16, far + 0.6);
     camera.lookAt(cam.x, cam.y, 0.2);
@@ -84,14 +90,20 @@ export function createTheatre(engine) {
       cues.push({ when, run });
       cues.sort((a, b) => a.when - b.when);
     },
-    /** What the camera has to keep in sight: the middle and how wide and high. With calm motion it only jumps. */
-    box(x, y, w, h) {
-      if (!calm || fresh) Object.assign(goal, { x, y, w, h });
+    /**
+     * What the camera has to keep in sight: the middle and how wide and high. With calm motion it only jumps.
+     * @param {number} x @param {number} y @param {number} w @param {number} h
+     * @param {number[]} [tall] `[x, y, w, h]` closer in, for a picture that stands upright
+     */
+    box(x, y, w, h, tall) {
+      if (calm && !fresh) return;
+      wide = { x, y, w, h };
+      near = tall ? { x: tall[0], y: tall[1], w: tall[2], h: tall[3] } : null;
     },
     /** Takes the framing at once; `from` zooms in from a little further off. */
     arrive(further = 1) {
       fresh = false;
-      Object.assign(cam, goal);
+      Object.assign(cam, goal());
       if (!calm) {
         cam.w *= further;
         cam.h *= further;
@@ -108,7 +120,8 @@ export function createTheatre(engine) {
       t += dt;
       while (cues.length && at >= cues[0].when) cues.shift().run();
       const k = 1 - Math.exp(-dt * FOLLOW);
-      for (const key of Object.keys(cam)) cam[key] += (goal[key] - cam[key]) * k;
+      const to = goal();
+      for (const key of Object.keys(cam)) cam[key] += (to[key] - cam[key]) * k;
       place();
     },
     get time() {
