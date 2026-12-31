@@ -3,10 +3,7 @@
  * dust. Each kind is one instanced picture.
  */
 
-import {
-  BackSide, BoxGeometry, Color, DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, OctahedronGeometry, PlaneGeometry, Quaternion,
-  Vector3,
-} from 'three';
+import { BackSide, BoxGeometry, Color, DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, OctahedronGeometry, PlaneGeometry, Quaternion, Shape, ShapeGeometry, Vector3 } from 'three';
 import { cloudShape } from '../../render/cloud.js';
 import { teardrop, WATER } from './water.js';
 
@@ -18,7 +15,7 @@ const Y = new Vector3(0, 1, 0);
  * it swells (a cloud), else it stays upright.
  * `ink` draws a dark edge round each, as the figures have.
  * @param {import('three').Object3D} scene @param {import('three').BufferGeometry} shape
- * @param {{ colour: string|string[], n: number, turn?: 'along'|'spin'|'roll', opacity?: number, ink?: string }} kind
+ * @param {{ colour: string|string[], n: number, turn?: 'along'|'spin'|'roll'|'flutter', opacity?: number, ink?: string }} kind
  */
 function pool(scene, shape, { colour, n, turn, opacity = 1, ink }) {
   const material = new MeshBasicMaterial({ color: '#ffffff', vertexColors: Boolean(shape.getAttribute('color')), toneMapped: false, side: DoubleSide, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
@@ -44,6 +41,7 @@ function pool(scene, shape, { colour, n, turn, opacity = 1, ink }) {
   const size = new Vector3();
   const way = new Vector3();
   const axis = new Vector3(0.4, 0.8, 0.45).normalize();
+  const flat = new Quaternion().setFromAxisAngle(X, -Math.PI / 2);
   let next = 0;
   let live = 0;
   return {
@@ -79,7 +77,13 @@ function pool(scene, shape, { colour, n, turn, opacity = 1, ink }) {
           q.at.y = 0.03;
           q.speed.set(0, 0, 0);
         }
-        if (turn === 'along') quat.setFromUnitVectors(X, way.copy(q.speed).normalize());
+        if (turn === 'flutter') {
+          // Held up by the air, turning over and over, and flat once it lies.
+          const down = q.at.y <= 0.03;
+          if (!down) q.speed.multiplyScalar(1 - Math.min(1, dt * 1.6));
+          if (down) quat.setFromAxisAngle(Y, q.spin).multiply(flat);
+          else quat.setFromAxisAngle(axis, q.spin + q.t * 14);
+        } else if (turn === 'along') quat.setFromUnitVectors(X, way.copy(q.speed).normalize());
         else if (turn === 'spin') quat.setFromAxisAngle(axis, q.spin + q.t * 9);
         else if (turn === 'roll') quat.setFromAxisAngle(Y, q.spin + q.t * 1.5);
         else quat.identity();
@@ -93,13 +97,24 @@ function pool(scene, shape, { colour, n, turn, opacity = 1, ink }) {
   };
 }
 
+/** A flat star with five points, `r` to their tips. */
+function star(r) {
+  const shape = new Shape();
+  for (let i = 0; i < 10; i += 1) {
+    const a = (i / 10) * Math.PI * 2 + Math.PI / 2;
+    const k = i % 2 ? r * 0.48 : r;
+    shape[i ? 'lineTo' : 'moveTo'](Math.cos(a) * k, Math.sin(a) * k);
+  }
+  return new ShapeGeometry(shape);
+}
+
 /** @param {import('three').Object3D} scene */
 export function createFx(scene) {
   const lines = pool(scene, new BoxGeometry(0.46, 0.035, 0.014), { colour: '#ffffff', n: 70, turn: 'along', opacity: 0.85 });
   const leaves = pool(scene, new PlaneGeometry(0.13, 0.08), { colour: ['#79b455', '#d9a550', '#5ba845'], n: 30, turn: 'spin' });
   const drops = pool(scene, teardrop(), { colour: [WATER.fill, WATER.fill, '#bfe6f8'], n: 90, turn: 'along', ink: WATER.edge });
   const steam = pool(scene, cloudShape(0.12), { colour: '#ffffff', n: 24, turn: 'roll', opacity: 0.72 });
-  const stars = pool(scene, new OctahedronGeometry(0.075), { colour: ['#ffd24d', '#fff6c2', '#ff8fab'], n: 48, turn: 'spin' });
+  const stars = pool(scene, star(0.11), { colour: ['#ffd24d', '#fff6c2', '#ff8fab', '#8fd46b'], n: 48, turn: 'flutter' });
   const soot = pool(scene, new OctahedronGeometry(0.05), { colour: ['#3a3533', '#57504c'], n: 40, turn: 'spin' });
   const pools = [lines, leaves, drops, steam, stars, soot];
   let n = 0;
@@ -160,8 +175,8 @@ export function createFx(scene) {
       for (let i = 0; i < many; i += 1) {
         n += 1;
         const a = chance(1) * Math.PI * 2;
-        const r = 0.3 + chance(2) * 1.1;
-        stars.emit({ at, speed: [Math.cos(a) * r, 1 + chance(3) * 1.8, Math.sin(a) * r * 0.5], size: 0.8 + chance(4), long: 1.4, gravity: 2.6 });
+        const r = 0.8 + chance(2) * 2;
+        stars.emit({ at, speed: [Math.cos(a) * r, 2 + chance(3) * 3, Math.sin(a) * r * 0.5], size: 0.8 + chance(4), long: 2.6 + chance(5), gravity: 4 });
       }
     },
     /** Black flakes down the chimney. */
