@@ -5,6 +5,7 @@ import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
 import { NAMES } from 'pips-engine/fox/shape.js';
 import { SCARF } from 'pips-engine/fox/coat.js';
 import { BELLY, PLAIN_BELLY, tummy } from './belly.js';
+import { jaws } from './jaw.js';
 import { ball, loop, merge } from './shapes.js';
 
 /** Grandmother's nightcap: a bone on his head, so that it can come off. His ears stick out above it. */
@@ -27,24 +28,6 @@ const NIGHTCAP = {
         ball([-0.05, 1.24, 0.48], [0.085, 0.055, 0.04], '#e06a90', null, [0, 0, -0.4]),
       ],
     ].map((parts) => ['nightcap', merge(parts)]),
-  move() {},
-};
-
-/**
- * A lower jaw for the gulp: the mouth the fox has is painted and hardly opens. Shut it has no size. The jaw
- * turns at its hinge under the snout, and the dark of the throat fills the wedge behind it.
- */
-const HINGE = [0, 0.522, 0.17];
-export const JAW = {
-  bones: [{ name: 'jaw', parent: 'head', at: HINGE }, { name: 'maw', parent: 'head', at: HINGE }],
-  parts: () => [
-    ['jaw', merge([
-      ball([0, 1.005, 0.51], [0.12, 0.05, 0.2], '#eef0ee'),
-      ball([0, 1.037, 0.51], [0.1, 0.028, 0.18], '#7a2630'),
-      ball([0, 1.05, 0.52], [0.062, 0.022, 0.13], '#ff8f86'),
-    ])],
-    ['maw', merge([ball([0, 1.02, 0.42], [0.1, 0.1, 0.13], '#5a1b24')])],
-  ],
   move() {},
 };
 
@@ -241,26 +224,13 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
   /** How he holds his head and ears besides, for a tale that asks for it. */
   const turned = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0, wag: 0, stamp: 0 };
   /** The head turns to where it is asked for, never in one picture. */
-  const head = { headX: 0, headY: 0, headZ: 0 };
+  const head = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0 };
   /** Where he was, so that his tummy wobbles after he has moved. */
   const was = new Vector3(NaN);
   /** Time, for the beat of his tail. */
   let beat = 0;
   const fidgets = restlessness();
-  /** How wide his mouth is, 0 to 1, and how wide it is to be. */
-  let gape = 0;
-  let gaping = 0;
-  const open = () => {
-    const { jaw, maw, mouth: inside } = pip.bones;
-    if (!jaw) return;
-    jaw.scale.setScalar(gape > 0.02 ? 1 : 0.0001);
-    jaw.rotation.set(0.75 * gape, 0, 0);
-    maw.scale.set(1, Math.max(0.0001, gape), gape > 0.02 ? 1 : 0.0001);
-    maw.userData.low ??= maw.position.y;
-    maw.position.y = maw.userData.low - 0.025 * gape;
-    if (gape > 0.02) inside.scale.setScalar(0.001);
-    if (mouth) mouth.value.y = Math.max(mouth.value.y, gape);
-  };
+  const maws = jaws(pip);
   const felt = { ...PLAIN };
   let feeling = PLAIN;
   let mine = fidgets.still;
@@ -270,11 +240,11 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
     ['upperR', 'x', () => -0.95 * turned.stamp],
     ['foreR', 'x', () => 1.5 * turned.stamp],
     // Head up with an open mouth, so that the child looks into it.
-    ['head', 'x', () => LIE.nod * back + head.headX + mine.headX + felt.headX - 0.3 * gape],
+    ['head', 'x', () => LIE.nod * back + head.headX + mine.headX + felt.headX - 0.3 * maws.open],
     ['head', 'y', () => head.headY + mine.headY],
     ['head', 'z', () => LIE.roll * back + head.headZ + mine.headZ + felt.headZ],
-    ['earL', 'z', () => turned.earL + mine.earL + felt.ears],
-    ['earR', 'z', () => -turned.earR - mine.earR - felt.ears],
+    ['earL', 'z', () => head.earL + mine.earL + felt.ears],
+    ['earR', 'z', () => -head.earR - mine.earR - felt.ears],
     ['tail1', 'y', () => Math.sin(beat * 11) * wag() + mine.tail],
     // Up off the ground, so that the wag is seen when he sits.
     ['tail1', 'x', () => (turned.wag + felt.wag) * 0.9],
@@ -298,10 +268,10 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
     flush,
     belly,
     skin,
-    /** Opens his mouth wide, or snaps it shut. @param {boolean} on */
-    gape(on) {
-      gaping = on ? 1 : 0;
-    },
+    /** Opens his mouth, snaps it shut, swallows, and says where his throat is. */
+    gape: maws.gape,
+    swallow: maws.swallow,
+    throat: maws.throat,
     /** Shut his eyes where he sits, or open them. @param {boolean} on */
     doze(on) {
       dozing = on;
@@ -337,12 +307,10 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
       belly.update(dt, calm, dozing, Number.isNaN(was.x) ? 0 : Math.hypot(x - was.x, y - was.y, z - was.z));
       was.set(x, y, z);
       back += (want - back) * Math.min(1, dt * (calm ? 20 : 5));
-      // Opening takes a moment; shutting is a snap.
-      for (const axis of /** @type {const} */ (['headX', 'headY', 'headZ'])) head[axis] += (turned[axis] - head[axis]) * Math.min(1, dt * 7);
-      gape += (gaping - gape) * Math.min(1, dt * (gaping ? 9 : 22));
+      for (const part of /** @type {const} */ (['headX', 'headY', 'headZ', 'earL', 'earR'])) head[part] += (turned[part] - head[part]) * Math.min(1, dt * 9);
       tip();
       wear();
-      open();
+      maws.update(dt, mouth);
       if (dozing && lids) Object.assign(lids.value, { x: 1, y: 1, z: 0 });
       const { cross } = felt;
       // Brows down in a frown over narrowed eyes, the mouth turned down.

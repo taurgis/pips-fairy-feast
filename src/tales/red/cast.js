@@ -9,7 +9,8 @@ import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
 import { show } from '../../render/figures/bake.js';
 import { grandmother, mother, redHood } from '../../render/figures/people.js';
 import { ease, shadow } from '../../render/figures/shapes.js';
-import { createWolf, JAW } from '../../render/figures/wolf.js';
+import { JAW } from '../../render/figures/jaw.js';
+import { createWolf } from '../../render/figures/wolf.js';
 import { puffs, walker } from '../../render/stage/walk.js';
 import { basket as makeBasket } from './places/parts.js';
 import { cakeProps, RADIUS } from './cake-props.js';
@@ -115,6 +116,12 @@ export function createCast(scene, { preset, sound, calm }) {
       cloud.at(x, z + 0.2, 5, 4.6, y - 0.2, 0.9);
       cloud.at(x, z + 0.3, 8, 2.4, y, 2.6);
     }
+    sound('gulp');
+  }
+
+  /** The little cloud at a mouth that snaps shut. */
+  function puff(x, z, y) {
+    if (!calm()) cloud.at(x, z, 5, 1.1, y, 1.3);
     sound('gulp');
   }
 
@@ -282,6 +289,7 @@ export function createCast(scene, { preset, sound, calm }) {
     things,
     arc,
     poof,
+    puff,
     give,
     hopOut,
     held,
@@ -325,7 +333,8 @@ export function createCast(scene, { preset, sound, calm }) {
       wolf.cap(false);
       wolf.belly.set(0);
       wolf.belly.seam(false);
-      Object.assign(wolf.turned, { headX: 0, headY: 0, headZ: 0 });
+      Object.assign(wolf.turned, { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0 });
+      wolf.gape(false);
       wolf.doze(false);
       wolf.lie(false, true);
       basket.cake.visible = true;

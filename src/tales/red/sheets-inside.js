@@ -3,6 +3,7 @@
  * quick and funny: a cloud, a cap that whirls down, and a tummy round as a barrel.
  */
 
+import { gulp } from './gulp.js';
 import { BED, DOORWAY, DOWN, inRoom, INSIDE, ONE, TWO } from './rooms.js';
 
 /** @param {import('./set.js').Toolbox} S */
@@ -15,8 +16,9 @@ export function inside(S) {
     // Knock | Who is there | asked | Red Riding Hood | a very high voice | Come in | gulp | gone | glasses and all | her cap
     knock: () => {
       indoors();
-      go.grandma.put(-2.7, -2.15, 0.12, 0.34);
-      here.cover([[-2.7, -1.2, 0.5, 0.7, 0.18]], 0, true);
+      // Left of the middle: the wolf needs the room beside her for his great mouth.
+      go.grandma.put(-3.45, -2.15, 0.35, 0.34);
+      here.cover([[-3.45, -1.2, 0.5, 0.7, 0.18]], 0, true);
       cast.arc(grandma.cap.scale, { x: 1, y: 1, z: 1 }, 0.01, 0);
       basket.visible = false;
       box(-0.7, 1.8, 6.4, 3.9, [-1.7, 1.8, 4.6, 3.9]);
@@ -40,49 +42,39 @@ export function inside(S) {
       later(L(4, 1), () => here.entry(0));
       later(L(5, -0.1), () => grandma.do('wave'));
       // Closer while she is still waving. A walk must be over before the leap: it would take him back.
-      later(L(5, -0.45), () => {
+      later(L(5, -0.9), () => {
         wolf.setPose(null);
         go.wolf.go([[0.7, 0.45]], -2.2, 2.2);
       });
-      // Up on the foot of the bed: the mattress gives and lifts her.
-      later(L(6, -1.15), () => {
+      // Up on the bed beside her, half a head off: the mattress gives and lifts her.
+      later(L(6, -1.45), () => {
         // On his four legs when he lands: sitting, he would hide her.
         go.wolf.hold('go', 0);
-        go.wolf.leap(-1.95, -0.6, 0.95, -1.75, 0.8, 0.62);
+        go.wolf.leap(-1.58, -1.5, 0.95, -1.85, 0.8, 0.62);
       });
-      later(L(6, -0.2), () => {
+      later(L(6, -0.5), () => {
         here.dip(1);
         grandma.hop(0.22);
+        grandma.look([-2, 2.1, -1.2]);
+        grandma.do('gasp');
         sound('creak');
         box(-1.9, 2, 5, 3.8);
       });
-      // A moment they look at each other, and he crouches; then his mouth wide over her, and one gulp.
-      later(L(6, -0.1), () => {
-        grandma.look([-2.6, 2.1, -0.5]);
-        grandma.do('gasp');
-        go.wolf.leap(-2.35, -1.4, 0.95, -2.1, 0.4, 0.3);
-      });
-      // He leaps facing away: his head comes far round to the child, or the open mouth is not seen.
-      later(L(6, -0.15), () => {
-        wolf.gape(true);
-        wolf.turned.headY = 1.15;
-      });
-      later(L(6, 0.52), () => {
-        wolf.gape(false);
-        wolf.turned.headY = 0;
-        go.wolf.hold(null);
-        cast.poof(-2.7, -1.9, 1.6);
-        grandma.group.visible = false;
-        here.cover(cast.lumps.sitting);
-        belly.set(ONE);
-        belly.bounce(1.4);
-        things.cap.position.set(-2.55, 2.5, -1.6);
-        things.cap.visible = true;
-        cast.arc(things.cap.position, { x: 1.2, y: 0.09, z: 0.55 }, 2.2, 1.2, (k) => {
-          things.cap.rotation.y = k * 14;
-          things.cap.rotation.z = Math.sin(k * 9) * 0.5 * (1 - k);
-        });
-        box(-1.3, 1.85, 5.6, 4.1);
+      gulp(S, L(6, -0.45), 'grandma', {
+        head: 1.25,
+        down: () => {
+          go.wolf.hold(null);
+          here.cover(cast.lumps.sitting);
+          belly.set(ONE);
+          belly.bounce(1.4);
+          things.cap.position.set(-3.35, 2.5, -2);
+          things.cap.visible = true;
+          cast.arc(things.cap.position, { x: 1.2, y: 0.09, z: 0.55 }, 2.2, 1.2, (k) => {
+            things.cap.rotation.y = k * 14;
+            things.cap.rotation.z = Math.sin(k * 9) * 0.5 * (1 - k);
+          });
+          box(-1.3, 1.85, 5.6, 4.1);
+        },
       });
       later(L(7, 0.2), () => go.wolf.leap(0.05, 0.66, 0, 0.4, 0.6, 0.6));
       later(L(8, 0.3), () => wolf.setPose('cheer'));
@@ -190,22 +182,22 @@ export function inside(S) {
         wolf.perk();
         box(-1.3, 2.05, 5.4, 4);
       });
-      // He comes down in front of her, his mouth wide, and only then the one gulp.
+      // He comes down in front of her, half a head off, and only then the one gulp.
       later(L(10, 0.6), () => {
-        go.wolf.leap(-1.85, 0.75, 0, 1.25, 0.8, 0.6);
-        wolf.gape(true);
+        go.wolf.leap(-2.1, 0.75, 0, 1.45, 0.8, 0.6);
+        // Down with him, so that his paws stay in the picture.
+        box(-1.45, 1.75, 5.4, 4.1);
       });
-      later(L(11, -0.35), () => go.wolf.leap(-1.2, 0.72, 0, 1.2, 0.45, 0.3));
-      later(L(11, 0.3), () => {
-        wolf.gape(false);
-        cast.poof(-0.45, 0.75, 0.9);
-        // Swallowed: down on all fours at once, so that his tail stays clear of the bed.
-        wolf.setPose(null);
-        red.group.visible = false;
-        belly.set(TWO);
-        belly.bounce(1.6);
-        dropped();
-        pip.setPose('oops');
+      gulp(S, L(11, -0.45), 'red', {
+        head: -0.65,
+        down: () => {
+          // Swallowed: down on all fours at once, so that his tail stays clear of the bed.
+          wolf.setPose(null);
+          belly.set(TWO);
+          belly.bounce(1.6);
+          dropped();
+          pip.setPose('oops');
+        },
       });
       later(L(13, 0.3), () => go.wolf.leap(DOWN[0], DOWN[1], DOWN[3], DOWN[2], 0.9, 0.7));
       later(L(13, 1.25), () => {
