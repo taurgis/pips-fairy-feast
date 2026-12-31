@@ -61,8 +61,8 @@ test(`a tale that was opened once plays without a connection, sound included (${
       await page.waitForTimeout(200);
     }
 
+    // No server is no connection. Playwright's own offline switch also cuts the worker off in WebKit.
     await site.close();
-    await context.setOffline(true);
     await page.reload();
     await page.waitForFunction(() => window.__pip);
     await stopClock(page);
@@ -89,7 +89,6 @@ test(`without a connection a tale that was never opened says so, and reading it 
   try {
     const { context, page, problems } = await visit(browser, site.url);
     await site.close();
-    await context.setOffline(true);
     await stopClock(page);
     await page.tap(key('go'));
     await page.tap(key('house-red'));
