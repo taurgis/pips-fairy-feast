@@ -1,7 +1,7 @@
 /** @file Small helpers that make things from the shapes of pips-engine: a part with its ink line, a soft shadow. */
 
 import { CircleGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
-import { blob, box, cyl, merge, ring, soft, tube } from 'pips-engine/look/geo.js';
+import { blob, box, cyl, merge, ring, slab, soft, tube } from 'pips-engine/look/geo.js';
 import { actorInk, plainMaterial } from 'pips-engine/look/materials.js';
 
 export { cyl, merge };
@@ -39,6 +39,10 @@ export const flat = (c, r, colour, rot = null) =>
 
 export const block = (c, size, colour, radius = 0.05, rot = null) =>
   box({ c, size, radius, rot, detail: { box: round } }, soft(colour));
+
+/** A block for what is small on the picture: rounded with one cut when it is large, else sharp. */
+export const plank = (c, size, colour, radius = 0.05, rot = null) =>
+  Math.min(...size) < 0.13 ? slab({ c, size, rot }, soft(colour)) : box({ c, size, radius, rot, detail: { box: 1 } }, soft(colour));
 
 export const rod = (c, r, len, colour, more = {}) =>
   cyl({ c, r, len, ...more, sides: faces_(more.sides ?? 14, 5) }, soft(colour));

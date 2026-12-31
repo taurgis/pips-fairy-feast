@@ -13,3 +13,30 @@ export const SMALL = { width: 320, height: 568 };
 export const SIDEWAYS = { width: 667, height: 375 };
 
 export const serveGame = () => serve({ saveKey: 'pip-fairy-feast.v1' });
+
+/** The game's own loop stands still from here on: the test is the clock. */
+export const stopClock = (page) => page.evaluate(() => {
+  window.requestAnimationFrame = () => 0;
+});
+
+/**
+ * Lets the game run, a picture at a time, until Pip is at the door and the tale is up, or `most` seconds passed.
+ * The tale is fetched on the way, which takes time of its own.
+ */
+export const untilTale = (page, most = 30) => page.evaluate(async (frames) => {
+  const { screens } = /** @type {any} */ (window).__pip;
+  for (let i = 0; i < frames && screens.screen !== 'tale'; i += 1) {
+    screens.update(1 / 30);
+    if (i % 3 === 0) await new Promise((resolve) => setTimeout(resolve, 4));
+  }
+  return screens.screen;
+}, most * 30);
+
+/** From the start into the wood and to grandmother's house. @param {import('../../src/contracts.js').Way} [way] */
+export async function openTale(page, way = 'self') {
+  if (await page.isVisible('[data-key="go"]')) await page.click('[data-key="go"]');
+  await page.evaluate((chosen) => /** @type {any} */ (window).__pip.state.change({ way: chosen }), way);
+  await page.click('[data-key="house-red"]');
+  const screen = await untilTale(page);
+  if (screen !== 'tale') throw new Error(`the tale did not open: ${screen}`);
+}

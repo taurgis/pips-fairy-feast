@@ -20,8 +20,10 @@ All tales happen in the same wood. Every house is a tale. What Pip is given in o
 Page by page: [`tales.md`](tales.md).
 
 ## 2. How the wood works
-- **Everything is open.** Every house can be chosen from the first time. A light in a window points at the next tale; nothing is locked.
+- **Everything is open.** Every house can be chosen from the first time. A light in a window, with a lantern beside the door, points at the next tale; nothing is locked. It points only at a tale that can be told.
+- **A house whose tale is not made yet sleeps:** a sign on its door and a dashed name. A tap gets snoring and z's, a few kind words, and Pip walks there and yawns (until T08).
 - **Pip walks there himself.** The child taps a house and Pip trots along the path. What he has with him can be seen on him. A second tap while he walks makes him hurry; it never cuts him off.
+- **All six houses are in sight.** On an upright screen the wood goes up, on a lying one it goes sideways. While Pip walks the camera goes along and the names step aside.
 - **A skipped house.** Pip then has the thing already. The texts are written so that no sentence about it is needed.
 - **The wood remembers.** After the pigs only the brick house stands, with smoke from its chimney, after the bears a whole little chair, after Hansel and Gretel a witch who bakes for everybody, at an open door. So a child sees what it has read, without stars or points.
 - **The table fills up.** At the feast sits everybody whose tale was read. Who goes to the castle at once has a small feast, with chairs still empty: "There is room for more." Never "you missed".

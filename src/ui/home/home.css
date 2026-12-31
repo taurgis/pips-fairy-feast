@@ -1,0 +1,9 @@
+/* The start over the wood: the name above, one button below. */
+.home { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none;
+  padding: max(5vh, env(safe-area-inset-top)) 20px max(4vh, env(safe-area-inset-bottom)); box-sizing: border-box; }
+.home > * { pointer-events: auto; }
+.home h1 { margin: 0; text-align: center; line-height: 0.9; font-weight: 800; font-family: var(--display); pointer-events: none; }
+.home h1 small { display: inline-block; font-size: min(11vw, 9vh, 64px); color: #173f45; background: #ffd873; padding: 0.1em 0.6em 0.18em; border-radius: 1em; margin-bottom: 0.2em; }
+.home h1 span { display: block; font-size: min(15.5vw, 13vh, 112px); color: #fff; -webkit-text-stroke: 0.16em #c9252e; paint-order: stroke fill; letter-spacing: 0.005em; }
+.home .choices { margin-top: auto; }
+@media (orientation: landscape) and (max-height: 520px) { .home { padding: 8px 20px; } }

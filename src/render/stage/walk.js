@@ -58,6 +58,10 @@ export function walker(actor, { fox = false, speed = 1.2 } = {}) {
     face(turn) {
       face = turn;
     },
+    /** Goes on along the same way at another speed. */
+    pace(s) {
+      if (way) way.s = s;
+    },
     spin(long = 1.15, times = 1) {
       spin = { t: 0, long, from: me.turn, by: times * 2 * PI };
     },

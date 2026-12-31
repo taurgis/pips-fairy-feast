@@ -1,6 +1,6 @@
 /**
- * @file The book: its cover with the two ways to read, the words under the picture with the buttons to
- * turn, and the end. It shows what it is told and says what was tapped.
+ * @file The book: the words under the picture with the buttons to turn, and the end. It shows what it is
+ * told and says what was tapped.
  */
 
 import { onLocale, t } from '../../i18n/index.js';
@@ -15,27 +15,11 @@ const LETTER = { least: 15, phone: 27, wide: 34 };
 
 /**
  * @param {HTMLElement} root
- * @param {{ listen(): void, self(): void, home(): void, next(): void, back(): void, play(): void,
- *   word(i: number): void }} on
+ * @param {{ home(): void, next(): void, back(): void, play(): void, anew(): void, word(i: number): void }} on
  * @param {{ node: HTMLElement }} end what stands where the words stood when the tale is over (ui/end)
  */
 export function createBook(root, on, end) {
   const button = (key, cls, icon, run) => el('button', { class: cls, 'data-key': key, onClick: run }, icon ? [drawing(icon)] : []);
-
-  const title = el('span');
-  const second = el('small');
-  const listen = button('listen', 'big', 'listen', on.listen);
-  const self = button('self', 'big second', 'self', on.self);
-  const listenLabel = el('span');
-  const selfLabel = el('span');
-  listen.append(listenLabel);
-  self.append(selfLabel);
-  const note = el('p', { class: 'note' });
-  const cover = el('main', { class: 'cover' }, [
-    el('h1', { 'data-key': 'name' }, [title, second]),
-    el('div', { class: 'choices' }, [listen, self]),
-    note,
-  ]);
 
   const home = button('home', 'round', 'home', on.home);
   const play = button('play', 'round play', 'play', on.play);
@@ -44,9 +28,13 @@ export function createBook(root, on, end) {
   const back = button('back', 'turn back', 'back', on.back);
   const next = button('next', 'turn next', 'next', on.next);
   const nav = el('nav', {}, [home, dots, play]);
+  const anewLabel = el('span');
+  const anew = button('anew', 'anew', 'again', on.anew);
+  anew.append(anewLabel);
+  anew.hidden = true;
 
   const page = el('section', { class: 'book-page' }, [nav, text, end.node, back, next]);
-  root.append(cover, page);
+  root.append(page, anew);
 
   /** What the page shows now, to draw it again in another language or size. */
   let shown = { lines: [], all: [], index: 0, count: 0 };
@@ -60,10 +48,15 @@ export function createBook(root, on, end) {
   let playing = false;
   let sized = '';
 
+  /**
+   * Which screen is up: the size of the picture goes by it. Anything but 'story' and 'end' takes the book off.
+   * @param {string} name
+   */
   function screen(name) {
     document.body.dataset.screen = name;
-    cover.hidden = name !== 'start';
-    page.hidden = name === 'start';
+    const on_ = name === 'story' || name === 'end';
+    page.hidden = !on_;
+    if (name !== 'story') anew.hidden = true;
     end.node.hidden = name !== 'end';
     text.hidden = name === 'end';
     next.hidden = name === 'end';
@@ -117,11 +110,7 @@ export function createBook(root, on, end) {
   }
 
   function sync() {
-    title.textContent = t('red.title');
-    second.textContent = t('red.and');
-    listenLabel.textContent = t('book.listen');
-    selfLabel.textContent = t('book.self');
-    note.textContent = t('book.note');
+    anewLabel.textContent = t('book.anew');
     home.setAttribute('aria-label', t('book.home'));
     play.setAttribute('aria-label', t('book.play'));
     back.setAttribute('aria-label', t('book.back'));
@@ -132,6 +121,7 @@ export function createBook(root, on, end) {
     sized = '';
   });
   sync();
+  screen('');
 
   return {
     screen,
@@ -142,10 +132,9 @@ export function createBook(root, on, end) {
       fit();
     },
     sync,
-    /** Whether a voice reads this tale in this language. */
-    voice(there) {
-      listen.hidden = !there;
-      note.hidden = !there;
+    /** The button to begin again, for who opened a tale where they had stopped. @param {boolean} there */
+    anew(there) {
+      anew.hidden = !there;
     },
     /**
      * @param {{ lines: [string, string][], all: [string, string][][], index: number, voiced: boolean }} next_

@@ -3,16 +3,16 @@
 /**
  * @param {Object} parts
  * @param {HTMLCanvasElement} parts.canvas
- * @param {ReturnType<typeof import('./story.js').createStory>} parts.story
+ * @param {ReturnType<typeof import('./screens.js').createScreens>} parts.screens
  * @param {{ ring(x: number, y: number): void }} parts.marks
  * @param {{ unlock(): void }} parts.audio
  */
-export function wireHands({ canvas, story, marks, audio }) {
+export function wireHands({ canvas, screens, marks, audio }) {
   /** The finger that is down, or null. */
   let finger = null;
   const point = (event, down) => {
     const box = canvas.getBoundingClientRect();
-    return story.touch(event.clientX - box.left, event.clientY - box.top, down);
+    screens.touch(event.clientX - box.left, event.clientY - box.top, down);
   };
 
   canvas.addEventListener('pointerdown', (event) => {
@@ -35,6 +35,8 @@ export function wireHands({ canvas, story, marks, audio }) {
 
   window.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || event.repeat) return;
+    const { story } = screens;
+    if (!story) return;
     const onButton = event.target instanceof window.HTMLButtonElement;
     if (event.key === 'ArrowRight') story.next();
     else if (event.key === 'ArrowLeft') story.back();

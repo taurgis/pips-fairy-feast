@@ -1,5 +1,23 @@
-/** @file The tales that are in the book. Each is fetched when it is opened; nothing else imports a tale. */
+/**
+ * @file The six tales of the wood, in its order. A tale that can be told has `load`; only here is a tale
+ * imported, and each is fetched when it is opened.
+ */
 
-export const TALES = Object.freeze({
-  red: () => import('./red/index.js'),
-});
+import './messages.js';
+
+/**
+ * @typedef {Object} Entry
+ * @property {string} id its name in the code and the save
+ * @property {null | (() => Promise<typeof import('./red/index.js')>)} load null: not made yet
+ * @property {string[]} [spoken] the languages it is read aloud in
+ */
+
+/** @type {readonly Readonly<Entry>[]} */
+export const TALES = Object.freeze([
+  { id: 'red', load: () => import('./red/index.js'), spoken: ['nl'] },
+  { id: 'pigs', load: null },
+  { id: 'bears', load: null },
+  { id: 'cake', load: null },
+  { id: 'band', load: null },
+  { id: 'feast', load: null },
+]);

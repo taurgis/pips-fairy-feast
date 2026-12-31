@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RED } from '../../src/tales/red/tale.js';
-import { key, PHONE, serveGame, TABLET } from './game.mjs';
+import { key, openTale, PHONE, serveGame, stopClock, TABLET, untilTale } from './game.mjs';
 
 const game = serveGame();
 /** A story frame in seconds, and how many a game may wait: short of the 15 s after which it plays itself. */
@@ -14,16 +14,15 @@ const PATIENCE = 14 / FRAME;
 
 async function opened(size, way) {
   const { page, problems } = await game.open(size);
-  await page.evaluate(() => {
-    window.requestAnimationFrame = () => 0;
-  });
-  await page.click(key(way));
+  await stopClock(page);
+  await openTale(page, way);
   return { page, problems };
 }
 
 /** Runs the story, `frames` at most, until it waits for the child, the page is read or the end is there. */
 const run = (page, frames = 6000) => page.evaluate(([most, frame]) => {
-  const { story, engine } = /** @type {any} */ (window).__pip;
+  const { screens, engine } = /** @type {any} */ (window).__pip;
+  const story = screens.story;
   for (let i = 0; i < most; i += 1) {
     story.update(frame);
     const s = story.state;
@@ -75,8 +74,9 @@ for (const [name, size] of Object.entries({ phone: PHONE, tablet: TABLET })) {
     });
     assert.equal(done.pages, RED.pages.length);
     assert.ok(done.games >= RED.pages.filter((one) => one.act).length);
-    await page.tap(key('again'));
-    assert.equal((await run(page, 1)).page, 0);
+    // Back in the wood, the house shows that its tale was read.
+    await page.tap(key('to-wood'));
+    assert.match(await page.getAttribute(key('house-red'), 'aria-label'), /already read|al gelezen/);
     assert.deepEqual(problems, []);
     await page.close();
   });
@@ -84,11 +84,15 @@ for (const [name, size] of Object.entries({ phone: PHONE, tablet: TABLET })) {
 
 test('the whole tale plays with the keyboard alone', { timeout: 600_000 }, async () => {
   const { page, problems } = await game.open(TABLET);
-  await page.evaluate(() => {
-    window.requestAnimationFrame = () => 0;
-  });
-  await page.focus(key('self'));
+  await stopClock(page);
+  // Start, the way of reading and the house, all with keys. Focus goes by Tab in the order of the page.
+  await page.focus(key('go'));
   await page.keyboard.press('Enter');
+  await page.focus(key('way'));
+  await page.keyboard.press('Enter');
+  await page.focus(key('house-red'));
+  await page.keyboard.press('Enter');
+  assert.equal(await untilTale(page), 'tale');
   const done = await toTheEnd(page, {
     play: async (p) => {
       for (let i = 0; i < 12; i += 1) {
@@ -100,12 +104,30 @@ test('the whole tale plays with the keyboard alone', { timeout: 600_000 }, async
     turn: (p) => p.keyboard.press('ArrowRight'),
   });
   assert.equal(done.pages, RED.pages.length);
+  // The end buttons are reached with Tab, and the wood is there again.
+  await page.focus(key('to-wood'));
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).__pip.screens.screen), 'wood');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('a house is only marked as read after the last page', async () => {
+  const { page, problems } = await opened(PHONE, 'self');
+  const read = () => page.evaluate(() => /** @type {any} */ (window).__pip.state.save.read);
+  await run(page);
+  await page.tap(key('home'));
+  assert.doesNotMatch(await page.getAttribute(key('house-red'), 'aria-label'), /al gelezen/);
+  assert.deepEqual(await read(), []);
+  await openTale(page);
+  await toTheEnd(page, { play: tapThrough, turn: (p) => p.tap(key('next'), { force: true }) });
+  assert.deepEqual(await read(), ['red']);
   assert.deepEqual(problems, []);
   await page.close();
 });
 
 test('doing nothing brings the tale to its end too', { timeout: 600_000 }, async () => {
-  const { page, problems } = await opened(PHONE, 'listen');
+  const { page, problems } = await opened(PHONE, 'aloud');
   // Where a voice reads, the story follows its sound, which takes its own time.
   let s = await run(page, 1);
   for (let i = 0; i < 6000 && s.screen !== 'end'; i += 1) {
@@ -118,7 +140,7 @@ test('doing nothing brings the tale to its end too', { timeout: 600_000 }, async
 });
 
 test('hiding the page in the middle of a sentence loses nothing', async () => {
-  const { page, problems } = await opened(PHONE, 'listen');
+  const { page, problems } = await opened(PHONE, 'aloud');
   const listen = async (seconds) => {
     let s;
     for (let i = 0; i < seconds * 10; i += 1) {

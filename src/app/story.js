@@ -5,7 +5,6 @@
 
 import { loudAt, lineAt } from '../core/clock.js';
 import { createReader } from '../core/reader.js';
-import { createVoice } from '../audio/voice.js';
 import { getLocale, t } from '../i18n/index.js';
 
 /** After the last word of the last page the buttons come, when a voice or the evening turns the pages. */
@@ -13,35 +12,30 @@ const END_AFTER = 4;
 
 /**
  * @param {Object} parts
- * @param {Awaited<ReturnType<typeof import('../tales/index.js').TALES.red>>} parts.book the tale
- * @param {any} parts.theatre
+ * @param {Pick<typeof import('../tales/red/index.js'), 'tale'|'createSet'|'voiceOf'>} parts.book the tale
+ * @param {any} parts.theatre the theatre of this tale's own stage
  * @param {ReturnType<typeof import('../ui/book/index.js').createBook>} parts.ui
  * @param {{ unlock(): void, sfx(name: string): void }} parts.audio
+ * @param {ReturnType<typeof import('../audio/voice.js').createVoice>} parts.voice one for all tales: iOS only
+ *   lets an element play that a finger started once
  * @param {ReturnType<typeof import('./state.js').createState>} parts.state
  */
-export function createStory({ book, theatre, ui, audio, state }) {
+export function createStory({ book, theatre, ui, audio, voice, state }) {
   const { tale } = book;
   const set = book.createSet(theatre, (name) => audio.sfx(name));
   const sentences = (page) => tale.pages[page].lines.map(([, key]) => t(key));
   const written = (page) => tale.pages[page].lines.map(([who, key]) => /** @type {[string, string]} */ ([who, t(key)]));
   const voiceOf = (page) => book.voiceOf(page, getLocale());
   const last = tale.pages.length - 1;
-  /** 'start', 'story' or 'end'. */
-  let screen = 'start';
+  /** 'story' or 'end'; 'away' while another screen is up. */
+  let screen = 'away';
   let act = null;
   /** Somebody stopped the voice; it waits until they ask. */
   let paused = false;
   /** Seconds until the end comes by itself, or 0. */
   let ending = 0;
-  /** Seconds that the cover has been shown. */
-  let covered = 0;
   /** The story stands still until the next part of the page is shown. */
   let waiting = false;
-
-  const voice = createVoice({
-    onEnded: () => reader.voiceEnded(),
-    onFail: () => reader.silence(),
-  });
 
   const who = () => tale.pages[reader.page].lines[reader.line]?.[0];
 
@@ -81,24 +75,15 @@ export function createStory({ book, theatre, ui, audio, state }) {
     waiting = false;
     const heard = way === 'self' ? null : voiceOf(page);
     reader.open(page, way, heard?.times ?? null);
+    ui.screen('story');
+    ui.anew(false);
     ui.page({ lines: written(page), all: tale.pages.map((_, i) => written(i)), index: page, voiced: Boolean(voiceOf(page)) });
     set.open(page, reader.times);
     if (heard) {
       voice.load(heard.url);
       voice.play();
     } else voice.pause();
-    if (page !== last) state.stoppedAt(tale.id, page);
-  }
-
-  function cover() {
-    screen = 'start';
-    act = null;
-    ending = 0;
-    covered = 0;
-    voice.pause();
-    ui.screen('start');
-    ui.voice(Boolean(voiceOf(0)));
-    set.cover();
+    state.stoppedAt(tale.id, page);
   }
 
   function end() {
@@ -108,18 +93,28 @@ export function createStory({ book, theatre, ui, audio, state }) {
     ui.screen('end');
   }
 
-  /** A tap is the ask that sound waits for. @param {import('../contracts.js').Way} way */
-  function start(way) {
-    if (way === 'aloud' || !state.save.soundChosen) state.change({ muted: false, soundChosen: true });
-    audio.unlock();
-    state.change({ way });
-    open(0, way);
-  }
-
   return {
     set,
-    cover,
-    start,
+    /**
+     * Opens the tale at `page`; a tale that was left half-way offers to begin again.
+     * @param {import('../contracts.js').Way} way @param {number} page
+     */
+    start(way, page = 0) {
+      audio.unlock();
+      voice.muted = state.save.muted;
+      open(page, way);
+      ui.anew(page > 0);
+    },
+    /** Another screen comes up: everything waits, and nothing is lost. */
+    leave() {
+      screen = 'away';
+      act = null;
+      ending = 0;
+      voice.pause();
+    },
+    /** The voice came to the end of its page, or could not be played. */
+    voiceEnded: () => reader.voiceEnded(),
+    voiceFailed: () => reader.silence(),
     /** The way on from this page, or to the end. */
     next() {
       audio.sfx('turn');
@@ -183,16 +178,9 @@ export function createStory({ book, theatre, ui, audio, state }) {
       paused = true;
       voice.pause();
     },
-    mute(on) {
-      voice.muted = on;
-    },
     /** @param {number} dt */
     update(dt) {
-      if (screen === 'start') {
-        covered += dt;
-        set.update(dt, covered);
-        return;
-      }
+      if (screen === 'away') return;
       if (voice.update()) ui.light(-1);
       if (screen === 'story') {
         if (act) reader.acted(act);

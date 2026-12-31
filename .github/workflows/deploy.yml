@@ -81,6 +81,8 @@ jobs:
       - run: npm run build
       - run: node tools/screens.mjs chromium
       - run: node tools/screens.mjs webkit
+      # A tale without a connection, sound included, and a new version under an open page, in Safari's engine.
+      - run: PIP_BROWSER=webkit node --import pips-engine/testing/register.mjs --test tests/e2e/offline.e2e.mjs
 
   deploy:
     needs: [checks, e2e, screens]

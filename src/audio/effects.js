@@ -30,6 +30,8 @@ const PLANS = {
   // A big gulp: air in, and a low plop. Quick and funny.
   gulp: () => [whoosh(0, 0.22, 500, 1600, 0.2, 0.9), tone(0.2, 0.22, 420, 130, 0.2), noise(0.34, 0.12, 500, 0.2)],
   boing: () => [soft(0, 0.22, 240, 620, 0.09, 'triangle')],
+  // The owl: two soft calls, the second one longer.
+  hoot: () => [soft(0, 0.22, 420, 380, 0.09), soft(0.36, 0.45, 400, 340, 0.1)],
 };
 
 /** @type {Readonly<Record<string, import('pips-engine/audio/effects.js').Sound>>} */

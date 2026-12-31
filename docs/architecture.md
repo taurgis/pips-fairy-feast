@@ -2,7 +2,7 @@
 
 A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. On GitHub Pages at `/pips-fairy-feast/`, on the same origin as the other Pip games. What the games share comes from pips-engine.
 
-**This is the plan; each task makes the part it builds true here.** There now: the save, the app shell and the checks (T01), and the book with Little Red Riding Hood (T02).
+**This is the plan; each task makes the part it builds true here.** There now: the save, the app shell and the checks (T01), the book with Little Red Riding Hood (T02), and the wood with its six houses, Pip's walk and the way there and back (T03).
 
 ## 1. How the parts fit
 
@@ -34,7 +34,8 @@ It says what a tale (`Tale`, `Page`, `Line`), the voice of a page (`VoicePage`) 
 ```text
 src/contracts.js      the types
 src/main.js           under 200 lines: makes the parts and connects them
-src/core/             reader (where the story is), clock (estimated times), journey (what was read, what Pip has, who is at the feast). Pure
+src/core/             reader (where the story is), clock (estimated times), journey (what was read, what Pip has, which
+                      house has the light, who is at the feast), route (the way along the paths). Pure
 src/tales/<tale>/     all of one tale, and nothing else knows it:
   tale.js             the pages: place, who says what, where a game starts
   text.js             the sentences, nl and en; text-{west,middle,asia}.js for the others
@@ -47,10 +48,12 @@ src/tales/index.js    the list: id, name, which house. The only file that names 
 src/render/stage/     camera, light, cues, walking, clouds of dust, warm-up. Knows no tale
 src/render/figures/   Pip, the wolf, people and beasts that more than one tale uses, what they wear and carry
 src/render/acts/      (when two tales need them) the hands that several games use: drag onto, tap in order, hold, draw round
-src/render/wood/      the wood: ground, path, trees, and houses/<tale>.js with how a house looks before and after
-src/ui/               book, wood, home, end, base (mostly the engine's), settings (the engine's)
+src/render/scenery.js the trees, paths and tufts that the wood and the places of a tale share
+src/render/wood/      the wood: layout (where everything stands), land, camera, lights, residents, items (what Pip
+                      carries), and houses/<tale>.js with how a house looks before and after
+src/ui/               book, wood (the names over the houses), home, end, base (mostly the engine's), settings
 src/audio/            voice, effects, music
-src/app/              screens, state, menus, input, recovery: the engine's, with what differs here
+src/app/              screens (start, wood, tale), story, library (fetches a tale), state, input, recovery
 src/platform/         store (what is in the save), pwa
 src/shared/, src/i18n/
 public/voice/<tale>/<language>/<page>.mp3   pages counted from 0
@@ -68,8 +71,10 @@ Checked by `tests/tooling/`, with pips-engine's rules (`testing/code-rules.js`, 
 ## 4. What is loaded, and when
 - **At the start:** the start screen, the wood, Pip, the wolf. At most 1.5 MB compressed.
 - **When a house is tapped:** that tale, while Pip walks there: its code, and the sound of page 1. The rest of the sound comes while page 1 is read. If it takes longer than the walk, Pip sniffs at the door; never a bare spinner. Without a connection and not yet fetched: Pip says that this house needs a connection once.
-- Two minutes of voice is about 1.1 MB (64 kbit/s, mono), so six tales are about 7 to 12 MB. They are not in the first download. The worker keeps a tale from the first time it is opened, and the grown-ups corner has "Keep all tales on this device".
-- Sound asked for in pieces (`Range`) has to work from the cache too: iOS asks for it like that.
+- The code of the tales is in the first download (the worker stores it with the app); the sound is not. Two minutes of voice is about 1.1 MB (64 kbit/s, mono), so six tales are about 7 to 12 MB.
+- **The sound of a tale is kept from the first time it is opened** (`app/library.js`, in the cache `shared/voice-cache.js` names): the page it opens at first, the others after it. Each address carries a mark of the recording's times (`?v=`), so a new recording is fetched anew and the old one is let go. The worker answers from the same cache. The grown-ups corner gets "Keep all tales on this device" later (T10).
+- Sound asked for in pieces (`Range`) has to work from the cache too: iOS asks for it like that. `tests/e2e/offline.e2e.mjs` plays a tale without a connection.
+- A tap on a house primes the voice (`audio/voice.js`, `prime`): iOS lets an element play later only when a finger started it once.
 - **A file that is fetched later is the trap of the series.** iOS can stop a hidden page between two versions; the old page then runs on under new files. Call `makeRoom()` of the engine (`platform/pwa-core.js`) on the tap that opens a tale and open nothing when it says true, and give a file that changes its form a new name. See "A game takes the platform and app parts" in the engine's how-to. Test it with the old page still running.
 
 ## 5. The save
@@ -96,6 +101,7 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 
 - Counted with shadow and line passes, at the fullest moment of a page. The same table as Pip's Penguins.
 - **The trial was over it** (64 to 109 calls and up to 178,000 triangles without shadows). The game is within it (`docs/progress/T02.md`): what stands still is one mesh, round things have fewer faces on the lighter qualities (`render/figures/shapes.js`, `setDetail`), and only High draws a line round the scenery. `tests/e2e/budget.e2e.mjs` guards every page.
+- **The wood** costs 21 to 28 draw calls, and about 177,000 triangles on High, 90,000 on Balanced and 34,000 on Battery saver, at rest and while Pip walks. What stands still is one mesh, and Battery saver grows fewer bushes and flowers.
 - The feast is the hardest: about fifteen figures at one table. Who sits still at the back is one merged mesh (T08).
 - No step over 50 ms on the page while the voice reads. Prepare a page's shapes and shaders during the page before.
 - Nothing moves: 30 pictures a second are enough for breathing and blinking.

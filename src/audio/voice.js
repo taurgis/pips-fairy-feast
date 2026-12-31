@@ -5,6 +5,8 @@
 
 import { speechBus } from 'pips-engine/audio/speech-bus.js';
 
+/** A moment of silence, which a finger plays once: iOS then lets the element play later, also after a walk. */
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
 /** The sound is heard a little before its time says so. */
 const AHEAD = 0.04;
 /** A tapped word starts a little early and ends a little late. */
@@ -76,10 +78,19 @@ export function createVoice({ onEnded, onFail }, make = () => new window.Audio()
     return audio.load();
   }
 
+  /** To be called from a tap, before anything is fetched. */
+  function prime() {
+    if (url) return;
+    audio.src = SILENCE;
+    audio.play()?.catch?.(() => {});
+    audio.pause();
+  }
+
   return {
     load,
     play,
     pause,
+    prime,
     /** Only one word, from `from` to `to` seconds in the file of a page. */
     word(file, from, to) {
       if (url === file) pause();

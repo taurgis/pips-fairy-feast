@@ -3,7 +3,7 @@
  * its games.
  */
 
-import { Color, PointLight } from 'three';
+import { Color } from 'three';
 import { cakeAct, flowersAct } from './acts.js';
 import { scentAct } from './scent.js';
 import { setDetail } from '../../render/figures/shapes.js';
@@ -65,9 +65,7 @@ function toolbox({ theatre, cast, places, sound }, times) {
 export function createSet(theatre, sound) {
   const { scene, engine } = theatre;
   setDetail(engine.preset);
-  // The lamp is always in the scene, so that no material is made again when a page is indoors.
-  const light = new PointLight('#ffb65c', 0, 9, 1.4);
-  scene.add(light);
+  const light = theatre.lamp;
   const places = { house: house(), wood: wood(), room: room(light) };
   for (const place of Object.values(places)) {
     place.group.visible = false;
@@ -98,7 +96,7 @@ export function createSet(theatre, sound) {
     cast.regrow(places.house.flowers);
     cast.regrow(places.wood.flowers);
     background.set(name === 'room' ? ROOM : SKY);
-    scene.background = background;
+    theatre.background(background);
   }
 
   /** What answers a tap, when no game wants it. */

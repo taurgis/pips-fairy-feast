@@ -3,6 +3,7 @@
 import './polyfills.js';
 import './ui/base/index.css';
 import 'pips-engine/ui/base/register.js';
+import { onNewSize } from 'pips-engine/app/on-new-size.js';
 import { createLoop } from 'pips-engine/app/loop.js';
 import { keepStill } from 'pips-engine/input/still.js';
 import { isCalm, onSystemCalm } from 'pips-engine/ui/base/calm.js';
@@ -14,16 +15,19 @@ import { createTouchMarks } from 'pips-engine/feel/touch.js';
 import { wireHands } from './app/hands.js';
 import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
+import { createLibrary } from './app/library.js';
+import { createScreens } from './app/screens.js';
 import { createState } from './app/state.js';
-import { createStory } from './app/story.js';
 import { createAudio } from './audio/index.js';
-import { onLocale, t } from './i18n/index.js';
 import { registerPwa } from './platform/pwa.js';
 import { createEngine } from './render/stage/engine.js';
 import { createTheatre } from './render/stage/theatre.js';
+import { createWood } from './render/wood/index.js';
 import { TALES } from './tales/index.js';
 import { createBook } from './ui/book/index.js';
 import { createEnd } from './ui/end/index.js';
+import { createHome } from './ui/home/index.js';
+import { createWoodBar } from './ui/wood/index.js';
 
 async function start() {
   guardGhostTaps();
@@ -35,53 +39,66 @@ async function start() {
   const theatre = createTheatre(engine);
   const marks = createTouchMarks({ calm: isCalm });
   const audio = createAudio();
-  const tale = await TALES.red();
-  let story = null;
+  let screens = null;
   const state = createState({
     audio: {
       setVolumes: (volumes) => audio.setVolumes(volumes),
       setMuted: (muted) => {
         audio.setMuted(muted);
-        story?.mute(muted);
+        screens?.mute(muted);
       },
     },
     board: {
-      setCalm: (calm) => {
-        theatre.setCalm(calm);
-        story?.set.setCalm(calm);
-      },
+      setCalm: (calm) => (screens ?? theatre).setCalm(calm),
       setExtraClear: (on) => engine.setExtraClear(on),
       setQuality: (quality) => engine.setQuality(quality),
     },
-  }, { onApplied: () => ui.sync() });
-  const end = createEnd({ again: () => story.again(), home: () => story.cover() });
-  const ui = createBook(document.getElementById('ui-root'), {
-    listen: () => story.start('aloud'),
-    self: () => story.start('self'),
-    home: () => story.cover(),
-    next: () => story.next(),
-    back: () => story.back(),
-    play: () => story.play(),
-    word: (i) => story.word(i),
+  }, {
+    onApplied: () => {
+      book.sync();
+      screens?.sync();
+    },
+  });
+  const root = document.getElementById('ui-root');
+  const end = createEnd({ wood: () => screens.toWood(), stop: () => screens.toStart() });
+  const book = createBook(root, {
+    home: () => screens.toWood(),
+    next: () => screens.story?.next(),
+    back: () => screens.story?.back(),
+    play: () => screens.story?.play(),
+    anew: () => screens.again(),
+    word: (i) => screens.story?.word(i),
   }, end);
   // Before the figures are made: they take their detail from the quality that was chosen.
   state.apply();
-  story = createStory({ book: tale, theatre, ui, audio, state });
-  wireHands({ canvas, story, marks, audio });
-  const name = () => canvas.setAttribute('aria-label', t('book.picture'));
-  onLocale(name);
-  name();
+  const wood = createWood(theatre, { sound: (name) => audio.sfx(name) });
+  const home = createHome(root, { go: () => screens.go() });
+  const bar = createWoodBar(root, TALES.map(({ id, load }) => ({ id, made: Boolean(load) })), {
+    home: () => screens.toStart(),
+    way: () => screens.way(),
+    sound: () => screens.sound(),
+    house: (id) => screens.tap(id),
+  });
+  // Until the worker is there, no new version can have taken over.
+  let pwa = null;
+  screens = createScreens({
+    engine, theatre, wood, home, bar, book, audio, state,
+    library: createLibrary(TALES),
+    tales: TALES,
+    makeRoom: () => Boolean(pwa?.makeRoom?.()),
+  });
+  wireHands({ canvas, screens, marks, audio });
 
   const loop = createLoop({
     beat: () => engine.beat,
     motion: () => ({ lively: true, calm: isCalm() }),
     board(dt, lively) {
-      story.update(dt);
+      screens.update(dt);
       engine.render(lively);
     },
     always() {},
     onHidden() {
-      story.hide();
+      screens.hide();
       audio.suspend();
     },
     onVisible: () => audio.resume(),
@@ -90,18 +107,26 @@ async function start() {
   onSystemCalm(() => state.apply());
   onSystemContrast(() => state.apply());
   state.apply();
-  story.cover();
-  new window.ResizeObserver(() => {
-    engine.resize();
-    ui.fit();
-  }).observe(canvas);
-  document.fonts?.ready.then(() => ui.refit());
+  screens.toStart();
+  // A new size empties the canvas, and the observer comes after the frame was drawn: draw it again.
+  onNewSize(canvas, () => {
+    screens.resize();
+    engine.render(false);
+  });
+  document.fonts?.ready.then(() => {
+    book.refit();
+    screens.resize();
+  });
   loop.start();
   document.getElementById('loading')?.classList.add('is-done');
-  /** @type {any} */ (window).__PIP_TEST__?.attach?.({ engine, story, state });
+  /** @type {any} */ (window).__PIP_TEST__?.attach?.({ engine, state, screens, wood });
 
-  // A new version waits until every window of the game is closed: the update bar comes in T10.
-  registerPwa().catch((error) => console.warn('No offline support this time', error));
+  // A new version waits while a tale is told: the update bar comes in T10.
+  registerPwa({ canApply: () => screens.screen !== 'tale' })
+    .then((made) => {
+      pwa = made;
+    })
+    .catch((error) => console.warn('No offline support this time', error));
 }
 
 // unsupported.js has already said that this browser is too old.

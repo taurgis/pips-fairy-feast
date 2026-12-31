@@ -1,12 +1,13 @@
 /**
- * The budget of docs/architecture.md section 6: draw calls and triangles of a picture, for each quality, at
- * the fullest moment of every page, with its game. Counts, not frames per second: nobody measured an iPad.
- * When it is over, make the picture lighter; the budget is not raised without asking the owner.
+ * The budget of docs/architecture.md section 6: draw calls and triangles of a picture, for each quality, of
+ * the wood at rest and while Pip walks, and at the fullest moment of every page, with its game. Counts, not
+ * frames per second: nobody measured an iPad. When it is over, make the picture lighter; the budget is not
+ * raised without asking the owner.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RED } from '../../src/tales/red/tale.js';
-import { key, serveGame, TABLET } from './game.mjs';
+import { key, openTale, PHONE, serveGame, stopClock, TABLET } from './game.mjs';
 
 const game = serveGame();
 /** Draw calls and triangles a picture may take, shadow and line passes included. */
@@ -15,17 +16,64 @@ const BUDGET = { high: [80, 200_000], balanced: [60, 100_000], saver: [40, 40_00
 const LOOK = 0.5;
 const FRAME = 1 / 30;
 
+/** A fresh device that draws at `quality`. */
+async function at(quality, size) {
+  const made = await game.open(size);
+  await made.page.evaluate((name) => /** @type {any} */ (window).__pip.state.change({ quality: name }), quality);
+  await made.page.reload();
+  await made.page.waitForFunction(() => /** @type {any} */ (window).__pip);
+  return made;
+}
+
+/** The wood at the start, at rest and on Pip's way to the houses furthest apart: the fullest pictures. */
 for (const [quality, [calls, triangles]] of Object.entries(BUDGET)) {
+  for (const [name, size] of Object.entries({ phone: PHONE, tablet: TABLET })) {
+    test(`the wood on ${quality} stays in its budget, ${name}`, async () => {
+      const { page, problems } = await at(quality, size);
+      await stopClock(page);
+      const most = { start: null, rest: null, walking: null };
+      const look = (moment, seconds) => page.evaluate(([time]) => {
+        const { screens, engine } = /** @type {any} */ (window).__pip;
+        const found = { calls: 0, triangles: 0 };
+        for (let i = 0; i < time * 30; i += 1) {
+          screens.update(1 / 30);
+          if (i % 10) continue;
+          engine.render(true);
+          found.calls = Math.max(found.calls, engine.renderer.info.render.calls);
+          found.triangles = Math.max(found.triangles, engine.renderer.info.render.triangles);
+        }
+        return found;
+      }, [seconds]).then((found) => {
+        most[moment] = {
+          calls: Math.max(found.calls, most[moment]?.calls ?? 0),
+          triangles: Math.max(found.triangles, most[moment]?.triangles ?? 0),
+        };
+      });
+      await look('start', 1);
+      await page.click(key('go'));
+      await look('rest', 4);
+      for (const house of ['feast', 'bears', 'band', 'pigs']) {
+        await page.click(key(`house-${house}`));
+        await look('walking', 16);
+      }
+      for (const [moment, found] of Object.entries(most)) {
+        console.log(`${quality} ${name} wood, ${moment}: ${found.calls} draw calls, ${found.triangles} triangles`);
+        assert.ok(found.calls <= calls && found.triangles <= triangles, `${moment}: ${found.calls} and ${found.triangles}`);
+      }
+      assert.deepEqual(problems, []);
+      await page.close();
+    });
+  }
+
   test(`every page on ${quality} stays under ${calls} draw calls and ${triangles} triangles`, async () => {
-    const { page, problems } = await game.open(TABLET);
-    await page.evaluate((name) => /** @type {any} */ (window).__pip.state.change({ quality: name }), quality);
-    await page.reload();
-    await page.waitForFunction(() => /** @type {any} */ (window).__pip);
-    await page.click(key('self'));
+    const { page, problems } = await at(quality, TABLET);
+    await stopClock(page);
+    await openTale(page);
     const over = [];
     for (let n = 0; n < RED.pages.length; n += 1) {
       const most = await page.evaluate(([number, look, frame]) => {
-        const { story, engine } = /** @type {any} */ (window).__pip;
+        const { screens, engine } = /** @type {any} */ (window).__pip;
+        const story = screens.story;
         while (story.state.page < number) story.next();
         const found = { calls: 0, triangles: 0, quality: engine.preset };
         let waited = 0;

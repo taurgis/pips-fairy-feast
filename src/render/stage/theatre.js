@@ -3,10 +3,12 @@
  * fire at their moment in the story, and what a finger is nearest to. It knows no tale.
  */
 
-import { Vector3 } from 'three';
+import { PointLight, Vector3 } from 'three';
 
 /** A longer lens than the engine's own, as the approved trial had. */
 const FOV = 30;
+/** How far a tale looks; the wood looks further and says so itself. */
+const FAR = 80;
 /** How fast the camera goes to what it has to frame. */
 const FOLLOW = 1.5;
 /** A finger counts as on a thing within its radius, and never within less than this many pixels. */
@@ -17,8 +19,11 @@ export function createTheatre(engine) {
   const { camera, scene, sun, sky } = engine;
   camera.fov = FOV;
   camera.near = 0.1;
-  camera.far = 80;
+  camera.far = FAR;
   camera.updateProjectionMatrix();
+  // A warm lamp for indoors. It is always in the scene, so that no material is made again for it.
+  const lamp = new PointLight('#ffb65c', 0, 9, 1.4);
+  scene.add(lamp);
 
   let calm = false;
   let t = 0;
@@ -43,6 +48,22 @@ export function createTheatre(engine) {
   return {
     scene,
     engine,
+    lamp,
+    /**
+     * The same theatre for one stage of its own: what is put on it goes into `group`, which can be left out
+     * of the picture as a whole.
+     * @param {import('three').Object3D} group
+     */
+    stage(group) {
+      scene.add(group);
+      const own = Object.create(this);
+      own.scene = group;
+      return own;
+    },
+    /** The colour behind everything. @param {import('three').Color} colour */
+    background(colour) {
+      scene.background = colour;
+    },
     get calm() {
       return calm;
     },
@@ -53,6 +74,10 @@ export function createTheatre(engine) {
     clear() {
       cues = [];
       fresh = true;
+      if (camera.far !== FAR) {
+        camera.far = FAR;
+        camera.updateProjectionMatrix();
+      }
     },
     /** What happens at this moment of the story, in seconds from the start of the page. */
     later(when, run) {

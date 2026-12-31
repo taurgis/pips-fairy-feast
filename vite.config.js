@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { manifest, offline } from 'pips-engine/page/install.mjs';
 import { unsupportedPlugin } from 'pips-engine/page/plugin.mjs';
+import { VOICE_CACHE } from './src/shared/voice-cache.js';
 
 export default defineConfig({
   // The folder on the origin, which the other Pip games share.
@@ -36,7 +37,20 @@ export default defineConfig({
         }),
         categories: ['education', 'books', 'kids'],
       },
-      workbox: offline(),
+      // The sound is not fetched with the game but with each tale (app/library.js). The worker answers from
+      // what was fetched, also the parts of a file that Safari asks for.
+      workbox: offline({
+        runtimeCaching: [{
+          urlPattern: /\/pips-fairy-feast\/voice\/.+\.mp3(\?.*)?$/,
+          handler: 'CacheFirst',
+          options: {
+            cacheName: VOICE_CACHE,
+            rangeRequests: true,
+            cacheableResponse: { statuses: [200] },
+            matchOptions: { ignoreVary: true },
+          },
+        }],
+      }),
     }),
   ],
 });
