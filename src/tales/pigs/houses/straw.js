@@ -33,35 +33,39 @@ function sticks() {
     const turn = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), way.normalize());
     list.push({ at, turn, size: new Vector3(r, long, r), colour });
   };
-  const gold = (i) => GOLD[i % GOLD.length];
+  const gold = (i) => GOLD[Math.abs(Math.round(i)) % GOLD.length];
   const { w, d, wall, ridge, door, half } = STRAW;
   let n = 0;
-  // Front and back: upright sheaves in two rows, with the door left open in front.
-  for (const z of [d, -d]) {
-    for (let x = -w + 0.05; x <= w - 0.04; x += 0.085) {
-      const open = z > 0 && Math.abs(x) < door;
-      const lean = (chance(n, 1) - 0.5) * 0.05;
-      if (!open) add([x, 0, z], [x + lean, 0.66, z], 0.052, gold(n));
-      if (!open || z < 0) add([x + lean, 0.6, z + 0.02], [x, wall, z + 0.02], 0.052, gold(n + 1));
-      else add([x, wall - 0.16, z + 0.02], [x, wall + 0.02, z + 0.02], 0.052, gold(n + 1));
+  /**
+   * A sheaf that stands on its cut ends: drawn together where it is tied, loose above and below. `at(u, y, out)`
+   * is a place on the wall: `u` along it and `out` off it.
+   */
+  const sheaf = (at, u, from, to, ties) => {
+    for (let k = 0; k < 5; k += 1) {
+      const off = (k - 2) * 0.046 + (chance(n, 1) - 0.5) * 0.016;
+      const out = (k % 2) * 0.02;
+      const mid = from + (to - from) * 0.55;
+      const top = to - chance(n, 2) * 0.06;
+      add(at(u + off * 1.3, from, out), at(u + off * 0.75, mid, out), 0.034, gold(n));
+      add(at(u + off * 0.75, mid - 0.03, out), at(u + off * 1.25 + (chance(n, 3) - 0.5) * 0.04, top, out), 0.034, gold(n + 1));
       n += 1;
+    }
+    for (const y of ties) add(at(u - 0.085, y, 0.055), at(u + 0.085, y + (chance(n, 4) - 0.5) * 0.02, 0.055), 0.022, BAND);
+  };
+  // Front and back, with the door left open in front.
+  for (const z of [d, -d]) {
+    const at = (u, y, out) => [u, y, z + Math.sign(z) * out];
+    for (let u = -w + 0.11; u <= w - 0.1; u += 0.208) {
+      if (z > 0 && Math.abs(u) < door + 0.1) {
+        // Only a short tuft over the door.
+        if (Math.abs(u) < door) sheaf(at, u, wall - 0.2, wall + 0.03, []);
+      } else sheaf(at, u, 0, wall, [0.38, 0.92]);
     }
   }
   // The sides.
   for (const s of [-1, 1]) {
-    for (let z = -d + 0.08; z < d - 0.04; z += 0.09) {
-      add([s * w, 0, z], [s * w, 0.66, z], 0.054, gold(n));
-      add([s * w, 0.6, z], [s * w, wall, z], 0.054, gold(n + 1));
-      n += 1;
-    }
-  }
-  // Two bands round the walls.
-  for (const y of [0.36, 0.9]) {
-    add([-w - 0.03, y, -d - 0.05], [w + 0.03, y, -d - 0.05], 0.028, BAND);
-    for (const s of [-1, 1]) {
-      add([s * (w + 0.05), y, -d], [s * (w + 0.05), y, d], 0.028, BAND);
-      add([s * door, y, d + 0.055], [s * (w + 0.03), y, d + 0.055], 0.028, BAND);
-    }
+    const at = (u, y, out) => [s * (w + out), y, u];
+    for (let u = -d + 0.11; u <= d - 0.1; u += 0.2) sheaf(at, u, 0, wall, [0.38, 0.92]);
   }
   // Under the roof on both ends.
   for (const s of [-1, 1]) {
@@ -70,20 +74,31 @@ function sticks() {
       n += 1;
     }
   }
-  // The thatch: two layers of stalks on each slope, and a roll along the ridge.
-  const eave = { y: wall - 0.04, z: d + 0.26 };
+  // The thatch: three ragged layers of stalks on each slope, a few that stick out, and a tied roll on the ridge.
+  const eave = { y: wall - 0.04, z: d + 0.28 };
   const down = (k) => [ridge + (eave.y - ridge) * k, eave.z * k];
   for (const s of [1, -1]) {
-    for (let x = -w - 0.22; x <= w + 0.22; x += 0.09) {
-      for (const [from, to, lift] of [[0.46, 1.05, 0], [0, 0.6, 0.05]]) {
-        const [y0, z0] = down(from + chance(n, 2) * 0.04);
-        const [y1, z1] = down(to + chance(n, 3) * 0.05);
-        add([x, y0 + lift, z0 * s], [x + (chance(n, 4) - 0.5) * 0.05, y1 + lift, z1 * s], 0.056, gold(n));
+    [[0.58, 1.02, 0], [0.28, 0.76, 0.045], [0, 0.46, 0.09]].forEach(([from, to, lift], layer) => {
+      for (let x = -w - 0.22 + layer * 0.027; x <= w + 0.22; x += 0.082) {
+        const [y0, z0] = down(from + chance(n, 2) * 0.05);
+        const [y1, z1] = down(to + (chance(n, 3) - 0.3) * 0.17);
+        add([x, y0 + lift, z0 * s], [x + (chance(n, 4) - 0.5) * 0.09, y1 + lift, z1 * s], 0.047, gold(n));
         n += 1;
       }
+    });
+    for (let i = 0; i < 9; i += 1) {
+      const x = -w - 0.1 + (i + chance(n, 5) * 0.6) * ((2 * w) / 9);
+      const [y0, z0] = down(0.25 + chance(n, 6) * 0.6);
+      add([x, y0 + 0.1, z0 * s], [x + (chance(n, 7) - 0.5) * 0.24, y0 + 0.02, (z0 + 0.3) * s], 0.016, gold(n + 2));
+      n += 1;
     }
   }
-  for (const [dy, dz] of [[0.09, 0], [0.04, 0.08], [0.04, -0.08]]) add([-w - 0.24, ridge + dy, dz], [w + 0.24, ridge + dy, dz], 0.06, BAND);
+  for (const [dy, dz] of [[0.14, 0], [0.09, 0.08], [0.09, -0.08]]) add([-w - 0.24, ridge + dy, dz], [w + 0.24, ridge + dy, dz], 0.062, gold(n + dz * 50 + 4));
+  // The rope round the roll.
+  for (let x = -w - 0.05; x <= w + 0.06; x += 0.4) {
+    add([x, ridge + 0.21, 0], [x, ridge + 0.05, 0.17], 0.022, BAND);
+    add([x, ridge + 0.21, 0], [x, ridge + 0.05, -0.17], 0.022, BAND);
+  }
   // The half door and its posts, of thicker wood.
   for (let x = -door + 0.08; x < door - 0.04; x += 0.115) add([x, 0.02, d + 0.04], [x, half, d + 0.04], 0.064, WOOD);
   for (const y of [0.14, half - 0.1]) add([-door + 0.02, y, d + 0.11], [door - 0.02, y, d + 0.11], 0.026, '#7a4e30');
@@ -93,7 +108,7 @@ function sticks() {
 
 export function strawHouse() {
   const list = sticks();
-  const shape = cyl({ r: 1, len: 1, sides: 5 }, soft('#ffffff'));
+  const shape = cyl({ r: 1, len: 1, sides: 4 }, soft('#ffffff'));
   const mesh = new InstancedMesh(/** @type {BufferGeometry} */ (shape), plainMaterial, list.length);
   mesh.frustumCulled = false;
   const colour = new Color();
