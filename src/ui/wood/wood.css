@@ -1,5 +1,7 @@
 /* Over the wood: the bar above, a name over each house, the words below. Nothing else takes a finger. */
-.wood-ui { position: fixed; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; overflow: hidden; }
+.wood-ui { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
+/* A finger on the picture goes through to the canvas. As strong as the rule that gives every child of the root the finger. */
+#ui-root > .wood-ui { pointer-events: none; }
 .wood-bar { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between;
   padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
 .wood-bar .right { display: flex; align-items: center; }
@@ -21,4 +23,5 @@
 @media (max-width: 699px) { #ui-root .tag { max-width: min(156px, calc(50vw - 8px)); padding: 3px 8px; font-size: 14px; } #ui-root .tag .mark { margin-right: 4px; font-size: 13px; } }
 @media (min-width: 700px) and (min-height: 521px) { #ui-root .tag { max-width: 230px; font-size: 18px; } }
 @media (max-width: 340px) { #ui-root .tag { max-width: 126px; padding: 4px 8px; font-size: 13px; } #ui-root .pill { font-size: 16px; padding: 0 12px 0 10px; } }
-@media (orientation: landscape) and (max-height: 520px) { #ui-root .tag { font-size: 13px; max-width: 130px; padding: 3px 8px; } #ui-root .wood-bar .round { width: 48px; height: 48px; } #ui-root .pill { min-height: 48px; } }
+/* A phone lying down: names on one line, so that they stay off the doors of the houses behind. */
+@media (orientation: landscape) and (max-height: 520px) { #ui-root .tag { font-size: 13px; max-width: 200px; padding: 3px 8px; } #ui-root .wood-bar .round { width: 48px; height: 48px; } #ui-root .pill { min-height: 48px; } }

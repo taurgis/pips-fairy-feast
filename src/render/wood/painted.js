@@ -5,20 +5,41 @@
  */
 
 import {
-  AdditiveBlending, BufferAttribute, BufferGeometry, Color, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, NoColorSpace, ShaderMaterial, TextureLoader,
+  AdditiveBlending, BufferAttribute, BufferGeometry, Color, Group, ImageLoader, LinearFilter, LinearMipmapLinearFilter, Mesh, NoColorSpace, ShaderMaterial, Texture,
 } from 'three';
 import { CELLS, SIZE } from './cells.js';
 import { FIELD, FLOOR, HAZE } from './field.js';
 
 const ADDRESS = `${import.meta.env?.BASE_URL ?? '/'}wood/`;
 
-function load(name, done) {
-  const texture = new TextureLoader().load(`${ADDRESS}${name}.webp`, done);
+/** One painted picture: fetched once, and again after a fetch that failed. */
+function sheet(name) {
+  const texture = new Texture();
   texture.colorSpace = NoColorSpace;
   texture.minFilter = LinearMipmapLinearFilter;
   texture.magFilter = LinearFilter;
   texture.anisotropy = 4;
-  return texture;
+  let coming = null;
+  return {
+    texture,
+    get here() {
+      return Boolean(texture.image);
+    },
+    /** @returns {Promise<boolean>} whether it is here now */
+    fetch() {
+      coming ??= new Promise((resolve) => {
+        new ImageLoader().load(`${ADDRESS}${name}.webp`, (image) => {
+          texture.image = image;
+          texture.needsUpdate = true;
+          resolve(true);
+        }, undefined, () => {
+          coming = null;
+          resolve(false);
+        });
+      });
+      return coming;
+    },
+  };
 }
 
 const raw = (hex) => {
@@ -32,7 +53,7 @@ const plants = (map) => new ShaderMaterial({
   transparent: true,
   uniforms: { map: { value: map }, haze: { value: raw(HAZE) }, time: { value: 0 }, wind: { value: 1 } },
   vertexShader: /* glsl */`
-    attribute vec3 more;
+    attribute vec4 more;
     uniform float time;
     uniform float wind;
     varying vec2 at;
@@ -43,6 +64,11 @@ const plants = (map) => new ShaderMaterial({
       vec3 p = position;
       p.x += more.y * wind * ( sin( time * 0.9 + more.z ) * 0.6 + sin( time * 1.7 + more.z * 2.3 ) * 0.4 );
       gl_Position = projectionMatrix * modelViewMatrix * vec4( p, 1.0 );
+      // It hides and is hidden as if it stood upright on its foot, or the head of who walks behind it would
+      // come out through its leaves.
+      vec3 upright = cameraPosition + ( p - cameraPosition ) * ( ( more.w - cameraPosition.z ) / ( p.z - cameraPosition.z ) );
+      vec4 deep = projectionMatrix * viewMatrix * vec4( upright, 1.0 );
+      gl_Position.z = deep.z / deep.w * gl_Position.w;
     }`,
   fragmentShader: /* glsl */`
     uniform sampler2D map;
@@ -76,7 +102,7 @@ function shapes(list, pitch) {
     for (const [sx, y, px, py] of [[-1, low, l, cy + ch - 1], [1, low, r, cy + ch - 1], [1, low + plant.high, r, cy + 1], [-1, low + plant.high, l, cy + 1]]) {
       at.push(plant.x + sx * half, y * up + 0.02, plant.z + y * back);
       uv.push(px / SIZE, 1 - py / SIZE);
-      more.push(plant.haze ?? 0, y > 0 ? sway : 0, plant.x * 0.7 + plant.z * 0.4);
+      more.push(plant.haze ?? 0, y > 0 ? sway : 0, plant.x * 0.7 + plant.z * 0.4, plant.z);
     }
     const a = n * 4;
     index.push(a, a + 1, a + 2, a, a + 2, a + 3);
@@ -84,7 +110,7 @@ function shapes(list, pitch) {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(at), 3));
   geometry.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
-  geometry.setAttribute('more', new BufferAttribute(new Float32Array(more), 3));
+  geometry.setAttribute('more', new BufferAttribute(new Float32Array(more), 4));
   geometry.setIndex(index);
   return geometry;
 }
@@ -173,10 +199,13 @@ const BEAMS = {
   tall: [[0.4, -2, 1.2, 9], [2.7, -3.6, 1.5, 9], [-1.4, -8.4, 1.2, 9], [2.4, -9.4, 1.3, 9]],
 };
 
-/** @param {{ ready?: () => void }} [world] what to do when a picture has come */
-export function painted({ ready = () => {} } = {}) {
+/**
+ * Until a picture has come its part is left out: the floor of the wood is bare, and the houses stand on it.
+ */
+export function painted() {
   const group = new Group();
-  const things = plants(load('things', ready));
+  const leaves = sheet('things');
+  const things = plants(leaves.texture);
   const grass = new Mesh(new BufferGeometry(), things);
   grass.renderOrder = 2;
   grass.frustumCulled = false;
@@ -186,19 +215,44 @@ export function painted({ ready = () => {} } = {}) {
   picture.renderOrder = -2;
   bare.renderOrder = -3;
   group.add(bare, picture, grass, light.mesh);
+  grass.visible = false;
+  picture.visible = false;
   const grounds = {};
+  /** The ground of this layout. @type {ReturnType<typeof sheet> | null} */
+  let ground = null;
+
+  function show() {
+    grass.visible = leaves.here;
+    picture.visible = Boolean(ground?.here);
+  }
+
+  /** Fetches what is not here yet. @returns {Promise<boolean>} whether the wood is whole now */
+  function load() {
+    const wanted = [leaves, ground].filter(Boolean);
+    return Promise.all(wanted.map((one) => one.fetch())).then((came) => {
+      show();
+      return came.every(Boolean);
+    });
+  }
+
   return {
     group,
+    load,
     /** @param {'wide'|'tall'} name @param {import('./planting.js').Plant[]} list @param {number} pitch */
     set(name, list, pitch) {
-      grounds[name] ??= load(name, ready);
-      picture.material.uniforms.map.value = grounds[name];
+      grounds[name] ??= sheet(name);
+      // Only one ground at a time takes the graphics memory of a small device.
+      if (ground && ground !== grounds[name]) ground.texture.dispose();
+      ground = grounds[name];
+      picture.material.uniforms.map.value = ground.texture;
       picture.geometry.dispose();
       picture.geometry = plane(FIELD[name], 0);
       bare.material.uniforms.from.value = FIELD[name].z0;
       grass.geometry.dispose();
       grass.geometry = shapes(list, pitch);
       light.set(BEAMS[name], pitch);
+      show();
+      load();
     },
     update(t, calm) {
       things.uniforms.time.value = calm ? 0 : t;

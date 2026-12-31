@@ -46,7 +46,8 @@ export function red(look) {
     plain,
     // Before the tale the glass is a little further out, or the frame would hide its light.
     panes: look === 'before' ? [[[x, y, front + 0.07], [w, h]]] : made.panes,
-    tag: [0, 3.05, 0],
+    // When the chimney smokes, her name makes room for it.
+    tag: [look === 'after' ? -0.85 : 0, 3.05, 0],
     reach: 1.45,
     door: [-0.4, 0.8],
     smoke: look === 'after' ? made.chimney : null,
