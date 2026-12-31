@@ -1,0 +1,59 @@
+/**
+ * @file Paints the pictures of the wood: `npm run paint`, or `npm run paint -- things wide tall` for some of
+ * them. The browser draws them, from `atlas.js` and `ground.js`; `cells.js` says where everything lies.
+ */
+
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { createServer } from 'vite';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const only = process.argv.slice(2);
+const wanted = (name) => !only.length || only.includes(name);
+
+const server = await createServer({ root, server: { port: 5198, hmr: false }, logLevel: 'error' });
+await server.listen();
+const base = `http://localhost:5198${server.config.base}`;
+const browser = await chromium.launch();
+const page = await browser.newPage();
+page.on('pageerror', (error) => console.error(error.message));
+await page.route('**/blank.html', (request) => request.fulfill({ contentType: 'text/html', body: '<html></html>' }));
+await page.goto(`${base}blank.html`);
+mkdirSync(`${root}public/wood`, { recursive: true });
+
+function save(name, url) {
+  const data = Buffer.from(url.split(',')[1], 'base64');
+  writeFileSync(`${root}public/wood/${name}.webp`, data);
+  console.log(`${name}: ${Math.round(data.length / 1024)} kB`);
+}
+
+if (wanted('things')) {
+  const made = await page.evaluate(async (at) => {
+    const { atlas, SIZE } = await import(`${at}tools/wood/atlas.js`);
+    const sheet = atlas();
+    return { url: sheet.canvas.toDataURL('image/webp', 0.86), cells: sheet.cells, size: SIZE };
+  }, base);
+  save('things', made.url);
+  const cells = Object.entries(made.cells).map(([name, cell]) => `  ${name}: [${cell.slice(0, 4).join(', ')}],`);
+  writeFileSync(`${root}src/render/wood/cells.js`, `/** @file Where each painted thing is on \`public/wood/things.webp\`: \`[x, y, width, height]\` in pixels. Written by the painter in \`tools/wood\`: do not edit. */
+
+export const SIZE = ${made.size};
+
+/** @type {Record<string, number[]>} */
+export const CELLS = {
+${cells.join('\n')}
+};
+`);
+}
+
+for (const name of ['wide', 'tall'].filter(wanted)) {
+  save(name, await page.evaluate(async ([at, layout]) => {
+    const { ground } = await import(`${at}tools/wood/ground.js`);
+    const { HOUSES } = await import(`${at}src/render/wood/houses/index.js`);
+    const doors = Object.fromEntries(Object.entries(HOUSES).map(([id, make]) => [id, make('before').door]));
+    return ground(layout, doors).toDataURL('image/webp', 0.84);
+  }, [base, name]));
+}
+await browser.close();
+await server.close();

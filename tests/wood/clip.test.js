@@ -12,9 +12,9 @@ import { createWolf } from '../../src/render/figures/wolf.js';
 import { walker } from '../../src/render/stage/walk.js';
 import { HOUSES } from '../../src/render/wood/houses/index.js';
 import { LANTERN, lanternPost } from '../../src/render/wood/houses/parts.js';
-import { land } from '../../src/render/wood/land.js';
 import { LAYOUTS } from '../../src/render/wood/layout.js';
 import { piggies } from '../../src/render/wood/piggies.js';
+import { planting } from '../../src/render/wood/planting.js';
 
 const FRAME = 1 / 30;
 /** What is lower than this lies on the ground: grass, paths, a doorstep. */
@@ -60,20 +60,18 @@ const boxOf = (points) => ({
 const meet = (a, b) => [0, 1, 2].every((k) => a.min[k] <= b.max[k] && a.max[k] >= b.min[k]);
 
 /** Everything that stands in a layout, named for the message. */
-function standing(layout) {
+function standing(layout, name) {
   const all = [];
-  const add = (name, shapes) => {
+  const add = (what, shapes) => {
     for (const shape of shapes) {
       const solid = solidOf(shape);
-      if (solid.max[1] > LOW) all.push({ name, ...solid });
+      if (solid.max[1] > LOW) all.push({ name: what, ...solid });
     }
   };
-  const doors = {};
   const lanterns = {};
   for (const [id, [x, z]] of Object.entries(layout.houses)) {
     for (const look of ['before', 'after']) {
       const house = HOUSES[id](look);
-      doors[id] = house.door;
       lanterns[id] = house.lantern ?? LANTERN;
       const shapes = [...house.inked, ...house.plain];
       for (const shape of shapes) shape.translate(x, 0, z);
@@ -83,8 +81,13 @@ function standing(layout) {
     for (const shape of post) shape.translate(x + lanterns[id][0], 0, z + lanterns[id][1]);
     add(`the lantern of ${id}`, post);
   }
-  const ground = land(layout, doors);
-  add('the wood', [...ground.inked, ...ground.plain]);
+  // What grows is painted flat: a tree is its trunk here, and what is small is as wide as half its picture.
+  // Grass and low flowers bend aside, and mist is air.
+  for (const plant of planting(layout, name)) {
+    if (plant.name === 'mist' || plant.high < 0.5) continue;
+    const r = plant.high > 1.3 ? plant.high * 0.07 : plant.high * 0.3;
+    all.push({ name: `a ${plant.name}`, min: [plant.x - r, 0, plant.z - r], max: [plant.x + r, plant.high, plant.z + r], round: true });
+  }
   const [ox, oz] = layout.owl;
   all.push({ name: 'the owl', min: [ox - 0.25, 0, oz - 0.25], max: [ox + 0.25, 1.2, oz + 0.25], round: true });
   return all;
@@ -101,7 +104,7 @@ for (const [name, layout] of Object.entries(LAYOUTS)) {
     wolf.group.rotation.set(0, layout.wolf[2], 0);
     wolf.update(FRAME);
     const beast = boxOf(skin(wolf, 3));
-    const solids = [...standing(layout), { name: 'the wolf', ...beast, round: false }];
+    const solids = [...standing(layout, name), { name: 'the wolf', ...beast, round: false }];
     // The three pigs before their houses, as long as their tale is not read.
     const three = piggies({ calm: () => true });
     three.place(layout.houses.pigs, 'before');

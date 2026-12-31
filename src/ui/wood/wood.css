@@ -1,5 +1,7 @@
 /* Over the wood: the bar above, a name over each house, the words below. Nothing else takes a finger. */
-.wood-ui { position: fixed; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; overflow: hidden; }
+.wood-ui { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
+/* A finger on the picture goes through to the canvas. As strong as the rule that gives every child of the root the finger. */
+#ui-root > .wood-ui { pointer-events: none; }
 .wood-bar { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between;
   padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
 .wood-bar .right { display: flex; align-items: center; }
@@ -10,15 +12,16 @@
 .tags { list-style: none; margin: 0; padding: 0; transition: opacity 0.25s; }
 .moving .tags { opacity: 0; }
 #ui-root .moving .tag { pointer-events: none; }
-#ui-root .tag { position: absolute; top: 0; left: 0; pointer-events: auto; display: flex; align-items: center; justify-content: center; min-height: 44px; max-width: 150px; padding: 5px 12px; border: 3px solid transparent; border-radius: 22px;
-  background: #fff8e8; color: #173f45; box-shadow: 0 3px 0 rgba(23, 63, 69, 0.3); font: 750 15px/1.15 var(--display); text-align: center; }
+#ui-root .tag { position: absolute; top: 0; left: 0; pointer-events: auto; display: flex; align-items: center; justify-content: center; min-height: 44px; max-width: 150px; padding: 5px 12px; border: 3px solid #8f5f3c; border-radius: 14px;
+  background: #fff3d6; color: #3a2519; box-shadow: 0 3px 0 #6b4a32, 0 7px 10px rgba(16, 52, 48, 0.35); font: 750 15px/1.15 var(--display); text-align: center; }
 #ui-root .tag .mark:empty { display: none; }
 #ui-root .tag .mark { flex: none; margin-right: 6px; font-size: 15px; }
-#ui-root .tag.soon { border-style: dashed; border-color: #7a8ea0; background: #e6edf2; }
-#ui-root .tag.lit { background: #ffd873; border-color: #173f45; }
+#ui-root .tag.soon { border-style: dashed; border-color: #a58a68; background: #f1ead9; color: #4a3d31; }
+#ui-root .tag.lit { background: #ffd873; border-color: #6b3f1e; }
 .say { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); margin: 0; box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); transform: translateX(-50%); padding: 10px 20px; border-radius: 22px; background: #fff8e8; color: #173f45; box-shadow: 0 3px 0 rgba(23, 63, 69, 0.3); font: 700 18px/1.35 var(--display); text-align: center; visibility: hidden; }
 .say.on { visibility: visible; }
 @media (max-width: 699px) { #ui-root .tag { max-width: min(156px, calc(50vw - 8px)); padding: 3px 8px; font-size: 14px; } #ui-root .tag .mark { margin-right: 4px; font-size: 13px; } }
 @media (min-width: 700px) and (min-height: 521px) { #ui-root .tag { max-width: 230px; font-size: 18px; } }
 @media (max-width: 340px) { #ui-root .tag { max-width: 126px; padding: 4px 8px; font-size: 13px; } #ui-root .pill { font-size: 16px; padding: 0 12px 0 10px; } }
-@media (orientation: landscape) and (max-height: 520px) { #ui-root .tag { font-size: 13px; max-width: 130px; padding: 3px 8px; } #ui-root .wood-bar .round { width: 48px; height: 48px; } #ui-root .pill { min-height: 48px; } }
+/* A phone lying down: names on one line, so that they stay off the doors of the houses behind. */
+@media (orientation: landscape) and (max-height: 520px) { #ui-root .tag { font-size: 13px; max-width: 200px; padding: 3px 8px; } #ui-root .wood-bar .round { width: 48px; height: 48px; } #ui-root .pill { min-height: 48px; } }

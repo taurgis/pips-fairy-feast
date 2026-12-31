@@ -10,13 +10,14 @@ import { route } from '../../core/route.js';
 import { setDetail, shadow } from '../figures/shapes.js';
 import { still } from '../scenery.js';
 import { puffs, walker } from '../stage/walk.js';
-import { frameOf, place, reach } from './camera.js';
+import { place, reach, views } from './camera.js';
 import { HOUSES } from './houses/index.js';
 import { LANTERN, lanternPost } from './houses/parts.js';
 import { CARRIED, carry } from './items.js';
-import { land } from './land.js';
 import { LAYOUTS, layoutFor } from './layout.js';
 import { lights } from './lights.js';
+import { painted } from './painted.js';
+import { planting } from './planting.js';
 import { residents } from './residents.js';
 
 /** Pip's pace, and how fast he goes when a second tap asks him to hurry. */
@@ -26,7 +27,7 @@ const HURRY = 4.6;
 const NEAR = 0.62;
 /** Where the flame is in the lantern, from the foot of its post. */
 const FLAME = [0.31, 0.75, 0];
-const SKY = '#cfeaf0';
+const SKY = '#cfe9cf';
 
 /**
  * @param {ReturnType<typeof import('../stage/theatre.js').createTheatre>} theatre
@@ -47,7 +48,8 @@ export function createWood(theatre, { sound }) {
   const live = residents({ preset: engine.preset, sound, calm });
   const glow = lights();
   const dust = puffs(root, () => new Mesh(new SphereGeometry(1, 10, 8), new MeshBasicMaterial({ color: '#fff6e0', transparent: true, opacity: 0.85 })));
-  root.add(pip.group, live.group, glow.group);
+  const wood = painted();
+  root.add(wood.group, pip.group, live.group, glow.group);
   carry(pip.bones, []);
 
   let name = '';
@@ -104,8 +106,7 @@ export function createWood(theatre, { sound }) {
       for (const mesh of scenery.children) mesh.geometry.dispose();
     }
     houses = Object.fromEntries(Object.keys(layout.houses).map((id) => [id, HOUSES[id](shown.looks[id] ?? 'before')]));
-    const doors = Object.fromEntries(Object.entries(houses).map(([id, house]) => [id, house.door]));
-    const ground = land(layout, doors, engine.preset === 'saver' ? 0.45 : 1);
+    const ground = { inked: [], plain: [] };
     for (const [id, [x, z]] of Object.entries(layout.houses)) {
       const house = houses[id];
       for (const shape of [...house.inked, ...house.plain]) shape.translate(x, 0, z);
@@ -138,37 +139,13 @@ export function createWood(theatre, { sound }) {
     dozing = 0;
   }
 
-  /** Everything that has to stay in sight: each house with its name, and every place he can stand. */
-  function sights() {
-    const points = [];
-    for (const [id, [x, z]] of Object.entries(layout.houses)) {
-      points.push([x, houses[id].tag[1], z + houses[id].tag[2]], [x - 1.25, 0.2, z + 0.8], [x + 1.25, 0.2, z + 0.8]);
-    }
-    for (const [x, z] of Object.values(layout.points)) points.push([x, 0.2, z + 0.4]);
-    return points;
-  }
-
-  /** Looks at the whole wood: the buttons above and the words below must not cover a house. */
+  /** Looks at the whole wood, and close to where he starts. */
   function measure() {
-    const { width, height } = engine.canvas.getBoundingClientRect();
-    if (!width || !height) return;
-    // In pixels from the edges: the buttons are above, and each name needs room over its roof.
-    const edge = (pixels, size, most) => Math.min(most, (2 * pixels) / size);
-    Object.assign(overview, frameOf(camera, sights(), {
-      side: edge(10, width, 0.1),
-      top: edge(width < height ? 122 : Math.min(100, height * 0.18), height, 0.42),
-      bottom: edge(16, height, 0.1),
-    }, layout.pitch));
-    const [x, z] = layout.points.start;
-    const near = [[x, 1.3, z], [x, 0, z + 0.3]];
-    for (const [id, [hx, hz]] of Object.entries(layout.houses)) {
-      if (id === 'red' || id === 'pigs') near.push([hx, houses[id].tag[1] - 1, hz]);
-    }
-    Object.assign(front, frameOf(camera, near, {
-      side: edge(12, width, 0.1),
-      top: edge(Math.min(175, height * 0.3), height, 0.6),
-      bottom: edge(Math.min(160, height * 0.28), height, 0.6),
-    }, layout.pitch));
+    const picture = engine.canvas.getBoundingClientRect();
+    if (!picture.width || !picture.height) return;
+    const made = views(camera, picture, layout, houses);
+    Object.assign(overview, made.overview);
+    Object.assign(front, made.front);
     camera.far = reach(overview.far);
     camera.updateProjectionMatrix();
   }
@@ -226,6 +203,8 @@ export function createWood(theatre, { sound }) {
     get layout() {
       return layout;
     },
+    /** Fetches the painted pictures that are not here yet. @returns {Promise<boolean>} */
+    load: () => wood.load(),
     /** A picture of another shape: the wood is laid out anew, and he stands where he stood. */
     resize() {
       const next = layoutFor(camera.aspect);
@@ -233,6 +212,7 @@ export function createWood(theatre, { sound }) {
         name = next;
         layout = LAYOUTS[name];
         live.place(layout);
+        wood.set(name, planting(layout, name, engine.preset === 'saver' ? 0.6 : 1), layout.pitch);
         build();
         // A screen that is turned while he walks: he is there at once.
         stand(going ?? spot);
@@ -278,6 +258,8 @@ export function createWood(theatre, { sound }) {
       theatre.dark(0);
       const was = { ...view };
       self.resize();
+      // A picture that did not come the first time is asked for again.
+      wood.load();
       if (glide) {
         Object.assign(view, was);
         look(1 / 60);
@@ -338,11 +320,15 @@ export function createWood(theatre, { sound }) {
         sound('sniff');
       } else if (posing <= 0 && !going) pip.setPose(null);
     },
-    /** Where the name of each house goes on the picture, in CSS pixels. */
+    /** Where the name of each house goes on the picture, and where its door is, which no name may cover. */
     tags() {
       return Object.fromEntries(Object.entries(layout.houses).map(([id, [x, z]]) => {
-        const at = theatre.onScreen(x, houses[id].tag[1], z + houses[id].tag[2]);
-        return [id, { x: at.x, y: at.y }];
+        const { tag, door } = houses[id];
+        const at = theatre.onScreen(x + tag[0], tag[1], z + tag[2]);
+        const top = theatre.onScreen(x + door[0], 0.85, z + door[1]);
+        // Where Pip stands before a door, he is part of it.
+        const foot = !going && spot === id ? theatre.onScreen(legs.me.x, 0, legs.me.z) : theatre.onScreen(x + door[0], 0.2, z + door[1]);
+        return [id, { x: at.x, y: at.y, door: { x: top.x, top: top.y, foot: foot.y } }];
       }));
     },
     /**
@@ -388,6 +374,7 @@ export function createWood(theatre, { sound }) {
         spot = going;
         arrive();
       }
+      wood.update(t, calm());
       live.update(dt, t);
       glow.update(t, calm());
       look(dt);

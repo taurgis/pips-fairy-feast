@@ -5,76 +5,113 @@
  */
 
 import { ball, plank as block, rod } from '../../figures/shapes.js';
-import { cottage, door, frame, roof } from './parts.js';
+import { reseed } from '../../scenery.js';
+import { cottage, door, flowerBox, frame } from './parts.js';
+import { chimney, footing, ivy, shaped, shingles, thatch } from './roofs.js';
 
 const SCALE = 0.62;
-const STRAW = ['#f0c14e', '#e3ae3c', '#f7d06a'];
+const STRAW = ['#e2b651', '#f0cb6c', '#d3a23f'];
+const BRICKS = ['#c9604a', '#b9523f', '#d97a60'];
+const SLATES = ['#5f7f93', '#6f90a3', '#527084', '#83a2b2'];
+const GLASS = '#bfe3ef';
 
 /** The windows of the house that is left, where the three look out: `[x, y, z]` from the middle of the house. */
-export const WINDOWS = Object.freeze([[-0.2, 0.74, 0.68], [0.36, 0.74, 0.68], [0.92, 0.74, 0.68]].map(Object.freeze));
+export const WINDOWS = Object.freeze([[-0.2, 0.74, 0.83], [0.36, 0.74, 0.83], [0.92, 0.74, 0.83]].map(Object.freeze));
 /** Where each of them stands before his own house. */
 export const BEFORE = Object.freeze([[-1.55, 0.7, 0.25], [-0.08, 0.9, -0.15], [1.12, 0.86, -0.3]].map(Object.freeze));
 
 /** A little house of bales of straw with a thatched roof. */
 function straw() {
   const inked = [];
+  const roof = thatch(2.2, 1.35, 1.5, STRAW, { straws: 26, fringe: 18, peaks: 5 });
   for (let i = 0; i < 9; i += 1) inked.push(rod([-0.52 + i * 0.13, 0.42, 0.4], 0.082, 0.84, STRAW[i % 3], { sides: 8 }));
   for (const s of [1, -1]) for (let i = 0; i < 4; i += 1) inked.push(rod([s * 0.58, 0.42, -0.32 + i * 0.22], 0.082, 0.84, STRAW[(i + 1) % 3], { sides: 8 }));
   inked.push(block([0, 0.42, -0.4], [1.18, 0.84, 0.1], '#e3ae3c', 0.05));
   for (const y of [0.2, 0.7]) inked.push(block([0, y, 0.49], [1.22, 0.05, 0.03], '#b9812b', 0.01));
-  for (const s of [1, -1]) {
-    for (let i = 0; i < 5; i += 1) {
-      inked.push(rod([-0.52 + i * 0.26, 1.05, s * 0.22], 0.115, 0.82, STRAW[(i + 2) % 3], { sides: 8, rot: [s * 0.95, 0, 0] }));
-    }
+  for (const g of [...roof.inked, ...roof.plain]) {
+    g.scale(SCALE, SCALE, SCALE);
+    g.translate(0, 0.13, 0);
   }
-  inked.push(rod([0, 1.31, 0], 0.1, 1.32, '#c99538', { axis: 'x' }), block([0, 0.33, 0.47], [0.34, 0.66, 0.05], '#8d5a35', 0.05));
-  return inked;
+  inked.push(...roof.inked);
+  inked.push(block([0, 0.33, 0.5], [0.34, 0.66, 0.05], '#8d5a35', 0.05));
+  return { inked, plain: roof.plain };
 }
 
-/** A small cottage at `x`, shrunk. */
-function small(inked, options, x) {
-  for (const g of cottage(options).inked) {
+/** A small cottage at `x`, shrunk, with what is put on it and glass in its window. */
+function small(inked, options, top, x) {
+  const made = cottage(options);
+  const [at] = made.panes[0];
+  const glass = [
+    block([at[0], at[1], at[2] - 0.005], [0.44, 0.4, 0.02], GLASS, 0.01),
+    block([at[0], at[1], at[2] + 0.01], [0.03, 0.4, 0.012], options.beam),
+    block([at[0], at[1], at[2] + 0.01], [0.44, 0.03, 0.012], options.beam),
+  ];
+  for (const g of [...made.inked, ...top, ...glass]) {
     g.scale(SCALE, SCALE, SCALE);
     g.translate(x, 0, 0);
     inked.push(g);
   }
 }
 
-/** The house of stone that stood firm: wider than before, with a window for each. */
-function firm() {
-  const inked = [block([0.02, 0.62, 0], [2.7, 1.24, 1.2], '#cf6a52', 0.08), ...roof(3, 1.14, 1.32, '#5f7f93', '#4c6a7c')];
-  inked.push(block([-0.45, 2.02, -0.25], [0.24, 0.62, 0.24], '#c96f56', 0.04), ...door(-0.86, 0.6, '#fff0d6', '#7a3a2c'));
-  for (const [x, y] of WINDOWS) inked.push(frame(x, y, 0.58, 0.4, 0.42, '#7a3a2c'), block([x, y - 0.27, 0.66], [0.52, 0.07, 0.14], '#fff0d6', 0.02));
-  for (let row = 0; row < 5; row += 1) {
-    for (let i = 0; i < 8; i += 1) {
-      const x = -1.2 + i * 0.34 + (row % 2) * 0.14;
-      if (x < 1.2 && (row + i) % 3 === 0 && (row === 0 || row === 4)) inked.push(block([x, 0.16 + row * 0.25, 0.605], [0.26, 0.12, 0.03], '#a94f3d', 0.02));
+/** The three as they were built: of straw, of wood and of brick. */
+function three() {
+  const { inked, plain } = straw();
+  for (const g of [...inked, ...plain]) g.translate(-1.12, 0, 0.05);
+  const planks = ['#a9713f', '#8d5a35', '#b98250', '#9b6539'];
+  small(inked, { w: 1.6, wall: '#c78a52', doorColour: '#e2a43b', beam: '#744827', lean: 0.1 }, [
+    ...shingles(2, 1.35, 1.5, planks, { rows: 3, across: 8, askew: 0.06, ridge: '#744827' }),
+    // Boards, nailed on as they came.
+    ...[-0.66, 0.06, 0.7].map((x, i) => block([x, 0.75, 0.76], [0.17, 1.24, 0.04], planks[i], 0.02, [0, 0, 0.03 * (i - 1)])),
+  ], 0.13);
+  const bricks = [];
+  for (let row = 0; row < 7; row += 1) {
+    for (let i = 0; i < 6; i += 1) {
+      const x = -0.68 + i * 0.29 + (row % 2) * 0.14;
+      if (x < 0.74 && !(x > -0.66 && x < 0.02 && row < 6)) bricks.push(block([x, 0.24 + row * 0.165, 0.755], [0.26, 0.135, 0.03], BRICKS[(row + i) % 3], 0.02));
     }
   }
-  inked.push(ball([-1.15, 0.05, 0.75], [0.14, 0.08, 0.1], '#b9b2a8'), rod([-0.45, 2.34, -0.25], 0.16, 0.05, '#8c4a61'));
-  return inked;
+  small(inked, { w: 1.6, wall: '#e6b79a', doorColour: '#fff0d6', beam: '#7a3a2c', chimneyTones: BRICKS, lean: 0 }, [
+    ...bricks,
+    ...shingles(2, 1.35, 1.5, SLATES, { rows: 5, across: 7, askew: 0.015, ridge: '#4c6a7c' }),
+  ], 1.33);
+  return { inked, plain };
+}
+
+/** The house of stone that stood firm: wider than before, with a window for each. */
+function firm() {
+  const w = 2.7;
+  const front = 0.75;
+  const wall = '#cf6a52';
+  const beam = '#7a3a2c';
+  const inked = [block([0, 0.72, 0], [w, 1.4, front * 2], wall, 0.08)];
+  inked.push(...shaped([1, -1].map((s) => block([s * (w / 2 - 0.14), 1.45, 0], [0.2, 0.66, 0.7], wall, 0.05)), w, 1.35));
+  inked.push(...shingles(3, 1.35, 1.5, SLATES, { rows: 5, across: 10, askew: 0.015, ridge: '#4c6a7c' }));
+  inked.push(...chimney(-0.55, 2.2, -0.3, 0.8, BRICKS), ...footing(w, front, [-1.2, -0.52]), ...door(-0.86, front, '#fff0d6', beam));
+  for (const [x, y] of WINDOWS) inked.push(frame(x, y, front, 0.4, 0.42, beam), block([x, y - 0.27, front + 0.07], [0.52, 0.07, 0.14], '#fff0d6', 0.02));
+  // A few bricks that show through the plaster.
+  for (const [x, y] of [[-1.16, 1.24], [-0.88, 1.24], [-1.02, 1.1], [1.06, 0.2], [0.76, 0.2], [0.91, 0.34], [1.18, 1.22]]) {
+    inked.push(block([x, y, front + 0.005], [0.26, 0.12, 0.03], BRICKS[1], 0.02));
+  }
+  inked.push(...flowerBox(0.36, 0.3, front, 0.9));
+  const plain = [...ivy([[1.28, 0.1], [1.3, 0.7], [1.24, 1.2], [0.95, 1.38]], front + 0.05, { flowers: ['#ffffff', '#ffd24d'] })];
+  inked.push(ball([-1.34, 0.08, 0.92], [0.14, 0.09, 0.11], '#b9b2a8'));
+  return { inked, plain };
 }
 
 /** @param {'before'|'after'} look @returns {import('./parts.js').House} */
 export function pigs(look) {
-  const inked = [];
-  if (look === 'after') inked.push(...firm());
-  else {
-    for (const g of straw()) {
-      g.translate(-1.12, 0, 0.05);
-      inked.push(g);
-    }
-    small(inked, { w: 1.6, wall: '#c78a52', top: '#8d5a35', under: '#744827', doorColour: '#e2a43b', beam: '#744827' }, 0.13);
-    small(inked, { w: 1.6, wall: '#cf6a52', top: '#5f7f93', under: '#4c6a7c', doorColour: '#fff0d6', beam: '#7a3a2c', brick: true }, 1.33);
-  }
+  reseed(53);
+  const after = look === 'after';
+  const { inked, plain } = after ? firm() : three();
   return {
     inked,
-    plain: [],
-    panes: look === 'after' ? WINDOWS.map(([x, y]) => [[x, y, 0.64], [0.4, 0.42]]) : [],
-    tag: [0, 2.35, 0],
+    plain,
+    panes: after ? WINDOWS.map(([x, y]) => [[x, y, 0.79], [0.4, 0.42]]) : [],
+    // When the chimney smokes, the name makes room for it.
+    tag: [after ? 0.45 : 0, after ? 2.55 : 2.35, 0],
     reach: 1.55,
     lantern: [1.6, 0.9],
-    door: look === 'after' ? [-0.86, 0.66] : [-1.12, 0.6],
-    smoke: look === 'after' ? [-0.45, 2.4, -0.25] : null,
+    door: after ? [-0.86, 0.75] : [-1.12, 0.6],
+    smoke: after ? [-0.55, 2.7, -0.3] : null,
   };
 }

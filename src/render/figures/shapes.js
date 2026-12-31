@@ -11,11 +11,14 @@ const FINE = { high: 0.84, balanced: 0.66, saver: 0.45 };
 let fine = FINE.high;
 /** How often the edge of a block is cut to round it. */
 let round = 2;
+/** An edge that is hardly rounded is left sharp on the lightest quality. */
+let barely = 0;
 
 /** Set before places and figures are built. @param {'high'|'balanced'|'saver'} preset */
 export function setDetail(preset) {
   fine = FINE[preset];
   round = preset === 'high' ? 2 : 1;
+  barely = preset === 'saver' ? 0.05 : 0;
 }
 const faces_ = (n, least) => Math.max(least, Math.round(n * fine));
 
@@ -42,7 +45,7 @@ export const block = (c, size, colour, radius = 0.05, rot = null) =>
 
 /** A block for what is small on the picture: rounded with one cut when it is large, else sharp. */
 export const plank = (c, size, colour, radius = 0.05, rot = null) =>
-  Math.min(...size) < 0.13 ? slab({ c, size, rot }, soft(colour)) : box({ c, size, radius, rot, detail: { box: 1 } }, soft(colour));
+  Math.min(...size) < 0.13 || radius <= barely ? slab({ c, size, rot }, soft(colour)) : box({ c, size, radius, rot, detail: { box: 1 } }, soft(colour));
 
 export const rod = (c, r, len, colour, more = {}) =>
   cyl({ c, r, len, ...more, sides: faces_(more.sides ?? 14, 5) }, soft(colour));

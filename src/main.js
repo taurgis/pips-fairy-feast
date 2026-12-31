@@ -29,6 +29,9 @@ import { createEnd } from './ui/end/index.js';
 import { createHome } from './ui/home/index.js';
 import { createWoodBar } from './ui/wood/index.js';
 
+/** How long the loading screen may wait for the pictures of the wood, in ms. */
+const WAIT_FOR_WOOD = 6000;
+
 async function start() {
   guardGhostTaps();
   guardZoom();
@@ -118,7 +121,12 @@ async function start() {
     screens.resize();
   });
   loop.start();
-  document.getElementById('loading')?.classList.add('is-done');
+  window.addEventListener('online', () => wood.load());
+  // The first picture waits for the painted wood, but not for ever: without it the wood is bare.
+  Promise.race([wood.load(), new Promise((resolve) => { window.setTimeout(resolve, WAIT_FOR_WOOD); })]).then(() => {
+    engine.render(false);
+    document.getElementById('loading')?.classList.add('is-done');
+  });
   /** @type {any} */ (window).__PIP_TEST__?.attach?.({ engine, state, screens, wood });
 
   // A new version waits while a tale is told: the update bar comes in T10.

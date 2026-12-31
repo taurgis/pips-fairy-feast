@@ -49,7 +49,7 @@ src/render/stage/     camera, light, cues, walking, clouds of dust, warm-up. Kno
 src/render/figures/   Pip, the wolf, people and beasts that more than one tale uses, what they wear and carry
 src/render/acts/      (when two tales need them) the hands that several games use: drag onto, tap in order, hold, draw round
 src/render/scenery.js the trees, paths and tufts that the wood and the places of a tale share
-src/render/wood/      the wood: layout (where everything stands), land, camera, lights, residents, items (what Pip
+src/render/wood/      the wood: layout (where everything stands), planting (what grows where), painted (draws it), camera, lights, residents, items (what Pip
                       carries), and houses/<tale>.js with how a house looks before and after
 src/ui/               book, wood (the names over the houses), home, end, base (mostly the engine's), settings
 src/audio/            voice, effects, music
@@ -69,7 +69,8 @@ Checked by `tests/tooling/`, with pips-engine's rules (`testing/code-rules.js`, 
 **A figure moves to `render/figures/` when a second tale needs it,** with its test, in a commit of its own. Everybody comes back at the feast (T08), so a figure is made so that it can also sit at a table.
 
 ## 4. What is loaded, and when
-- **At the start:** the start screen, the wood, Pip, the wolf. At most 1.5 MB compressed.
+- **At the start:** the start screen, the wood, Pip, the wolf. At most 1.5 MB compressed; with the three painted pictures it is about 1.1 MB.
+- **The first picture waits for the painted wood,** at most 6 seconds. A picture that did not come leaves the floor bare there, the houses stand on it, and it is fetched again when the child goes on or the connection returns.
 - **When a house is tapped:** that tale, while Pip walks there: its code, and the sound of page 1. The rest of the sound comes while page 1 is read. If it takes longer than the walk, Pip sniffs at the door; never a bare spinner. Without a connection and not yet fetched: Pip says that this house needs a connection once.
 - The code of the tales is in the first download (the worker stores it with the app); the sound is not. Two minutes of voice is about 1.1 MB (64 kbit/s, mono), so six tales are about 7 to 12 MB.
 - **The sound of a tale is kept from the first time it is opened** (`app/library.js`, in the cache `shared/voice-cache.js` names): the page it opens at first, the others after it. Each address carries a mark of the recording's times (`?v=`), so a new recording is fetched anew and the old one is let go. The worker answers from the same cache. The grown-ups corner gets "Keep all tales on this device" later (T10).
@@ -101,7 +102,7 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 
 - Counted with shadow and line passes, at the fullest moment of a page. The same table as Pip's Penguins.
 - **The trial was over it** (64 to 109 calls and up to 178,000 triangles without shadows). The game is within it (`docs/progress/T02.md`): what stands still is one mesh, round things have fewer faces on the lighter qualities (`render/figures/shapes.js`, `setDetail`), and only High draws a line round the scenery. `tests/e2e/budget.e2e.mjs` guards every page.
-- **The wood** costs 21 to 28 draw calls, and about 177,000 triangles on High, 90,000 on Balanced and 34,000 on Battery saver, at rest and while Pip walks. What stands still is one mesh, and Battery saver grows fewer bushes and flowers.
+- **The wood** costs 20 to 32 draw calls, and about 161,000 triangles on High, 80,000 on Balanced and 37,000 on Battery saver, at rest and while Pip walks. Battery saver leaves hardly rounded edges sharp. Trees, plants and the ground are painted pictures: `tools/wood` paints them (`npm run paint`) into `public/wood/`, one sheet of plants and one ground for each layout, and all plants are one mesh. After moving a house, a path or a tree, paint the ground again: the shade and the paths are in it. Houses, Pip and the animals are real shapes. A painted plant looks as if it leans back towards the camera, but hides and is hidden as if it stood upright on its foot, so Pip walks behind it and not through it. Of the ground only the picture of the current layout is on the graphics chip: the two pictures there take about 38 MB.
 - The feast is the hardest: about fifteen figures at one table. Who sits still at the back is one merged mesh (T08).
 - No step over 50 ms on the page while the voice reads. Prepare a page's shapes and shaders during the page before.
 - Nothing moves: 30 pictures a second are enough for breathing and blinking.

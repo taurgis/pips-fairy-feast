@@ -38,6 +38,21 @@ function apart(boxes, width) {
 }
 
 /**
+ * A name that would hang over a door drops below it: on a low screen the houses of two rows are close.
+ * @param {{ x: number, y: number, w: number, h: number }[]} boxes
+ * @param {{ x: number, top: number, foot: number }[]} doors
+ */
+function offDoors(boxes, doors) {
+  for (const box of boxes) {
+    for (const door of doors) {
+      const beside = Math.abs(box.x - door.x) >= box.w / 2 + 6;
+      // With a little to spare: the name is set on whole pixels, which may be a pixel higher.
+      if (!beside && box.y - box.h < door.foot + 2 && box.y > door.top) box.y = door.foot + box.h + 3;
+    }
+  }
+}
+
+/**
  * @param {HTMLElement} root
  * @param {readonly { id: string, made: boolean }[]} tales in the order of the wood
  * @param {{ home(): void, way(): void, sound(): void, house(id: string): void }} on
@@ -123,11 +138,15 @@ export function createWoodBar(root, tales, on) {
       words.classList.add('on');
       timer = window.setTimeout(hush, STAYS);
     },
-    /** Each name over its house, none over another. @param {Record<string, { x: number, y: number }>} at in CSS pixels */
+    /**
+     * Each name over its house, none over another or over a door.
+     * @param {Record<string, { x: number, y: number, door: { x: number, top: number, foot: number } }>} at in CSS pixels
+     */
     place(at) {
       const boxes = [...names].filter(([id]) => at[id]).map(([id, { button }]) => ({
         button, x: at[id].x, y: at[id].y, w: button.offsetWidth, h: button.offsetHeight,
       }));
+      offDoors(boxes, Object.values(at).map((one) => one.door));
       apart(boxes, node.clientWidth);
       for (const { button, x, y, w, h } of boxes) button.style.transform = `translate(${Math.round(x - w / 2)}px, ${Math.round(y - h)}px)`;
     },

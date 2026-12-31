@@ -5,12 +5,24 @@
  */
 
 import { ball, plank as block, rod } from '../../figures/shapes.js';
+import { reseed } from '../../scenery.js';
 import { cottage, flowerBox } from './parts.js';
+import { dormer, ivy, thatch, timber } from './roofs.js';
 
 /** @param {'before'|'after'} look @returns {import('./parts.js').House} */
 export function red(look) {
+  reseed(11);
   const made = cottage({ doorColour: '#2f8f8a' });
   const { inked, plain, front } = made;
+  const roof = thatch(2.46, 1.35, 1.5, ['#d2a65c', '#e0b872', '#b98842', '#edcf93']);
+  inked.push(...roof.inked);
+  plain.push(...roof.plain);
+  const up = dormer(-0.42, 1.35, 1.5, { wall: '#fff0d6', beam: '#8f5f3c', top: '#dcb36c' });
+  inked.push(...up.inked);
+  plain.push(...up.plain);
+  inked.push(...timber([[-0.94, 0.75, 1.2, 0], [0.94, 0.75, 1.2, 0], [0.06, 0.75, 1.2, 0]], front, '#8f5f3c'));
+  // Roses round the door.
+  plain.push(...ivy([[-0.8, 0.1], [-0.8, 0.7], [-0.74, 1.12], [-0.4, 1.24], [-0.06, 1.14], [0, 0.85]], front + 0.07, { flowers: ['#ff8ea3', '#ffffff', '#f3566f'] }));
   const [x, y, w, h] = [0.48, 0.78, 0.5, 0.46];
   const curtain = '#d96a7a';
   if (look === 'before') {
@@ -34,7 +46,8 @@ export function red(look) {
     plain,
     // Before the tale the glass is a little further out, or the frame would hide its light.
     panes: look === 'before' ? [[[x, y, front + 0.07], [w, h]]] : made.panes,
-    tag: [0, 3.05, 0],
+    // When the chimney smokes, her name makes room for it.
+    tag: [look === 'after' ? -0.85 : 0, 3.05, 0],
     reach: 1.45,
     door: [-0.4, 0.8],
     smoke: look === 'after' ? made.chimney : null,
