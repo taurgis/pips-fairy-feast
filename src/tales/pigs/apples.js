@@ -226,9 +226,9 @@ export function applesAct({ theatre, cast, sound }) {
       const dy = finger.y - finger.y0;
       const long = Math.hypot(dx, dy);
       finger = null;
+      // A tap is a little toss: nobody has to manage a stroke.
       if (long < STROKE) {
-        sound('boing');
-        hint = 0.8;
+        send(0.8, -0.4);
         return;
       }
       const power = clamp(long / 140, 0.5, 1);

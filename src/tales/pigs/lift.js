@@ -157,6 +157,8 @@ export function liftAct({ theatre, cast, sound }) {
     /** @param {number} px @param {number} py @param {boolean} down */
     touch(px, py, down) {
       if (down) {
+        // All three are done: they come to rest, and the story goes on.
+        if (NAMES.every((name) => items[name].counted)) return false;
         const list = NAMES.map((name) => ({ what: name, at: [rest(name)[0], rest(name)[1] + items[name].h, rest(name)[2]], r: 1, run() {} }));
         const hit = theatre.nearest(list, px, py);
         if (!hit) return false;

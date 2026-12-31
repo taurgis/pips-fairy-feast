@@ -14,6 +14,10 @@ const ENOUGH = 0.6;
 const STRAIN = 1.1;
 /** Seconds Pip takes over a pull when he does it for the child. */
 const AUTO = 1.1;
+/** A finger that moved less than this, in CSS pixels, only tapped. */
+const TAP = 14;
+/** Seconds of the tug that a tap gives. */
+const TUG = 0.4;
 /** How many pulls each of the two small ones needs. */
 const NEEDS = [1, 2];
 /** Where the two small ones come to lie. */
@@ -188,22 +192,29 @@ export function pullAct({ theatre, cast, places, sound }) {
         const hit = theatre.nearest([{ what: 'turnip', at: top(), r: 1.1, run() {} }, { what: 'root', at: [one.x, 0.1, one.z], r: 1.1, run() {} }], px, py);
         if (!hit) return false;
         const on = theatre.onScreen(...top());
-        finger = { y: py, reach: on.unit * REACH };
+        finger = { x: px, y: py, reach: on.unit * REACH, moved: false };
         wanted = 0.12;
-        auto = 0;
         sound('creak');
         return true;
       }
       if (!finger) return false;
+      // A finger that pulls takes over from a tug that is under way.
+      if (Math.hypot(px - finger.x, py - finger.y) > TAP) {
+        finger.moved = true;
+        auto = 0;
+      }
       wanted = clamp((finger.y - py) / finger.reach + 0.12);
       return true;
     },
     lift() {
       if (!finger) return;
       const enough = wanted >= ENOUGH;
+      const tap = !finger.moved;
       finger = null;
       wanted = 0;
       if (enough) pulled();
+      // A tap is a quick tug of its own, so that nobody has to manage a long stroke.
+      else if (tap) auto = auto > 0 ? auto : TUG;
       else sound('boing');
     },
     step() {
