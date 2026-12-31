@@ -4,10 +4,11 @@
  * turns red with effort, and wears a handkerchief at his nose or round his neck.
  */
 
-import { CircleGeometry, Color, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { Color, Vector3 } from 'three';
 import { restJoints } from 'pips-engine/fox/rig.js';
 import { NAMES } from 'pips-engine/fox/shape.js';
 import { ball, block, loop, merge } from '../../render/figures/shapes.js';
+import { puddle as pool } from './water.js';
 
 const GONE = 0.00001;
 const { neck, chest } = restJoints();
@@ -76,9 +77,7 @@ export function wolfTricks(wolf) {
   let t = 0;
   const show = (bone, k) => wolf.bones[bone].scale.setScalar(k > 0.02 ? k : GONE);
   // A puddle round him while he is wet: that one can see it without the colour of his fur.
-  const puddle = new Mesh(new CircleGeometry(0.5, 32), new MeshBasicMaterial({ color: '#8cc9ee', transparent: true, opacity: 0.8, depthWrite: false }));
-  puddle.rotation.x = -Math.PI / 2;
-  puddle.position.y = 0.014;
+  const puddle = pool(0.44, 4);
   puddle.visible = false;
   wolf.group.add(puddle);
 
@@ -221,7 +220,7 @@ export function wolfTricks(wolf) {
       body.position.z = (0.32 * now.blow - 0.04 * now.breath) * live;
       paint();
       puddle.visible = now.wet > 0.05 && wolf.group.position.y < 0.05;
-      puddle.scale.set(now.wet, now.wet * 0.75, 1);
+      puddle.scale.set(now.wet, 1, now.wet * 0.75);
     },
   };
 }

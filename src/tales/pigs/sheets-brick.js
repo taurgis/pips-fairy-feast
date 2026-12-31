@@ -120,7 +120,7 @@ export function brickSheets(S) {
       later(L(5, 0), () => {
         const [x, , z] = ROOF.top;
         wolf.onLand = null;
-        cast.fx.splash([ROOM.hearth, 0.6, -0.55], 70, 1);
+        cast.fx.splash([ROOM.hearth, 0.6, -0.55], 44, 1);
         places.house.splashed();
         sound('splash');
         pigs.forEach((p) => p.look([ROOM.hearth, 0.5, -0.9]));

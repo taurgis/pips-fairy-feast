@@ -4,18 +4,20 @@
  */
 
 import {
-  BoxGeometry, Color, DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, OctahedronGeometry, PlaneGeometry, Quaternion, SphereGeometry,
-  Vector3,
+  BackSide, BoxGeometry, Color, DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, OctahedronGeometry, PlaneGeometry, Quaternion,
+  SphereGeometry, Vector3,
 } from 'three';
+import { teardrop, WATER } from './water.js';
 
 const X = new Vector3(1, 0, 0);
 
 /**
  * A pool of one kind. `turn`: 'along' points it where it goes, 'spin' tumbles it, else it stays upright.
+ * `ink` draws a dark edge round each, as the figures have.
  * @param {import('three').Object3D} scene @param {import('three').BufferGeometry} shape
- * @param {{ colour: string|string[], n: number, turn?: 'along'|'spin', opacity?: number }} kind
+ * @param {{ colour: string|string[], n: number, turn?: 'along'|'spin', opacity?: number, ink?: string }} kind
  */
-function pool(scene, shape, { colour, n, turn, opacity = 1 }) {
+function pool(scene, shape, { colour, n, turn, opacity = 1, ink }) {
   const material = new MeshBasicMaterial({ color: '#ffffff', toneMapped: false, side: DoubleSide, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
   const mesh = new InstancedMesh(shape, material, n);
   mesh.frustumCulled = false;
@@ -24,6 +26,13 @@ function pool(scene, shape, { colour, n, turn, opacity = 1 }) {
   const colours = Array.isArray(colour) ? colour : [colour];
   for (let i = 0; i < n; i += 1) mesh.setColorAt(i, tone.set(colours[i % colours.length]));
   scene.add(mesh);
+  if (ink) {
+    // The same shapes a little larger, seen from inside: the edge. It shares where each one is.
+    const edge = new InstancedMesh(shape.clone().scale(1.28, 1.45, 1.45), new MeshBasicMaterial({ color: ink, side: BackSide, toneMapped: false }), n);
+    edge.instanceMatrix = mesh.instanceMatrix;
+    edge.frustumCulled = false;
+    mesh.add(edge);
+  }
   const all = Array.from({ length: n }, () => ({ at: new Vector3(), speed: new Vector3(), size: 0, t: 1, long: 1, gravity: 0, spin: 0, stretch: 1 }));
   const gone = new Matrix4().makeScale(0, 0, 0);
   for (let i = 0; i < n; i += 1) mesh.setMatrixAt(i, gone);
@@ -84,7 +93,7 @@ function pool(scene, shape, { colour, n, turn, opacity = 1 }) {
 export function createFx(scene) {
   const lines = pool(scene, new BoxGeometry(0.46, 0.035, 0.014), { colour: '#ffffff', n: 70, turn: 'along', opacity: 0.85 });
   const leaves = pool(scene, new PlaneGeometry(0.13, 0.08), { colour: ['#79b455', '#d9a550', '#5ba845'], n: 30, turn: 'spin' });
-  const drops = pool(scene, new SphereGeometry(0.04, 8, 6), { colour: ['#6fb7dd', '#a9dcf0'], n: 60 });
+  const drops = pool(scene, teardrop(), { colour: [WATER.fill, WATER.fill, '#bfe6f8'], n: 90, turn: 'along', ink: WATER.edge });
   const steam = pool(scene, new SphereGeometry(0.11, 8, 6), { colour: '#ffffff', n: 24, opacity: 0.6 });
   const stars = pool(scene, new OctahedronGeometry(0.075), { colour: ['#ffd24d', '#fff6c2', '#ff8fab'], n: 48, turn: 'spin' });
   const pools = [lines, leaves, drops, steam, stars];
@@ -129,7 +138,12 @@ export function createFx(scene) {
         n += 1;
         const a = chance(1) * Math.PI * 2;
         const r = 0.4 + chance(2) * 1.2;
-        drops.emit({ at, speed: [Math.cos(a) * r * (1 + big * 0.9), 1.4 + chance(3) * (2.4 + big), Math.sin(a) * r * 0.6 + big * 0.9], size: (1.4 + chance(4) * 1.6) * (1 + big * 0.8), long: 1.2, gravity: 7 });
+        drops.emit({ at, speed: [Math.cos(a) * r * (1 + big * 0.9), 1.4 + chance(3) * (2.4 + big), Math.sin(a) * r * 0.6 + big * 0.9], size: (1.1 + chance(4) * 1.4) * (1 + big * 0.2), long: 1.2, gravity: 7 });
+      }
+      // A big one throws up a crown first: a ring of fat drops that goes up and falls.
+      for (let i = 0; i < big * 12; i += 1) {
+        const a = (i / 12) * Math.PI * 2;
+        drops.emit({ at: [at[0] + Math.cos(a) * 0.3, at[1], at[2] + Math.sin(a) * 0.22], speed: [Math.cos(a) * 1.9, 3 + (i % 2) * 0.9, Math.sin(a) * 1.1], size: 2.1, long: 1.1, gravity: 7.5 });
       }
     },
     drip(at) {

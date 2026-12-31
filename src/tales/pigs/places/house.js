@@ -8,6 +8,7 @@ import { AdditiveBlending, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Sphere
 import { ball, block, flat, rod, solid } from '../../../render/figures/shapes.js';
 import { bush, sky, tree } from './land.js';
 import { backdrop, ground, reseed, still, tuft, rnd } from './parts.js';
+import { puddle } from '../water.js';
 
 /** The room: from left to right, how high the ceiling, and where the fire burns. */
 export const ROOM = Object.freeze({ left: -2.7, right: 2.5, ceiling: 2.25, back: -1.35, hearth: -1.55 });
@@ -114,10 +115,13 @@ export function house() {
   const lamp = solid([rod([2.2, 0.35, -0.9], 0.05, 0.7, '#6b4a32'), ball([2.2, 0.78, -0.9], [0.14, 0.13, 0.14], '#ffdf7e')]);
   g.add(beds, lamp);
   // Water on the floor before the hearth, once somebody has fallen in the pot.
-  const wet = solid([
-    ball([ROOM.hearth + 0.15, 0.012, -0.35], [0.85, 0.012, 0.42], '#8cc9ee'),
-    ...[[-0.8, 0.3, 0.16], [0.85, 0.25, 0.2], [1.2, -0.3, 0.11], [0.3, 0.45, 0.12]].map(([dx, z, r]) => ball([ROOM.hearth + dx, 0.012, z], [r, 0.012, r * 0.6], '#8cc9ee')),
-  ]);
+  const wet = new Group();
+  // One large one before the hearth and a few splashes, none on top of another.
+  for (const [dx, z, r] of [[0.15, -0.3, 0.68], [-0.75, 0.4, 0.15], [1.2, 0.3, 0.17], [0.35, 0.55, 0.11]]) {
+    const one = puddle(r, dx * 7 + 2);
+    one.position.set(ROOM.hearth + dx, 0, z);
+    wet.add(one);
+  }
   wet.visible = false;
   g.add(wet);
 
