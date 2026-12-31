@@ -12,6 +12,12 @@ import { reseed, rnd, still } from './parts.js';
 export const TRUNK = Object.freeze([-1.25, -0.45]);
 export const HILL = Object.freeze([2.3, -3.6]);
 
+/** How high the hill is under a point of the meadow. */
+export function hillAt(x, z) {
+  const q = ((x - HILL[0]) / 2.4) ** 2 + ((z - HILL[1]) / 1.3) ** 2;
+  return q < 1 ? Math.max(0, -0.25 + 1.15 * Math.sqrt(1 - q)) : 0;
+}
+
 function appleTree() {
   const [x, z] = TRUNK;
   const bark = '#8a5c3b';

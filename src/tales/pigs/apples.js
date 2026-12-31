@@ -4,14 +4,20 @@
  * head, the third goes over the hill, and so does he.
  */
 
-import { block, flat, rod, solid, ball } from '../../render/figures/shapes.js';
+import { CatmullRomCurve3, Vector3 } from 'three';
+import { ball, block, flat, rod, solid } from '../../render/figures/shapes.js';
+import { hillAt } from './places/orchard.js';
 import { WOLF_HOME } from './spots.js';
 
 /** A stroke shorter than this, in CSS pixels, is only a touch. */
 const STROKE = 24;
-/** Where the third one goes, and the wolf after it. */
-const AWAY = [[3.3, 0.1], [4.3, -2.1], [3.8, -5.4], [1.8, -7]];
+/** The third one comes down on the far hill and rolls over its top; the wolf goes the same way after it. */
+const OVER = [[0.7, -3.4], [1.7, -3.6], [3, -3.65], [4.3, -3.7], [6.5, -3.8]];
+const AWAY = [[1.7, -0.8], [0.5, -2.5], ...OVER];
 const GALLOP = 3.4;
+/** How large the apple is in her trotter, far bigger than those in the tree, and on the ground. */
+const HELD = 2;
+const DOWN = 1.35;
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -21,7 +27,7 @@ function apple() {
     [flat([-0.055, 0.055, 0.125], [0.032, 0.042, 0.02], '#fff2ea')],
   );
   red.visible = false;
-  red.scale.setScalar(1.35);
+  red.scale.setScalar(HELD);
   return red;
 }
 
@@ -44,6 +50,10 @@ export function applesAct({ theatre, cast, sound }) {
   let land = [0, 0, 0];
   /** What lies at his feet from the throws before. */
   const lying = [];
+  const roll = new CatmullRomCurve3(OVER.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal');
+  const length = roll.getLength();
+  /** How far the third one has rolled over the hill. */
+  let rolled = -1;
   /** What happens a moment later. The story waits for the game, so its clock stands still. */
   let soon = [];
   const later = (wait, run) => soon.push({ wait, run });
@@ -52,8 +62,12 @@ export function applesAct({ theatre, cast, sound }) {
     p2.group.updateMatrixWorld(true);
     const at = fruit.position;
     p2.hand.getWorldPosition(at);
-    at.z += 0.1;
-    at.y += 0.04;
+    // Held out in front of her, clear of her own tummy.
+    const turn = p2.group.rotation.y;
+    at.x += Math.sin(turn) * 0.24;
+    at.z += Math.cos(turn) * 0.24;
+    at.y += 0.08;
+    fruit.scale.setScalar(HELD);
   };
   const watch = () => {
     const at = [fruit.position.x, fruit.position.y, fruit.position.z];
@@ -70,12 +84,20 @@ export function applesAct({ theatre, cast, sound }) {
     p2.do('cheer');
     sound('puff');
     if (thrown === 2) {
-      // Far too far: over the hill.
-      land = [2.6, 0.14, -5.4];
-      cast.arc(fruit.position, { x: land[0], y: land[1], z: land[2] }, 1.4, 1.5);
-      theatre.box(1.2, 1.3, 6.8, 3.6, [1.25, 1.25, 5.3, 3.3]);
-      timer = 1.0;
+      // Far too far: up onto the hill, and on it rolls.
+      const [x, z] = OVER[0];
+      land = [x, hillAt(x, z) + 0.2, z];
+      cast.arc(fruit.position, { x, y: land[1], z }, 1.2, 1.3, (k) => {
+        fruit.scale.setScalar(HELD - (HELD - DOWN) * k * 0.5);
+      });
+      theatre.box(1.1, 1.25, 6.8, 3.6, [1.15, 1.2, 5.2, 3.3]);
       cast.sit('wolf', false);
+      later(0.8, chase);
+      later(1.2, () => {
+        sound('thud');
+        rolled = 0;
+        state = 'gone';
+      });
       return;
     }
     const x = clamp(WOLF_HOME[0] + 0.2 + dx * 1.9, 0.1, 2.9);
@@ -86,6 +108,7 @@ export function applesAct({ theatre, cast, sound }) {
     if (thrown === 0) {
       cast.arc(fruit.position, to, 0.8, 1.0, (k) => {
         fruit.rotation.z = -k * 7;
+        fruit.scale.setScalar(HELD - (HELD - DOWN) * k);
       });
       timer = 0.95;
       later(0.8, () => {
@@ -104,6 +127,7 @@ export function applesAct({ theatre, cast, sound }) {
         wolf.hop(0.1);
         cast.arc(fruit.position, to, 0.7, 0.9, (k) => {
           fruit.rotation.z = -k * 6;
+          fruit.scale.setScalar(HELD - (HELD - DOWN) * k);
         });
       });
     }
@@ -112,12 +136,14 @@ export function applesAct({ theatre, cast, sound }) {
 
   /** Off he goes. */
   function chase() {
-    state = 'fetching';
+    if (thrown < 2) state = 'fetching';
+    cast.sit('wolf', false);
     tricks.tongue(true);
     sound('pant');
     wolf.look(null);
     if (thrown === 2) {
-      go.wolf.go(AWAY, -1.57, GALLOP);
+      // Slowly enough to be seen all the way.
+      go.wolf.go(AWAY, 1.57, 1.2);
       for (const [i, p] of pigs.entries()) later(0.6 + i * 0.2, () => p.do('laugh'));
       later(1.6, () => sound('pant'));
       return;
@@ -150,6 +176,19 @@ export function applesAct({ theatre, cast, sound }) {
       caught += 1;
       cast.party([at[0], 1.6, at[2]]);
     });
+  }
+
+  /** After the game is over they are still on their way, on the far hill. */
+  function overTheHill(dt) {
+    const { me } = go.wolf;
+    me.y = hillAt(me.x, me.z);
+    if (!go.wolf.going && wolf.group.visible && me.x > 6) wolf.group.visible = false;
+    if (rolled < 0) return;
+    rolled = Math.min(length, rolled + dt * 0.9);
+    const at = roll.getPointAt(rolled / length);
+    fruit.position.set(at.x, hillAt(at.x, at.z) + 0.2 + Math.abs(Math.sin(rolled * 3.4)) * 0.12, at.z);
+    fruit.rotation.z -= dt * 7;
+    if (rolled >= length) fruit.visible = false;
   }
 
   return {
@@ -217,11 +256,15 @@ export function applesAct({ theatre, cast, sound }) {
       const due = soon.filter((one) => one.wait <= 0);
       soon = soon.filter((one) => one.wait > 0);
       for (const one of due) one.run();
+      if (thrown === 2 && state !== 'held' && state !== 'resting') {
+        overTheHill(dt);
+        return;
+      }
       if (state === 'held') {
         // Her arm swings, ready to throw.
         const swing = Math.sin(time * (hint > 0 ? 11 : 4)) * (hint > 0 ? 0.6 : 0.3);
         const drawn = finger ? clamp((finger.y - finger.y0) / 90, -0.6, 0.6) : 0;
-        p2.want = { upRx: -1.5 + swing + drawn, upRz: 0.5, elR: 0.25, mouth: 0.4 };
+        p2.want = { upRx: -1.55 + swing + drawn, upRz: 0.45, elR: 0.1, mouth: 0.4 };
         hand();
         fruit.rotation.z = Math.sin(time * 2) * 0.12;
         watch();
@@ -231,12 +274,6 @@ export function applesAct({ theatre, cast, sound }) {
         if (timer <= 0) chase();
       } else if (state === 'fetching') {
         if (go.wolf.going) return;
-        if (thrown === 2) {
-          state = 'gone';
-          fruit.visible = false;
-          wolf.group.visible = false;
-          return;
-        }
         state = 'bringing';
         sound('pop');
         go.wolf.go([[WOLF_HOME[0], WOLF_HOME[1]]], -1.2, 2.2);
