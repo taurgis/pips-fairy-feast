@@ -8,6 +8,9 @@ import { el } from '../base/dom.js';
 /** A part holds about this many words at most: what the longest page of the trial held, and a little more. */
 const MOST = 46;
 
+/** Two words this short together are kept on one line at the end of a row, or one stands there alone. */
+const PAIR = 16;
+
 /** A cut inside a paragraph of one speaker is only taken when it is this much fairer. */
 const INSIDE_A_ROW = 6;
 
@@ -58,6 +61,14 @@ export function parts(lines) {
   return starts;
 }
 
+/** Makes the space before the last word of a row one that no line breaks at. @param {HTMLElement} row */
+function together(row) {
+  const spans = [...row.children];
+  if (spans.length < 3) return;
+  const [before, last] = spans.slice(-2);
+  if (before.textContent.length + last.textContent.length <= PAIR) before.nextSibling.textContent = '\u00a0';
+}
+
 /**
  * The rows of the sentences `from` up to `to` of a page. A word keeps its number on the whole page.
  *
@@ -84,5 +95,6 @@ export function rows(lines, onWord, from = 0, to = lines.length) {
       row.append(span, ' ');
     });
   });
+  for (const one of made) together(one);
   return { rows: made, words };
 }
