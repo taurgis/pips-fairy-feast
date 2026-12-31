@@ -5,12 +5,14 @@
 
 import { Group } from 'three';
 import { cottage } from '../../../render/wood/houses/parts.js';
+import { shingles } from '../../../render/wood/houses/roofs.js';
 import { ball, block, rod } from '../../../render/figures/shapes.js';
 import { brickHouse, gapShadows } from '../houses/brick.js';
 import { strawHouse } from '../houses/straw.js';
 import { timberHouse } from '../houses/timber.js';
-import { bush, flutterers, meadow, sky, tree } from './land.js';
-import { path, reseed, rnd, still } from './parts.js';
+import { createLand } from '../../../render/land/land.js';
+import { flutterers } from './land.js';
+import { reseed, rnd, still } from './parts.js';
 
 /** Where the three heaps lie, and where the three houses come to stand. */
 export const HEAPS = Object.freeze([[-1.7, -0.6], [0.05, -0.75], [1.75, -0.6]]);
@@ -47,18 +49,22 @@ function heaps() {
 export function clearing() {
   reseed(8123);
   const g = new Group();
-  g.add(sky());
-  const things = [];
-  const grass = meadow(things);
-  const plain = path([[-6, 1.5], [-3.5, 0.9], [-1, 0.75], [1.5, 0.9], [4, 0.7], [6.5, 0.2]], 0.5, '#ecd4a0');
-  for (const [x, z, s] of [[-5.6, -4.4, 1.3], [-1.6, -6, 1.1], [2, -5.4, 1.2], [5.4, -4, 1.35], [7.6, -2.4, 1.1], [-7.6, -2.2, 1.2]]) things.push(...tree(x, z, s));
-  for (const [x, z, s] of [[-4.4, -3, 0.55], [1.4, -3.6, 0.5], [4.6, -2.8, 0.5]]) things.push(...bush(x, z, s));
-  g.add(still(things, [...plain, ...grass]));
+  const land = createLand({
+    path: [[-9, 2], [-6, 1.5], [-3.5, 0.9], [-1, 0.75], [1.5, 0.9], [4, 0.7], [6.5, 0.2], [9, -0.8]],
+    wide: 0.5,
+    trees: [[-5.6, -4.4, 1.15], [-2.2, -6.4, 1.05], [2.1, -5.6, 1.1, 'apple'], [5.4, -4, 1.15], [7.6, -2.4, 1], [-7.6, -2.2, 1.05, 'oak'], [-9.4, -5.6, 1.1], [4.2, -8, 1, 'fir'], [-4, -9, 1, 'fir2'], [9.6, -5.4, 1.1]],
+    bushes: [[-4.9, -3.1, 1], [1.2, -3.8, 0.95], [4.5, -3, 1], [-6.9, -1.3, 0.9], [6.4, -1.5, 0.9]],
+    more: [[5.7, 0.95, 1, 'rocks'], [-5.6, 0.6, 1, 'toads'], [3.6, -2.3, 1, 'bells'], [-3.6, 3.5, 1, 'verge'], [4.3, 3.5, 1, 'verge'], [-7, 3.2, 1, 'verge'], [7.6, 3.2, 1, 'verge']],
+    free: [[0, -0.5, 4, 1.4], [0, 1.8, 3.2, 1.3], [-3.5, -2.2, 1.4, 1]],
+    shade: [[-3.2, -2.1, 3]],
+  });
+  g.add(land.group);
 
   // Page 1: the heaps, and the house that grew too small.
   const start = new Group();
-  const home = cottage({ w: 1.5, wall: '#fbe3d4', top: '#8fb4c9', under: '#739bb3', doorColour: '#a9567a' });
-  const small = still(home.inked, home.plain);
+  const home = cottage({ w: 1.5, wall: '#fbe3d4', doorColour: '#a9567a' });
+  const roof = shingles(1.96, 1.35, 1.5, ['#7fa6bd', '#8fb4c9', '#a4c6d7', '#6c94ad']);
+  const small = still([...home.inked, ...(Array.isArray(roof) ? roof : roof.inked)], home.plain);
   small.position.set(-3.5, 0, -2.5);
   small.rotation.y = 0.35;
   small.scale.setScalar(0.82);
@@ -93,6 +99,7 @@ export function clearing() {
     },
     update(t, calm, dt) {
       fly.update(t, calm);
+      land.update(t, calm);
       if (built.visible) houses.forEach((h) => h.update(dt, calm));
     },
   };

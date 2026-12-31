@@ -6,9 +6,9 @@
 
 import { Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
 import { ball, block, flat, rod, solid } from '../../../render/figures/shapes.js';
+import { createLand } from '../../../render/land/land.js';
 import { fire } from './fire.js';
-import { bush, sky, tree } from './land.js';
-import { backdrop, ground, reseed, still, tuft, rnd } from './parts.js';
+import { reseed, still, rnd } from './parts.js';
 import { puddle } from '../water.js';
 
 /** The room: from left to right, how high the ceiling, and where the fire burns. */
@@ -73,9 +73,7 @@ export function bed(x, blanket) {
 export function house() {
   reseed(97);
   const g = new Group();
-  const day = sky();
   const night = new Group();
-  night.add(backdrop(60, 26, ['#152348', '#243b6e', '#3f5590', '#6b76a8'], -15.9, -3));
   const starMat = new MeshBasicMaterial({ color: '#fff6cf', toneMapped: false });
   for (let i = 0; i < 26; i += 1) {
     const m = new Mesh(new SphereGeometry(rnd(0.03, 0.07), 8, 6), starMat);
@@ -85,12 +83,14 @@ export function house() {
   const moon = new Mesh(new SphereGeometry(0.45, 20, 14), new MeshBasicMaterial({ color: '#fff1b8', toneMapped: false }));
   moon.position.set(5.2, 4.6, -8);
   night.add(moon);
-  g.add(day, night);
   const [tx, tz] = TREE;
-  const outside = [ground('#88c659'), ...tree(tx + 0.5, tz - 0.9, 1.15), ...bush(tx + 0.8, tz - 0.2, 0.4), ...tree(-5.2, -3, 1.1), ...tree(7, -3, 1)];
-  const grass = [];
-  for (let i = 0; i < 18; i += 1) grass.push(...tuft(rnd(2.9, 6.5), rnd(-1.5, 1.8), '#5ba845'));
-  g.add(still(outside, grass), still(shell()));
+  const land = createLand({
+    trees: [[tx + 0.5, tz - 0.9, 1, 'apple'], [-5.4, -3, 1.05, 'oak'], [7.2, -3, 1, 'lime'], [-3, -5.6, 1, 'beech'], [2, -6.4, 1, 'fir'], [-8, -4.6, 1.1], [9.6, -5, 1.1], [5, -7.4, 1, 'birch']],
+    bushes: [[tx + 1.3, tz - 0.3, 0.8], [-4.2, -1.9, 0.9], [6.6, -1.3, 0.9]],
+    more: [[6.4, 0.9, 1, 'rocks'], [-4, 0.6, 1, 'bells'], [6.2, -0.4, 1, 'daisy'], [5.4, 3.4, 1, 'verge'], [-5.4, 3.4, 1, 'verge']],
+    free: [[0, 0, 3.3, 2.2], [3.2, 0.8, 2.8, 1.9]],
+  });
+  g.add(land.group, night, still(shell()));
   const [fx, fz] = [ROOM.hearth, ROOM.back + 0.36];
   const flame = fire(fx, fz);
   g.add(...flame.meshes);
@@ -122,7 +122,7 @@ export function house() {
     /** @param {boolean} on whether it is night, with the beds out */
     night(on) {
       this.isNight = on;
-      day.visible = !on;
+      land.light(on ? 'night' : 'day');
       night.visible = on;
       beds.visible = on;
       lamp.visible = on;
@@ -137,6 +137,7 @@ export function house() {
       tucks[i].visible = true;
     },
     update(t, calm) {
+      land.update(t, calm);
       flame.update(t, calm);
     },
   };

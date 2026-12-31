@@ -4,39 +4,23 @@ import { Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
 import { butterflies } from 'pips-engine/world/life/butterflies.js';
 import { bake } from '../../../render/figures/bake.js';
 import { ball, block, placed, rod } from '../../../render/figures/shapes.js';
-import { backdrop, distance, flower, ground, path, reseed, ridge, rnd, still, tuft } from './parts.js';
+import { createLand } from '../../../render/land/land.js';
+import { flower, reseed, still } from './parts.js';
 
 export function house() {
   reseed(5);
   const g = new Group();
-  g.add(backdrop(60, 26, ['#79c4ea', '#a9dcf0', '#dff3ea', '#f6f3d6'], -16, -3));
-  g.add(
-    distance((far) => {
-      ridge(far, 60, -14, (x) => 2.1 + Math.sin(x * 0.35) * 0.7 + Math.sin(x * 0.9) * 0.2, '#b9dfc4', '#a3d2b4');
-      const near = (x) => 1.2 + Math.sin(x * 0.45 + 2) * 0.55 + Math.abs(Math.sin(x * 1.9)) * 0.35;
-      ridge(far, 60, -12, near, '#8fca92', '#7cbb80');
-    }),
-  );
-  const things = [ground('#86c65a')];
-  const plain = path(
-    [
-      [-1.75, -2.1],
-      [-1.55, -1.5],
-      [-1.2, -0.9],
-      [-0.7, -0.3],
-      [0, 0.2],
-      [0.9, 0.5],
-      [1.9, 0.45],
-      [2.9, 0.1],
-      [3.8, -0.5],
-      [4.6, -1.3],
-      [5.3, -2.2],
-      [5.9, -3.2],
-      [6.4, -4.3],
-    ],
-    0.62,
-    '#ecd4a0',
-  );
+  const land = createLand({
+    path: [[-1.75, -2.2], [-1.55, -1.5], [-1.2, -0.9], [-0.7, -0.3], [0, 0.2], [0.9, 0.5], [1.9, 0.45], [2.9, 0.1], [3.8, -0.5], [4.6, -1.3], [5.3, -2.2], [5.9, -3.2], [6.4, -4.6]],
+    wide: 0.55,
+    // The edge of the wood on the right.
+    trees: [[3.4, -5.4, 1.05, 'beech'], [5, -5.2, 1.15, 'oak'], [7.4, -5.8, 1.3, 'lime'], [2, -6.8, 1.1, 'fir'], [8.4, -4.2, 1.2, 'oak'], [-7.2, -4.6, 1.15, 'birch'], [-8.6, -3.4, 1.2, 'apple'], [0.4, -7.6, 1.1, 'beech'], [-1.2, -8.8, 1.1, 'fir2'], [-5.4, -7.6, 1.15, 'oak'], [10, -6.4, 1.2, 'fir']],
+    bushes: [[-0.3, -3, 0.85, 'roses'], [3, -2.8, 1, 'bush'], [-4.7, -2.5, 0.8, 'roses'], [6.9, -2.2, 1]],
+    more: [[4.2, 0.9, 1, 'rocks'], [-4.9, 0.2, 1, 'bells'], [2, -2.2, 1, 'bells'], [-4.6, 3.4, 1, 'verge'], [4.8, 3.4, 1, 'verge'], [-8, 3.2, 1, 'verge'], [8, 3.2, 1, 'verge']],
+    free: [[-2.6, -3.4, 2.1, 1.6], [0.4, 1.2, 3.8, 1.2], [-4.7, -1.7, 1.4, 0.3]],
+    shade: [[-2.4, -2.5, 5]],
+  });
+  g.add(land.group);
   // Cottage
   const h = [block([-2.6, 1.05, -3.6], [3.3, 2.2, 2.4], '#fff0d6', 0.12)];
   for (const x of [-4.2, -1.0]) h.push(block([x, 1.05, -2.42], [0.16, 2.2, 0.12], '#8f5f3c', 0.03));
@@ -70,39 +54,7 @@ export function house() {
   for (let i = 0; i < 6; i++)
     h.push(block([-5.6 + i * 0.36, 0.34, -1.7 + i * 0.02], [0.13, 0.72, 0.07], '#fff6e6', 0.05));
   h.push(block([-4.7, 0.42, -1.72], [2.2, 0.09, 0.05], '#fff6e6', 0.02));
-  // The edge of the wood on the right
-  for (const [x, z, s] of [
-    [3.4, -5.4, 1.15],
-    [5, -4.9, 1.3],
-    [6.8, -5.6, 1.6],
-    [2.1, -6.8, 1.1],
-    [8.2, -4.2, 1.5],
-    [-7.2, -4.6, 1.3],
-    [-8.6, -3.4, 1.4],
-    [0.4, -7.6, 1.2],
-  ]) {
-    h.push(
-      rod([x, 0.6 * s, z], 0.17 * s, 1.4 * s, '#8a5c3b', { top: 0.12 * s }),
-      ball([x - 0.5 * s, 1.75 * s, z], [0.75 * s, 0.7 * s, 0.7 * s], '#4c9c55'),
-      ball([x + 0.5 * s, 1.85 * s, z - 0.05], [0.78 * s, 0.72 * s, 0.7 * s], '#57a858'),
-      ball([x, 2.4 * s, z + 0.1], [0.85 * s, 0.8 * s, 0.75 * s], '#66b660'),
-    );
-  }
-  for (const [x, z, s] of [
-    [-4.5, -2.3, 0.45],
-    [-0.5, -2.9, 0.42],
-    [3, -2.6, 0.5],
-  ])
-    h.push(
-      ball([x, s * 0.6, z], [s * 1.2, s, s], '#58a855'),
-      ball([x + s, s * 0.45, z + 0.1], [s * 0.9, s * 0.75, s * 0.8], '#6abb5c'),
-    );
-  for (let i = 0; i < 34; i++) {
-    const x = rnd(-6, 7);
-    const z = rnd(-1.6, 3.2);
-    if (Math.abs(z - 0.2) > 0.9 || x < -2.2) h.push(...tuft(x, z));
-  }
-  g.add(still([...things, ...h], plain));
+  g.add(still(h));
   const meadow = new Group();
   const stems = [
     ['#ff7d92', -2.9, 0.9],
@@ -155,6 +107,7 @@ export function house() {
         m.material.opacity = 0.62 * (1 - k);
       });
       fly.update(t, calm);
+      land.update(t, calm);
       flowers.forEach((f, i) => {
         f.rotation.z = calm ? 0 : Math.sin(t * 1.1 + i) * 0.05;
       });
