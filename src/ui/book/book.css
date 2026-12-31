@@ -44,6 +44,9 @@ body[data-screen='story'] #scene, body[data-screen='end'] #scene { height: 51%; 
   #ui-root .next { right: 12px; }
   #ui-root .big { min-height: 54px; padding: 8px 22px 9px 16px; }
   .note { margin-top: 4px; }
+  /* Thirteen dots between two buttons, in less than half the width. */
+  .dots li { width: 6px; height: 8px; margin: 0 2px; }
+  .dots li.now { width: 14px; }
 }
 @media (orientation: portrait) and (max-width: 699px) {
   .book-text { padding: 0; }

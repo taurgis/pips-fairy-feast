@@ -11,4 +11,4 @@
 #ui-root .big:active, #ui-root .round:active { transform: translateY(3px); box-shadow: none; }
 .note { margin: 12px 0 0; padding: 6px 16px; border-radius: 18px; background: var(--book-paper); color: var(--book-ink); font-size: 15px; font-weight: 500; }
 .choices { display: flex; flex-wrap: wrap; justify-content: center; }
-#ui-root .round { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff; box-shadow: 0 2px 0 rgba(23, 63, 69, 0.22); }
+#ui-root .round { flex: none; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff; box-shadow: 0 2px 0 rgba(23, 63, 69, 0.22); }
