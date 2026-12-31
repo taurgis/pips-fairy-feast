@@ -7,7 +7,7 @@ import { Group } from 'three';
 import { ball, block, loop, rod, solid } from '../../render/figures/shapes.js';
 
 /** A small brown hen. `wings` flap and `head` pecks. */
-function hen() {
+export function hen() {
   const group = new Group();
   group.add(solid([
     ball([0, 0.2, 0], [0.17, 0.14, 0.13], '#c98a4b'),

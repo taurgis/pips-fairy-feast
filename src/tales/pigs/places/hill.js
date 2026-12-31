@@ -4,7 +4,8 @@
  */
 
 import { Group, Mesh, MeshLambertMaterial, PlaneGeometry } from 'three';
-import { ball, block, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { ball, block, flat, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { hen } from '../blow-things.js';
 import { bush, flutterers, meadow, tree } from './land.js';
 import { backdrop, distance, reseed, ridge, rnd, still } from './parts.js';
 
@@ -49,12 +50,12 @@ function road() {
 /** The road itself: one ribbon that bends. */
 function sand() {
   const long = 68;
-  const flat = new PlaneGeometry(2.6, long, 1, 136);
-  flat.rotateX(-Math.PI / 2);
-  flat.translate(0, 0.02, 6 - long / 2);
-  const at = flat.attributes.position;
+  const strip = new PlaneGeometry(2.6, long, 1, 136);
+  strip.rotateX(-Math.PI / 2);
+  strip.translate(0, 0.02, 6 - long / 2);
+  const at = strip.attributes.position;
   for (let i = 0; i < at.count; i += 1) at.setX(i, at.getX(i) + bend(-at.getZ(i)));
-  return new Mesh(flat, new MeshLambertMaterial({ color: '#e6c78e' }));
+  return new Mesh(strip, new MeshLambertMaterial({ color: '#e6c78e' }));
 }
 
 /** A big soft heap of hay, right on the road. */
@@ -107,7 +108,94 @@ function valley() {
   return g;
 }
 
-export function hill() {
+/** A frog, sitting. */
+function frog() {
+  return solid(
+    [
+      ball([0, 0.17, 0], [0.22, 0.17, 0.2], '#5bb04a'),
+      ...[-1, 1].flatMap((s) => [ball([s * 0.11, 0.33, 0.07], 0.08, '#5bb04a'), ball([s * 0.19, 0.07, -0.02], [0.1, 0.07, 0.17], '#4a9a3c')]),
+    ],
+    [-1, 1].map((s) => flat([s * 0.11, 0.35, 0.14], [0.03, 0.035, 0.02], '#23303a')),
+  );
+}
+
+/** A wooden signpost with an arrow, on its own foot, so that it can fall. */
+function signpost() {
+  return solid([
+    rod([0, 0.55, 0], 0.06, 1.1, '#8a5c3b', { sides: 8 }),
+    block([0.05, 0.98, 0.07], [0.72, 0.3, 0.07], '#d9a56a', 0.03),
+    block([0.45, 0.98, 0.07], [0.22, 0.22, 0.07], '#d9a56a', 0.02, [0, 0, Math.PI / 4]),
+  ]);
+}
+
+/**
+ * What happens beside the road as the barrel comes by: a hen flies up, a sign falls over, a frog jumps
+ * across. Each starts when it is `AHEAD` metres in front and takes its own time.
+ */
+const AHEAD = 4.5;
+
+function sights(track, sound) {
+  const bird = hen();
+  bird.group.scale.setScalar(1.5);
+  const sign = signpost();
+  const jumper = frog();
+  jumper.scale.setScalar(2);
+  track.add(bird.group, sign, jumper);
+  const list = [
+    {
+      d: 6,
+      cry: 'cluck',
+      place(t, calm) {
+        const k = Math.min(1, t / 1.6);
+        bird.group.position.set(bend(6) - 1.7 - k * 2.4, Math.sin(k * Math.PI * 0.85) * (calm ? 0.5 : 1.7), -6 - k);
+        bird.group.rotation.set(0, Math.PI * 0.9, calm ? 0 : Math.sin(t * 9) * 0.25 * (k < 1 ? 1 : 0));
+        for (const [i, wing] of bird.wings.entries()) wing.rotation.x = (i ? 1 : -1) * (k > 0 && k < 1 ? -Math.abs(Math.sin(t * 22)) * 1.4 : 0);
+      },
+    },
+    {
+      d: 11,
+      cry: 'plank',
+      place(t) {
+        // Over it goes, and bounces once.
+        const k = Math.min(1, t / 0.7);
+        const bounce = t > 0.7 && t < 1.2 ? Math.sin(((t - 0.7) / 0.5) * Math.PI) * 0.18 : 0;
+        sign.position.set(bend(11) + 1.75, 0, -11);
+        sign.rotation.z = -(k * k * 1.42 - bounce);
+      },
+    },
+    {
+      d: 19,
+      cry: 'boing',
+      place(t) {
+        const k = Math.min(1, t / 0.9);
+        jumper.position.set(bend(19) - 1.6 + k * 3.3, Math.sin(k * Math.PI) * 1.5, -19);
+        jumper.rotation.y = k < 1 ? 1.2 : 0;
+      },
+    },
+  ];
+  /** Since each began, or -1. */
+  const since = list.map(() => -1);
+  return {
+    reset() {
+      since.fill(-1);
+      for (const one of list) one.place(0, false);
+    },
+    /** @param {number} s how far down the barrel is */
+    update(s, dt, calm) {
+      for (const [i, one] of list.entries()) {
+        if (since[i] < 0) {
+          if (s <= 0 || one.d - s > AHEAD) continue;
+          since[i] = 0;
+          sound(one.cry);
+        }
+        since[i] += dt;
+        one.place(since[i], calm);
+      }
+    },
+  };
+}
+
+export function hill(sound) {
   reseed(1313);
   const g = new Group();
   g.add(valley());
@@ -124,6 +212,9 @@ export function hill() {
   wash.group.position.set(bend(WASH), 0, -WASH);
   track.add(road(), hay, wash.group);
   g.add(track);
+  const passing = sights(track, sound);
+  passing.reset();
+  let down = 0;
   const fly = flutterers();
   g.add(fly.object);
 
@@ -133,15 +224,19 @@ export function hill() {
     shirt: wash.shirt,
     /** The barrel is `s` metres down the road. */
     at(s) {
+      down = s;
       track.position.z = NEAR + s;
     },
     reset() {
       hay.visible = true;
       wash.shirt.visible = true;
       track.position.z = NEAR;
+      down = 0;
+      passing.reset();
     },
-    update(t, calm) {
+    update(t, calm, dt) {
       fly.update(t, calm);
+      passing.update(down, dt, calm);
     },
   };
 }

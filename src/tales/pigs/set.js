@@ -70,7 +70,7 @@ function toolbox(stage, times) {
 export function createSet(theatre, sound) {
   const { scene, engine } = theatre;
   setDetail(engine.preset);
-  const places = { clearing: clearing(), yard: yard(), house: house(), field: field(), orchard: orchard(), fair: fair(), hill: hill() };
+  const places = { clearing: clearing(), yard: yard(), house: house(), field: field(), orchard: orchard(), fair: fair(), hill: hill(sound) };
   for (const place of Object.values(places)) {
     place.group.visible = false;
     scene.add(place.group);

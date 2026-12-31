@@ -72,11 +72,29 @@ export function barrelSheets(S) {
         });
       });
       // By now the ride is over, and the barrel lies before the door.
-      later(L(10, -0.3), () => box(0, 1.4, 6.6, 3.8, [-0.05, 1.35, 5.9, 3.4]));
-      later(L(11, -0.5), () => {
+      later(L(10, -0.3), () => box(0.1, 1.4, 6.8, 3.8, [0.1, 1.35, 6.2, 3.4]));
+      // It lies there quivering, and something pops out at both ends.
+      const quiver = (power) => {
+        sound('creak');
+        cast.arc({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, 0.45, 0, (k) => {
+          barrel.rotation.z = Math.sin(k * 26) * power * (1 - k);
+          barrel.parts.peeks.scale.setScalar(1 + Math.sin(k * Math.PI) * power * 3);
+        });
+      };
+      later(L(9, 0.2), () => quiver(0.07));
+      later(L(9, 1), () => {
+        quiver(0.1);
+        sound('oink');
+      });
+      later(L(10, 0.3), () => {
+        quiver(0.14);
+        sound('giggle');
+      });
+      // And out they tumble, one after the other.
+      later(L(10, 0.9), () => {
         barrel.parts.peeks.visible = false;
         for (const [i, [who, [fx, fz, x, z, turn]]] of Object.entries(after).entries()) {
-          later(i * 0.3, () => {
+          later(i * 0.4, () => {
             const at = { x: fx, y: 0.55, z: fz };
             go[who].put(at.x, at.z, turn, at.y);
             cast.worn[who].visible = true;
@@ -93,14 +111,25 @@ export function barrelSheets(S) {
       });
       later(L(14, -0.6), () => {
         go.wolf.put(5.2, 0.2, -1.57);
-        go.wolf.go([[2.65, 0.25]], -0.9, 2.4);
-        pigs.forEach((p) => p.look([2.65, 1.2, 0.25]));
+        go.wolf.go([[2.3, 0.15]], -0.8, 2.4);
+        pigs.forEach((p) => p.look([2.3, 1.2, 0.15]));
       });
-      later(L(14, 0.4), () => {
-        wolf.setPose('point');
+      // Red in the face, ears flat, and stamping.
+      later(L(14, 0.3), () => {
+        wolf.flush(true);
+        Object.assign(wolf.turned, { earL: 1.15, earR: 1.15, headX: 0.22 });
+        wolf.look([0, 1.2, 4]);
         sound('growl');
-        cast.dust(2.65, 0.45, 0.9);
       });
+      for (let i = 0; i < 6; i += 1) {
+        later(L(14, 0.6 + i * 0.45), () => {
+          wolf.hop(0.22);
+          sound('stomp');
+          const { x, z } = wolf.group.position;
+          cast.dust(x - 0.2, z + 0.3, 0.7);
+          if (i % 2 === 0) for (const s of [-0.3, 0.3]) cast.fx.puff([x - 0.5 + s, 2.2, z + 0.2]);
+        });
+      }
     },
   };
 }

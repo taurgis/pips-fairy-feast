@@ -134,7 +134,7 @@ export function rollAct({ theatre, cast, places, sound, cut }) {
       return phase === 'edge' ? 0 : 2;
     },
     get done() {
-      return phase === 'there' && arrived > 0.9;
+      return phase === 'there' && arrived > 0.45;
     },
     start() {
       x = 0;

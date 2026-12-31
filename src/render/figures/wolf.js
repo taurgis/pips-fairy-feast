@@ -81,6 +81,25 @@ export function createWolf({ preset = 'balanced', capped = false, more } = {}) {
   }
   position.needsUpdate = true;
   color.needsUpdate = true;
+  // For going red in the face: the head, but not its darks, its eyes and nose.
+  const own = color.array.slice();
+  const red = new Color('#e0382f');
+  const face_ = [];
+  for (let i = 0; i < position.count; i += 1) {
+    if (!headBones.has(skinIndex.getX(i))) continue;
+    c.fromBufferAttribute(color, i).getHSL(hsl);
+    if (hsl.l > 0.12) face_.push(i);
+  }
+  const flush = (on) => {
+    color.array.set(own);
+    if (on) {
+      for (const i of face_) {
+        c.fromBufferAttribute(color, i).lerp(red, 0.62);
+        color.setXYZ(i, c.r, c.g, c.b);
+      }
+    }
+    color.needsUpdate = true;
+  };
   // Brows in his own grey, and ears to talk about.
   const face = skin.material[1];
   const before = face.onBeforeCompile;
@@ -137,6 +156,8 @@ export function createWolf({ preset = 'balanced', capped = false, more } = {}) {
   };
   return Object.assign(pip, {
     cap,
+    /** Red in the face with temper, or himself again. @param {boolean} on */
+    flush,
     belly,
     skin,
     /** Shut his eyes where he sits, or open them. @param {boolean} on */
