@@ -66,7 +66,7 @@ export function yard() {
   g.add(fly.object);
   // The big turnip by the door, the morning they brought it home.
   const harvest = turnip(0.34, 3);
-  harvest.object.position.set(HOUSE[0] + 1.55, 0.3, HOUSE[1] + 0.95);
+  harvest.object.position.set(HOUSE[0] + 1.6, 0.3, HOUSE[1] + 1.9);
   harvest.object.rotation.set(0.2, 0, -1.25);
   g.add(harvest.object);
 
