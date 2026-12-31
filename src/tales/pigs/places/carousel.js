@@ -6,7 +6,7 @@
 
 import { BufferAttribute, Color, ConeGeometry, Group, Mesh } from 'three';
 import { plainMaterial, actorInk } from 'pips-engine/look/materials.js';
-import { ball, block, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { ball, block, merge, rod, rope, solid } from '../../../render/figures/shapes.js';
 
 /** Where it stands. */
 export const POLE = Object.freeze([0.3, -0.7]);
@@ -17,22 +17,20 @@ const HANG = 1.8;
 /** Three arms: one for each pig. */
 export const SEATS = 3;
 
-/** A roof of wedges in two colours. */
+/** A roof of wedges in two colours, merged so that it is drawn at once. */
 function roof() {
-  const g = new Group();
   const wedges = 12;
-  for (const [i, colour] of [[0, '#d8473f'], [1, '#fff2d8']]) {
-    for (let k = i; k < wedges; k += 2) {
-      const cone = new ConeGeometry(1.35, 0.7, 3, 1, false, (k / wedges) * Math.PI * 2, (Math.PI * 2) / wedges);
-      cone.translate(0, TOP + 0.5, 0);
-      const c = new Color(colour);
-      const colours = new Float32Array(cone.attributes.position.count * 3);
-      for (let v = 0; v < colours.length; v += 3) colours.set([c.r, c.g, c.b], v);
-      cone.setAttribute('color', new BufferAttribute(colours, 3));
-      g.add(new Mesh(cone, plainMaterial), new Mesh(cone, actorInk));
-    }
-  }
-  return g;
+  const cones = Array.from({ length: wedges }, (_, k) => {
+    const cone = new ConeGeometry(1.35, 0.7, 3, 1, false, (k / wedges) * Math.PI * 2, (Math.PI * 2) / wedges);
+    cone.translate(0, TOP + 0.5, 0);
+    const c = new Color(k % 2 ? '#fff2d8' : '#d8473f');
+    const colours = new Float32Array(cone.attributes.position.count * 3);
+    for (let v = 0; v < colours.length; v += 3) colours.set([c.r, c.g, c.b], v);
+    cone.setAttribute('color', new BufferAttribute(colours, 3));
+    return cone;
+  });
+  const shape = merge(cones);
+  return new Group().add(new Mesh(shape, plainMaterial), new Mesh(shape, actorInk));
 }
 
 export function carousel() {
@@ -48,11 +46,13 @@ export function carousel() {
   object.add(wheel);
   wheel.add(roof(), solid([ball([0, TOP + 0.98, 0], 0.13, '#f2c14e'), rod([0, TOP + 0.1, 0], 0.3, 0.14, '#d8473f', { sides: 18 })]));
 
+  // The spokes turn as one: merged, they are drawn at once.
+  const spokes = [];
   const arms = Array.from({ length: SEATS }, (_, i) => {
     const arm = new Group();
     arm.rotation.y = (i / SEATS) * Math.PI * 2;
     wheel.add(arm);
-    arm.add(solid([rod([0, TOP, REACH / 2], 0.06, REACH, '#f2c14e', { axis: 'z', sides: 8 }), ball([0, TOP, REACH], 0.1, '#d8473f')]));
+    spokes.push(...[rod([0, TOP, REACH / 2], 0.06, REACH, '#f2c14e', { axis: 'z', sides: 8 }), ball([0, TOP, REACH], 0.1, '#d8473f')].map((part) => part.rotateY(arm.rotation.y)));
     /** Swings out from the end of the arm. In it +z is away from the pole and +x the way it turns. */
     const swing = new Group();
     swing.position.set(0, TOP, REACH);
@@ -73,6 +73,7 @@ export function carousel() {
     grip.add(holder);
     return { arm, swing, grip, holder };
   });
+  wheel.add(solid(spokes));
 
   return {
     object,

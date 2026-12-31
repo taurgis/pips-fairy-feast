@@ -4,6 +4,7 @@
  */
 
 import { Color } from 'three';
+import { actorInk } from 'pips-engine/look/materials.js';
 import { setDetail } from '../../render/figures/shapes.js';
 import { applesAct } from './apples.js';
 import { blowAct } from './blow.js';
@@ -76,6 +77,12 @@ export function createSet(theatre, sound) {
     scene.add(place.group);
   }
   const cast = createCast(scene, { preset: engine.preset, sound, calm: () => theatre.calm });
+  // On the lightest quality nothing has an ink line, or the pages take too many draw calls.
+  if (engine.preset === 'saver') {
+    scene.traverse((part) => {
+      if (/** @type {any} */ (part).material === actorInk) part.visible = false;
+    });
+  }
   const { pip, wolf } = cast.actors;
   const stage = { theatre, cast, places, page: '', sound, cut };
   const background = new Color(SKY);

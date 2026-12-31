@@ -49,11 +49,11 @@ export function clearing() {
   const g = new Group();
   g.add(sky());
   const things = [];
-  meadow(things);
+  const grass = meadow(things);
   const plain = path([[-6, 1.5], [-3.5, 0.9], [-1, 0.75], [1.5, 0.9], [4, 0.7], [6.5, 0.2]], 0.5, '#ecd4a0');
   for (const [x, z, s] of [[-5.6, -4.4, 1.3], [-1.6, -6, 1.1], [2, -5.4, 1.2], [5.4, -4, 1.35], [7.6, -2.4, 1.1], [-7.6, -2.2, 1.2]]) things.push(...tree(x, z, s));
   for (const [x, z, s] of [[-4.4, -3, 0.55], [1.4, -3.6, 0.5], [4.6, -2.8, 0.5]]) things.push(...bush(x, z, s));
-  g.add(still(things, plain));
+  g.add(still(things, [...plain, ...grass]));
 
   // Page 1: the heaps, and the house that grew too small.
   const start = new Group();

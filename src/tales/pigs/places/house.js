@@ -98,8 +98,9 @@ export function house() {
   g.add(day, night);
   const [tx, tz] = TREE;
   const outside = [ground('#88c659'), ...tree(tx + 0.5, tz - 0.9, 1.15), ...bush(tx + 0.8, tz - 0.2, 0.4), ...tree(-5.2, -3, 1.1), ...tree(7, -3, 1)];
-  for (let i = 0; i < 18; i += 1) outside.push(...tuft(rnd(2.9, 6.5), rnd(-1.5, 1.8), '#5ba845'));
-  g.add(still(outside), still(shell()));
+  const grass = [];
+  for (let i = 0; i < 18; i += 1) grass.push(...tuft(rnd(2.9, 6.5), rnd(-1.5, 1.8), '#5ba845'));
+  g.add(still(outside, grass), still(shell()));
   const [fx, fz] = [ROOM.hearth, ROOM.back + 0.36];
   const flame = fire(fx, fz);
   g.add(...flame.flames, flame.glow);

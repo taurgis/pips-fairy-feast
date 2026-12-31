@@ -7,7 +7,7 @@ import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
 import { Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
 import { motherPig, pig, PIGS } from '../../render/figures/pig.js';
-import { ease, shadow } from '../../render/figures/shapes.js';
+import { ease, setDetail, shadow } from '../../render/figures/shapes.js';
 import { createWolf } from '../../render/figures/wolf.js';
 import { puffs, walker } from '../../render/stage/walk.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
@@ -25,6 +25,9 @@ const PACE = { pip: 1.8, wolf: 1.8, p1: 1.2, p2: 1.2, p3: 1.15, mama: 1 };
 export const RUN = 2.5;
 export const PIGGIES = Object.freeze(['p1', 'p2', 'p3']);
 
+/** Four or five pigs at once are the dearest thing on a page: each quality makes them a step coarser. */
+const PIG_DETAIL = Object.freeze({ high: 'balanced', balanced: 'saver', saver: 'far' });
+
 /**
  * @param {import('three').Object3D} scene
  * @param {{ preset: 'saver'|'balanced'|'high', sound(name: string): void, calm(): boolean }} world
@@ -36,8 +39,10 @@ export function createCast(scene, { preset, sound, calm }) {
   const wolf = createWolf({ preset, more: PUFF });
   wolf.group.add(shadow(0.42, 0.5));
   const tricks = wolfTricks(wolf);
+  setDetail(PIG_DETAIL[preset]);
   const [p1, p2, p3] = PIGS.map((look) => pig(look));
   const actors = { pip, wolf, p1, p2, p3, mama: motherPig() };
+  setDetail(preset);
   for (const actor of Object.values(actors)) scene.add(actor.group);
   // What they come out of the barrel with on their heads.
   const hat = hats();

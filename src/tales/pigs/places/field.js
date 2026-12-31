@@ -54,14 +54,14 @@ export function field() {
   const g = new Group();
   g.add(dawn());
   const things = [];
-  meadow(things, 2.4);
+  const grass = meadow(things, 2.4);
   for (const [x, z, s] of [[-6, -4.4, 1.2], [-3.4, -6, 1], [3.2, -5.2, 1.15], [6, -3.4, 1.3], [-7.6, -1.8, 1.1]]) things.push(...tree(x, z, s));
   for (const [x, z, s] of [[-4.2, -1.9, 0.5], [4.6, -2.2, 0.55]]) things.push(...bush(x, z, s));
   // A low fence behind the field.
   for (let x = -3.9; x <= 3.5; x += 0.55) things.push(rod([x, 0.24, -2.35], 0.045, 0.52, '#c9925a', { sides: 8 }));
   for (const y of [0.22, 0.4]) things.push(rod([-0.2, y, -2.35], 0.028, 7.5, '#d9a56a', { axis: 'x', sides: 8 }));
   const { inked, plain } = patch();
-  g.add(still([...things, ...inked], plain));
+  g.add(still([...things, ...inked], [...plain, ...grass]));
 
   const turnips = HOLES.map(({ at: [x, z], r }, i) => {
     const one = turnip(r, i);

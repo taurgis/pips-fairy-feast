@@ -2,7 +2,7 @@
  * @file From here to there: getting going, along a line, and slowing down. Nobody slides: Pip and the wolf
  * trot on their four legs and people take steps, exactly as far as they get.
  */
-import { CatmullRomCurve3, Vector3 } from 'three';
+import { CatmullRomCurve3, InstancedMesh, Object3D, Vector3 } from 'three';
 import { clamp, ease } from '../figures/shapes.js';
 
 const { PI, atan2, max, min, sqrt, exp, abs, sin } = Math;
@@ -139,15 +139,33 @@ export function walker(actor, { fox = false, speed = 1.2, stands = false } = {})
   };
 }
 
-/** Puffs of dust at a landing. */
+/** Puffs of dust at a landing: one picture drawn as often as needed, so that a cloud is one draw. */
 export function puffs(scene, make) {
-  const all = Array.from({ length: 14 }, () => {
-    const m = make();
-    m.visible = false;
-    scene.add(m);
-    return { m, t: 1 };
-  });
+  const one = make();
+  const mesh = new InstancedMesh(one.geometry, one.material, 14);
+  mesh.count = 0;
+  mesh.frustumCulled = false;
+  mesh.visible = false;
+  scene.add(mesh);
+  const at = new Object3D();
+  const all = Array.from({ length: 14 }, () => ({ t: 1 }));
   let next = 0;
+  /** Puts those that still hang in the air at the front of the list the picture draws. */
+  function draw() {
+    let n = 0;
+    for (const q of all) {
+      if (q.t >= 1) continue;
+      const e = 1 - (1 - q.t) ** 2;
+      at.position.set(q.x + q.dx * e * 0.42 * q.spread, q.y + 0.05 + e * 0.16 * q.spread, q.z + 0.1 + q.dz * e * 0.3 * q.spread);
+      at.scale.setScalar(q.size * 0.1 * sin(PI * min(1, 0.25 + q.t * 0.75)));
+      at.updateMatrix();
+      mesh.setMatrixAt(n, at.matrix);
+      n += 1;
+    }
+    mesh.count = n;
+    mesh.visible = n > 0;
+    mesh.instanceMatrix.needsUpdate = true;
+  }
   return {
     /** `spread`: how far they fly apart, `size` how big they are. */
     at(x, z, n = 5, size = 1, y = 0, spread = size) {
@@ -165,28 +183,17 @@ export function puffs(scene, make) {
           spread: spread * (0.8 + (i % 3) * 0.2),
           long: size > 2 ? 1 : 0.55,
         });
-        q.m.visible = true;
       }
+      draw();
     },
     clear() {
-      for (const q of all) {
-        q.t = 1;
-        q.m.visible = false;
-      }
+      for (const q of all) q.t = 1;
+      draw();
     },
     update(dt) {
-      for (const q of all)
-        if (q.t < 1) {
-          q.t = min(1, q.t + dt / q.long);
-          const e = 1 - (1 - q.t) ** 2;
-          q.m.position.set(
-            q.x + q.dx * e * 0.42 * q.spread,
-            q.y + 0.05 + e * 0.16 * q.spread,
-            q.z + 0.1 + q.dz * e * 0.3 * q.spread,
-          );
-          q.m.scale.setScalar(q.size * 0.1 * sin(PI * min(1, 0.25 + q.t * 0.75)));
-          if (q.t >= 1) q.m.visible = false;
-        }
+      if (mesh.count === 0) return;
+      for (const q of all) if (q.t < 1) q.t = min(1, q.t + dt / q.long);
+      draw();
     },
   };
 }

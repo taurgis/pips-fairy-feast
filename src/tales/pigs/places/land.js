@@ -5,21 +5,25 @@ import { butterflies } from 'pips-engine/world/life/butterflies.js';
 import { ball, rod } from '../../../render/figures/shapes.js';
 import { backdrop, distance, ground, ridge, rnd, tuft } from './parts.js';
 
+/** Trees and bushes stand at the back: rounder than this is not seen, and it costs much of a page. */
+const CROWN = [14, 10];
+const leaves = (c, r, colour) => ball(c, r, colour, null, null, CROWN);
+
 /** A round tree: a trunk and three crowns. */
 export function tree(x, z, s = 1) {
   return [
     rod([x, 0.7 * s, z], 0.17 * s, 1.5 * s, '#8a5c3b', { top: 0.12 * s }),
-    ball([x - 0.5 * s, 1.75 * s, z], [0.75 * s, 0.68 * s, 0.68 * s], '#4c9c55'),
-    ball([x + 0.5 * s, 1.85 * s, z - 0.05], [0.78 * s, 0.7 * s, 0.68 * s], '#57a858'),
-    ball([x, 2.4 * s, z + 0.1], [0.85 * s, 0.78 * s, 0.74 * s], '#66b660'),
+    leaves([x - 0.5 * s, 1.75 * s, z], [0.75 * s, 0.68 * s, 0.68 * s], '#4c9c55'),
+    leaves([x + 0.5 * s, 1.85 * s, z - 0.05], [0.78 * s, 0.7 * s, 0.68 * s], '#57a858'),
+    leaves([x, 2.4 * s, z + 0.1], [0.85 * s, 0.78 * s, 0.74 * s], '#66b660'),
   ];
 }
 
 /** A low bush with a few berries or flowers. */
 export function bush(x, z, s = 0.5) {
   return [
-    ball([x, s * 0.55, z], [s * 1.3, s * 0.95, s], '#478f4c'),
-    ball([x + s, s * 0.42, z + 0.1], [s * 0.95, s * 0.72, s * 0.8], '#55a452'),
+    leaves([x, s * 0.55, z], [s * 1.3, s * 0.95, s], '#478f4c'),
+    leaves([x + s, s * 0.42, z + 0.1], [s * 0.95, s * 0.72, s * 0.8], '#55a452'),
   ];
 }
 
@@ -36,14 +40,19 @@ export function sky() {
   return g;
 }
 
-/** The meadow with its tufts, keeping the strip round `clear` free. */
+/**
+ * The meadow with its tufts, keeping the strip round `clear` free. The tufts come back apart: an ink line round
+ * grass is not seen, and it costs.
+ */
 export function meadow(things, clear = 0.9) {
   things.push(ground('#88c659'));
+  const grass = [];
   for (let i = 0; i < 40; i += 1) {
     const x = rnd(-7, 7);
     const z = rnd(-2.6, 3.4);
-    if (Math.abs(z - 0.6) > clear) things.push(...tuft(x, z, '#5ba845'));
+    if (Math.abs(z - 0.6) > clear) grass.push(...tuft(x, z, '#5ba845'));
   }
+  return grass;
 }
 
 export function flutterers() {

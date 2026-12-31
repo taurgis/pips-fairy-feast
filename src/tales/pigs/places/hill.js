@@ -26,6 +26,9 @@ export function bend(d) {
   return Math.sin(k * Math.PI * 2) * 1.35;
 }
 
+/** A stone or a blade by the road is a few pixels, and there are very many. */
+const PEBBLE = [8, 6];
+
 /** The road and what stands beside it, `d` metres down at `z = -d`. */
 function road() {
   const plain = [];
@@ -33,8 +36,8 @@ function road() {
   for (let d = -4; d < 60; d += 1.7) {
     for (const side of [-1, 1]) {
       const x = bend(d) + side * (1.55 + rnd(0, 0.35));
-      inked.push(ball([x, 0.06, -d - rnd(0, 0.8)], [rnd(0.09, 0.17), 0.09, 0.12], '#b9b3a6'));
-      plain.push(ball([x + side * 0.4, 0.1, -d], [0.05, 0.16, 0.03], '#5ba845', null, [0, 0, side * 0.3]));
+      inked.push(ball([x, 0.06, -d - rnd(0, 0.8)], [rnd(0.09, 0.17), 0.09, 0.12], '#b9b3a6', null, null, PEBBLE));
+      plain.push(ball([x + side * 0.4, 0.1, -d], [0.05, 0.16, 0.03], '#5ba845', null, [0, 0, side * 0.3], PEBBLE));
     }
   }
   for (let d = 2; d < 60; d += 4.2) {

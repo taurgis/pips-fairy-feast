@@ -36,8 +36,8 @@ export function puddle(r, seed = 1) {
 /** A drop, round in front and pointed behind: it goes along +x. */
 export function teardrop() {
   const shape = new LatheGeometry(
-    [[0, -0.045], [0.03, -0.034], [0.044, -0.002], [0.033, 0.033], [0.015, 0.072], [0, 0.11]].map(([x, y]) => new Vector2(x, y)),
-    10,
+    [[0, -0.045], [0.034, -0.03], [0.042, 0.008], [0.016, 0.07], [0, 0.11]].map(([x, y]) => new Vector2(x, y)),
+    7,
   );
   return shape.rotateZ(Math.PI / 2);
 }

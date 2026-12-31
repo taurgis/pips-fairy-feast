@@ -42,7 +42,7 @@ export function orchard() {
   const g = new Group();
   g.add(sky());
   const things = [];
-  meadow(things, 1.6);
+  const grass = meadow(things, 1.6);
   for (const [x, z, s] of [[-6.4, -4.2, 1.2], [-4.2, -6, 1], [0.4, -6.4, 1.05], [6.4, -4.6, 1.25], [-7.4, -1.6, 1.1]]) things.push(...tree(x, z, s));
   for (const [x, z, s] of [[-4.3, -2, 0.5], [5.4, -1.8, 0.45]]) things.push(...bush(x, z, s));
   things.push(ball([HILL[0], -0.25, HILL[1]], [2.4, 1.15, 1.3], '#7fbc62', null, null, [30, 14]));
@@ -51,7 +51,7 @@ export function orchard() {
     const z = rnd(0.2, 2.4);
     things.push(ball([x, 0.03, z], [0.06, 0.03, 0.06], '#ffd24d'), ball([x, 0.045, z], [0.02, 0.02, 0.02], '#fff6da'));
   }
-  g.add(still([...things, ...appleTree()]));
+  g.add(still([...things, ...appleTree()], grass));
   const fly = flutterers();
   g.add(fly.object);
 

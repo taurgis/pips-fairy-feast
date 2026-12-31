@@ -38,11 +38,11 @@ export function yard() {
   const g = new Group();
   g.add(sky());
   const things = [];
-  meadow(things);
+  const grass = meadow(things);
   const plain = path([[-6.5, 0.3], [-3.6, 0.9], [-1.15, 0.2], [0.6, 0.9], [2.6, 1], [4.6, 0.4], [6.5, -0.8]], 0.55, '#ecd4a0');
   for (const [x, z, s] of [[-5.2, -3.6, 1.35], [-2.6, -5.6, 1.1], [1.6, -4.2, 1.25], [4.2, -3.2, 1.3], [6.6, -2, 1.2], [-7.4, -1.6, 1.15]]) things.push(...tree(x, z, s));
   for (const [x, z, s] of [[-3.6, -2.2, 0.55], [2.4, -2.4, 0.5], [3.8, -1.1, 0.4]]) things.push(...bush(x, z, s));
-  g.add(still(things, plain));
+  g.add(still(things, [...plain, ...grass]));
 
   const houses = { straw: strawHouse(), wood: timberHouse(), brick: brickHouse() };
   for (const house of Object.values(houses)) {

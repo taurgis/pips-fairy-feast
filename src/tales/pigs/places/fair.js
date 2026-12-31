@@ -74,10 +74,10 @@ export function fair() {
   const g = new Group();
   g.add(sky());
   const things = [];
-  meadow(things, 2.2);
+  const grass = meadow(things, 2.2);
   for (const [x, z, s] of [[-6.8, -3.4, 1.2], [6.6, -4.6, 1.25], [1.4, -6.6, 1.05]]) things.push(...tree(x, z, s));
   for (const [x, z, s] of [[-5, -1.8, 0.5], [6, -1.4, 0.45]]) things.push(...bush(x, z, s));
-  g.add(still([...things, ...tent(), ...wheel(2.3, 2.3, -7.5, 2), ...balloons(1.9, -3.2), ...flags()]));
+  g.add(still([...things, ...tent(), ...wheel(2.3, 2.3, -7.5, 2), ...balloons(1.9, -3.2), ...flags()], grass));
   g.add(solid(stall()));
   // Two barrels more on the stall, so that one sees what is sold there.
   for (const dx of [-0.42, 0.34]) {
