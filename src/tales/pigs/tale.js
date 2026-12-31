@@ -15,7 +15,7 @@ const sheet = (id, who, rest) => ({ id, ...rest, lines: page(id, who) });
 /** @type {import('../../contracts.js').Page[]} */
 export const PAGES = [
   sheet('home', [v, v, 'mama', v, 'mama', 'p1', v, 'p1', 'p2', v, 'p3', v, 'p3'], { place: 'clearing', act: { after: 4, run: 'lift' } }),
-  sheet('building', [v, v, v, v, 'p3', 'p3', 'p3'], { place: 'clearing', act: { after: 3, run: 'bricks', says: 3 } }),
+  sheet('building', [v, v, v, v, 'p3', 'p3', 'p3'], { place: 'clearing', act: { after: 3, run: 'bricks', says: 4 } }),
   sheet('straw', [v, v, 'wolf', 'p1', 'wolf', v, v], { place: 'yard', act: { after: 4, run: 'blow' } }),
   sheet('wood', [v, 'wolf', 'p2', 'wolf', v, v], { place: 'yard' }),
   sheet('stone', [v, 'p1', v, 'wolf', 'p3', v, v, v], { place: 'yard', act: { after: 4, run: 'blow' } }),

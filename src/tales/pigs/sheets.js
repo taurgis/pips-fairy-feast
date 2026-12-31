@@ -84,7 +84,9 @@ export function sheets(S) {
     // straw by lunch | wood by supper | and stone? | took and took | one more stone | and one more | and one more
     building() {
       places.clearing.mode('built');
-      places.clearing.brick.laid(0);
+      // Two short: the last of the row is there already.
+      places.clearing.brick.laid(0, true);
+      places.clearing.brick.paws(0, false);
       go.p1.put(-2.75, 0.2, 0.1);
       go.p2.put(-0.1, 0.15, 0.05);
       go.p3.put(1.75, 0.35, 0.85);

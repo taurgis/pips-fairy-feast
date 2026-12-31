@@ -26,6 +26,19 @@ export const OPENINGS = Object.freeze({
 /** Where the three last bricks go, in front of the wall. */
 export const GAPS = Object.freeze([[0.62, 1.42], [0.93, 1.42], [1.24, 1.42]]);
 const BRICK_SIZE = [0.28, 0.12];
+/** The wet cement beside the door, at the height of a paw, and where prints can be pressed into it. */
+export const CEMENT = Object.freeze([0.75, 0.25]);
+export const PAWS = Object.freeze([[0.57, 0.25], [0.93, 0.27], [0.75, 0.17]]);
+
+/** The print of a fox: one pad and three toes. */
+function paw([x, y]) {
+  const z = BRICK.d + 0.099;
+  const colour = '#857a6c';
+  return solid([], [
+    flat([x, y - 0.03, z], [0.07, 0.052, 0.006], colour),
+    ...[-1, 0, 1].map((i) => flat([x + i * 0.063, y + 0.043 + (i ? 0 : 0.022), z], [0.028, 0.036, 0.006], colour)),
+  ]);
+}
 
 /** How wide the front is at a height: under the eaves the whole wall, above that the gable. */
 const half = (y) => (y <= BRICK.wall ? BRICK.w : BRICK.w * ((BRICK.ridge - y) / (BRICK.ridge - BRICK.wall)));
@@ -164,18 +177,37 @@ export function brickHouse() {
     root.add(g);
     return g;
   });
+  const cement = new Group();
+  // Proud of the bricks, or they hide it.
+  cement.add(solid([block([CEMENT[0], CEMENT[1], d + 0.08], [0.66, 0.36, 0.03], '#d6cfc0', 0.014)], [flat([CEMENT[0] - 0.24, CEMENT[1] + 0.13, d + 0.097], [0.06, 0.016, 0.004], '#f7f4ec')]));
+  root.add(cement);
+  const prints = PAWS.map((at) => {
+    const g = paw(at);
+    root.add(g);
+    return g;
+  });
   const tree = bake(root);
   group.add(tree.object);
+  const wet = tree.bone(cement);
+  const pressed = prints.map(tree.bone);
   const hinge = tree.bone(door);
   const gaps = last.map(tree.bone);
   let open = 0;
   let want = 0;
+  /** The cement is there or not yet, with so many prints in it. */
+  const paws = (n, there = true) => {
+    show(wet, there);
+    pressed.forEach((g, i) => show(g, there && i < n));
+  };
+  // As every later page knows the house: with Pip's print beside the door.
+  paws(1);
 
   return {
     object: group,
-    /** How many of the last bricks are in the wall. */
-    laid(n) {
-      gaps.forEach((g, i) => show(g, i < n));
+    paws,
+    /** How many of the last bricks are in the wall. @param {number} n @param {boolean} [last] the third is, too */
+    laid(n, end = false) {
+      gaps.forEach((g, i) => show(g, i < n || (end && i === 2)));
     },
     /** Open or shut the door; it opens inwards. @param {boolean} on @param {boolean} [atOnce] */
     door(on, atOnce = false) {
