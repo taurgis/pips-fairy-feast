@@ -32,7 +32,8 @@ export function barrelSheets(S) {
   const hang = (who, x, z, turn, y, lean, part, h = 0) => {
     if (who === 'pip') go.pip.hold(part === null ? null : 'leap', part ?? 0);
     go[who].put(x, z, turn, y);
-    cast.lean(who, lean, h);
+    // With calm motion nobody goes head over heels.
+    cast.lean(who, cast.calm() ? 0 : lean, h);
   };
   /** What a pig does with itself meanwhile; Pip has his legs from the leap. */
   const limbs = (who, want) => {
