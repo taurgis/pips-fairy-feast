@@ -26,6 +26,8 @@ function skin(up, lift) {
 /** Turns a shape that stands upright so that it lies along `UP`. */
 const LEAN = [1.06, 0, 0];
 const high = (i) => 0.15 - i * 0.06;
+/** It is the largest round thing in the picture: corners would show. */
+const FINE = [34, 24];
 const names = ['belly', 'gap', ...Array.from({ length: STITCHES }, (_, i) => `stitch${i}`)];
 
 export const BELLY = {
@@ -33,8 +35,8 @@ export const BELLY = {
   parts: () => {
     const shapes = {
       belly: [
-        ball([X, Y, Z], [0.34, 0.31, 0.34], '#7f8c9d'),
-        ball([X, Y + OUT[0] * PALE.out, Z + OUT[1] * PALE.out], [PALE.r, PALE.r, PALE.r], '#eef0ee'),
+        ball([X, Y, Z], [0.34, 0.31, 0.34], '#7f8c9d', null, null, FINE),
+        ball([X, Y + OUT[0] * PALE.out, Z + OUT[1] * PALE.out], [PALE.r, PALE.r, PALE.r], '#eef0ee', null, null, FINE),
       ],
       gap: [ball(skin(0, -0.008), [0.035, 0.17, 0.02], '#5b6675', null, LEAN)],
     };
