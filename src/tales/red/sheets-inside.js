@@ -79,12 +79,12 @@ export function inside(S) {
         box(-1.3, 1.85, 5.6, 4.1);
       });
       later(L(7, 0.2), () => {
-        go.wolf.leap(-0.12, 0.65, 0, 0.4, 0.6, 0.6);
+        go.wolf.leap(0.05, 0.66, 0, 0.4, 0.6, 0.6);
       });
       later(L(8, 0.3), () => wolf.setPose('cheer'));
       later(L(9, 0.1), () => {
         wolf.setPose(null);
-        cast.arc(things.cap.position, { x: -0.12, y: 1.9, z: 0.8 }, 0.6, 0.6);
+        cast.arc(things.cap.position, { x: 0.05, y: 1.9, z: 0.81 }, 0.6, 0.6);
       });
       later(L(9, 0.75), () => {
         things.cap.visible = false;
@@ -155,7 +155,7 @@ export function inside(S) {
         box(-1.3, 2.05, 5.4, 4);
       });
       later(L(11, -0.5), () => {
-        go.wolf.leap(-0.4, 0.8, 0, -0.2, 0.9, 0.6);
+        go.wolf.leap(-0.05, 0.84, 0, -0.2, 0.9, 0.6);
       });
       later(L(11, 0.4), () => {
         cast.poof(-0.45, 0.75, 0.9);
