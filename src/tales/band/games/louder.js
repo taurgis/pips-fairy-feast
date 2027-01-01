@@ -5,7 +5,7 @@
 
 import { shows, spot } from '../../../render/stage/kit.js';
 import { TOWER } from '../places/yard.js';
-import { CALLS } from '../spots.js';
+import { CALLS, NOTE_COLOURS } from '../spots.js';
 
 const WHO = /** @type {const} */ (['donkey', 'dog', 'cat', 'cock']);
 /** How loud it is when each joins in, and how long the whole of it takes. */
@@ -37,6 +37,17 @@ export function louderAct({ theatre, cast, places, sound }) {
     return [p.x, p.y + [1.55, 0.8, 0.6, 0.75][i], p.z + 0.4];
   }
 
+  /** Every moment one of the three starts up anew. */
+  let startle = 0;
+  function flinch(dt) {
+    startle -= dt;
+    if (loud < 0.25 || startle > 0) return;
+    startle = 0.75 - loud * 0.35;
+    const one = [small, big, thin][Math.floor(loud * 11) % 3];
+    one.do(loud > 0.6 ? 'jump' : 'gasp');
+    fx.bits([-0.9 + Math.sin(loud * 30) * 0.7, 1.15, -2.2], 3, 1.4);
+  }
+
   function indoors() {
     if (loud > 0.3) once('spoon', () => {
       cast.drop(items.spoons, [-0.9, 1.5, -2]);
@@ -50,8 +61,8 @@ export function louderAct({ theatre, cast, places, sound }) {
       sound('squeak');
     });
     if (loud > 0.8) once('chair', () => {
-      cast.go.thin.go([[-1, -2.85]], 0, 2.6);
-      cast.go.small.go([[-0.45, -2.35]], 0, 2.6);
+      cast.go.thin.go([[-0.92, -2.95]], 0, 2.6);
+      cast.go.small.go([[-0.15, -2.25]], 0, 2.6);
       small.do('gasp');
     });
   }
@@ -81,7 +92,8 @@ export function louderAct({ theatre, cast, places, sound }) {
       auto = 1.6;
     },
     byItself() {
-      auto = 2.4;
+      // In one go to the end: a shorter try would die away again before the next.
+      auto = LONG + 0.5;
     },
     coach() {
       if (after >= 0 || finger) return null;
@@ -107,14 +119,15 @@ export function louderAct({ theatre, cast, places, sound }) {
         if (on && beat[i] <= 0) {
           beat[i] = 0.9 - loud * 0.3;
           sound(CALLS[who]);
-          fx.wave(mouth(i), 0.5 + loud * 0.7);
-          fx.note(mouth(i));
+          fx.wave(mouth(i), 0.35 + loud * 0.35, -1);
+          fx.note(mouth(i), NOTE_COLOURS[i]);
         }
       });
       indoors();
+      flinch(dt);
       if (loud >= 1) {
         after = 0;
-        for (let i = 0; i < 4; i += 1) fx.wave(mouth(i), 1.6);
+        for (let i = 0; i < 4; i += 1) fx.wave(mouth(i), 0.95, -1);
       }
     },
     stop() {

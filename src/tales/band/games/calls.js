@@ -34,17 +34,18 @@ export function callsAct({ theatre, cast, sound }) {
     return [p.x, p.y + MOUTH[who], p.z + 0.3];
   };
 
+  const actor = (who) => /** @type {any} */ (actors[who]);
+
   function voice(who, long) {
-    const actor = /** @type {any} */ (actors[who]);
     if (who === 'pip') {
-      actor.hop(0.1);
-      actor.say(0.4);
+      actor(who).hop(0.1);
+      actor(who).say(0.4);
       sound('squeak');
     } else {
-      actor.calling = long > 2.4 && who === 'cock' ? 0.45 : 1;
+      actor(who).calling = long > 2.4 && who === 'cock' ? 0.45 : 1;
       sound(long > 2.4 && who === 'cock' ? 'wheeze' : CALLS[who]);
     }
-    fx.wave(at(who), who === 'donkey' ? 0.95 : 0.6);
+    fx.wave(at(who), who === 'donkey' ? 0.95 : 0.6, Math.sign(Math.sin(actor(who).group.rotation.y)));
     fx.note(at(who));
   }
 
@@ -95,7 +96,7 @@ export function callsAct({ theatre, cast, sound }) {
       return over >= 2.2;
     },
     start() {
-      theatre.box(0.05, 1.1, 6.6, 3, [-0.05, 1.15, 6, 4]);
+      theatre.box(0.05, 1.1, 6.6, 3, [-0.2, 1.15, 6.7, 4]);
     },
     /** @param {number} px @param {number} py @param {boolean} down */
     touch(px, py, down) {

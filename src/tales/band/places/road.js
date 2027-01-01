@@ -106,8 +106,11 @@ export function road() {
   return {
     group: g,
     land,
-    reset() {
+    /** @param {boolean} [further] on along the way, where the mill is not seen any more */
+    reset(further = false) {
       land.light('day');
+      home.object.visible = !further;
+      sacks.visible = !further;
     },
     update(t, calm) {
       land.update(t, calm);

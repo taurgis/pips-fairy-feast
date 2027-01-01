@@ -93,7 +93,7 @@ export function faceGame({ theatre, cast, sound, kept }) {
     },
     start() {
       // Pip stays in the picture: he pulls the same face.
-      theatre.box(CARVE[0] - 0.5, 0.95, 3.4, 2.3, [CARVE[0] - 0.55, 0.95, 2.7, 2.6]);
+      theatre.box(CARVE[0] - 0.8, 1, 4, 2.7, [CARVE[0] - 1.05, 1, 3.9, 3]);
       pip.look(middle());
       clock.later(0.7, () => {
         pip.setPose('point');

@@ -8,6 +8,7 @@ import { createLand } from '../../../render/land/land.js';
 import { owl as makeOwl } from '../../../render/figures/owl.js';
 import { ball, flat, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { reseed } from '../../../render/scenery.js';
+import { glow } from '../things.js';
 
 export const TREE = Object.freeze({ x: -0.2, z: -1.3 });
 /** Where the cat lies on her branch, and where the cock stands on his twig. */
@@ -16,7 +17,7 @@ export const TWIG = Object.freeze([0, 3.05, -1.05]);
 /** What the cock sees to the left, to the right and far behind. */
 export const OWL = Object.freeze([-2.35, 2.25, -1.25]);
 export const MOON = Object.freeze([3.4, 4.25, -6]);
-export const LIGHT = Object.freeze([-6.2, 1, -9]);
+export const LIGHT = Object.freeze([-3.9, 1.45, -9]);
 const BARK = '#7a5234';
 
 function tree() {
@@ -88,9 +89,14 @@ function far() {
     block([0, -0.02, 0.07], [0.025, 0.26, 0.01], '#a8743a', 0.002),
     block([0, -0.02, 0.07], [0.3, 0.025, 0.01], '#a8743a', 0.002),
   ]);
+  // A warm glow round it, so that it is seen between the trees.
+  const halo = glow([1, 0.76, 0.3], 0.7);
+  halo.position.z = 0.1;
+  window_.add(halo);
   g.add(window_);
   g.position.set(LIGHT[0], LIGHT[1], LIGHT[2]);
-  return { object: g, window: window_ };
+  g.scale.setScalar(1.35);
+  return { object: g, window: window_, halo };
 }
 
 export function treePlace() {
@@ -123,6 +129,9 @@ export function treePlace() {
   /** How much he weighs on the top bough, and how far it has given. */
   let weight = 0;
   let bent = 0;
+  /** How far the evening has fallen, or -1; and whether the little light is found. */
+  let dusk = -1;
+  let found = false;
   return {
     group: g,
     land,
@@ -134,17 +143,33 @@ export function treePlace() {
       if (k !== undefined) weight = k;
       return bent * 0.06;
     },
+    /** Night falls over the dawn, bit by bit. */
+    dusk() {
+      dusk = 0;
+    },
+    /** The light far off begins to twinkle. */
+    sparkle(on) {
+      found = on;
+    },
     /** @param {'dawn'|'night'} light */
     reset(light = 'night') {
       land.light(light);
+      dusk = -1;
+      found = false;
       sky.look(false);
       house.window.visible = true;
       weight = 0;
       bent = 0;
     },
     update(t, calm, dt) {
+      if (dusk >= 0 && dusk < 1) {
+        dusk = Math.min(1, dusk + dt / 2.6);
+        land.fade('dawn', 'night', dusk);
+      }
       land.update(t, calm);
       owl.update(dt, calm);
+      const beat = calm ? 0 : Math.sin(t * (found ? 11 : 2.2));
+      house.halo.scale.setScalar(found ? 0.95 + beat * 0.22 : 0.6 + beat * 0.05);
       // A bough is a spring: it bends, comes back a little and settles.
       bent += (weight - bent) * Math.min(1, dt * 7);
       top.position.y = 2.8 - bent * 0.04 + (calm ? 0 : Math.sin(t * 1.7) * 0.008 * bent);

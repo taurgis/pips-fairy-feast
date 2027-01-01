@@ -34,7 +34,8 @@ const BACK = { donkey: [0, 0.235, -0.17], dog: [0, 0.22, -0.03], cat: [0, 0.235,
  */
 export function createCast(scene, { preset, sound, calm }) {
   const pip = createPip({ preset, steady: true, travel: TRAVEL, extras: CARRIED });
-  pip.group.scale.setScalar(1.12);
+  // A little smaller than in other tales: beside a donkey a fox must not look the biggest.
+  pip.group.scale.setScalar(1);
   pip.group.add(shadow(0.42, 0.5));
   const wolf = createWolf({ preset });
   wolf.group.add(shadow(0.42, 0.5));
@@ -60,6 +61,8 @@ export function createCast(scene, { preset, sound, calm }) {
     lantern,
     straws: [0, 1, 2].map(() => straw(1)),
     fist: fist(),
+    // Each robber's other hand, for the straw he drew.
+    grips: [fist('#5d6f80', [-0.15, -0.28, -0.2], [-0.35, -0.05, -0.75]), fist('#6f7c48', [-0.2, -0.26, -0.25], [-0.28, -0.02, -0.95]), fist('#c0913c', [0.2, -0.26, -0.2], [0.4, -0.1, -0.7])],
     sock: sock(),
     match: match(),
     spoons: spoons(),
@@ -73,13 +76,15 @@ export function createCast(scene, { preset, sound, calm }) {
     shadows: SHADOWS.map(shadowOf),
     gleam: gleam(),
   };
-  const loose = [items.lute.object, items.drum.object, items.stump, items.lantern, ...items.straws, items.fist, items.sock, items.match.object, items.spoons, items.cap, items.shoe, items.scrap, ...items.birds.map((b) => b.object), items.flower, ...items.shadows, items.gleam];
+  const loose = [items.lute.object, items.drum.object, items.stump, items.lantern, ...items.straws, items.fist, ...items.grips, items.sock, items.match.object, items.spoons, items.sack, items.scrap, ...items.birds.map((b) => b.object), items.flower, ...items.shadows, items.gleam];
   for (const thing of [...loose, items.rings.object]) scene.add(thing);
 
   // Cotton wool in Pip's ears, for when the band practises.
-  const cotton = new Group();
-  cotton.add(solid([], [-1, 1].map((s) => ball([s * 0.25, 0.66, 0.1], [0.075, 0.085, 0.07], '#ffffff'))));
-  /** @type {any} */ (pip).bones.head.add(cotton);
+  const cotton = ['earL', 'earR'].map((name) => {
+    const plug = solid([], [ball([0, 0.035, 0.038], [0.04, 0.048, 0.035], '#ffffff')]);
+    /** @type {any} */ (pip).bones[name].add(plug);
+    return plug;
+  });
 
   const rand = (a, b) => a + Math.random() * (b - a);
   const leaves = pool(scene, leafShape(), { colours: ['#6fa366', '#80b06a', '#c99a38', '#8fae3e'], n: 40, spin: true, floor: true });
@@ -87,7 +92,7 @@ export function createCast(scene, { preset, sound, calm }) {
   const bits = pool(scene, new OctahedronGeometry(0.06), { colours: ['#f0cc6a', '#c99a38', '#f3e3c2', '#a8703f'], n: 50, spin: true, floor: true });
   const notes = pool(scene, noteShape(), { colours: ['#ffffff'], n: 30, upright: true });
   const dust = puffs(scene, () => new Mesh(new SphereGeometry(1, 12, 9), new MeshBasicMaterial({ color: '#fff6e0', transparent: true, opacity: 0.85 })));
-  /** The rings of sound that are open, each growing and fading. @type {{ i: number, at: number[], k: number, size: number }[]} */
+  /** The bows of sound that are open, each growing and fading. @type {{ i: number, at: number[], k: number, size: number, turn: number }[]} */
   let waves = [];
   let nextRing = 0;
 
@@ -110,12 +115,14 @@ export function createCast(scene, { preset, sound, calm }) {
     note(at, colour = '#fff6cf') {
       notes.emit({ at, speed: [rand(-0.3, 0.3), rand(0.55, 0.85), 0.05], size: 1.6, long: 1.4, colour });
     },
-    /** A ring of sound opens at a mouth. @param {number[]} at @param {number} [much] */
-    wave(at, much = 0.7) {
-      const i = nextRing % items.rings.many;
-      nextRing += 1;
-      waves = waves.filter((w) => w.i !== i);
-      waves.push({ i, at: [...at], k: 0, size: much });
+    /** Bows of sound open at a mouth, to its side: 1 to the right, -1 to the left, 0 to both. @param {number[]} at @param {number} [much] */
+    wave(at, much = 0.7, side = 0) {
+      for (const turn of side ? [side > 0 ? 0 : Math.PI] : [0, Math.PI]) {
+        const i = nextRing % items.rings.many;
+        nextRing += 1;
+        waves = waves.filter((w) => w.i !== i);
+        waves.push({ i, at: [...at], k: 0, size: much, turn });
+      }
     },
     puff(x, y, z, n = 5, much = 0.8) {
       if (!calm()) dust.at(x, z, n, much, y);
@@ -132,7 +139,7 @@ export function createCast(scene, { preset, sound, calm }) {
       dust.update(dt);
       waves = waves.filter((w) => {
         w.k = Math.min(1, w.k + dt * 1.6);
-        items.rings.put(w.i, w.at, 0.12 + w.size * ease(w.k), (1 - w.k) * 0.8);
+        items.rings.put(w.i, w.at, 0.12 + w.size * ease(w.k), (1 - w.k) * 0.7, w.turn);
         return w.k < 1;
       });
       items.rings.object.visible = waves.length > 0;
@@ -169,7 +176,25 @@ export function createCast(scene, { preset, sound, calm }) {
     }
   }
 
+  /** What the wolf wears as a black shape against the moon, and what he wore before. */
+  const black = new MeshBasicMaterial({ color: '#141a33' });
+  const worn = new Map();
+  function silhouette(on) {
+    if (!on) {
+      for (const [mesh, material] of worn) mesh.material = material;
+      worn.clear();
+      return;
+    }
+    wolf.group.traverse((one) => {
+      const mesh = /** @type {any} */ (one);
+      if (!mesh.isMesh || mesh.name === 'contact shade' || worn.has(mesh)) return;
+      worn.set(mesh, mesh.material);
+      mesh.material = black;
+    });
+  }
+
   return {
+    silhouette,
     scene,
     actors,
     go,
@@ -243,7 +268,7 @@ export function createCast(scene, { preset, sound, calm }) {
       carry(/** @type {any} */ (pip).bones, list);
     },
     earplugs(on) {
-      cotton.visible = on;
+      for (const plug of cotton) plug.visible = on;
     },
     /** Everybody leaves the stage and forgets the page before. */
     clear() {
@@ -251,7 +276,7 @@ export function createCast(scene, { preset, sound, calm }) {
       arcs = [];
       posing = null;
       stack = [];
-      cotton.visible = false;
+      for (const plug of cotton) plug.visible = false;
       carved.clear();
       for (const [who, actor] of Object.entries(actors)) {
         actor.group.visible = false;
@@ -274,6 +299,9 @@ export function createCast(scene, { preset, sound, calm }) {
         fox.look(null);
       }
       wolf.group.scale.setScalar(1.5);
+      silhouette(false);
+      wolf.turned.headX = 0;
+      wolf.gape(false);
       for (const thing of loose) {
         if (thing.parent !== scene) scene.add(thing);
         thing.visible = false;

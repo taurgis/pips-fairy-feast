@@ -5,7 +5,7 @@
  */
 
 import { shows, spot, TAP, timers } from '../../../render/stage/kit.js';
-import { BAND } from '../spots.js';
+import { BAND, NOTE_COLOURS } from '../spots.js';
 
 const NOTES = ['lute', 'lute2', 'lute3', 'lute4'];
 /** What is enough of a rehearsal. */
@@ -28,7 +28,7 @@ export function practiseAct({ theatre, cast, sound }) {
   let time = 0;
   let gone = 0;
 
-  const drumAt = [BAND.drum[0], 0.4, BAND.drum[1]];
+  const drumAt = [BAND.drum[0], 0.3, BAND.drum[1]];
   const luteAt = [BAND.lute[0], 0.75, BAND.lute[1] + 0.15];
   /** A string on the screen: its foot and its head. */
   const ends = (i) => [0.3, 1.35].map((y) => theatre.onScreen(BAND.lute[0] + lute.strings[i].x * 0.82 - y * 0.1, y * 0.82, BAND.lute[1] + 0.15));
@@ -38,7 +38,7 @@ export function practiseAct({ theatre, cast, sound }) {
     strums += 1;
     wild = Math.min(1, wild + 0.12);
     sound(NOTES[i]);
-    fx.note([luteAt[0] + (i - 1.5) * 0.15, 1.35, luteAt[2] + 0.1]);
+    fx.note([luteAt[0] + (i - 1.5) * 0.15, 1.35, luteAt[2] + 0.1], NOTE_COLOURS[i]);
     if (donkey.doing !== 'strum') donkey.do('strum');
   }
 
@@ -47,9 +47,10 @@ export function practiseAct({ theatre, cast, sound }) {
     wild = Math.min(1, wild + 0.16);
     dent = 1;
     sound('drum');
-    fx.bits([BAND.drum[0], 0.45, BAND.drum[1] + 0.2], 5, 1.2);
-    fx.wave([BAND.drum[0], 0.5, BAND.drum[1] + 0.4], 0.55);
-    if (dog.doing !== 'strum') dog.do('strum');
+    fx.bits([BAND.drum[0], 0.35, BAND.drum[1] + 0.15], 5, 1.2);
+    fx.wave([BAND.drum[0], 0.4, BAND.drum[1] + 0.3], 0.45);
+    fx.note([BAND.drum[0], 0.6, BAND.drum[1] + 0.2], NOTE_COLOURS[beats % 4]);
+    if (dog.doing !== 'drum') dog.do('drum');
   }
 
   /** The birds leave the tree, one behind the other. */
@@ -110,7 +111,7 @@ export function practiseAct({ theatre, cast, sound }) {
       return over >= 3.2;
     },
     start() {
-      theatre.box(-0.2, 1.15, 5.4, 3, [-0.5, 1.15, 4.8, 3.6]);
+      theatre.box(0, 1.35, 5.6, 3, [0.05, 1.55, 5.9, 3.4]);
     },
     /** @param {number} px @param {number} py @param {boolean} down */
     touch(px, py, down) {
@@ -172,7 +173,7 @@ export function practiseAct({ theatre, cast, sound }) {
       }
       dent = Math.max(0, dent - dt * 7);
       drum.skin.position.y = 0.515 - dent * 0.05;
-      drum.object.scale.y = 0.72 * (1 - dent * 0.05);
+      drum.object.scale.y = 0.55 * (1 - dent * 0.05);
       if (over >= 0) {
         over += dt;
         return;

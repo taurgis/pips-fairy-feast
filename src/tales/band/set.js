@@ -37,7 +37,7 @@ const ARRIVE = 1.07;
 /**
  * What a game works with. @typedef {{ theatre: ReturnType<typeof import('../../render/stage/theatre.js').createTheatre>,
  *   cast: ReturnType<typeof createCast>, places: ReturnType<typeof makePlaces>, page: string, sound(name: string): void,
- *   dim(k: number): void, kept: { face: number[], keep(face: number[]): void },
+ *   cry(name: string): void, dim(k: number): void, kept: { face: number[], keep(face: number[]): void },
  *   cut(name: 'road'|'tree'|'yard'|'inside'|'bush', to: number[], tall: number[]): void }} Stage
  */
 
@@ -56,6 +56,7 @@ function toolbox(stage, times, more) {
     fx: cast.fx,
     places: stage.places,
     sound: stage.sound,
+    cry: stage.cry,
     dim: stage.dim,
     kept: stage.kept,
     L,
@@ -69,8 +70,9 @@ function toolbox(stage, times, more) {
  * @param {ReturnType<typeof import('../../render/stage/theatre.js').createTheatre>} theatre
  * @param {(name: string) => void} sound
  * @param {Stage['kept']} [kept] the face that the child cut, as the save keeps it
+ * @param {() => boolean} [voiced] whether the voice reads: then the calls in the story are its own
  */
-export function createSet(theatre, sound, kept = { face: [], keep() {} }) {
+export function createSet(theatre, sound, kept = { face: [], keep() {} }, voiced = () => false) {
   const { scene, engine, lamp } = theatre;
   setDetail(engine.preset);
   const places = makePlaces(lamp);
@@ -93,7 +95,11 @@ export function createSet(theatre, sound, kept = { face: [], keep() {} }) {
   /** How dark it gets, and how dark it is now. */
   let night = 0;
   let dark = 0;
-  const stage = { theatre, cast, places, page: '', sound, dim: (k) => { night = k; }, kept, cut };
+  /** A call that the story itself tells: made here only when nobody reads it out, or two would call at once. */
+  const cry = (name) => {
+    if (!voiced()) sound(name);
+  };
+  const stage = { theatre, cast, places, page: '', sound, cry, dim: (k) => { night = k; }, kept, cut };
 
   /** Shows one place and hides the others. */
   function goes(name) {

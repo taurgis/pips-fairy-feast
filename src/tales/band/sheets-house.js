@@ -3,25 +3,62 @@
  * feast in the house that is theirs now.
  */
 
-import { ease } from '../../render/figures/shapes.js';
-import { ROBBER_SIZE, ROBBERS as SEATS, RIDGE, TOWER } from './places/yard.js';
+import { HOUSE, ROBBER_SIZE, ROBBERS as SEATS, RIDGE, TOWER, WINDOW } from './places/yard.js';
 import { FIRE, MAT, STRAW } from './places/inside.js';
 import { LIGHT, TWIG } from './places/tree.js';
 import { CALLS, CARVE, LANTERN, WAIT } from './spots.js';
 
 const ROBBERS = /** @type {const} */ (['big', 'thin', 'small']);
 const FOUR = /** @type {const} */ (['donkey', 'dog', 'cat', 'cock']);
+/** Where each ends behind the sill, donkey first: across, how high so that its head shows, and how deep. Who
+ * jumps first goes farthest, so that nobody jumps over anybody. */
+const INDOORS = [[0.08, 0.3, -0.45], [-0.68, 0.62, -0.85], [-1.32, 0.74, -0.45], [-1.84, 0.8, -0.85]];
 
 /** @param {import('./set.js').Toolbox} S */
 export function sheetsHouse(S) {
-  const { donkey, dog, cat, cock, pip, big, thin, small, go, cast, items, fx, places, later, box, L, sound, dim, cut, kept } = S;
+  const { donkey, dog, cat, cock, pip, big, thin, small, go, cast, items, fx, places, later, box, L, sound, cry, dim, cut, kept } = S;
 
   /** The three at their table, seen through the window. */
   function supper() {
     cast.robbers(ROBBER_SIZE);
     ROBBERS.forEach((who, i) => {
-      go[who].put(SEATS[i][0], SEATS[i][1], 0);
+      go[who].put(SEATS[i][0], SEATS[i][1], 0, -0.15);
       cast.actors[who].sit = true;
+    });
+  }
+
+  /** Off the tower, head first over the sill and down inside, and up again facing us: at the end their four heads
+   *  stand side by side in the window. */
+  function tumbles(i) {
+    const who = FOUR[i];
+    const actor = /** @type {any} */ (cast.actors[who]);
+    actor.calling = 0;
+    cast.stand(FOUR.slice(0, i));
+    // Legs folded and head low, so that even the donkey fits through.
+    Object.assign(actor, { riding: false, carrying: true, want: { lie: 0.7 } });
+    const [x, lift, deep] = INDOORS[i];
+    const z = HOUSE.z + deep;
+    const at = actor.group.position;
+    const carry = () => go[who].carried(at.x, at.y, at.z);
+    go[who].face(Math.PI);
+    cast.arc(at, { x, y: WINDOW.low + 0.12, z: HOUSE.z + 0.05 }, 0.55, 0.35, (k) => {
+      carry();
+      if (k < 1) return;
+      // Right down behind the sill, where nobody sees them turn round.
+      cast.arc(at, { x, y: -1.5, z }, 0.35, 0.25, (j) => {
+        carry();
+        if (j < 1) return;
+        go[who].put(x, z, 0, -1.5);
+        actor.want = {};
+        cast.arc(at, { x, y: lift, z }, 0.35, 0.1, (up) => {
+          carry();
+          if (up < 1) return;
+          go[who].put(x, z, 0, lift);
+          actor.carrying = false;
+          actor.do('joy');
+          fx.bits([x, WINDOW.low + 0.1, HOUSE.z + 0.2], 6, 1.2);
+        });
+      });
     });
   }
 
@@ -92,7 +129,7 @@ export function sheetsHouse(S) {
         box(0.2, 1.3, 5, 3, [0.8, 1.35, 4, 3.8]);
       });
       later(L(6), () => {
-        box(-0.85, 1.55, 3.2, 2.2, [-0.85, 1.55, 2.7, 2.6]);
+        box(-0.05, 1.28, 4.6, 2.65, [-0.45, 1.5, 3, 2.8]);
         big.do('eat');
         thin.do('eat');
         small.do('eat');
@@ -114,7 +151,7 @@ export function sheetsHouse(S) {
       for (const who of /** @type {const} */ (['dog', 'cat', 'cock', 'pip'])) go[who].put(WAIT[who][0], WAIT[who][1], WAIT[who][2]);
       dog.sit = true;
       cat.sit = true;
-      box(-0.3, 1.5, 6.4, 3.6, [-0.55, 1.55, 6, 4.6]);
+      box(-0.3, 1.5, 6.4, 3.6, [-0.75, 1.55, 6.4, 4.8]);
       later(L(0, 0.4), () => {
         donkey.do('nod');
         dog.do('nod');
@@ -122,7 +159,7 @@ export function sheetsHouse(S) {
         cock.do('flap');
       });
       later(L(5), () => {
-        box(CARVE[0], 0.9, 3, 2, [CARVE[0], 0.95, 2.4, 2.6]);
+        box(CARVE[0] - 0.7, 0.85, 3.8, 2.5, [CARVE[0] - 0.7, 1, 3.4, 3.1]);
         pip.setPose('cheer');
         fx.spark([CARVE[0], 1, CARVE[1] + 0.4], 10);
         sound('chime');
@@ -138,7 +175,7 @@ export function sheetsHouse(S) {
       cast.carries([]);
       tower();
       lantern(LANTERN);
-      go.pip.put(-3.7, 0.5, 1.2);
+      go.pip.put(-3.15, 0.5, 1.2);
       box(0.1, 1.65, 6.4, 3.8, [0.15, 1.7, 4.4, 4.8]);
       for (let i = 0; i < 3; i += 1) later(L(0, i * 0.5), () => donkey.do('nod'));
       later(L(2), () => {
@@ -149,9 +186,9 @@ export function sheetsHouse(S) {
         later(L(3 + i), () => {
           const actor = /** @type {any} */ (cast.actors[who]);
           actor.calling = 1;
-          sound(CALLS[who]);
+          cry(CALLS[who]);
           const p = actor.group.position;
-          fx.wave([p.x, p.y + 0.9, p.z + 0.4], 0.8);
+          fx.wave([p.x, p.y + 0.9, p.z + 0.4], 0.8, -1);
           yard.shake(0.4 + i * 0.2);
         });
       });
@@ -159,45 +196,31 @@ export function sheetsHouse(S) {
         yard.shake(0);
         yard.window.shatter();
         sound('glass');
-        box(-0.5, 1.5, 6.2, 3.4, [-0.75, 1.5, 4.4, 4.4]);
-        // The tower topples in through the window, each on its own arc: the top one first.
-        const fall = (i) => {
-          const who = FOUR[i];
-          const actor = /** @type {any} */ (cast.actors[who]);
-          actor.calling = 0;
-          cast.stand(FOUR.slice(0, i));
-          // Its legs stay together until it has landed, and its head low: the others are still above it.
-          Object.assign(actor, { riding: i > 0, carrying: true });
-          // The higher one stood, the farther it flies: so nobody catches up with anybody.
-          const [x, z, turn] = [[0.9, -1.72, TOWER.turn], [-0.2, -1.65, -0.4], [-1.1, -1.8, 0.2], [-2.05, -1.8, TOWER.turn]][i];
-          const from = actor.group.position.clone();
-          go[who].face(turn);
-          cast.arc(actor.group.position, { x, y: 0, z }, 0.75 + i * 0.07, 0, (k) => {
-            // A hop up off the back below, quick at first, then across and down: nobody goes through anybody.
-            const over = ease((k - 0.2) / 0.7);
-            const y = from.y + 0.14 * ease(k / 0.1) + 0.6 * ease(k / 0.3) - (from.y + 0.74) * ease((k - 0.45) / 0.55);
-            actor.group.position.set(from.x + (x - from.x) * over, y, from.z + (z - from.z) * over);
-            go[who].carried(actor.group.position.x, actor.group.position.y, actor.group.position.z);
-            if (k < 1) return;
-            go[who].put(x, z, turn, 0);
-            Object.assign(actor, { riding: false, carrying: false });
-          });
-        };
-        for (let i = 3; i >= 0; i -= 1) later(L(7, (3 - i) * 0.3), () => fall(i));
+        box(0.1, 1.5, 6.4, 3.4, [0.1, 1.5, 5.6, 4.6]);
+        // One after another they jump from the tower through the window: the top one first.
+        for (let i = 3; i >= 0; i -= 1) later(L(7, 1.3 + (3 - i) * 0.55), () => tumbles(i));
       });
-      later(L(8), () => {
+      // The three do not wait to see who it is.
+      later(L(7, 0.05), () => {
         yard.door();
         sound('creak');
         ROBBERS.forEach((who, i) => {
           const actor = cast.actors[who];
           actor.sit = false;
+          go[who].me.y = 0;
           actor.do('gasp');
           // Who is nearest the door goes first, and nobody overtakes.
-          later(L(8, 0.35 + (2 - i) * 0.45), () => go[who].go([[0.85, -2.75], [1.85, -2.1], [1.85, -0.8], [3.4 + i * 0.7, 0.4], [7.5, 0.3 + i * 0.95]], 1.6, 2.8));
+          later(L(7, 0.1 + (2 - i) * 0.32), () => go[who].go([[0.85, -2.75], [1.85, -2.1], [1.85, -1.3], [3.3, -1.3], [7.5, -0.9 + i * 0.95]], 1.6, 2.8));
         });
         cast.robbers(ROBBER_SIZE);
       });
-      later(L(10), () => box(1.4, 1.4, 7.4, 3.6, [1.6, 1.4, 5.6, 4.6]));
+      // With them while they run, Pip still in sight; then back to who sits in the window now.
+      later(L(8, 0.2), () => box(0.3, 1.45, 8, 3.8, [0.4, 1.5, 6.6, 5]));
+      later(L(10, 1.3), () => {
+        box(-1.3, 1.4, 5.4, 3.2, [-1.6, 1.45, 4.9, 3.9]);
+        pip.setPose('cheer');
+        FOUR.forEach((who, i) => later(L(10, 1.6 + i * 0.25), () => /** @type {any} */ (cast.actors[who]).do('joy')));
+      });
     },
 
     // at the table | as if hungry | a place to sleep | cat by fire | dog by door | donkey in straw |
@@ -210,28 +233,24 @@ export function sheetsHouse(S) {
       go.dog.put(2.35, -0.35, -1.45);
       go.cat.put(0.2, 0.25, 2.8);
       go.cock.put(1.75, 0.3, -2.6);
-      go.pip.put(-2.6, 0.55, 1.25);
-      box(0.2, 1.15, 6.6, 3.4, [0.5, 1.15, 5, 4.2]);
-      for (let i = 0; i < 4; i += 1) {
-        later(L(0, 0.6 + i * 1.1), () => {
-          const who = cast.actors[FOUR[i % 4]];
-          who.want = { headP: 0.5, neck: 0.5 };
-          sound('munch');
+      go.pip.put(-2.15, 0.55, 1.25);
+      box(0.2, 1.15, 6.6, 3.4, [0.2, 1.15, 5.9, 4.4]);
+      // As if they had not eaten for a week: one head after another, down and up, without a pause.
+      for (let i = 0; i < 22; i += 1) {
+        const who = FOUR[i % 4];
+        later(L(0, 0.2 + i * 0.34), () => {
+          /** @type {any} */ (cast.actors[who]).want = { headP: 0.6, neck: 0.55 };
+          if (i % 3 === 0) sound('munch');
         });
-        later(L(0, 1.15 + i * 1.1), () => {
-          const who = cast.actors[FOUR[i % 4]];
-          who.want = {};
-          who.do('joy');
-          fx.bits([1 + Math.sin(i * 2) * 0.5, 0.95, -0.5], 5, 0.9);
-        });
-      }
-      for (let i = 0; i < 6; i += 1) {
-        later(L(1, i * 0.4), () => {
-          const who = /** @type {const} */ (['donkey', 'dog', 'cat'])[i % 3];
-          cast.actors[who].do(i % 2 ? 'nod' : 'joy');
-          sound('munch');
+        later(L(0, 0.52 + i * 0.34), () => {
+          const actor = /** @type {any} */ (cast.actors[who]);
+          actor.want = {};
+          if (i % 5 === 0) actor.do('joy');
+          else if (i % 5 === 3) actor.do('nod');
+          fx.bits([actor.group.position.x * 0.5 + 0.55, 0.9, -0.5], 3, 0.9);
         });
       }
+      for (let i = 0; i < 4; i += 1) later(L(0, 0.9 + i * 1.9), () => pip.hop(0.12));
       later(L(2), () => {
         donkey.do('yawn');
         sound('soft');
@@ -239,21 +258,23 @@ export function sheetsHouse(S) {
       });
       later(L(3), () => {
         go.cat.go([[-1.2, 0.35], [FIRE.x + 0.75, FIRE.z + 0.75]], -0.7, 1.6);
+        // Pip moves up, and does not sit in front of the cat.
+        go.pip.go([[-3.3, 0.7]], 1.2, 1.6);
         box(-1.9, 0.9, 4, 2.6, [-2, 0.9, 3, 3.2]);
       });
       later(L(4), () => {
         go.dog.go([[MAT[0], MAT[1]]], -0.6, 1.4);
         box(2.2, 0.9, 4, 2.6, [2.4, 0.9, 3, 3.2]);
       });
-      later(L(5), () => {
-        go.donkey.go([[STRAW[0] + 0.05, -0.35], [STRAW[0], STRAW[1]]], 0.9, 1.2);
-        box(-1, 1, 4.6, 2.8, [-1.2, 1, 3.4, 3.4]);
-      });
+      later(L(4, 0.6), () => go.donkey.go([[STRAW[0] + 0.05, -0.35], [STRAW[0], STRAW[1]]], 0.9, 1.4));
+      later(L(5), () => box(-1, 1, 4.6, 2.8, [-1.2, 1, 3.4, 3.4]));
+      // He lies down in the straw before anybody looks away.
+      later(L(5, 0.5), () => { donkey.want = { lie: 1 }; });
       later(L(5, 1), () => {
         cat.asleep = true;
         dog.asleep = true;
       });
-      later(L(6), () => {
+      later(L(6, 0.6), () => {
         donkey.asleep = true;
         cut('yard', [0, 2.4, 7, 4.2], [0.9, 2.7, 4.6, 4.6]);
         yard.reset('night');

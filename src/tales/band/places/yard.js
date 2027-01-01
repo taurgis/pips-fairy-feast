@@ -3,20 +3,19 @@
  * the door, the roof for the cock, and far off a hill where the wolf sings to the moon.
  */
 
-import { Group, InstancedMesh, MeshBasicMaterial, Object3D, SphereGeometry } from 'three';
+import { Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry, SphereGeometry } from 'three';
 import { createLand } from '../../../render/land/land.js';
 import { ball, flat, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { reseed } from '../../../render/scenery.js';
 import { shingles } from '../../../render/wood/houses/roofs.js';
 import { glow } from '../things.js';
-import { moon } from './tree.js';
 import { breakWindow } from './window.js';
 
 /** The front of the house, its window, and where the cock stands on the ridge. */
 export const HOUSE = Object.freeze({ x: 0, z: -1.5, wide: 5.2, high: 2.65 });
 export const WINDOW = Object.freeze({ x: -0.85, low: 0.9, high: 2.44, wide: 2.4 });
 export const RIDGE = Object.freeze([1.35, 3.5, -2.15]);
-export const ROBBERS = Object.freeze([[-1.8, -2.55], [-0.75, -2.7], [0.2, -2.5]]);
+export const ROBBERS = Object.freeze([[-1.8, -2.55], [-0.52, -2.8], [0.3, -2.4]]);
 /** Seen through the window they are drawn a little smaller, so that their heads are whole. */
 export const ROBBER_SIZE = 0.82;
 /** Where the donkey stands, beside the window, with the others on top of him. */
@@ -114,10 +113,10 @@ function roof() {
   ];
 }
 
-/** The moon rising large behind the hill, for the wolf to stand against. */
+/** The moon rising large behind the hill, without a face, for the wolf to stand against. */
 function hillMoon() {
   const [x, y, z] = HILL;
-  const { object } = moon();
+  const object = solid([], [ball([0, 0, 0], [0.62, 0.62, 0.1], '#fff1b8', null, null, [28, 20])]);
   object.position.set(x - 0.1, y + 0.95, z - 1.3);
   object.scale.setScalar(2.1);
   return object;
@@ -130,6 +129,43 @@ function windowLight() {
   m.scale.set(2.4, 1.4, 1);
   m.position.set(WINDOW.x + 0.3, 0.03, HOUSE.z + 1.1);
   return m;
+}
+
+/** The window with the lamp out: dark, and low down the glow of the fire. */
+function windowDark() {
+  const g = new Group();
+  const pane = new Mesh(new PlaneGeometry(WINDOW.wide, WINDOW.high - WINDOW.low), new MeshBasicMaterial({ color: '#10142e', transparent: true, opacity: 0.76, depthWrite: false }));
+  pane.position.set(WINDOW.x, (WINDOW.low + WINDOW.high) / 2, HOUSE.z - 0.12);
+  const ember = glow([1, 0.42, 0.12], 0.5);
+  ember.scale.set(0.6, 0.38, 1);
+  ember.position.set(WINDOW.x - 0.65, WINDOW.low + 0.3, HOUSE.z - 0.1);
+  g.add(pane, ember);
+  g.visible = false;
+  return g;
+}
+
+/** Loose tiles that hop on the roof when the noise is great; all one thing to draw. */
+function hoppers() {
+  const mesh = new InstancedMesh(block([0, 0, 0], [0.3, 0.06, 0.26], '#6b5a8b', 0.02), new MeshBasicMaterial({ color: '#75639a' }), 7);
+  mesh.frustumCulled = false;
+  mesh.visible = false;
+  const one = new Object3D();
+  /** @param {number} t @param {number} much 0 to 1 */
+  const hop = (t, much) => {
+    mesh.visible = much > 0.3;
+    if (!mesh.visible) return;
+    for (let i = 0; i < 7; i += 1) {
+      // Somewhere on the front of the roof, between the eave and the ridge.
+      const up = 0.2 + ((i * 3) % 7) / 10;
+      const leap = Math.max(0, Math.sin(t * 12 + i * 2.3)) * (much - 0.3) * 0.5;
+      one.position.set(-2.1 + i * 0.68, 2.66 + up * 0.85 + leap, HOUSE.z + 0.42 - up * 1.05);
+      one.rotation.set(0.7 + leap * 2, 0, Math.sin(t * 9 + i) * leap * 2.5);
+      one.updateMatrix();
+      mesh.setMatrixAt(i, one.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+  return { object: mesh, hop };
 }
 
 /** The same house seen from far off, its window lit. @param {number} size */
@@ -168,13 +204,15 @@ export function yard(lamp) {
   const moonHill = hillMoon();
   const pool = windowLight();
   const way = door();
+  const out = windowDark();
+  const tiles = hoppers();
   // The house that stands still is drawn as one thing.
-  g.add(solid([...front(), ...table(), ...roof()], within()), glass.object, moonHill, pool, way);
+  g.add(solid([...front(), ...table(), ...roof()], within()), glass.object, moonHill, pool, way, out, tiles.object);
   /** How far the door stands open, and how far it is going to. */
   let open = 0;
   let opening = 0;
   // The smoke from the chimney, soft and thin, which a loud noise sends back down.
-  const smoke = new InstancedMesh(new SphereGeometry(0.17, 12, 9), new MeshBasicMaterial({ color: '#dfe6f2', transparent: true, opacity: 0.3, depthWrite: false }), 5);
+  const smoke = new InstancedMesh(new SphereGeometry(0.17, 12, 9), new MeshBasicMaterial({ color: '#e6ecf6', transparent: true, opacity: 0.42, depthWrite: false }), 5);
   smoke.frustumCulled = false;
   g.add(smoke);
   const puff = new Object3D();
@@ -196,6 +234,7 @@ export function yard(lamp) {
     /** Whether the light still falls out of the window. */
     lit(on) {
       pool.visible = on;
+      out.visible = !on;
     },
     reset(light = 'night') {
       land.light(light);
@@ -204,6 +243,8 @@ export function yard(lamp) {
       shake = 0;
       back = 0;
       pool.visible = light === 'night';
+      out.visible = false;
+      tiles.hop(0, 0);
       open = 0;
       opening = 0;
     },
@@ -216,7 +257,8 @@ export function yard(lamp) {
         lamp.position.set(WINDOW.x + 0.9, 1.5, HOUSE.z + 1);
         lamp.intensity = pool.visible ? 2.4 : 0;
       }
-      back += ((shake > 0.75 ? 1 : 0) - back) * Math.min(1, dt * 3);
+      back += ((shake > 0.5 ? 1 : 0) - back) * Math.min(1, dt * 3);
+      tiles.hop(t, calm ? 0 : shake);
       for (const [i, p] of puffs.entries()) {
         p.at = (p.at + dt * (calm ? 0.04 : 0.16) * (1 - back * 2)) % 1;
         if (p.at < 0) p.at += 1;
@@ -229,9 +271,9 @@ export function yard(lamp) {
       }
       smoke.instanceMatrix.needsUpdate = true;
       // The whole front shivers: a picture of the noise, also with the sound off.
-      const j = calm ? 0 : shake * shake * 0.03;
+      const j = calm ? 0 : shake * 0.06;
       for (const part of g.children) {
-        if (part === land.group || part === moonHill || part === pool) continue;
+        if (part === land.group || part === moonHill || part === pool || part === tiles.object) continue;
         part.position.x += Math.sin(t * 47 + part.id) * j - (part.userData.shook ?? 0);
         part.userData.shook = Math.sin(t * 47 + part.id) * j;
       }

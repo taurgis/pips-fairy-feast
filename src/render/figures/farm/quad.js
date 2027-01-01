@@ -19,7 +19,7 @@ const SPRINGS = {
   sit: [1.8, 0.95], lie: [1.1, 1], tall: [4, 0.5], crouch: [3.5, 0.7], pitch: [2.6, 0.75], roll: [2.4, 0.7],
   neck: [2.6, 0.7], neckY: [2.4, 0.75], headP: [3.2, 0.62], headY: [3, 0.65], headR: [2.6, 0.55],
   earL: [3.4, 0.4], earR: [3.4, 0.4], tail: [2.6, 0.55], tailY: [2.4, 0.6], wag: [5, 0.9], mouth: [10, 0.75],
-  lids: [10, 1], glee: [8, 1], brow: [6, 0.7], wide: [7, 0.7], tongue: [6, 0.8], kick: [6, 0.62], paw: [4, 0.75],
+  lids: [10, 1], glee: [8, 1], brow: [6, 0.7], wide: [7, 0.7], tongue: [6, 0.8], kick: [6, 0.62], paw: [4, 0.75], paw2: [5, 0.75],
   scratch: [3.4, 0.8], arch: [3.4, 0.6], puff: [4, 0.6],
 };
 const NAMES = Object.keys(SPRINGS);

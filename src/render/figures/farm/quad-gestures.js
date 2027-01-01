@@ -142,6 +142,16 @@ export const QUAD_GESTURES = {
       w.earR -= 0.4 * k;
     },
   },
+  /** On a drum: one front paw and then the other, and the tail goes along. */
+  drum: {
+    long: 0.56,
+    move: (w, s) => {
+      w.paw += 0.75 * during(s, 0, 0.1, 0.14, 0.28);
+      w.paw2 += 0.75 * during(s, 0.24, 0.34, 0.38, 0.54);
+      w.wag += 0.9;
+      w.headP += 0.1 * sin(s * PI * 4);
+    },
+  },
   /** Playing an instrument: a front paw goes down again and again. */
   strum: {
     long: 0.5,

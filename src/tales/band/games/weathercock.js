@@ -24,7 +24,7 @@ export function weathercockAct({ theatre, cast, places, sound }) {
   const { tree } = places;
   const clock = timers();
   const beam = new Group();
-  const cone = new Mesh(new ConeGeometry(0.55, 2.4, 24, 1, true), new MeshBasicMaterial({ color: '#fff0b0', transparent: true, opacity: 0.2, depthWrite: false, side: DoubleSide }));
+  const cone = new Mesh(new ConeGeometry(0.55, 2.4, 24, 1, true), new MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.32, depthWrite: false, side: DoubleSide }));
   cone.rotation.x = -Math.PI / 2;
   cone.position.z = 1.45;
   beam.add(cone);
@@ -55,6 +55,7 @@ export function weathercockAct({ theatre, cast, places, sound }) {
       after = 0;
       finger = null;
       aim = STOPS[2];
+      tree.sparkle(true);
       cock.do('gasp');
       cock.do('flap');
       sound('chime');
@@ -77,7 +78,7 @@ export function weathercockAct({ theatre, cast, places, sound }) {
     },
     start() {
       theatre.scene.add(beam);
-      theatre.box(-0.2, 2.35, 7.6, 4.2, [-0.1, 2.35, 5.8, 4.4]);
+      theatre.box(-0.2, 2.15, 7.6, 4.9, [0.05, 2.3, 6.2, 4.8]);
       angle = cock.group.rotation.y;
       aim = angle;
     },
@@ -133,7 +134,10 @@ export function weathercockAct({ theatre, cast, places, sound }) {
       cock.group.rotation.z = theatre.calm || after >= 0 ? 0 : Math.sin(time * 2.4) * 0.07 + by * 0.6;
       beam.position.set(TWIG[0], TWIG[1] + 0.35 - tree.weigh(), TWIG[2]);
       beam.rotation.y = angle;
-      cone.material.opacity = 0.16 + (theatre.calm ? 0 : Math.sin(time * 5) * 0.03);
+      // Once the light is found the beam goes out: seen along its length it is only a pale round spot.
+      cone.material.opacity = (0.3 + (theatre.calm ? 0 : Math.sin(time * 5) * 0.04)) * (after < 0 ? 1 : Math.max(0, 1 - after));
+      // Where the beam goes near the little light, it begins to twinkle.
+      if (found === 2) tree.sparkle(Math.abs(turnBetween(angle, STOPS[2])) < 0.9);
       if (after < 0 && found < 3 && Math.abs(turnBetween(angle, STOPS[found])) < NEAR) seen();
     },
     stop() {

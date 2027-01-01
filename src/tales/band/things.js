@@ -93,16 +93,18 @@ export function stump() {
 
 /** A straw of this length, standing on its foot. */
 export function straw(long) {
-  return solid([], [rope([[0, 0, 0], [0.012, long * 0.5, 0.004], [-0.006, long, 0]], 0.022, '#f0cc6a', 8)]);
+  return solid([], [rope([[0, 0, 0], [0.012, long * 0.5, 0.004], [-0.006, long, 0]], 0.03, '#f7d774', 8)]);
 }
 
-/** A closed fist that holds them, seen from the front. */
-export function fist() {
+/** A closed fist seen from the front, with its sleeve running back through `bend` to the shoulder at `end`. */
+export function fist(colour = '#6f7c48', bend = [0.24, -0.34, -0.3], end = [0.22, -0.06, -0.95]) {
   return solid([
     ball([0, 0, 0], [0.2, 0.17, 0.14], '#ffdcbf'),
     ...[0.1, 0.035, -0.035, -0.1].map((y) => ball([0.03, y, 0.11], [0.13, 0.034, 0.05], '#ffdcbf')),
     ball([-0.12, 0.08, 0.09], [0.08, 0.05, 0.05], '#f6cfae', null, [0, 0, -0.6]),
-    rod([0, -0.3, 0], 0.11, 0.34, '#5d6f80', { top: 0.13 }),
+    // An arm with an elbow: so it is clearly somebody's, who sits behind.
+    rope([[0, -0.1, 0], bend, end], 0.095, colour, 12),
+    ball(bend, 0.11, colour),
   ]);
 }
 
@@ -126,10 +128,12 @@ export function match() {
   return { object: g, flame };
 }
 
-/** A cap and a shoe that the robber leaves behind. */
+/** A sack of loot and a patch off his trousers, which the robber leaves behind. */
 export const lost = () => ({
-  cap: solid([ball([0, 0.09, 0], [0.22, 0.12, 0.22], '#c23f36', (v, u) => { if (u.y < 0) v.y *= 0.2; })], [ball([0, 0.2, 0], 0.035, '#f6ead2')]),
-  shoe: solid([ball([0, 0.07, 0.04], [0.11, 0.08, 0.18], '#3a2a20'), rod([0, 0.13, -0.05], 0.085, 0.1, '#3a2a20')]),
+  sack: solid([ball([0, 0.13, 0], [0.17, 0.14, 0.15], '#a9854c'), ball([0, 0.29, 0], [0.06, 0.06, 0.06], '#a9854c')], [
+    loop([0, 0.25, 0], 0.055, 0.016, '#4a3020', { rot: [Math.PI / 2, 0, 0] }),
+    ...[[0.2, 0.06], [0.27, -0.05], [0.14, 0.14]].map(([x, z]) => flat([x, 0.015, z], [0.045, 0.012, 0.045], '#e8b84a')),
+  ]),
   scrap: solid([block([0, 0.02, 0], [0.24, 0.035, 0.18], '#3f5a66', 0.01)], [flat([0.03, 0.045, 0.02], [0.04, 0.006, 0.04], '#c0913c')]),
 });
 
@@ -151,15 +155,16 @@ export function chick(colour) {
   return { object: g, wings };
 }
 
-/** Rings of sound, all in one draw: what is loud is seen as well. Each grows, and grows dim. */
-export function rings(many = 8, colour = '#fff6cf') {
-  const mesh = new InstancedMesh(new RingGeometry(0.86, 1, 36), new MeshBasicMaterial({ transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending }), many);
+/** Bows of sound, all in one draw: what is loud is seen as well, and hides nobody. Each grows, and grows dim. */
+export function rings(many = 16, colour = '#fff6cf') {
+  const mesh = new InstancedMesh(new RingGeometry(0.93, 1, 20, 1, -0.8, 1.6), new MeshBasicMaterial({ transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending }), many);
   const at = new Object3D();
   const tone = new Color(colour);
   const dim = new Color();
-  /** @param {number} i @param {number[]} place @param {number} size @param {number} light 0 is gone */
-  const put = (i, place, size, light) => {
+  /** @param {number} i @param {number[]} place @param {number} size @param {number} light 0 is gone @param {number} [turn] */
+  const put = (i, place, size, light, turn = 0) => {
     at.position.set(place[0], place[1], place[2]);
+    at.rotation.z = turn;
     at.scale.setScalar(light > 0 ? size : 0);
     at.updateMatrix();
     mesh.setMatrixAt(i, at.matrix);
@@ -244,22 +249,6 @@ export function gleam() {
   }
   g.visible = false;
   return g;
-}
-
-/** The hole that somebody leaves who goes straight through a hedge: arms out, legs apart. */
-export function hole() {
-  const parts = [
-    round(0, 0.9, 0.17, 0.18),
-    corners([[-0.2, 0.25], [0.2, 0.25], [0.15, 0.75], [-0.15, 0.75]]),
-    ...[-1, 1].flatMap((s) => [round(s * 0.34, 0.68, 0.24, 0.07, s * 0.5), round(s * 0.18, 0.15, 0.08, 0.2, s * 0.4)]),
-  ].map((part) => {
-    part.deleteAttribute('uv');
-    part.deleteAttribute('normal');
-    return part;
-  });
-  const mesh = new Mesh(mergeGeometries(parts), new MeshBasicMaterial({ color: '#0f1830', side: DoubleSide }));
-  mesh.visible = false;
-  return mesh;
 }
 
 /** Light that falls on something: added to what is there, brightest in the middle and gone at its edge. */

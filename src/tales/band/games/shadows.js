@@ -10,7 +10,7 @@ import { glow } from '../things.js';
 
 /** The lamp stands well in front, so that it hides nobody. */
 const LANTERN_Z = 0.85;
-const STAND_Z = -1;
+const STAND_Z = -0.25;
 /** Who throws each shadow, which sentences that frees, and how it stands there. */
 const CAST = [
   { who: 'cat', say: [6, 7], turn: 0.2, does: 'wash', sound: 'miaow' },
@@ -73,7 +73,8 @@ export function shadowsAct({ theatre, cast, places, sound, dim, kept }) {
       one.setPose('think');
       one.hop(0.12);
     } else {
-      one.sit = who !== 'donkey';
+      // They slept through the telling; in the light they are awake.
+      Object.assign(one, { asleep: false, sit: who !== 'donkey', want: {} });
       clock.later(0.35, () => one.do(does));
     }
     if (who === 'donkey') {
@@ -109,7 +110,7 @@ export function shadowsAct({ theatre, cast, places, sound, dim, kept }) {
     },
     start() {
       places.inside.bare();
-      theatre.box(0.35, 1.4, 6.2, 3.6, [0.35, 1.45, 5.4, 4.8]);
+      theatre.box(0.45, 1.45, 6, 3.3, [0.45, 1.5, 5.4, 4.2]);
       cast.drop(items.lantern, [x, 0, LANTERN_Z]);
       items.lantern.scale.setScalar(0.62);
       cast.face(kept.face);

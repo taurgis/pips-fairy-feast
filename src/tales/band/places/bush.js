@@ -25,7 +25,9 @@ export function bushPlace() {
     shade: [[0, -0.4, 5]],
   });
   // Painted bushes, as all others in the wood, so high that only hats, eyes and noses show.
-  const leaves = land.clump([[-2.35, -0.6, 1.05, 'bush'], [-1.5, -0.4, 1.55, 'bush2'], [-0.65, -0.65, 1.3, 'bush'], [0.1, -0.45, 1.6, 'bush2'], [0.85, -0.6, 1.25, 'bush'], [1.45, -0.35, 1.35, 'bush2'], [2.3, -0.6, 0.95, 'bush']]);
+  // In three parts: the one in the middle is gone when somebody has been through it.
+  const sides = land.clump([[-2.35, -0.6, 1.05, 'bush'], [-1.5, -0.4, 1.55, 'bush2'], [0.85, -0.6, 1.25, 'bush'], [1.45, -0.35, 1.35, 'bush2'], [2.3, -0.6, 0.95, 'bush']]);
+  const middle = land.clump([[-0.65, -0.65, 1.3, 'bush'], [0.1, -0.45, 1.6, 'bush2']]);
   const house = smallHouse(0.34);
   house.position.set(3.7, 0, -6.2);
   g.add(land.group, house);
@@ -40,10 +42,16 @@ export function bushPlace() {
     reset() {
       land.light('night');
       shiver = 1;
+      middle.visible = true;
+    },
+    /** Somebody went straight through: one sees the forest behind. */
+    gap() {
+      middle.visible = false;
     },
     update(t, calm) {
       land.update(t, calm);
-      leaves.position.x = calm ? 0 : Math.sin(t * 31) * 0.008 * shiver;
+      sides.position.x = calm ? 0 : Math.sin(t * 31) * 0.008 * shiver;
+      middle.position.x = sides.position.x;
     },
   };
 }

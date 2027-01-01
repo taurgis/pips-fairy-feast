@@ -18,7 +18,7 @@ body[data-screen='story'] #scene, body[data-screen='end'] #scene { height: 51%; 
 .book-text { margin: auto; max-width: 34em; padding: 0 48px; font-size: var(--size, 22px); line-height: 1.42; font-weight: 600; text-align: center; font-family: var(--display); }
 .book-text .row { display: block; }
 .book-text .row + .row { margin-top: 0.12em; }
-.book-text .row span { border-radius: 0.3em; padding: 0.06em 0.1em; margin: 0 -0.1em; transition: background-color 0.12s; cursor: pointer; }
+.book-text .row span { white-space: nowrap; border-radius: 0.3em; padding: 0.06em 0.1em; margin: 0 -0.1em; transition: background-color 0.12s; cursor: pointer; }
 .book-text .row span.lit { background: var(--book-glow); }
 #ui-root .turn { position: absolute; top: 50%; width: 52px; height: 72px; margin-top: -18px; display: flex; align-items: center; justify-content: center; border-radius: 18px; background: #fff; box-shadow: 0 2px 0 rgba(23, 63, 69, 0.22); }
 #ui-root .back { left: 8px; }

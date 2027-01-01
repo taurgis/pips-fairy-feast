@@ -105,12 +105,12 @@ export function createRoom({ back, paper: name = 'wall', left = -14, right = 14,
   if (low.length) quads(low.map(([name, x, z, w, d], i) => [lying(x, z, w, d, height(i)), cut(INDOORS[name])]), -3);
   const suns = laid.filter(isSun);
   const sunny = suns.length ? quads(suns.map(([name, x, z, w, d]) => [lying(x, z, w, d, 0.016), cut(INDOORS[name])]), -2.6) : null;
-  if (hung.length) {
-    quads(hung.map(([name, x, y, w, z = back + 0.03]) => {
+  const pictures = hung.length
+    ? quads(hung.map(([name, x, y, w, z = back + 0.03]) => {
       const [, , cw, ch] = INDOORS[name];
       return [upright(x, y, w, (w * ch) / cw, z), cut(INDOORS[name])];
-    }), -2.8);
-  }
+    }), -2.8)
+    : null;
 
   let dark = 0;
   const show = () => {
@@ -147,6 +147,10 @@ export function createRoom({ back, paper: name = 'wall', left = -14, right = 14,
       mesh.visible = indoors.here;
       loose.push(mesh);
       return mesh;
+    },
+    /** What hangs on the wall is there, or taken down. @param {boolean} on */
+    walls(on) {
+      if (pictures) pictures.visible = on;
     },
     /** @param {number} night from 0, day, to 1 @param {number} lampOn how bright the lamp burns, 0 to 1 */
     light(nightNow, lampOn) {

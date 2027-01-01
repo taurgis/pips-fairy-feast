@@ -12,6 +12,9 @@ import { faceGame } from './face.js';
 
 const CLIMB = /** @type {const} */ (['dog', 'cat', 'cock']);
 const UP = { dog: 0.5, cat: 0.35, cock: 0.4 };
+/** How high over their places they go, and how far they swing out to the child on the way. */
+const ABOVE = 0.75;
+const bow = (k) => Math.sin(Math.PI * Math.min(1, Math.max(0, k))) * 0.7;
 
 /** @param {import('../set.js').Stage} stage */
 export function towerAct(stage) {
@@ -62,10 +65,10 @@ export function towerAct(stage) {
     // It comes round once it is over the others' heads, or its tail would sweep them.
     const round = turner(who, TOWER.turn);
     cast.arc(actor.group.position, to, 0.75, 0, (k) => {
-      // Up first, then over, then down from above: so nobody goes through anybody.
+      // Up first, then over in a bow in front of the donkey's head, then down: so nobody goes through anybody.
       const over = ease((k - 0.25) / 0.6);
       const up = ease(k / 0.45);
-      actor.group.position.set(from.x + (to.x - from.x) * over, from.y + (to.y + 0.55 - from.y) * up - 0.55 * ease((k - 0.75) / 0.25), from.z + (to.z - from.z) * over);
+      actor.group.position.set(from.x + (to.x - from.x) * over, from.y + (to.y + ABOVE - from.y) * up - ABOVE * ease((k - 0.75) / 0.25), from.z + (to.z - from.z) * over + bow(over));
       carry(who);
       round((k - 0.35) / 0.55);
       if (k < 1) return;
@@ -100,6 +103,7 @@ export function towerAct(stage) {
     const home = { x: WAIT[who][0], y: 0, z: WAIT[who][1] };
     let round = null;
     clock.later(0.3, () => cast.arc(actor.group.position, home, 0.6, 0.4, (k) => {
+      actor.group.position.z += bow(k);
       carry(who);
       round ??= turner(who, WAIT[who][2]);
       round((k - 0.3) / 0.6);
@@ -176,7 +180,7 @@ export function towerAct(stage) {
       return Boolean(face?.done);
     },
     start() {
-      theatre.box(-0.1, 1.5, 5.4, 3.2, [-0.35, 1.55, 5.4, 4.4]);
+      theatre.box(-0.1, 1.5, 5.4, 3.2, [-0.65, 1.55, 6, 4.4]);
       donkey.do('bow');
       /** @type {any} */ (actors.dog).do('paw');
     },

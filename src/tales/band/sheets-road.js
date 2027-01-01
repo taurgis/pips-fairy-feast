@@ -5,7 +5,7 @@
 
 import { BRANCH, TWIG } from './places/tree.js';
 import { POST, STONE } from './places/road.js';
-import { BAND, CALLS, MEET, NIGHT } from './spots.js';
+import { BAND, CALLS, MEET, NIGHT, NOTE_COLOURS } from './spots.js';
 
 /** How high each mouth is. */
 const MOUTH = { donkey: 1.6, dog: 0.9, cat: 0.65, cock: 0.75 };
@@ -14,16 +14,16 @@ const TIRED = { neck: 0.55, headP: 0.25, earL: -0.9, earR: -0.9 };
 
 /** @param {import('./set.js').Toolbox} S */
 export function sheetsRoad(S) {
-  const { donkey, dog, cat, cock, pip, go, cast, items, fx, places, later, box, L, sound, dim } = S;
+  const { donkey, dog, cat, cock, pip, go, cast, items, fx, places, later, box, L, sound, cry, dim } = S;
 
   /** One of them calls from this moment: the mouth, the sound and a ring. @param {'donkey'|'dog'|'cat'|'cock'} who */
-  function call(who, when, long = 1.1) {
+  function call(who, when, long = 1.1, out = sound) {
     const actor = /** @type {any} */ (cast.actors[who]);
     later(when, () => {
       actor.calling = 1;
-      sound(CALLS[who]);
+      out(CALLS[who]);
       const p = actor.group.position;
-      fx.wave([p.x, p.y + MOUTH[who], p.z + 0.35], who === 'donkey' ? 0.9 : 0.55);
+      fx.wave([p.x, p.y + MOUTH[who], p.z + 0.35], who === 'donkey' ? 0.9 : 0.55, Math.sign(Math.sin(actor.group.rotation.y)));
     });
     later(when + long, () => { actor.calling = 0; });
   }
@@ -63,7 +63,7 @@ export function sheetsRoad(S) {
       later(L(5), () => donkey.do('nod'));
       later(L(5, 0.6), () => {
         pip.group.visible = true;
-        go.pip.go([[2.6, 1.1], [0.85, 0.85]], -1.4, 2);
+        go.pip.go([[2.6, 1.1], [1.15, 0.95]], -1.4, 2);
         box(-0.15, 1.2, 5.4, 3.2, [-0.1, 1.15, 3.8, 4.2]);
       });
       later(L(6, 0.15), () => {
@@ -87,31 +87,32 @@ export function sheetsRoad(S) {
       go.dog.put(MEET.dog[0], MEET.dog[1], MEET.dog[2]);
       dog.sit = true;
       go.donkey.put(-4.6, 0.5, 1.5);
-      go.pip.put(-6, 1.05, 1.45);
+      go.pip.put(-6, -0.4, 1.45);
       go.donkey.go([[MEET.donkey[0], MEET.donkey[1]]], MEET.donkey[2], 1.3);
       go.pip.go([[MEET.pip[0], MEET.pip[1]]], MEET.pip[2], 1.8);
-      box(0, 1.15, 7.4, 3.2, [-0.05, 1.1, 6, 4]);
+      // On an upright screen nobody is ever cut in half by a look at who speaks.
+      box(0, 1.15, 7.4, 3.2, [0, 1.15, 6.5, 4]);
       later(L(0, 1), () => {
         dog.do('nod');
         cat.look([-1.5, 1.2, 0.4]);
         cock.look([-1.5, 1.2, 0.4]);
       });
       later(L(1), () => {
-        box(0.35, 0.85, 3.2, 2.4, [0.35, 0.85, 2.3, 2.8]);
+        box(0, 1.05, 6.4, 3, [-0.05, 1.05, 6.4, 3.6]);
         dog.look([-1.5, 1.2, 0.4]);
         dog.do('sigh');
       });
       later(L(3), () => {
-        box(1.75, 0.9, 3.2, 2.4, [1.85, 0.95, 2.2, 2.8]);
+        box(0.25, 1.05, 6.4, 3, [0.05, 1.05, 6.4, 3.6]);
         cat.do('wash');
       });
       later(L(5), () => {
-        box(2.6, 1.15, 3.2, 2.4, [2.65, 1.2, 2.2, 2.8]);
+        box(0.5, 1.15, 6.4, 3, [0.1, 1.15, 6.4, 3.6]);
         cock.do('gasp');
       });
       later(L(5, 0.9), () => cock.do('flap'));
       later(L(7), () => {
-        box(0.1, 1.2, 7.2, 3.2, [-0.05, 1.15, 6.1, 4]);
+        box(0.1, 1.15, 7, 3.2, [0, 1.15, 6.5, 4]);
         donkey.do('nod');
         for (const one of [dog, cat, cock]) one.look([-1.5, 1.5, 0.5]);
       });
@@ -120,12 +121,13 @@ export function sheetsRoad(S) {
         dog.do('joy');
         cock.do('flap');
       });
-      for (const [i, who] of /** @type {const} */ (['donkey', 'dog', 'cat', 'cock']).entries()) call(who, L(10 + i));
+      for (const [i, who] of /** @type {const} */ (['donkey', 'dog', 'cat', 'cock']).entries()) call(who, L(10 + i), 1.1, cry);
     },
 
     // practised | the lute | the drum | sang along | dreadful | but lovely | once more | cried
     practise() {
-      places.road.reset();
+      // Further on the way: the mill is left behind.
+      places.road.reset(true);
       cast.carries(['pumpkin']);
       sitters();
       for (const who of /** @type {const} */ (['donkey', 'dog', 'pip'])) go[who].put(BAND[who][0], BAND[who][1], BAND[who][2]);
@@ -135,21 +137,22 @@ export function sheetsRoad(S) {
       const { lute, drum } = items;
       cast.drop(lute.object, [BAND.lute[0], 0, BAND.lute[1]]);
       lute.object.scale.setScalar(0.82);
-      lute.object.rotation.set(-0.12, 0.15, -0.12);
+      lute.object.rotation.set(-0.1, 0.1, -0.1);
       cast.drop(drum.object, [BAND.drum[0], 0, BAND.drum[1]]);
-      drum.object.scale.setScalar(0.72);
-      box(-0.35, 1.15, 6.4, 3.2, [-0.05, 1.2, 6.4, 4]);
-      const note = (x, y, z) => fx.note([x, y, z]);
+      drum.object.scale.setScalar(0.55);
+      box(-0.05, 1.4, 6.2, 3.2, [-0.05, 1.6, 6.4, 3.5]);
+      const note = (x, y, z, i) => fx.note([x, y, z], NOTE_COLOURS[i % NOTE_COLOURS.length]);
       for (let i = 0; i < 4; i += 1) {
         later(L(1, i * 0.55), () => {
           donkey.do('strum');
-          note(BAND.lute[0], 1.4, BAND.lute[1] + 0.2);
+          note(BAND.lute[0], 1.4, BAND.lute[1] + 0.2, i);
           sound(i % 2 ? 'lute2' : 'lute');
         });
         later(L(2, i * 0.5), () => {
-          dog.do('strum');
+          dog.do('drum');
           sound('drum');
-          fx.wave([BAND.drum[0], 0.55, BAND.drum[1] + 0.4], 0.5);
+          fx.wave([BAND.drum[0], 0.4, BAND.drum[1] + 0.3], 0.4);
+          note(BAND.drum[0], 0.6, BAND.drum[1] + 0.2, i + 2);
         });
       }
       call('cat', L(3), 1.4);
@@ -182,9 +185,9 @@ export function sheetsRoad(S) {
         const [to, deep, turn] = who === 'cat' ? [1.65, 0.3, -1.9] : who === 'cock' ? [1, 1.15, 3] : NIGHT[who];
         go[who].go([[x / 2, z], [to - 0.7, z], [to, deep]], turn, 1.5);
       });
-      box(0, 1.9, 6.6, 4.4, [0, 1.85, 5.6, 5]);
-      later(L(0, 1.4), () => {
-        tree.land.light('night');
+      box(0, 1.8, 6.6, 4.8, [0.15, 1.75, 5.9, 5.4]);
+      later(L(0, 0.9), () => {
+        tree.dusk();
         dim(0.3);
         sound('wind');
       });
@@ -218,7 +221,7 @@ export function sheetsRoad(S) {
           }
         }, true);
         go.cock.face(0);
-        box(0, 2.25, 6.4, 4, [0, 2.4, 5.6, 4.2]);
+        box(0, 2.1, 6.4, 4.6, [0, 2.3, 5.6, 4.4]);
       });
     },
   };

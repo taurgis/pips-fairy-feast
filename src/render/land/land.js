@@ -58,6 +58,14 @@ const LIGHTS = {
   night: { sky: ['#6b76a8', '#3f5590', '#243b6e', '#152348'], haze: '#4a5d96', tint: '#6f86c4' },
 };
 
+/** How much of one sky lies over another: whole, it is drawn as solid as ever. */
+function see(sky, much) {
+  const through = much < 1;
+  if (sky.material.transparent !== through) Object.assign(sky.material, { transparent: through, needsUpdate: true });
+  sky.material.opacity = much;
+  sky.renderOrder = through ? -4.9 : -5;
+}
+
 /** Numbers that look like chance and are the same every time. */
 function chances(seed) {
   let at = seed;
@@ -305,7 +313,10 @@ export function createLand({ far = 'hills', trees = [], bushes = [], more = [], 
     // No sun, no dust in it.
     night = name === 'night';
     if (far === 'hills' && !skies[name]) still.add(skies[name] = backdrop(70 * k, 15 * k, lit.sky, -16 * k, -1 * k));
-    for (const [one, sky] of Object.entries(skies)) sky.visible = one === name;
+    for (const [one, sky] of Object.entries(skies)) {
+      sky.visible = one === name;
+      see(sky, 1);
+    }
     // The blades wear the ground's own uniforms.
     for (const material of [ground, ...painted.map((mesh) => mesh.material)]) {
       material.uniforms.tint.value = raw(lit.tint);
@@ -313,6 +324,22 @@ export function createLand({ far = 'hills', trees = [], bushes = [], more = [], 
     }
   };
   turn(light);
+
+  /** Between two lights, `along` of the way from the first: evening does not fall in one picture. @param {keyof typeof LIGHTS} from @param {keyof typeof LIGHTS} to @param {number} along */
+  const fade = (from, to, along) => {
+    turn(to);
+    if (along >= 1) return;
+    const next = skies[to];
+    turn(from);
+    if (next) {
+      next.visible = true;
+      see(next, along);
+    }
+    for (const material of [ground, ...painted.map((mesh) => mesh.material)]) {
+      material.uniforms.tint.value = raw(LIGHTS[from].tint).lerp(raw(LIGHTS[to].tint), along);
+      if (material.uniforms.haze) material.uniforms.haze.value = raw(LIGHTS[from].haze).lerp(raw(LIGHTS[to].haze), along);
+    }
+  };
 
   const show = () => {
     ground.uniforms.here.value = meadow.here ? 1 : 0;
@@ -332,6 +359,7 @@ export function createLand({ far = 'hills', trees = [], bushes = [], more = [], 
     load,
     clump,
     light: turn,
+    fade,
     update(t, calm) {
       // The quality may step down in the middle of a tale: fewer blades at once, without building anything.
       if (tufts) tufts.geometry.setDrawRange(0, grassBlades(crowded) * 3);

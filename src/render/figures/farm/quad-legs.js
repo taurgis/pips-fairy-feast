@@ -77,6 +77,8 @@ export function quadLegs(b, m, s0, contacts, figure) {
       if (lie > 0) joints = mix(joints, front ? [-1.5, -s * 0.12, -0.05, 1.5] : [-1.4, -s * 0.5, 2.6, -1.2], ease(lie));
       if (!front && at.kick > 0) joints = mix(joints, [1.35 + s * 0.12, -s * 0.1, 0.05, -0.4], at.kick);
       if (i === 2 && at.paw > 0) joints = mix(joints, [-1.3, 0.1, -0.35 + sin(t * 7) * 0.08 * live, 0.4], ease(clamp(at.paw, 0, 1)));
+      // The other front paw too, for who drums.
+      if (i === 3 && at.paw2 > 0) joints = mix(joints, [-1.3, -0.1, -0.35, 0.4], ease(clamp(at.paw2, 0, 1)));
       // Scratching behind the ear with the hind foot.
       if (i === 1 && at.scratch > 0) joints = mix(joints, [-2.35 + sin(t * 26) * 0.22 * live, -0.75, 1.5, -0.5], ease(clamp(at.scratch, 0, 1)));
       leg.upper.position.copy(joint);

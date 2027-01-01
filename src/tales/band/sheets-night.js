@@ -12,11 +12,11 @@ const ROBBERS = /** @type {const} */ (['big', 'thin', 'small']);
 /** How deep they crouch behind the bush. */
 export const CROUCH = -0.3;
 /** Where each shadow falls on the wall of logs, and the one who throws it. */
-export const WALL = Object.freeze({ z: -2.46, y: 0.5, x: [-1.75, -0.4, 1.05, 2.45] });
+export const WALL = Object.freeze({ z: -2.05, y: 0.5, x: [-1.5, -0.2, 1.15, 2.45] });
 
 /** @param {import('./set.js').Toolbox} S */
 export function sheetsNight(S) {
-  const { donkey, dog, cat, cock, pip, big, thin, small, go, cast, items, fx, places, later, box, L, sound, dim, cut, kept } = S;
+  const { donkey, dog, cat, cock, pip, big, thin, small, go, cast, items, fx, places, later, box, L, sound, cry, dim, cut, kept } = S;
 
   function crouched() {
     ROBBERS.forEach((who, i) => {
@@ -87,6 +87,10 @@ export function sheetsNight(S) {
     // in the night | very quiet | two lights | the cat | she scratched | snap | bonk | cock-a-doodle | cried
     midnight() {
       asleep();
+      // Really dark: only the embers, and then the cat's two eyes.
+      places.inside.light(1, 0.12);
+      dim(0.72);
+      items.match.flame.visible = true;
       cast.carries([]);
       go.small.put(5, 0.6, -1.6);
       small.group.visible = false;
@@ -125,15 +129,17 @@ export function sheetsNight(S) {
       go.small.put(5.5, 0.6, -1.5);
       small.sit = false;
       go.small.go([[3.2, 0.5], [2.1, 0.1]], -1.35, 2.6);
-      box(0.4, 1.35, 6.4, 3.2, [0.8, 1.35, 4.6, 4.4]);
+      box(0.4, 1.35, 6.4, 3.2, [0.5, 1.35, 5.2, 4.4]);
       later(L(0), () => {
         small.do('gasp');
         big.look([2.1, 1.4, 0.1]);
         thin.look([2.1, 1.4, 0.1]);
       });
       later(L(2, -0.15), () => {
-        cut('inside', [0.35, 1.7, 7, 3.8], [0.35, 1.75, 5.6, 4.6]);
+        cut('inside', [0.4, 1.75, 6.2, 3.4], [0.45, 1.8, 5.4, 4.2]);
         asleep();
+        // Nothing on the wall but the shadows to come.
+        places.inside.bare();
         for (const who of ROBBERS) cast.actors[who].group.visible = false;
         for (const one of [cat, dog, donkey, cock]) one.group.visible = false;
         items.match.object.visible = false;
@@ -156,7 +162,7 @@ export function sheetsNight(S) {
       later(L(13), () => {
         cock.calling = 1;
         cock.do('flap');
-        sound('crow');
+        cry('crow');
         fx.wave([BEAM[0], BEAM[1] + 0.75, BEAM[2] + 0.5], 1.1);
       });
       later(L(13, 1.4), () => { cock.calling = 0; });
@@ -176,9 +182,16 @@ export function sheetsNight(S) {
       go.dog.put(1.95, -0.35, -0.4);
       go.cat.put(WINDOW.x - 0.55, -1.22, 0.3, WINDOW.low + 0.03);
       go.cock.put(RIDGE[0], RIDGE[2], 0.2, RIDGE[1]);
-      go.pip.put(-1.55, 0.45, 0.5);
+      go.pip.put(-2.15, 0.6, 0.6);
       cat.sit = true;
       box(1.1, 1.9, 9, 4.6, [0, 1.75, 5.6, 5.4]);
+      // Nobody sits like a statue while it is told.
+      const stirs = [
+        [0.5, dog, 'scratch'], [1.3, cat, 'wash'], [2.1, cock, 'flap'], [3.6, dog, 'joy'], [4.6, cat, 'joy'], [5.6, donkey, 'yawn'],
+        [7.6, dog, 'scratch'], [8.4, cock, 'flap'], [9.8, cat, 'wash'], [11.2, donkey, 'shake'], [12.4, dog, 'nod'],
+      ];
+      for (const [after, one, does] of /** @type {[number, any, string][]} */ (stirs)) later(L(0, after), () => one.do(does));
+      for (let i = 0; i < 4; i += 1) later(L(0, 1 + i * 3.1), () => pip.hop(0.1));
       later(L(1), () => donkey.do('shake'));
       later(L(2), () => {
         donkey.do('nod');
@@ -192,7 +205,7 @@ export function sheetsNight(S) {
         cast.drop(items.spoons, [-0.75, 1.8, 0.65]);
         cast.arc(items.spoons.position, { x: -0.95, y: 0, z: 0.75 }, 0.6, 0.3);
         pip.setPose('cheer');
-        box(-1, 1, 3.6, 2.4, [-1.1, 1.05, 2.8, 3]);
+        box(-1, 1, 3.6, 2.4, [-0.95, 1.1, 3.1, 3.1]);
       });
       later(L(5), () => {
         pip.setPose(null);
@@ -204,31 +217,51 @@ export function sheetsNight(S) {
         dog.do('joy');
         cock.do('flap');
       });
+      // Only now the camera looks to the hill: a black shape against the moon, that walks up, sits and sings.
+      later(L(8, -0.3), () => {
+        const climb = { x: 0, y: HILL[1] - 0.85, z: 0 };
+        cast.silhouette(true);
+        go.wolf.put(HILL[0] + 1.2, HILL[2] - 0.7, -1.4, climb.y);
+        go.wolf.go([[HILL[0] - 0.1, HILL[2]]], -1.4, 1);
+        cast.arc(climb, { x: 0, y: HILL[1] - 0.05, z: 0 }, 1.5, 0, () => { go.wolf.me.y = climb.y; }, true);
+      });
       later(L(8), () => {
-        // Only now the camera looks to the hill, and there he is.
-        go.wolf.put(HILL[0] - 0.1, HILL[2], -1.4, HILL[1] - 0.05);
         box(3.4, 2.5, 8.4, 4.4, [HILL[0] - 0.2, HILL[1] + 0.9, 3.6, 4]);
         pip.look([HILL[0], HILL[1] + 1, HILL[2]]);
       });
-      later(L(8, 0.7), () => {
-        cast.actors.wolf.look([HILL[0] - 1.5, HILL[1] + 5, HILL[2] + 1]);
-        cast.actors.wolf.say(2.4);
+      later(L(8, 1.3), () => go.wolf.hold('stand'));
+      later(L(8, 1.9), () => {
+        // Nose straight up, mouth open.
+        cast.actors.wolf.turned.headX = -0.75;
+        cast.actors.wolf.gape(true);
         sound('howl');
         fx.note([HILL[0] - 0.5, HILL[1] + 1.4, HILL[2] + 0.4]);
       });
-      later(L(8, 1.9), () => fx.note([HILL[0] - 0.9, HILL[1] + 1.6, HILL[2] + 0.4]));
+      later(L(8, 2.7), () => fx.note([HILL[0] - 0.9, HILL[1] + 1.6, HILL[2] + 0.4]));
+      later(L(8, 3.5), () => fx.note([HILL[0] - 0.6, HILL[1] + 1.8, HILL[2] + 0.4]));
+      later(L(9, 0.9), () => {
+        cast.actors.wolf.turned.headX = 0;
+        cast.actors.wolf.gape(false);
+      });
       later(L(9), () => {
-        box(0.8, 1.9, 7.4, 4.4, [0.2, 1.75, 4.8, 5.2]);
-        cast.actors.wolf.look(null);
+        box(0.8, 1.9, 7.4, 4.4, [0.5, 1.8, 6, 6]);
         pip.look(null);
-        cat.asleep = true;
-        dog.asleep = true;
+        cat.do('yawn');
+        donkey.do('yawn');
         dim(0.45);
       });
+      later(L(9, 0.9), () => {
+        dog.want = { lie: 1 };
+        cat.sit = false;
+        cat.want = { lie: 1 };
+      });
       later(L(10), () => {
-        donkey.asleep = true;
+        donkey.want = { lie: 1 };
+        cat.asleep = true;
+        dog.asleep = true;
         pip.setPose('tired');
       });
+      later(L(10, 1.1), () => { donkey.asleep = true; });
       later(L(11), () => {
         cock.asleep = true;
         yard.lit(false);

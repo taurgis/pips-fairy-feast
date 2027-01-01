@@ -67,13 +67,24 @@ function straw() {
   return placed(solid([], list), STRAW[0], 0, STRAW[1]);
 }
 
-function doorAndWindow() {
+/** The door turns on its right side; behind it is the night. */
+function door() {
+  const z = BACK + 0.06;
+  const g = new Group();
+  const leaf = new Group();
+  leaf.add(solid([
+    block([-0.52, 1.05, 0], [1.05, 2.1, 0.08], '#6e4a30', 0.1),
+    ball([-0.84, 1.02, 0.08], 0.05, '#e8b84a'),
+    ...[0.5, 1.6].map((y) => block([-0.5, y, 0.06], [0.9, 0.1, 0.03], '#3a4147', 0.01)),
+  ]));
+  leaf.position.set(DOOR_X + 0.52, 0, z + 0.03);
+  g.add(solid([block([DOOR_X, 2.16, z + 0.04], [1.3, 0.13, 0.14], '#4a3020', 0.04)], [block([DOOR_X, 1.05, z - 0.03], [1.02, 2.08, 0.01], '#1c2550', 0.003)]), leaf);
+  return { object: g, leaf };
+}
+
+function window_() {
   const z = BACK + 0.06;
   const inked = [
-    block([DOOR_X, 1.05, z], [1.05, 2.1, 0.08], '#6e4a30', 0.1),
-    block([DOOR_X, 2.16, z + 0.04], [1.3, 0.13, 0.14], '#4a3020', 0.04),
-    ball([DOOR_X - 0.32, 1.02, z + 0.08], 0.05, '#e8b84a'),
-    ...[0.5, 1.6].map((y) => block([DOOR_X + 0.02, y, z + 0.06], [0.9, 0.1, 0.03], '#3a4147', 0.01)),
     // The window they came through: the cross is gone.
     block([1.35, 2.52, z], [1.5, 0.1, 0.1], '#4a3020', 0.03),
     block([1.35, 1.38, z + 0.04], [1.6, 0.12, 0.22], '#4a3020', 0.03),
@@ -132,7 +143,10 @@ function beam() {
   }
   inked.push(ball([2.15, y - 0.55, z + 0.05], [0.17, 0.25, 0.15], '#c9734a', (v, u) => { const k = 1 - Math.max(0, u.y) * 0.5; v.x *= k; v.z *= k; }));
   plain.push(rope([[2.15, y - 0.2, z], [2.15, y - 0.32, z + 0.05]], 0.012, '#c9b48a', 3), rod([2.15, y - 0.31, z + 0.05], 0.045, 0.07, '#f3e3c2'));
-  return solid(inked, plain);
+  const food = solid(inked.splice(3), plain);
+  const g = new Group();
+  g.add(solid(inked), food);
+  return { object: g, food };
 }
 
 /** The wooden spoons on their rack: Pip gets them all in the end. */
@@ -165,7 +179,16 @@ export function inside(lamp) {
   });
   const fire = hearth();
   const board = table();
-  g.add(painted.group, walls(), fire.object, board, straw(), doorAndWindow(), beam(), spoons(), placed(solid([ball([0, 0.015, 0], [0.55, 0.035, 0.34], '#b4573f')], [ball([0, 0.035, 0], [0.38, 0.02, 0.22], '#d9a05a')]), MAT[0], 0, MAT[1]));
+  const way = door();
+  const pane = window_();
+  const rafter = beam();
+  const rack = spoons();
+  /** What hangs on the wall or stands before it, and would mix with the shadows. */
+  const hanging = [board, way.object, pane, rafter.food, rack];
+  g.add(painted.group, walls(), fire.object, board, straw(), way.object, pane, rafter.object, rack, placed(solid([ball([0, 0.015, 0], [0.55, 0.035, 0.34], '#b4573f')], [ball([0, 0.035, 0], [0.38, 0.02, 0.22], '#d9a05a')]), MAT[0], 0, MAT[1]));
+  /** How far the door is open, and how far it should be. */
+  let open = 0;
+  let wide = 0;
   /** How dark the room is, and how high the fire burns. */
   let night = 0;
   let burning = 1;
@@ -180,13 +203,24 @@ export function inside(lamp) {
     reset() {
       night = 0;
       burning = 1;
-      board.visible = true;
+      open = 0;
+      wide = 0;
+      way.leaf.rotation.y = 0;
+      for (const thing of hanging) thing.visible = true;
+      painted.walls(true);
     },
-    /** The table is carried aside, where the wall has to be seen. */
+    /** The wall is emptied, where only shadows should be seen on it. */
     bare() {
-      board.visible = false;
+      for (const thing of hanging) thing.visible = false;
+      painted.walls(false);
     },
-    update(t, calm) {
+    /** The door flies open. */
+    door() {
+      wide = 1.8;
+    },
+    update(t, calm, dt = 0.016) {
+      open += (wide - open) * Math.min(1, dt * 9);
+      way.leaf.rotation.y = open;
       const flicker = calm ? 0 : Math.sin(t * 9) * 0.08 + Math.sin(t * 23) * 0.05;
       fire.flames.forEach((flame, i) => {
         const s = burning * (1 + (calm ? 0 : Math.sin(t * 11 + i * 2.1) * 0.16));

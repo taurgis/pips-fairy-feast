@@ -6,25 +6,24 @@
 
 import { ease } from '../../../render/figures/shapes.js';
 import { spot, timers, shows } from '../../../render/stage/kit.js';
-import { MAT, STRAW } from '../places/inside.js';
-import { hole } from '../things.js';
+import { DOOR_X, MAT, STRAW } from '../places/inside.js';
 
 const WHO = /** @type {const} */ (['cat', 'dog', 'donkey', 'cock']);
 /** The sentences that belong to each. */
 const SAID = { cat: [4, 4], dog: [5, 5], donkey: [6, 6], cock: [7, 8] };
 /** Where he stumbles to before each of them deals with him. */
-const NEAR = { cat: [-1.35, -0.3], dog: [1.6, 0.5], donkey: [-0.3, -0.1] };
-const MIDDLE = Object.freeze([0.55, 0.65]);
+// Each far enough from the others that he hits nobody on the way.
+const NEAR = { cat: [-1.9, 0.2], dog: [1.6, 0.5], donkey: [0.05, 0.4] };
+const MIDDLE = Object.freeze([0.8, 0.8]);
 /** How high his middle is: he tumbles about it. */
 const MIDDLE_OF_HIM = 0.5;
 
 /** @param {import('../set.js').Stage} stage */
-export function wakeAct({ theatre, cast, places, sound, cut }) {
+export function wakeAct({ theatre, cast, places, sound, cry, cut, dim }) {
   const { actors, items, go, fx } = cast;
   const { cat, dog, donkey, cock, small } = /** @type {any} */ (actors);
   const clock = timers();
   const woken = [];
-  const gap = hole();
   let busy = false;
   let said = null;
   let time = 0;
@@ -60,11 +59,12 @@ export function wakeAct({ theatre, cast, places, sound, cut }) {
     go.small.carried(p.x, p.y, p.z);
   }
 
-  /** What he loses on the way, one thing each time. */
+  /** What he loses on the way, one thing each time: his match first, which goes out. */
   function loses(i) {
-    const thing = [items.cap, items.shoe, items.scrap][i];
+    const thing = [items.match.object, items.sack, items.scrap][i];
     if (!thing) return;
     const p = small.group.position;
+    if (!i) items.match.flame.visible = false;
     cast.drop(thing, [p.x, 1.1, p.z]);
     cast.arc(thing.position, { x: p.x + (i === 1 ? 0.7 : -0.7), y: 0.06, z: 1.05 }, 0.7, 0.8);
     cast.arc(thing.rotation, { x: 0, y: 5, z: 6.28 }, 0.7, 0.2);
@@ -119,7 +119,7 @@ export function wakeAct({ theatre, cast, places, sound, cut }) {
         small.do('gasp');
         fx.spark([near[0], 0.8, near[1] + 0.3], 8);
         loses(n);
-        flies([MIDDLE[0] + (n - 1) * 0.25, 0, MIDDLE[1]], 0.7, 1.1, () => {
+        flies([MIDDLE[0] + (n - 1) * 0.25, 0, MIDDLE[1]], 0.75, 1.35, () => {
           busy = false;
         });
       });
@@ -130,28 +130,32 @@ export function wakeAct({ theatre, cast, places, sound, cut }) {
     after = 0;
     cock.calling = 1;
     cock.do('flap');
-    sound('crow');
+    cry('crow');
     fx.wave([cock.group.position.x, cock.group.position.y + 0.75, cock.group.position.z + 0.5], 1.4);
     clock.later(0.5, () => {
       small.do('jump');
-      // Out through the window they came in by.
-      flies([1.35, 1.45, -3.3], 0.9, 0.7);
+      // The door flies open, and he is through it.
+      places.inside.door();
+      sound('creak');
+      flies([DOOR_X, 0.1, -1.35], 0.55, 1.3, () => flies([DOOR_X, 0, -3.5], 0.3, 0.1));
     });
-    clock.later(1.6, () => {
+    clock.later(1.7, () => {
       cock.calling = 0;
       cut('bush', [0.1, 1.1, 5.4, 2.8], [0.1, 1.15, 4.2, 3.6]);
       places.bush.reset();
+      dim(0.35);
       for (const other of [cat, dog, donkey, cock]) other.group.visible = false;
-      items.match.object.visible = false;
-      for (const thing of [items.cap, items.shoe, items.scrap]) thing.visible = false;
-      go.small.put(3.4, -0.5, -Math.PI / 2, 0.35);
-      flies([-3.6, 0.35, -0.5], 1.1, 0.75);
+      for (const thing of [items.match.object, items.sack, items.scrap]) thing.visible = false;
+      // Straight through the bush and towards us, and then away.
+      go.small.put(1.7, -3.6, -0.5, 0.5);
+      flies([-0.75, 0, 1.2], 0.8, 0.4, () => go.small.go([[-2.4, 1.3], [-6.5, 0.9]], -1.6, 3.2));
       sound('whoosh');
     });
-    clock.later(2.1, () => {
-      cast.drop(gap, [0.15, 0.25, -0.1]);
+    clock.later(2.2, () => {
+      places.bush.gap();
       places.bush.shiver(2);
-      fx.bits([0.15, 0.9, 0.05], 10, 1.4);
+      for (let i = 0; i < 14; i += 1) fx.leaf([0.1, 0.8, -0.2], i % 2 ? 1 : -1);
+      fx.bits([0.1, 0.9, 0.05], 8, 1.4);
       sound('rattle');
     });
   }
@@ -166,14 +170,14 @@ export function wakeAct({ theatre, cast, places, sound, cut }) {
       return woken.length;
     },
     get done() {
-      return after >= 4;
+      return after >= 4.4;
     },
     get say() {
       return said;
     },
     start() {
       // The cock on his beam is in the picture too.
-      theatre.box(0.1, 1.75, 6.8, 4, [0.1, 1.8, 5.2, 5.2]);
+      theatre.box(0.1, 1.75, 6.8, 4, [0.35, 1.8, 5.7, 5.4]);
       cat.asleep = false;
       cat.want = { lie: 1, lids: 0 };
     },
@@ -223,7 +227,6 @@ export function wakeAct({ theatre, cast, places, sound, cut }) {
     },
     stop() {
       clock.clear();
-      cast.scene.remove(gap);
       small.group.rotation.z = 0;
     },
   };
