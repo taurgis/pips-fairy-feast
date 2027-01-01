@@ -15,7 +15,7 @@ export const BRANCH = Object.freeze([1.35, 1.38, -0.72]);
 export const TWIG = Object.freeze([0, 3.05, -1.05]);
 /** What the cock sees to the left, to the right and far behind. */
 export const OWL = Object.freeze([-2.35, 2.25, -1.25]);
-export const MOON = Object.freeze([3.4, 3.55, -6]);
+export const MOON = Object.freeze([3.4, 4.25, -6]);
 export const LIGHT = Object.freeze([-6.2, 1, -9]);
 const BARK = '#7a5234';
 
@@ -105,6 +105,8 @@ export function treePlace() {
     more: [
       // The crown of their tree, painted as the others are, high on its trunk.
       [TREE.x - 0.05, TREE.z - 0.5, 0.78, 'canopy', 1.5], [TREE.x - 1.05, TREE.z - 0.55, 0.46, 'canopy', 1.75], [TREE.x + 1.05, TREE.z - 0.55, 0.5, 'canopy', 1.6],
+      // And a little in front of the trunk, so that its top is lost in leaves.
+      [TREE.x, TREE.z + 0.36, 0.34, 'canopy', 1.9],
       [-2.4, 0.9, 1, 'toads'], [2.5, 0.8, 1, 'rocks'], [-4.4, 3.6, 1, 'verge'], [4.4, 3.6, 1, 'verge'], [0, 4.6, 1, 'verge'],
     ],
     free: [[TREE.x, -0.5, 2.4, 1.7]],

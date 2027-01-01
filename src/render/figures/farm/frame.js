@@ -35,8 +35,7 @@ export function onFace(skull, x, y) {
 }
 
 /** An eye set into the face, looking a little to its own side, with its light and, for the old, a heavy lid. */
-function eye(s, { at, size: [w, h], iris, lid }, skull, parent) {
-  const over = lid?.[s > 0 ? 0 : 1];
+function eye(s, { at, size: [w, h], iris }, skull, parent) {
   const face = onFace(skull, s * at[0], at[1]);
   const g = part([s * at[0], at[1], face.z - 0.004], [], [], parent);
   const look = new Group();
@@ -44,7 +43,6 @@ function eye(s, { at, size: [w, h], iris, lid }, skull, parent) {
     ? [flat([0, 0, 0], [w, h, 0.013], iris), flat([0, -0.004, 0.009], [w * 0.52, h * 0.78, 0.008], INK)]
     : [flat([0, 0, 0], [w, h, 0.014], INK)];
   shapes.push(flat([s * 0.005 + 0.01, h * 0.34, 0.016], [w * 0.34, w * 0.34, 0.006], '#ffffff'));
-  if (over) shapes.push(flat([0, h * 0.68, 0.007], [w * 1.12, h * 0.46, 0.015], over));
   look.add(solid([], shapes));
   // The shapes are turned with the face; the group that blinks keeps its own size.
   for (const shape of look.children[0].children) shape.geometry.rotateX(face.pitch * 0.6).rotateY(face.yaw * 0.8);
@@ -89,7 +87,7 @@ function brow(s, at, w, colour, skull, parent) {
  * @property {number[]} jawAt where the lower jaw hinges
  * @property {(jaw: Group) => Group | null} jaw builds the lower jaw and gives the tongue
  * @property {number[][]} skull the round shapes of the face, `[x, y, z, rx, ry, rz]` on the head
- * @property {{ at: number[], size: number[], iris?: string, lid?: string[], brow: number[], browColour: string }} eyes
+ * @property {{ at: number[], size: number[], iris?: string, brow: number[], browColour: string }} eyes
  *   where on the face, `[x, y]`, and how big
  * @property {number[]} tailAt where the tail starts
  * @property {((piece: Group, i: number) => number[])[]} tail each builds a piece and says where the next hangs on
