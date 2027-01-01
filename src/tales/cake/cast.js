@@ -149,12 +149,12 @@ export function createCast(scene, { preset, sound, calm }) {
     abed(who) {
       dressed(actors[who], false);
     },
-    /** A pearl peeps out of one of Hansel's pockets. @param {import('three').Object3D} pearl @param {number} i */
-    pocketed(pearl, i) {
-      (i % 2 ? boy.pocketRight : boy.pocketLeft).add(pearl);
-      pearl.position.set(i % 4 < 2 ? -0.03 : 0.035, 0.085 + (i % 8 < 4 ? 0 : 0.04), 0.025);
-      pearl.scale.setScalar(0.85);
-      pearl.visible = true;
+    /** A pearl peeps out of one of Hansel's pockets. @param {import('three').Object3D} one @param {number} i */
+    pocketed(one, i) {
+      (i % 2 ? boy.pocketRight : boy.pocketLeft).add(one);
+      one.position.set(i % 4 < 2 ? -0.03 : 0.035, 0.085 + (i % 8 < 4 ? 0 : 0.04), 0.025);
+      one.scale.setScalar(0.85);
+      one.visible = true;
     },
     /** Her hat comes off her head and stays where it is, to fall. */
     hatOff() {

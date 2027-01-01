@@ -43,18 +43,18 @@ const cane = (x, z, high) =>
 
 function walls() {
   const { wide, wall, front } = HOUSE;
-  const { door } = HOUSE;
+  const { door: way } = HOUSE;
   const half = wide / 2;
   const before = front - RECESS / 2;
   /** The wall beside the doorway, from `x0` to `x1`. */
   const pier = (x0, x1) => block([(x0 + x1) / 2, wall / 2, before], [x1 - x0, wall, RECESS], FRONT, 0.07);
   const inked = [
     block([0, wall / 2, front - (1.9 + RECESS) / 2 + 0.03], [wide, wall, 1.9 - RECESS + 0.06], GINGER, 0.16),
-    pier(-half, door - 0.5),
-    pier(door + 0.5, half),
-    block([door, (2.14 + wall) / 2, before], [1.16, wall - 2.14, RECESS], FRONT, 0.02),
+    pier(-half, way - 0.5),
+    pier(way + 0.5, half),
+    block([way, (2.14 + wall) / 2, before], [1.16, wall - 2.14, RECESS], FRONT, 0.02),
     // The boards of the floor inside.
-    block([door, 0.03, before], [1.04, 0.06, RECESS], '#c98a50', 0.01),
+    block([way, 0.03, before], [1.04, 0.06, RECESS], '#c98a50', 0.01),
   ];
   // Gables under the roof.
   inked.push(...shaped([1, -1].map((s) => block([s * (wide / 2 - 0.2), ROOF + 0.14, front - 0.95], [0.28, 0.8, 0.9], GINGER, 0.06)), wide, ROOF));
