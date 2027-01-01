@@ -14,7 +14,7 @@ import { show } from '../../render/figures/bake.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
 import { bird } from './birds.js';
 import { astride, duck as makeDuck } from './duck.js';
-import { father, gretel, hans, witch, witchShoe } from './figures.js';
+import { father, gretel, hans, witch, witchShoe } from '../../render/figures/cake-people.js';
 import { createFx } from './fx.js';
 import { herd } from './herd.js';
 import { bone, bread, crumb, crust, heap, moon, pan, pancake, pearl, pebble, plate, porridge, pumpkin, ruler, syrup } from './things.js';

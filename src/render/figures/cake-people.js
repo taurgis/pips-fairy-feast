@@ -1,12 +1,12 @@
 /**
- * @file The people of this tale, from the builder of the others: Hans, Gretel, their father and the old
+ * @file The people of the house of cake, from the builder of the others: Hans, Gretel, their father and the old
  * woman of the cake house, who also comes out of her oven grey with soot. Necks, sleeves, patches and what
  * may come off or go askew are hung on before the figure is baked, each on the part it moves with.
  */
 
 import { Color } from 'three';
-import { person } from '../../render/figures/people.js';
-import { ball, flat, loop, plank, rod, rope, solid } from '../../render/figures/shapes.js';
+import { person } from './people.js';
+import { ball, flat, loop, plank, rod, rope, solid } from './shapes.js';
 
 const HAIR = '#6b3f22';
 
