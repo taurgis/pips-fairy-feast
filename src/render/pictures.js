@@ -6,6 +6,7 @@
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Color, ImageLoader, LinearFilter, LinearMipmapLinearFilter, Mesh, NoColorSpace, ShaderMaterial, Texture,
 } from 'three';
+import { lush } from './look.js';
 
 const ADDRESS = `${import.meta.env?.BASE_URL ?? '/'}wood/`;
 
@@ -72,7 +73,7 @@ export const raw = (hex) => {
  */
 export const plants = (map, haze) => new ShaderMaterial({
   transparent: true,
-  uniforms: { map: { value: map }, haze: { value: raw(haze) }, time: { value: 0 }, wind: { value: 1 }, fade: { value: [0, 0] }, tint: { value: raw('#ffffff') } },
+  uniforms: { map: { value: map }, haze: { value: raw(haze) }, time: { value: 0 }, wind: { value: 1 }, fade: { value: [0, 0] }, tint: { value: raw('#ffffff') }, lush },
   vertexShader: /* glsl */`
     attribute vec4 more;
     uniform float time;
@@ -80,12 +81,17 @@ export const plants = (map, haze) => new ShaderMaterial({
     uniform vec2 fade;
     varying vec2 at;
     varying float far;
+    varying float tip;
+    varying float gust;
     void main() {
       at = uv;
       vec3 p = ( modelMatrix * vec4( position, 1.0 ) ).xyz;
       float foot = more.w + modelMatrix[3].z;
       far = clamp( more.x + fade.x * ( - foot - fade.y ), 0.0, 0.6 );
       p.x += more.y * wind * ( sin( time * 0.9 + more.z ) * 0.6 + sin( time * 1.7 + more.z * 2.3 ) * 0.4 );
+      // Only the low plants sway this little: their tops catch the sun.
+      tip = step( 0.0001, more.y ) * step( more.y, 0.02 );
+      gust = smoothstep( 0.55, 1.0, sin( time * 0.7 - p.x * 0.55 + p.z * 0.35 ) );
       gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 );
       // It hides and is hidden as if it stood upright on its foot, or the head of who walks behind it would
       // come out through its leaves.
@@ -98,11 +104,18 @@ export const plants = (map, haze) => new ShaderMaterial({
     uniform vec3 haze;
     uniform vec3 tint;
     varying vec2 at;
+    uniform float lush;
     varying float far;
+    varying float tip;
+    varying float gust;
     void main() {
       vec4 c = texture2D( map, at );
       if ( c.a < 0.02 ) discard;
-      gl_FragColor = vec4( mix( c.rgb * tint, haze, far ), c.a );
+      vec3 leaf = c.rgb + lush * vec3( 0.30, 0.24, 0.02 ) * tip * tip * ( 0.55 + 0.6 * gust ) * ( 0.35 + c.g );
+      vec3 seen = mix( leaf * tint, haze, far );
+      // What is far off steps back: paler and calmer than what is near.
+      vec3 pale = mix( vec3( dot( seen, vec3( 0.3, 0.59, 0.11 ) ) ), seen, 0.62 );
+      gl_FragColor = vec4( mix( seen, mix( pale, haze, 0.38 ), 0.7 * smoothstep( 0.02, 0.3, far ) ), c.a );
     }`,
 });
 

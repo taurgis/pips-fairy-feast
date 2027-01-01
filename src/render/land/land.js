@@ -1,20 +1,25 @@
 /**
  * @file The land round a tale, painted as the wood is: grass in light and shade, a path, trees with their
  * shade under them, bushes and flowers, and hills or deep wood far off. Everything here stands still or only
- * sways, and is six meshes at most, whatever grows on it. Until the pictures have come it is a plain meadow.
+ * sways, and is eight meshes at most, whatever grows on it. Until the pictures have come it is a plain meadow.
  */
 
 import {
   BufferAttribute, BufferGeometry, CatmullRomCurve3, Group, Mesh, RepeatWrapping, ShaderMaterial, SphereGeometry, Vector3,
 } from 'three';
+import { createMotes } from 'pips-engine/look/motes.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fetchLand, LAND_PICTURES, plants, raw, sheet } from '../pictures.js';
 import { CELLS, SIZE } from '../wood/cells.js';
+import { dusty, grassBlades, lush } from '../look.js';
 import { backdrop } from '../scenery.js';
+import { blades } from './blades.js';
 import { LAND } from './cells.js';
 
 /** What the land fades into, far off. */
 const HAZE = '#cfe8c8';
+/** Dust and seeds in the sun, over the part of a land that a tale plays in. */
+const MOTES = { count: 34, size: 0.05, alpha: 0.9, box: [[-6, 6], [0.25, 2.3], [-4, 2.2]] };
 /** How large one picture of grass is on the ground, and of the path along its length. */
 const TILE = 7.5;
 const PACE = 5;
@@ -41,6 +46,9 @@ const FLOWERS = ['daisy', 'pinks', 'grass', 'blues', 'grass', 'grass'];
  * @property {'day'|'dawn'|'night'} [light] what it starts with
  * @property {number} [long] for a road that comes towards the child: how far down it goes. What is far off is then in \`still\`, not in \`group\`
  * @property {[number, number, number][]} [shade] shade of what is no plant, such as a house: x, z, how wide
+ * @property {[number, number, number, number][]} [mown] where no blade of grass grows, such as a floor or bare
+ *   earth: x, z, and half its width and depth
+ * @property {boolean} [crowded] a place with so much on it that it has fewer blades, and none on Balanced
  */
 
 /** The sky from the hills up, what the land fades into, and the colour of the light. */
@@ -103,7 +111,7 @@ function upright([x, z, s = 1, name = 'oak', lift = 0], i, hazy = true) {
 /** Grass that goes on for ever: a second, larger look at the same picture keeps the eye from finding where it repeats. */
 const grassy = (map) => new ShaderMaterial({
   depthWrite: false,
-  uniforms: { map: { value: map }, haze: { value: raw(HAZE) }, tint: { value: raw('#ffffff') }, bare: { value: raw('#83c354') }, here: { value: 0 } },
+  uniforms: { map: { value: map }, haze: { value: raw(HAZE) }, tint: { value: raw('#ffffff') }, bare: { value: raw('#95cd46') }, here: { value: 0 }, time: { value: 0 }, lush },
   vertexShader: 'varying vec3 at; varying float deep; void main() { at = position; vec4 p = modelMatrix * vec4( position, 1.0 ); deep = p.z; gl_Position = projectionMatrix * viewMatrix * p; }',
   fragmentShader: /* glsl */`
     uniform sampler2D map;
@@ -111,12 +119,16 @@ const grassy = (map) => new ShaderMaterial({
     uniform vec3 tint;
     uniform vec3 bare;
     uniform float here;
+    uniform float time;
+    uniform float lush;
     varying vec3 at;
     varying float deep;
     void main() {
       vec3 near = texture2D( map, vec2( at.x, at.z - at.y * 1.4 ) / ${TILE.toFixed(1)} ).rgb;
       vec3 wide = texture2D( map, at.zx / 31.0 + 0.37 ).rgb;
       vec3 c = mix( bare, near * ( 0.62 + wide.g * 0.52 ), here ) * tint;
+      // A gust goes over it.
+      c *= 1.0 + 0.13 * lush * smoothstep( 0.45, 1.0, sin( time * 0.7 - at.x * 0.55 + at.z * 0.35 + near.g * 1.5 ) );
       // A knoll catches the sun on top.
       c *= 1.0 + 0.16 * smoothstep( 0.1, 0.9, at.y ) - 0.14 * smoothstep( 0.0, 0.06, at.y ) * smoothstep( 0.4, 0.06, at.y );
       // Darker right in front, as a frame, and paler far off.
@@ -195,7 +207,7 @@ function away(far, z, k) {
 }
 
 /** @param {LandOptions} [options] */
-export function createLand({ far = 'hills', trees = [], bushes = [], more = [], path = [], wide = 0.55, grass = 90, free = [], shade = [], boughs = [], knolls = [], light = 'day', long = 0 } = {}) {
+export function createLand({ far = 'hills', trees = [], bushes = [], more = [], path = [], wide = 0.55, grass = 90, free = [], shade = [], boughs = [], knolls = [], light = 'day', long = 0, mown = [], crowded = false } = {}) {
   const chance = chances(4711 + trees.length * 131);
   const group = new Group();
   /** What is too far off to come nearer. */
@@ -248,6 +260,15 @@ export function createLand({ far = 'hills', trees = [], bushes = [], more = [], 
   };
   const k = long ? 3.4 : 1;
   add(floor(long), ground, -3.5);
+  // A road that comes towards the child is seen from too far off for single blades, and leaves the motes behind.
+  const count = long ? 0 : grassBlades(crowded);
+  const tufts = count ? blades(ground.uniforms, { count, chance: chances(91), line, wide, free, mown, tile: TILE }) : null;
+  if (tufts) {
+    tufts.renderOrder = -3.2;
+    group.add(tufts);
+  }
+  const air = !long && dusty() ? createMotes(MOTES) : null;
+  if (air) group.add(air.mesh);
   if (knolls.length) {
     // In front of what is far off, and hiding who is behind it.
     const front = ground.clone();
@@ -266,13 +287,17 @@ export function createLand({ far = 'hills', trees = [], bushes = [], more = [], 
   if (ofLand.length || above.length) painted.push(add(quads([...ofLand.map((one, i) => upright(one, i, !long)), ...above].sort((a, b) => a.corners[0][2] - b.corners[0][2])), ofTheLand, 1));
   painted.push(add(quads(ofWood.map((one, i) => upright(one, i, !long))), ofTheWood, 2));
 
+  let night = false;
   /** The sky of each light that was asked for. */
   const skies = {};
   /** Day, dawn or night over the whole land. @param {keyof typeof LIGHTS} name */
   const turn = (name) => {
     const lit = LIGHTS[name];
+    // No sun, no dust in it.
+    night = name === 'night';
     if (far === 'hills' && !skies[name]) still.add(skies[name] = backdrop(70 * k, 15 * k, lit.sky, -16 * k, -1 * k));
     for (const [one, sky] of Object.entries(skies)) sky.visible = one === name;
+    // The blades wear the ground's own uniforms.
     for (const material of [ground, ...painted.map((mesh) => mesh.material)]) {
       material.uniforms.tint.value = raw(lit.tint);
       if (material.uniforms.haze) material.uniforms.haze.value = raw(lit.haze);
@@ -298,6 +323,13 @@ export function createLand({ far = 'hills', trees = [], bushes = [], more = [], 
     load,
     light: turn,
     update(t, calm) {
+      // The quality may step down in the middle of a tale: fewer blades at once, without building anything.
+      if (tufts) tufts.geometry.setDrawRange(0, grassBlades(crowded) * 3);
+      if (air) {
+        air.mesh.visible = dusty() && !night;
+        air.update(t, { calm });
+      }
+      ground.uniforms.time.value = calm ? 0 : t;
       for (const material of [ofTheWood, ofTheLand]) material.uniforms.time.value = calm ? 0 : t;
     },
   };
