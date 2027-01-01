@@ -6,7 +6,7 @@
 
 import { AdditiveBlending, CircleGeometry, Color, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, SRGBColorSpace } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ball, block, flat, loop, rod, rope, solid } from '../../render/figures/shapes.js';
+import { ball, block, flat, loop, rod, solid } from '../../render/figures/shapes.js';
 
 /** A soft round light: what glows in the moonshine. */
 function halo(radius, colour) {
@@ -127,19 +127,6 @@ export function porridge() {
     rod([0, 0.11, 0], 0.17, 0.22, '#3d5a63', { top: 0.2, sides: 18 }),
     ball([0, 0.22, 0], [0.18, 0.04, 0.18], '#fff3df'),
     rod([0, 0.18, 0.28], 0.032, 0.22, '#3d5a63', { axis: 'z' }),
-  ]);
-}
-
-/** A pumpkin nearly as large as Pip. Its origin is on the ground. */
-export function pumpkin() {
-  const ribs = Array.from({ length: 7 }, (_, i) => {
-    const a = (i / 7) * Math.PI * 2;
-    return ball([Math.sin(a) * 0.24, 0.36, Math.cos(a) * 0.24], [0.27, 0.36, 0.27], i % 2 ? '#ee8a2d' : '#f59b3f');
-  });
-  return solid([
-    ...ribs,
-    rod([0, 0.76, 0], 0.07, 0.18, '#5a8a3c', { top: 0.05, rot: [0, 0, 0.2] }),
-    rope([[0.02, 0.8, 0], [0.18, 0.9, 0.05], [0.3, 0.82, 0.1], [0.27, 0.74, 0.12]], 0.02, '#7aa84a', 12),
   ]);
 }
 
