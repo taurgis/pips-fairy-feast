@@ -110,7 +110,7 @@ function star(r) {
 
 /** @param {import('three').Object3D} scene */
 export function createFx(scene) {
-  const lines = pool(scene, new BoxGeometry(0.46, 0.035, 0.014), { colour: '#ffffff', n: 70, turn: 'along', opacity: 0.85 });
+  const lines = pool(scene, new BoxGeometry(0.46, 0.035, 0.014), { colour: '#ffffff', n: 110, turn: 'along', opacity: 0.85 });
   const leaves = pool(scene, new PlaneGeometry(0.13, 0.08), { colour: ['#79b455', '#d9a550', '#5ba845'], n: 30, turn: 'spin' });
   const drops = pool(scene, teardrop(), { colour: [WATER.fill, WATER.fill, '#bfe6f8'], n: 90, turn: 'along', ink: WATER.edge });
   const steam = pool(scene, cloudShape(0.12), { colour: '#ffffff', n: 24, turn: 'roll', opacity: 0.72 });
@@ -138,6 +138,13 @@ export function createFx(scene) {
         n += 1;
         const k = 1.4 + chance(1);
         lines.emit({ at: [from[0], from[1] + (chance(2) - 0.5) * 0.12, from[2] + (chance(3) - 0.5) * 0.12], speed: [d[0] * k + (chance(4) - 0.5) * 0.6, d[1] * k + (chance(5) - 0.4) * 1.6 * force, d[2] * k + (chance(6) - 0.5) * 0.8], size: 0.5 + force * 0.8, long: 0.55 });
+      }
+      // And slower ones that stay by his mouth: one sees where it comes from.
+      for (let i = 0; i < 2; i += 1) {
+        n += 1;
+        const k = 0.35 + chance(14) * 0.4;
+        const out = [d[0] * k, d[1] * k + (chance(15) - 0.5) * 0.9 * force, d[2] * k + (chance(16) - 0.5) * 0.9];
+        lines.emit({ at: from, speed: out, size: 0.45 + force * 0.6, long: 0.32 });
       }
       // Small clouds of breath, that one can see where it goes.
       if (n % 8 < 3) steam.emit({ at: from, speed: [d[0] * 1.3, d[1] * 1.3 + (chance(13) - 0.5) * 0.5, d[2] * 1.3], size: 0.6 + force * 0.6, long: 0.6 });

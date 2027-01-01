@@ -19,6 +19,10 @@ export function sheets(S) {
       cast.wind('in');
       sound('inhale');
     });
+    later(when + 0.75, () => {
+      cast.tricks.hold(true);
+      cast.wind(null);
+    });
     later(when + 1.1, () => {
       cast.tricks.blow(true);
       cast.wind([HOUSE[0], 1.1, HOUSE[1]]);
