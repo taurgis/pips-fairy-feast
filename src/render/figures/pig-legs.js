@@ -19,7 +19,7 @@ export const PIG = Object.freeze({
   head: [0, 0.44, 0.02],
 });
 
-const { sin, cos, max, min, atan2, hypot, acos, floor, PI } = Math;
+const { sin, max, min, atan2, hypot, acos, floor, PI } = Math;
 const frac = (v) => v - floor(v);
 /** The joint of a foot stands this far over the ground. */
 const SOLE = 0.05;
@@ -30,7 +30,7 @@ const SOLE = 0.05;
  */
 const RUN = { land: 0, down: 0.3, from: 0.15, to: -0.15, lift: 0.15 };
 /** One stride of the run takes it this far, in its own numbers. */
-export const STRIDE = (RUN.from - RUN.to) / RUN.down;
+export const RUN_STRIDE = (RUN.from - RUN.to) / RUN.down;
 /** How much longer the legs are when stretched out to run. */
 const LONGER = 0.22;
 
@@ -85,7 +85,7 @@ export function legs(b, { rush, lie, sit, phase, came, walking, hipY, hop, stamp
   const long = 1 + LONGER * rush + 0.5 * sit;
   const [a, c] = [PIG.thigh * long, PIG.shin * long];
   const air = hop > 0 ? min(1, hop * 14) : 0;
-  const ahead = [0, 0];
+  const reached = [0, 0];
   // Each of the four ways: thigh about x and z, shin about x, and the foot about x.
   const stands = (down, ahead, aside, toe) => {
     const [x, z, knee] = two(a, c, down, ahead, -1, aside);
@@ -100,7 +100,7 @@ export function legs(b, { rush, lie, sit, phase, came, walking, hipY, hop, stamp
     let pose = stands(down, foot.z - air * 0.04, foot.x * (1 - air), air * 0.4 + foot.y * 4);
     if (rush > 0) {
       const k = gallop(phase - i * 0.5, RUN, walking, (b.contacts[i] ??= {}), came);
-      ahead[i] = k.z * rush;
+      reached[i] = k.z * rush;
       pose = mix(pose, stands(max(0.05, hipY - SOLE - k.y - air * 0.05), k.z - air * 0.04, 0, k.toe + air * 0.4), ease(rush * 1.3));
     }
     if (lie > 0) pose = mix(pose, [-1.15 - i * 0.2, 0, 0.3 + i * 0.2, 0.25], ease(lie));
@@ -114,5 +114,5 @@ export function legs(b, { rush, lie, sit, phase, came, walking, hipY, hop, stamp
     l.shin.rotation.x = pose[2];
     l.foot.rotation.x = pose[3];
   });
-  return ahead;
+  return reached;
 }

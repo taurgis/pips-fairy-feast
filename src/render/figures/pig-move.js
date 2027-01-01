@@ -10,9 +10,9 @@ import { show } from './bake.js';
 import { PIG_GESTURES } from './pig-gestures.js';
 import { idling } from './pig-idle.js';
 import { showFace } from './pig-face.js';
-import { legs, PIG, STRIDE } from './pig-legs.js';
+import { legs, PIG, RUN_STRIDE } from './pig-legs.js';
 import { steps } from './pig-steps.js';
-import { clamp, ease } from './shapes.js';
+import { clamp } from './shapes.js';
 
 const { sin, cos, PI, max, min, atan2, hypot, sqrt, floor } = Math;
 
@@ -282,7 +282,7 @@ export function movePig(b) {
     paced = far;
     // The run goes on as far as it got, never back to another place in its stride. Short steps are many,
     // so that a trotter on the ground does not slide while it gets going.
-    if (Math.abs(d) < 0.5) phase += d / s0 / (0.34 + clamp(at.rush, 0, 1) * (STRIDE - 0.34)) / max(0.45, gait);
+    if (Math.abs(d) < 0.5) phase += d / s0 / (0.34 + clamp(at.rush, 0, 1) * (RUN_STRIDE - 0.34)) / max(0.45, gait);
     const turn = b.group.rotation.y;
     if (dt > 0) {
       const spin = atan2(sin(turn - turned), cos(turn - turned)) / dt;
