@@ -14,7 +14,8 @@ export const OVEN = Object.freeze({ x: 2.9, z: -1.55, mouth: 0.66 });
 export const CAGE = Object.freeze({ x: -2.9, z: -0.9, wide: 2.3, deep: 1.3, high: 2.45 });
 const STOVE = Object.freeze({ x: 0.8, z: -1.95, top: 1.02 });
 export const TABLE = Object.freeze({ x: 0, z: -0.3, top: 0.86 });
-export const CHEST = Object.freeze({ x: -1.35, z: -2.05 });
+/** The chest of pearls stands on a shelf in the cupboard: `y` is the shelf. */
+export const CHEST = Object.freeze({ x: -0.7, y: 0.86, z: -2.27 });
 
 const BRICKS = ['#c2664a', '#b4573f', '#cf7a58', '#a84e3a'];
 const IRON = '#3a4147';
@@ -137,6 +138,42 @@ function table() {
   return placed(solid(inked, cloth), TABLE.x, 0, TABLE.z);
 }
 
+/** A cupboard against the back wall with two doors that swing open on what is kept in it. */
+function cupboard() {
+  const g = new Group();
+  const [w, high, front] = [1.16, 2.1, 0.27];
+  const shelf = CHEST.y - 0.03;
+  g.add(
+    solid(
+      [
+        ...[-1, 1].map((s) => block([(s * w) / 2, high / 2, 0], [0.09, high, 0.56], '#7a4a28', 0.02)),
+        block([0, high + 0.05, 0.01], [w + 0.22, 0.13, 0.64], '#6b4326', 0.04),
+        block([0, shelf, 0], [w, 0.07, 0.54], '#a8703f', 0.02),
+        block([0, shelf / 2, 0], [w - 0.04, shelf, 0.5], '#8a5a32', 0.03),
+        rod([-0.12, shelf / 2, 0.27], 0.04, 0.05, '#c9a15a', { axis: 'z' }),
+      ],
+      [block([0, (shelf + high) / 2, -0.25], [w - 0.06, high - shelf, 0.03], '#5a3a24', 0.005)],
+    ),
+  );
+  const doors = [-1, 1].map((s) => {
+    const door = new Group();
+    door.position.set((s * w) / 2, shelf + 0.04, front + 0.02);
+    const wide = w / 2 - 0.005;
+    const tall = high - shelf - 0.06;
+    door.add(
+      solid([
+        block([(-s * wide) / 2, tall / 2, 0], [wide, tall, 0.06], '#9a6236', 0.03),
+        block([(-s * wide) / 2, tall / 2, 0.035], [wide - 0.16, tall - 0.18, 0.02], '#b57a46', 0.008),
+        ball([-s * (wide - 0.08), tall / 2, 0.07], 0.04, '#f2c14e'),
+      ]),
+    );
+    g.add(door);
+    return door;
+  });
+  g.position.set(CHEST.x, 0, CHEST.z);
+  return { object: g, doors };
+}
+
 /** The chest of pearls, with a lid that opens. */
 function chest() {
   const g = new Group();
@@ -154,7 +191,8 @@ function chest() {
   for (let i = 0; i < 34; i += 1) pearls.push(ball([rnd(-0.36, 0.36), 0.52 + rnd(0, 0.07), rnd(-0.2, 0.2)], 0.066, ['#fdf8ee', '#f3ecf6', '#fdeee8'][i % 3], null, null, [10, 8]));
   const heap = solid(pearls, pearls.length ? [flat([0.1, 0.62, 0.16], [0.02, 0.02, 0.01], '#ffffff')] : []);
   g.add(heap);
-  g.position.set(CHEST.x, 0, CHEST.z);
+  g.position.set(CHEST.x, CHEST.y, CHEST.z + 0.02);
+  g.scale.setScalar(0.88);
   return { object: g, lid, heap };
 }
 
@@ -190,17 +228,20 @@ export function kitchen(lamp) {
   const o = oven();
   const c = cage();
   const ch = chest();
-  g.add(o.object, c.object, stove(), table(), ch.object);
+  const cup = cupboard();
+  g.add(o.object, c.object, stove(), table(), cup.object, ch.object);
   return {
     group: g,
     oven: o,
     cage: c,
     chest: ch,
+    cupboard: cup,
     painted,
     reset() {
       o.door.rotation.y = -2.1;
       c.door.rotation.y = 0;
       ch.lid.rotation.x = 0;
+      for (const door of cup.doors) door.rotation.y = 0;
       painted.light(0.12, 0.5);
       lamp.position.set(-0.5, 2.4, 0.4);
     },

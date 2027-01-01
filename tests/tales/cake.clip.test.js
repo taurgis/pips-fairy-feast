@@ -12,6 +12,13 @@ import { createSet } from '../../src/tales/cake/set.js';
 import { CAKE_TALE } from '../../src/tales/cake/tale.js';
 import '../../src/tales/cake/text.js';
 
+/** What fidgets and glances is chance in the game; here it is the same every run. `SEED` tries another one. */
+let chance = Number(process.env.SEED ?? 7);
+Math.random = () => {
+  chance = (chance * 48271) % 2147483647;
+  return chance / 2147483647;
+};
+
 const FRAME = 1 / 30;
 /** Skins nearer to each other than this have met. */
 const MEET = 0.025;

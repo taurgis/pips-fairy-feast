@@ -17,7 +17,7 @@ const PERCH = Object.freeze([1.25, 2.35, -1.05]);
 export const BOUGH = Object.freeze([1.6, 1.72, -0.2]);
 export const BELLS = Object.freeze([-1.5, -0.75, 0, 0.75, 1.5].map((x) => Object.freeze([x, 0, 1.45])));
 export const ROOF = Object.freeze([4.4, 2.3, -6]);
-const BELL = ['#e2455a', '#ff9b3d', '#ffd24d', '#7fb8ff', '#b58be8'];
+export const BELL = ['#e2455a', '#ff9b3d', '#ffd24d', '#7fb8ff', '#b58be8'];
 const BARK = '#8a5f3c';
 
 function tree() {
@@ -30,13 +30,16 @@ function tree() {
     rope([[0.15, 1.75, 0], [0.8, 2.15, 0.12], [1.5, 2.3, 0.25], [2.1, 2.32, 0.28]], (t) => 0.17 - 0.1 * t, BARK, 16),
     rope([[1.3, 2.28, 0.22], [1.55, 2.55, 0.2], [1.62, 2.8, 0.2]], (t) => 0.06 - 0.035 * t, BARK, 8),
     rope([[-0.1, 1.9, 0], [-0.7, 2.6, 0], [-1.1, 3.2, -0.1]], (t) => 0.18 - 0.1 * t, BARK, 10),
+    // The top of the trunk goes up into the leaves, without an edge.
+    rod([0, 2.5, -0.08], 0.3, 0.6, BARK, { top: 0.12, sides: 14 }),
     // A knot hole.
     ball([-0.06, 1.15, 0.36], [0.11, 0.16, 0.05], '#5a3a24'),
   ];
   trunk.add(solid(bark));
   const crown = new Group();
   crown.position.set(0, 2.6, -0.2);
-  const tones = ['#5f9e46', '#72b052', '#4f8a3d', '#86bf5a'];
+  // It is autumn: half the crown has turned.
+  const tones = ['#5f9e46', '#c9a23a', '#4f8a3d', '#cf7c2e'];
   const clumps = [[0, 0.9, 0, 1.05], [-1.15, 0.55, 0, 0.85], [1, 0.75, -0.2, 0.85], [-0.5, 1.55, -0.1, 0.75], [0.55, 1.6, -0.1, 0.7], [-1.75, 0.1, 0.1, 0.55], [-0.6, 0.2, 0.35, 0.65]];
   crown.add(solid(clumps.map(([x, y, z, r], i) => ball([x, y, z], [r, r * 0.8, r * 0.75], tones[i % 4], (v, u) => {
     // A bumpy edge, as of many leaves.
@@ -88,6 +91,20 @@ function bell(at, i) {
   return { object: g, stalk, head };
 }
 
+/** Bushes before the far house, until the white bird shows the way: they bow aside, one to each side. */
+function thicket() {
+  const tones = ['#5f9e46', '#72b052', '#4f8a3d', '#86bf5a'];
+  return [-1, 1].map((s) => {
+    const half = solid(
+      [[0, 0.4, 0.75], [s * 0.35, 1.05, 0.65], [-s * 0.15, 1.35, 0.7], [s * 0.15, 1.95, 0.6], [-s * 0.3, 2.35, 0.55], [s * 0.3, 2.65, 0.45], [s * 0.75, 0.35, 0.55]].map(([x, y, r], i) =>
+        ball([x, y, 0], [r, r * 0.85, r * 0.6], tones[(i + s + 1) % 4], (v, u) => v.multiplyScalar(1 + 0.09 * Math.sin(u.x * 10 + i) * Math.sin(u.y * 9)), null, [16, 12]),
+      ),
+    );
+    half.position.set(3.95 + s * 0.65, 0, -4.4);
+    return half;
+  });
+}
+
 export function wood() {
   reseed(733);
   const g = new Group();
@@ -120,6 +137,8 @@ export function wood() {
   house.group.position.set(ROOF[0], 0, ROOF[2]);
   house.group.rotation.y = -0.3;
   g.add(house.group);
+  const curtain = thicket();
+  g.add(...curtain);
   let shake = 0;
   let side = 0;
   /** How long each bell still swings. */
@@ -131,6 +150,7 @@ export function wood() {
     tree: oak,
     owl,
     house,
+    curtain,
     /** The tree bends to a side, -1 to 1. */
     bend(k) {
       side = Math.max(-1, Math.min(1, k));
@@ -140,13 +160,17 @@ export function wood() {
     ring(i) {
       swing[i] = 1;
     },
-    /** What stands here: `owl`, `bells`, `bough`, `house`. @param {string[]} what @param {'day'|'dawn'|'night'} light */
+    /** What stands here: `owl`, `bells`, `bough`, `house`, `curtain`. @param {string[]} what @param {'day'|'dawn'|'night'} light */
     reset(what = [], light = 'day') {
       land.light(light);
       owl.object.visible = what.includes('owl');
       branch.visible = what.includes('bough');
       flowers.object.visible = what.includes('bells');
       house.group.visible = what.includes('house');
+      for (const half of curtain) {
+        half.visible = what.includes('curtain');
+        half.rotation.z = 0;
+      }
       shake = 0;
       side = 0;
       swing.fill(0);

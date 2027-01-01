@@ -20,6 +20,8 @@ export function along(far) {
   return [p.x, p.z];
 }
 export const LONG = LENGTH;
+/** Where the six pebbles fall, from the door on: a good step apart, so that it reads as a trail. */
+export const TRAIL = Object.freeze([2, 2.85, 3.7, 4.55, 5.4, 6.3]);
 
 function cottage() {
   const g = new Group();

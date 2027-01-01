@@ -49,7 +49,7 @@ export const flat = (c, r, colour, rot = null) =>
   blob({ c, r, seg: [faces_(SMALL[0], 6), faces_(SMALL[1], 4)], rot }, colour);
 
 export const block = (c, size, colour, radius = 0.05, rot = null) =>
-  box({ c, size, radius, rot, detail: { box: round } }, soft(colour));
+  box({ c, size, radius, rot, detail: { box: round } }, typeof colour === 'string' ? soft(colour) : colour);
 
 /** A block for what is small on the picture: rounded with one cut when it is large, else sharp. */
 export const plank = (c, size, colour, radius = 0.05, rot = null) =>

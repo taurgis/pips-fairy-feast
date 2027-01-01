@@ -7,7 +7,9 @@ import { CAGE, CHEST, OVEN, TABLE } from './places/kitchen.js';
 import { PEN } from './sheets-house.js';
 
 /** Where the old woman bends into her oven, and where her shoe stays behind. */
-export const AT_OVEN = Object.freeze({ x: OVEN.x + 0.05, z: OVEN.z + 1.55 });
+export const AT_OVEN = Object.freeze({ x: OVEN.x - 0.12, z: OVEN.z + 1.55 });
+/** Bent into it she stands slantwise, so that we see her from the side and never from right behind. */
+export const BENT = Math.PI - 0.7;
 export const SHOE = Object.freeze([OVEN.x + 0.45, 0.02, OVEN.z + 0.95]);
 
 /** Where the pan stands on the stove. */
@@ -39,7 +41,7 @@ export function kitchenSheets(S) {
       go.gretel.put(0.9, -0.35, -0.3);
       go.pip.put(-1.75, 1.2, 0.9);
       go.witch.put(2.35, 0.35, -0.65);
-      box(-0.45, 1.35, 6.8, 3.4, [-0.5, 1.45, 5.2, 4.6]);
+      box(-0.45, 1.35, 6.8, 3.4, [-0.15, 1.45, 6.1, 5]);
       cast.drop(items.pan, [STOVE_PAN[0], STOVE_PAN[1], STOVE_PAN[2]]);
       items.pan.rotation.y = Math.PI;
       cast.drop(items.plate, [PLATE[0], PLATE[1], PLATE[2]]);
@@ -79,10 +81,10 @@ export function kitchenSheets(S) {
     // far too thin | every day
     bone() {
       morning();
-      go.witch.put(-1.58, 0.65, -1.95);
+      go.witch.put(-1.35, 0.45, -1.4);
       go.gretel.put(-0.3, 1.3, -0.95);
       go.pip.put(0.9, 1.75, -1);
-      box(-1.7, 1.25, 5, 3.1, [-2.2, 1.3, 3.4, 4]);
+      box(-1.7, 1.25, 5, 3.1, [-2.05, 1.3, 3.8, 4.4]);
       witch.look([PEN.x, 1, PEN.z]);
       later(L(0, -0.1), () => {
         witch.do('point');
@@ -142,9 +144,9 @@ export function kitchenSheets(S) {
       later(L(2, -0.1), () => gretel.do('shake'));
       later(L(4, -0.1), () => gretel.do('give'));
       later(L(5, -0.1), () => witch.do('shake'));
-      later(L(6, -0.1), () => go.witch.go([[2.5, 0.75], [AT_OVEN.x, AT_OVEN.z]], Math.PI, 0.95));
+      later(L(6, -0.1), () => go.witch.go([[2.5, 0.75], [AT_OVEN.x, AT_OVEN.z]], BENT, 0.95));
       later(L(7, -0.2), () => {
-        go.witch.face(Math.PI);
+        go.witch.face(BENT);
         witch.want = { pitch: 1.35, headP: -0.45, upLx: 1.5, upRx: 1.5, elL: 0.3, elR: 0.3 };
         sound('creak');
         // Her hat is wider than the mouth of the oven: off it comes.
@@ -157,12 +159,25 @@ export function kitchenSheets(S) {
           later(L(7, 1.3), () => sound('soft'));
         });
       });
-      // After the push.
+      // After the push she bangs on the door from inside, and Pip puts his ear to it.
       later(L(10, 0.1), () => gretel.do('nod'));
       rattles(L(11, 0.3));
+      later(L(11, 0.5), () => {
+        go.pip.go([[1.6, 1.4], [2.35, 0.55], [2.2, -0.05]], 2.5, 1);
+        pip.look(null);
+      });
+      later(L(12, -0.1), () => pip.setPose('think'));
       rattles(L(12, 0.1));
+      for (const n of [10, 13]) {
+        later(L(n, 0.9), () => {
+          shut.rattle();
+          sound('grunt');
+          cast.cloud.at(OVEN.x, OVEN.z + 0.95, 4, 0.5, 0.9, 0.7);
+        });
+      }
       later(L(14, -0.3), () => {
         gretel.do('big');
+        go.pip.go([[2.35, 0.9], [1.5, 1.5], [0.3, 1.35]], 0.5, 2);
         go.gretel.face(0.2);
         pip.setPose('cheer');
         later(L(14, 1), () => pip.setPose(null));
@@ -171,6 +186,7 @@ export function kitchenSheets(S) {
 
     // opened the cage, Hans danced out | a chest of pearls | it came along | prettier than pebbles | said
     // Hans | pockets full
+    // The game of the key comes first: until it is done, Hansel stays where he is.
     key() {
       morning();
       shut.door();
@@ -178,39 +194,42 @@ export function kitchenSheets(S) {
       items.shoe.rotation.y = 0.5;
       go.hans.put(PEN.x, PEN.z, 0.2, PEN.y);
       go.gretel.put(CAGE.x + 1.5, 0.45, -0.7);
-      go.pip.put(CAGE.x + 2.9, 0.95, -0.85);
+      go.pip.put(CAGE.x + 3.35, 1.3, -1);
       box(-2.15, 1.3, 4.6, 3, [-2.35, 1.35, 3.3, 3.9]);
       gretel.look([PEN.x, 1.1, PEN.z]);
-      later(L(0, -0.2), () => {
-        go.hans.go([[PEN.x + 0.6, 0.15], [CAGE.x + 0.45, 0.6]], 0.3, 1.2);
-        go.gretel.go([[CAGE.x + 1.75, 0.6]], -0.8, 0.7);
-        gretel.look(null);
-      });
-      later(L(0, 1.7), () => {
+      later(L(0, 0.6), () => {
         hans.do('twirl');
         go.hans.spin(1.2, 2);
         sound('yay');
       });
       later(L(1, -0.2), () => {
-        box(-1.5, 1.2, 5.2, 3.2, [-1.5, 1.3, 3.6, 4.2]);
-        hans.look([CHEST.x, 0.7, CHEST.z]);
-        gretel.look([CHEST.x, 0.7, CHEST.z]);
+        const treasure = [CHEST.x, CHEST.y + 0.5, CHEST.z + 0.25];
+        box(-0.7, 1.2, 4, 2.7, [-0.7, 1.3, 3.2, 3.9]);
+        go.hans.go([[-1.85, 0.25]], 0.55, 1);
+        go.gretel.go([[0.45, 0.15]], -0.6, 1);
+        go.pip.go([[1.25, 1]], -2.3, 1.2);
+        for (const who of [hans, gretel, pip]) who.look(treasure);
         sound('creak');
-        swing(kitchen.chest.lid.rotation, -1.5, 0.9, 'x');
-        later(L(1, 0.8), () => cast.fx.spark([CHEST.x, 0.85, CHEST.z + 0.2], 8));
+        kitchen.cupboard.doors.forEach((door, i) => swing(door.rotation, i ? 2.1 : -2.1, 0.9));
+        later(L(1, 0.8), () => {
+          sound('creak');
+          swing(kitchen.chest.lid.rotation, -1.4, 0.8, 'x');
+        });
+        later(L(1, 1.6), () => cast.fx.spark(treasure, 10));
       });
       later(L(2, -0.1), () => gretel.do('nod'));
       later(L(3, -0.2), () => {
-        go.hans.go([[CHEST.x - 0.75, -0.9]], 2.6, 1);
+        hans.look(null);
         hans.do('big');
+        cast.fx.spark([CHEST.x, CHEST.y + 0.55, CHEST.z + 0.25], 6);
       });
       later(L(5, -0.4), () => {
-        go.hans.face(0.2);
+        gretel.look([-1.85, 0.6, 0.25]);
         items.pearls.forEach((pearl, i) => later(L(5, -0.2 + i * 0.16), () => {
-          cast.drop(pearl, [CHEST.x + ((i % 5) - 2) * 0.1, 0.75, CHEST.z + 0.15]);
+          cast.drop(pearl, [CHEST.x + ((i % 5) - 2) * 0.08, CHEST.y + 0.52, CHEST.z + 0.2]);
           const p = hans.group.position;
-          cast.arc(pearl.position, { x: p.x + (i % 2 ? 0.14 : -0.14), y: 0.55, z: p.z + 0.2 }, 0.6, 0.5, (k) => {
-            if (k >= 1) pearl.visible = false;
+          cast.arc(pearl.position, { x: p.x + (i % 2 ? 0.2 : -0.14), y: 0.46, z: p.z + 0.3 }, 0.6, 0.55, (k) => {
+            if (k >= 1) cast.pocketed(pearl, i);
           });
           if (i % 3 === 0) sound(`tune${i % 8}`);
         }));

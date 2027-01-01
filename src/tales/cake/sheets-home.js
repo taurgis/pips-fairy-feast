@@ -5,7 +5,7 @@
 
 import { BEDS, BED_TOP, TABLE } from './places/cottage.js';
 import { FAR, LEVEL, NEAR } from './places/water.js';
-import { COTTAGE, along, LONG } from './places/path.js';
+import { COTTAGE, along, LONG, TRAIL } from './places/path.js';
 import { DOOR, HOME_Z, STEP } from './places/sweet.js';
 import { HOUSE, LARGE } from './places/cake-house.js';
 
@@ -16,8 +16,8 @@ export const CROSS = Object.freeze({
   wait: { gretel: [-2.65, NEAR + 0.35], hans: [-3.3, NEAR + 1.35], pip: [-0.75, NEAR + 0.65] },
   landed: { gretel: [2.05, FAR - 0.7], hans: [3.5, FAR - 0.45], pip: [0.75, FAR - 0.8] },
 });
-/** How far back along the path the pebbles lie, on the way home. */
-const HOMEWARD = Object.freeze([6.3, 5.4, 4.55, 3.7, 2.85, 2]);
+/** The pebbles as they are met on the way home: the last one laid comes first. */
+const HOMEWARD = Object.freeze([...TRAIL].reverse());
 
 /** @param {import('./set.js').Toolbox} S */
 export function homeSheets(S) {
@@ -27,6 +27,7 @@ export function homeSheets(S) {
   function toBed(who, i) {
     const person = cast.actors[who];
     go[who].put(BEDS[i][0], BEDS[i][1] + 0.75, 0, BED_TOP - 0.05);
+    cast.abed(who);
     Object.assign(person, { lying: 1, asleep: true, sit: false, want: {} });
     person.spot.visible = false;
     person.settle();
@@ -42,11 +43,11 @@ export function homeSheets(S) {
       duck.swimming = true;
       duck.group.position.set(CROSS.bank[0], LEVEL, CROSS.bank[1]);
       duck.group.rotation.y = 1.9;
-      box(-0.7, 0.9, 7.2, 3.6, [-1.4, 0.95, 4.6, 4.8]);
+      box(-0.7, 0.9, 7.2, 3.6, [-1.4, 1, 4.8, 3.8]);
       later(L(0, 0.6), () => {
         hans.look([2, 0, FAR]);
         gretel.look([2, 0, FAR]);
-        box(0, 0.9, 8.2, 4, [-0.4, 0.9, 5.2, 5.6]);
+        box(0, 0.9, 8.2, 4, [-0.4, 1, 5.8, 4.2]);
       });
       later(L(1, -0.2), () => {
         hans.look(null);
@@ -150,19 +151,24 @@ export function homeSheets(S) {
         // Nobody of the family is at the house of cake.
         for (const who of ['pip', 'hans', 'gretel', 'father']) cast.actors[who].group.visible = false;
         go.wolf.put(3.6, 2.2, -1.9);
-        go.wolf.go([[1.6, 1.5]], -2.2, 1.3);
+        go.wolf.go([[1.6, 1.5]], -1.45, 1.3);
       });
       later(L(5, 0.3), () => {
         sound('clink');
         wolf.look([HOUSE.window * LARGE, 1.7, HOME_Z + 1.2]);
       });
       later(L(6, -0.2), () => wolf.setPose('wave'));
-      later(L(7, 0), () => wolf.setPose(null));
+      later(L(7, 0), () => {
+        wolf.setPose(null);
+        wolf.poke(1);
+        // A puff of soot out of the window: somebody is moving in there.
+        cast.cloud.at(HOUSE.window * LARGE, HOME_Z + 1.35, 5, 0.55, 1.9, 1.1);
+      });
       later(L(8, -0.1), () => sound('rattle'));
       later(L(9, -0.3), () => {
         sound('door');
         swing(sweet.house.door.rotation, -1.9, 0.8);
-        go.soot.put(DOOR[0], DOOR[1] - 0.45, 0.3, 0.06);
+        go.soot.put(DOOR[0], DOOR[1] - 0.25, 0.3, 0.06);
         later(L(9, 0.5), () => {
           go.soot.go([STEP], 0.6, 0.6);
           cast.cloud.at(DOOR[0], DOOR[1] + 0.2, 7, 1.3, 0.9, 1.6);
@@ -173,7 +179,7 @@ export function homeSheets(S) {
       });
       // Home again: the pumpkin, and bed.
       later(L(10, -0.35), () => {
-        cut('cottage', [0, 1.15, 5.6, 3.4], [-0.1, 1.2, 4.2, 4.4]);
+        cut('cottage', [0, 1.35, 5.8, 3.8], [-0.1, 1.4, 4.2, 4.6]);
         cottage.reset();
         go.soot.put(0, -30, 0);
         for (const who of ['soot', 'wolf']) cast.actors[who].group.visible = false;
@@ -200,7 +206,7 @@ export function homeSheets(S) {
       later(L(11, -0.8), () => {
         pip.setPose(null);
         pip.look(null);
-        cut('cottage', [1.6, 1.15, 5.2, 3.2], [1.9, 1.2, 3.8, 4.2]);
+        cut('cottage', [1.6, 1.4, 5.4, 3.8], [1.9, 1.45, 3.9, 4.6]);
         cottage.night(0.6);
         dim(0.3);
         toBed('hans', 0);

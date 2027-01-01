@@ -5,6 +5,7 @@
  */
 
 import { Color, Group } from 'three';
+import { soft } from 'pips-engine/look/geo.js';
 import { onRoof, shaped, shingles } from '../../../render/wood/houses/roofs.js';
 import { ball, flat, placed, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { reseed } from '../../../render/scenery.js';
@@ -18,6 +19,14 @@ export const HOUSE = Object.freeze({ wide: 3.5, wall: 2.5, front: 0.85, door: -0
 export const LARGE = 1.36;
 const ROOF = 2.45;
 const DEEP = 2.2;
+
+/** How far in the room behind the door goes: whoever stands in it comes out of it, and not through a picture. */
+const RECESS = 1.15;
+/** One shade for the whole front, however the wall is cut up round the doorway. */
+const FRONT = (() => {
+  const { dark, light } = soft(GINGER);
+  return (x, y, z, nx, ny, nz, out) => out.copy(dark).lerp(light, Math.min(1, Math.max(0, 0.55 * (y / HOUSE.wall) + 0.45 * (ny * 0.5 + 0.5))));
+})();
 
 /** A round sweet with a white swirl. */
 const sweet = (x, y, z, r, tone) => [
@@ -34,7 +43,19 @@ const cane = (x, z, high) =>
 
 function walls() {
   const { wide, wall, front } = HOUSE;
-  const inked = [block([0, wall / 2, front - 0.95], [wide, wall, 1.9], GINGER, 0.16)];
+  const { door } = HOUSE;
+  const half = wide / 2;
+  const before = front - RECESS / 2;
+  /** The wall beside the doorway, from `x0` to `x1`. */
+  const pier = (x0, x1) => block([(x0 + x1) / 2, wall / 2, before], [x1 - x0, wall, RECESS], FRONT, 0.07);
+  const inked = [
+    block([0, wall / 2, front - (1.9 + RECESS) / 2 + 0.03], [wide, wall, 1.9 - RECESS + 0.06], GINGER, 0.16),
+    pier(-half, door - 0.5),
+    pier(door + 0.5, half),
+    block([door, (2.14 + wall) / 2, before], [1.16, wall - 2.14, RECESS], FRONT, 0.02),
+    // The boards of the floor inside.
+    block([door, 0.03, before], [1.04, 0.06, RECESS], '#c98a50', 0.01),
+  ];
   // Gables under the roof.
   inked.push(...shaped([1, -1].map((s) => block([s * (wide / 2 - 0.2), ROOF + 0.14, front - 0.95], [0.28, 0.8, 0.9], GINGER, 0.06)), wide, ROOF));
   // Seams of icing round the walls, and sweets set in it.
@@ -104,16 +125,27 @@ function door() {
   return { object: g, knob };
 }
 
-/** A shutter of biscuit, about its own middle. */
+/** A shutter of biscuit, about its own middle; a mouthful of it can be bitten off at the top. */
 function shutter(x, s) {
   const g = new Group();
   g.add(
     solid([
-      block([0, 0, 0], [0.34, 0.82, 0.07], '#d99a55', 0.08),
-      ...[[-0.06, 0.22], [0.06, 0], [-0.05, -0.23]].map(([u, v]) => flat([u, v, 0.045], [0.035, 0.035, 0.015], '#7a4024')),
+      block([0, -0.09, 0], [0.34, 0.64, 0.07], '#d99a55', 0.06),
+      block([-0.1, 0.25, 0], [0.14, 0.32, 0.07], '#d99a55', 0.05),
+      ...[[-0.06, 0.12], [0.06, -0.04], [-0.05, -0.23]].map(([u, v]) => flat([u, v, 0.045], [0.035, 0.035, 0.015], '#7a4024')),
+    ]),
+  );
+  const bite = new Group();
+  bite.add(
+    solid([
+      block([0.065, 0.31, 0], [0.22, 0.2, 0.072], '#d99a55', 0.05),
       rope([[-0.1, 0.34, 0.05], [0, 0.38, 0.05], [0.1, 0.34, 0.05]], 0.018, ICING, 5),
     ]),
   );
+  g.add(bite);
+  // The marks of teeth, inside the shutter until the mouthful is gone.
+  g.add(solid([], [[-0.025, 0.31], [-0.015, 0.24], [0.04, 0.22], [0.11, 0.22]].map(([u, v]) => flat([u, v, 0], [0.045, 0.045, 0.03], '#f3c98a'))));
+  g.userData.bite = bite;
   return placed(g, x + s * 0.58, 1.38, HOUSE.front + 0.08);
 }
 
@@ -137,7 +169,7 @@ export function cakeHouse() {
   const group = new Group();
   const left = sugarWindow(HOUSE.window, 1.38, 0.66, 0.66);
   // Inside: lamplight from below, and the dark shapes of a table and of jars on a shelf.
-  const inside = HOUSE.front + 0.003;
+  const inside = HOUSE.front - RECESS + 0.063;
   const lit = (y, high, colour, z) => block([HOUSE.door, y, inside + z], [0.98, high, 0.012], colour, 0.005);
   const hole = [
     ...Array.from({ length: 14 }, (_, i) => lit(0.12 + i * 0.152, 0.157, `#${new Color('#ffd98a').lerp(new Color('#93512c'), (i / 13) ** 1.3).getHexString()}`, i * 0.0004)),
@@ -163,5 +195,5 @@ export function cakeHouse() {
   const crumbs = [[1.45, 1.6], [1.7, 1.75], [1.58, 1.95], [1.85, 1.5], [1.3, 1.85]].map(([x, z], i) => ball([x, 0.03, z], 0.045 - (i % 3) * 0.008, '#c98350'));
   group.add(solid(crumbs, [rope(crack, 0.016, '#4a2814', 12)]));
   group.scale.setScalar(LARGE);
-  return { group, door: d.object, knob: d.knob, shutter: shutters[1], shutters, tile };
+  return { group, door: d.object, knob: d.knob, shutter: shutters[1], bite: shutters[1].userData.bite, shutters, tile };
 }

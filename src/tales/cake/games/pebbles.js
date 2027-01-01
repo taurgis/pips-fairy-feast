@@ -4,13 +4,13 @@
  * under the moon, they light up where they were laid.
  */
 
-import { along } from '../places/path.js';
+import { along, TRAIL } from '../places/path.js';
 import { atGround, spot, TAP, timers, shows } from './kit.js';
 
-/** How far along the path the first falls, and how far apart they are. */
-const FIRST = 2.35;
-const APART = 0.62;
-const COUNT = 6;
+/** How far apart the pebbles are, more or less. */
+const APART = 0.85;
+const COUNT = TRAIL.length;
+const BESIDE = Object.freeze([-2.6, -0.5]);
 
 /** @param {import('../set.js').Stage} stage */
 export function pebblesAct({ theatre, cast, sound }) {
@@ -26,7 +26,7 @@ export function pebblesAct({ theatre, cast, sound }) {
   /** After that he watches from beside the path. */
   let aside = false;
 
-  const next = () => FIRST + laid * APART;
+  const next = () => TRAIL[laid] ?? TRAIL[COUNT - 1] + 0.3;
   const at = (far, up = 0) => {
     const [x, z] = along(far);
     return [x, up, z];
@@ -34,9 +34,12 @@ export function pebblesAct({ theatre, cast, sound }) {
 
   function walks() {
     const s = next();
-    go.hans.go([at(s + 0.25)].map(([x, , z]) => [x, z]), 0.35, 1.3);
-    go.gretel.go([along(s - 1.15)], 0.55, 1.15);
-    if (!aside) go.pip.go([along(s - 2.75)], 0.8, 1.5);
+    // Round the bend with the path, and not across it into each other.
+    const to = (far) => [along(far - APART / 2), along(far)];
+    go.hans.go(to(s + 0.25), 0.35, 1.3);
+    go.gretel.go(to(s - 1.2), 0.55, 1.15);
+    // At first there is no room behind them: he waits beside the path.
+    if (!aside) go.pip.go(s - 2.75 > 0.3 ? to(s - 2.75) : [BESIDE], 0.8, 1.5);
   }
 
   /** Pip trots back, takes the second one up and brings it to Hansel. */
@@ -131,7 +134,7 @@ export function pebblesAct({ theatre, cast, sound }) {
       return after >= 1.1 && !fetched;
     },
     start() {
-      theatre.box(0.2, 0.55, 5.4, 3.5, [0.2, 0.6, 3.8, 4.8]);
+      theatre.box(0.4, 0.85, 6.6, 4.6, [0.35, 0.9, 4.6, 6]);
       cast.hold('hans', stones[7].group, [0, -0.02, 0.09]);
       hans.want = { upRx: 0.95, elR: 0.75 };
       walks();

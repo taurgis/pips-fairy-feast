@@ -10,7 +10,7 @@ import { DOOR, HOME_Z, STEP } from './places/sweet.js';
 export const PEN = Object.freeze({ x: CAGE.x - 0.55, z: CAGE.z + 0.1, y: 0.13 });
 /** Where Gretel, Hansel and Pip nibble, before the house. */
 // Clear of the three pieces that come off, so that nobody stands before one.
-const NIBBLE = Object.freeze({ gretel: [-2.05, 1.35], hans: [3, 1.2], pip: [0.75, 2.15] });
+const NIBBLE = Object.freeze({ gretel: [-1.8, 1.4], hans: [2.9, 1.2], pip: [0.75, 2.15] });
 
 /** @param {import('./set.js').Toolbox} S */
 export function houseSheets(S) {
@@ -30,9 +30,10 @@ export function houseSheets(S) {
       white.group.visible = true;
       white.put([1.3, 4.65, HOME_Z + 0.3], -0.3);
       box(0.2, 2.2, 7.4, 4.8, [0, 2.3, 5.6, 5.8]);
-      go.hans.go([NIBBLE.hans], -2.45, 1.2);
-      go.gretel.go([NIBBLE.gretel], -2.6, 1.2);
-      go.pip.go([NIBBLE.pip], -2.4, 1.4);
+      // They end sideways to the house, their faces to us.
+      go.hans.go([NIBBLE.hans], -0.85, 1.2);
+      go.gretel.go([NIBBLE.gretel], 0.85, 1.2);
+      go.pip.go([NIBBLE.pip], -1.5, 1.4);
       later(L(0, 0.4), () => {
         for (const who of children) who.do('gasp');
         white.sing(1, true);
@@ -46,10 +47,12 @@ export function houseSheets(S) {
       later(L(3, -0.1), () => {
         gretel.do('eat');
         sound('munch');
+        cast.cheeks('hans');
       });
       later(L(4, 0.1), () => {
         hans.do('eat');
         sound('munch');
+        cast.cheeks('gretel');
       });
       later(L(5, 0.1), () => {
         gretel.do('eat');
@@ -85,14 +88,14 @@ export function houseSheets(S) {
       const { sweet, kitchen } = places;
       sweet.reset('day');
       go.hans.put(1.6, 1.3, -2.3);
-      go.gretel.put(NIBBLE.gretel[0] - 0.2, 1.5, 1.9);
+      go.gretel.put(0.45, 1.8, -2.4);
       go.pip.put(2.75, 1.95, -2.4);
       box(-0.1, 1.5, 5.8, 3.6, [-0.3, 1.6, 4.5, 4.5]);
       for (const who of children) who.look([DOOR[0], 1.4, DOOR[1]]);
       later(L(0, 0.2), () => {
         sound('door');
         swing(sweet.house.door.rotation, -1.9, 1.2);
-        go.witch.put(DOOR[0], DOOR[1] - 0.5, 0.2, 0.06);
+        go.witch.put(DOOR[0], DOOR[1] - 0.3, 0.2, 0.06);
       });
       later(L(1, -0.3), () => {
         go.witch.go([STEP], 0.7, 0.7);
@@ -136,7 +139,7 @@ export function houseSheets(S) {
         });
       });
       later(L(6, -0.2), () => {
-        go.witch.go([[CAGE.x + 0.45, 0.45]], -2.7, 0.6);
+        go.witch.go([[CAGE.x + 0.45, 0.45]], -1.85, 0.6);
         witch.look([PEN.x, 1.1, PEN.z]);
         witch.do('point');
         pip.setPose(null);

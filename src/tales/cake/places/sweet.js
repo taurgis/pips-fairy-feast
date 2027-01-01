@@ -41,6 +41,7 @@ export function sweet() {
     reset(light = 'day') {
       land.light(light);
       door.rotation.y = 0;
+      house.bite.visible = true;
       for (const { piece, parent, at, turn, size } of home) {
         parent.add(piece);
         piece.position.copy(at);

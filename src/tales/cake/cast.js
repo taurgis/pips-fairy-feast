@@ -10,6 +10,7 @@ import { Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three';
 import { ease, shadow } from '../../render/figures/shapes.js';
 import { createWolf } from '../../render/figures/wolf.js';
 import { puffs, walker } from '../../render/stage/walk.js';
+import { show } from '../../render/figures/bake.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
 import { bird } from './birds.js';
 import { astride, duck as makeDuck } from './duck.js';
@@ -38,6 +39,13 @@ export function createCast(scene, { preset, sound, calm }) {
   wolf.group.add(shade.wolf);
   const actors = { pip, wolf, hans: hans(), gretel: gretel(), father: father(), witch: witch(), soot: witch({ soot: true }) };
   for (const actor of Object.values(actors)) scene.add(actor.group);
+  /** Hansel and Gretel with what hangs on them: full cheeks, and his two pockets. */
+  const [boy, girl] = /** @type {any[]} */ ([actors.hans, actors.gretel]);
+  /** Shoes and pockets go when somebody goes to bed, so that nothing pokes through the quilt. */
+  function dressed(person, on) {
+    for (const leg of person.legs) show(leg.foot, on);
+    for (const pocket of [person.pocketLeft, person.pocketRight]) if (pocket) show(pocket, on);
+  }
   const duck = makeDuck();
   const birds = { white: bird('white', 1.25), one: bird('sparrow', 1.15), two: bird('finch', 1.1), three: bird('robin', 1.15) };
   for (const one of [duck, ...Object.values(birds)]) scene.add(one.group);
@@ -133,6 +141,21 @@ export function createCast(scene, { preset, sound, calm }) {
     fx,
     cloud,
     arc,
+    /** A mouth full, or not. @param {string} who */
+    cheeks(who, on = true) {
+      show(/** @type {any} */ (actors[who]).cheeks, on);
+    },
+    /** @param {string} who */
+    abed(who) {
+      dressed(actors[who], false);
+    },
+    /** A pearl peeps out of one of Hansel's pockets. @param {import('three').Object3D} pearl @param {number} i */
+    pocketed(pearl, i) {
+      (i % 2 ? boy.pocketRight : boy.pocketLeft).add(pearl);
+      pearl.position.set(i % 4 < 2 ? -0.03 : 0.035, 0.085 + (i % 8 < 4 ? 0 : 0.04), 0.025);
+      pearl.scale.setScalar(0.85);
+      pearl.visible = true;
+    },
     /** Her hat comes off her head and stays where it is, to fall. */
     hatOff() {
       actors.witch.group.updateMatrixWorld(true);
@@ -198,6 +221,10 @@ export function createCast(scene, { preset, sound, calm }) {
       riders = [];
       leaving = [];
       posing = null;
+      for (const child of [boy, girl]) {
+        show(child.cheeks, false);
+        dressed(child, true);
+      }
       for (const [who, actor] of Object.entries(actors)) {
         actor.group.visible = false;
         actor.group.rotation.set(0, 0, 0);

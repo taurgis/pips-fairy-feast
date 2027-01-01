@@ -30,6 +30,13 @@ function sleeves(arms, colour, wide = 1) {
   }
 }
 
+/** Cheeks as round as apples, for who has a mouth full; they show only then. */
+function fullCheeks(head, skin) {
+  const cheeks = solid([1, -1].flatMap((s) => [ball([s * 0.235, 0.24, 0.29], [0.135, 0.125, 0.12], skin), flat([s * 0.285, 0.235, 0.395], [0.06, 0.04, 0.012], '#f39a8b', [0, s * 0.55, 0])]));
+  head.add(cheeks);
+  return cheeks;
+}
+
 /** A patch with its stitches, facing forward. */
 const patch = (c, w, h, colour) =>
   solid(
@@ -69,16 +76,18 @@ export function hans() {
         loop([0, 0.4, 0], 0.3, 0.035, '#8a5a32', { rot: [Math.PI / 2, 0, 0] }),
       ],
     },
-    also: ({ torso, arms, legs }) => {
+    also: ({ head, torso, arms, legs }) => {
       sleeves(arms, coat);
       // Flat pockets, which the pearls will fill to bursting.
-      for (const s of [-1, 1]) {
+      const [left, right] = [-1, 1].map((s) => {
         const pocket = solid([plank([0, 0, 0], [0.16, 0.14, 0.05], '#3c6b41', 0.02), plank([0, 0.07, 0.012], [0.17, 0.035, 0.05], '#335c38', 0.012)]);
         pocket.position.set(s * 0.19, 0.29, 0.285);
         pocket.rotation.y = s * 0.55;
         torso.add(pocket);
-      }
+        return pocket;
+      });
       legs[0].shin.add(patch([0, -0.04, 0.078], 0.09, 0.09, '#b9825a'));
+      return { cheeks: fullCheeks(head, '#ffd9b8'), pocketLeft: left, pocketRight: right };
     },
   });
 }
@@ -137,11 +146,12 @@ export function gretel() {
       trim: [-0.2, 0, 0.2].map((x) => flat([x, 0.8 - x * x * 0.55, 0.1], [0.03, 0.02, 0.03], apron)),
       torso: [...neck('#ffdcbf', dress, 0.25), ...collar(apron), ...hips('#f6ead2', 0.17, 0.13)],
     },
-    also: ({ skirt, arms }) => {
+    also: ({ head, skirt, arms }) => {
       sleeves(arms, dress);
       skirt.add(solid([ball([0, 0.37, 0], [0.47, 0.42, 0.4], dress, bell), ball([0, 0.37, 0.07], [0.25, 0.4, 0.4], apron, bell)]));
       skirt.add(solid([rope(waist, 0.022, '#c9573f', 24)]));
       arms[0].fore.add(patch([0, -0.03, 0.09], 0.085, 0.085, '#c9734a'));
+      return { cheeks: fullCheeks(head, '#ffdcbf') };
     },
   });
 }
@@ -179,6 +189,23 @@ export function father() {
   });
 }
 
+/** A white petticoat that closes her skirt from below: whoever looks under it sees only frills. */
+function petticoat(skirt, white) {
+  const ring = (y, wide, deep, n, r) =>
+    Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * Math.PI * 2;
+      return ball([Math.sin(a) * wide, y, 0.02 + Math.cos(a) * deep], [r, r * 0.62, r], white, null, null, [8, 6]);
+    });
+  skirt.add(solid([ball([0, 0.03, 0.04], [0.37, 0.07, 0.37], white)], [...ring(0.01, 0.38, 0.34, 18, 0.075), ...ring(-0.035, 0.24, 0.22, 11, 0.082), ...ring(-0.05, 0.11, 0.1, 5, 0.09)]));
+}
+
+/** Rings round a stocking, thigh and shin. */
+function stripes(leg, colour) {
+  const band = (y, r) => loop([0, y, 0], r, 0.018, colour, { rot: [Math.PI / 2, 0, 0], seg: [4, 12] });
+  leg.thigh.add(solid([], [band(-0.1, 0.083), band(-0.17, 0.08)]));
+  leg.shin.add(solid([], [band(-0.05, 0.075), band(-0.12, 0.072)]));
+}
+
 const SOOT = new Color('#27232a');
 /** A colour under a thick black of soot. @param {string} hex @param {number} k */
 const sooted = (hex, k) => `#${new Color(hex).lerp(SOOT, k).getHexString()}`;
@@ -209,8 +236,8 @@ export function witchShoe(colour = '#3d2b4f', buckle = '#f2c14e') {
 export function witch({ soot = false } = {}) {
   const tone = (hex, k = 0.72) => (soot ? sooted(hex, k) : hex);
   const clean = '#f6cfae';
-  // Her face stays her own: the soot lies on it in smudges.
-  const skin = tone(clean, 0.12);
+  // Her face keeps its own colour: the soot lies on it in grey smudges, and on her hands.
+  const skin = clean;
   const hair = tone('#dfe2e8', 0.86);
   const coat = tone('#7a5aa6');
   const shawl = tone('#4c3570');
@@ -247,11 +274,13 @@ export function witch({ soot = false } = {}) {
         ...hips(tone('#6f8f5a'), 0.18, 0.13),
       ],
     },
-    also: ({ head, arms, legs, eyes }) => {
+    also: ({ head, skirt, arms, legs, eyes }) => {
       sleeves(arms, shawl);
       head.position.z += 0.08;
       head.position.y -= 0.03;
       for (const leg of legs) leg.foot.add(witchShoe(tone('#3d2b4f'), tone('#f2c14e')));
+      petticoat(skirt, tone('#fbf6ee', 0.3));
+      for (const leg of legs) stripes(leg, tone('#f4efe2', 0.5));
       const felt = tone('#5f458a');
       const hat = solid([
         rod([0, 0, 0], 0.54, 0.05, tone('#523a7a')),
@@ -318,19 +347,17 @@ export function witch({ soot = false } = {}) {
             [[-0.4, 0.5, 0.9], [-0.42, 0.32, 1.4], [-0.34, 0.66, 0.45], [0.4, 0.5, -0.9], [0.42, 0.32, -1.4], [0.34, 0.66, -0.45], [-0.3, 0.16, 2], [0.3, 0.16, -2]].map(
               ([x, y, turn]) => rod([x * 1.12, y, -0.02], 0.055, 0.2, hair, { top: 0.008, rot: [0, 0, turn], sides: 6 }),
             ),
-            // Smudges on her forehead, cheeks, chin and the tip of her nose, and two clean rings where her
-            // glasses sat.
-            [
-              ...[[0.06, 0.55, 0.318, 0.11, 0.05], [-0.25, 0.23, 0.262, 0.085, 0.065], [0.27, 0.27, 0.26, 0.06, 0.08], [-0.05, 0.1, 0.268, 0.07, 0.045], [0.02, 0.245, 0.535, 0.028, 0.026]].map(
-                ([x, y, z, w, h]) => flat([x, y, z], [w, h, 0.012], '#3a3438', [0, x * 2.4, 0.3]),
-              ),
-              ...[-1, 1].map((s) => flat([s * 0.155, 0.385, 0.318], [0.122, 0.122, 0.022], clean, [0, s * 0.36, 0])),
-            ],
+            // Grey smudges over her glasses, on her cheeks and on the tip of her nose; the rest is clean.
+            [[0.09, 0.545, 0.33, 0.09, 0.028], [-0.14, 0.565, 0.31, 0.05, 0.022], [-0.27, 0.22, 0.262, 0.07, 0.035], [-0.2, 0.17, 0.29, 0.045, 0.02], [0.29, 0.25, 0.255, 0.05, 0.045], [0.022, 0.27, 0.548, 0.028, 0.022]].map(
+              ([x, y, z, w, h]) => flat([x, y, z], [w, h, 0.012], '#6d676e', [0, x * 2.4, 0.4]),
+            ),
           ),
         );
         hat.rotation.z = -0.15;
         glasses.position.y = -0.025;
         glasses.rotation.z = 0.1;
+        // And on the backs of her hands.
+        for (const arm of arms) arm.fore.add(solid([], [flat([0.01 * arm.s, -0.17, 0.076], [0.034, 0.028, 0.01], '#6d676e')]));
       }
       return { hat, tip, glasses };
     },

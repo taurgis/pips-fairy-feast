@@ -146,7 +146,7 @@ export function duckAct({ theatre, cast, sound }) {
       return after >= 2.8;
     },
     start() {
-      theatre.box(-0.1, 0.45, 7, 4.6, [-0.1, 0.55, 5.4, 6]);
+      theatre.box(-0.1, 0.45, 7, 4.6, [-0.25, 0.9, 5.8, 4.2]);
       boards();
     },
     /** @param {number} px @param {number} py @param {boolean} down */

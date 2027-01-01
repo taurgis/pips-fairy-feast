@@ -4,7 +4,7 @@
  */
 
 import { BELLS, BOUGH, ROOF, TREE } from './places/wood.js';
-import { along } from './places/path.js';
+import { along, TRAIL } from './places/path.js';
 
 /** Where the two sit under the tree. */
 export const SLEEP = Object.freeze({ hans: [TREE.x - 0.62, TREE.z + 0.75], gretel: [TREE.x + 0.55, TREE.z + 0.78], pip: [TREE.x + 1.55, TREE.z + 1.25], y: -0.22 });
@@ -48,12 +48,12 @@ export function sheets(S) {
         sound('yip');
       });
       later(L(6, -0.1), () => {
-        const [x, z] = along(2.35);
+        const [x, z] = along(TRAIL[0] + 0.25);
         // Father steps back, off the path.
         go.father.go([[0.35, -1.75]], -0.3, 1.3);
         go.hans.go([[x, z]], 0.5, 1.2);
-        go.gretel.go([along(1.1)], 0.7, 1.1);
-        go.pip.go([along(0.15)], 1, 1.4);
+        go.gretel.go([along(TRAIL[0] - 1.1)], 0.7, 1.1);
+        go.pip.go([[-2.6, -0.5]], 1, 1.4);
         cast.hold('hans', stones[7].group, [0, -0.02, 0.09]);
         hans.want = { upRx: 0.8, elR: 0.7 };
       });
@@ -67,7 +67,7 @@ export function sheets(S) {
         items.moon.visible = true;
         items.moon.position.set(3.2, 1.6, -7);
         cast.arc(items.moon.position, { x: 2.2, y: 4.3, z: -7 }, 2.4, 0, null, true);
-        box(0.2, 1.7, 6.6, 4.4, [0.2, 1.7, 4.8, 5.6]);
+        box(0.2, 1.35, 6.6, 4.4, [0.2, 1.35, 4.8, 5.8]);
         for (const who of all) who.look([2.2, 4.3, -7]);
         stones.slice(0, 6).forEach((stone, i) => {
           later(L(13, 0.35 + i * 0.3), () => {
@@ -81,9 +81,12 @@ export function sheets(S) {
         for (const who of all) who.look(null);
         path.window(true);
         // Home in the order they stand: nobody has to pass anybody.
-        go.pip.go([along(1.4), along(0.2)], -2.4, 1.5);
-        go.gretel.go([along(2.5), along(1.6)], -2.4, 1.3);
-        go.hans.go([along(3.85), along(2.9)], -2.4, 1.3);
+        go.pip.go([along(2.8), along(1.4), along(0.2)], -2.4, 1.6);
+        // Pip goes first: they follow when he has turned round.
+        later(L(14, 1.1), () => {
+          go.gretel.go([along(4.4), along(3), along(1.6)], -2.4, 1.35);
+          go.hans.go([along(5.6), along(4.2), along(2.9)], -2.4, 1.35);
+        });
         box(-0.9, 1.3, 6.2, 3.8, [-1.1, 1.4, 4.4, 5]);
       });
     },
@@ -177,14 +180,15 @@ export function sheets(S) {
     // morning, a white bird | so beautiful | we must go | whispered | flew and waited | again | to a roof
     bird() {
       const { wood } = places;
-      wood.reset(['bough', 'bells', 'owl'], 'dawn');
+      // The house of cake stands there from the start, behind the bushes.
+      wood.reset(['bough', 'bells', 'owl', 'house', 'curtain'], 'dawn');
       go.hans.put(-2.2, 0.35, 0.75);
       go.gretel.put(-1.05, 0.05, 0.6);
       go.pip.put(2.3, 1.5, -0.9);
       const { white } = birds;
       white.group.visible = true;
       white.put([BOUGH[0], BOUGH[1], BOUGH[2]], -0.45);
-      box(0, 1.3, 6, 3.4, [0.1, 1.35, 4.4, 4.2]);
+      box(0, 1.3, 6, 3.4, [0.05, 1.35, 5.1, 4.6]);
       for (const who of all) who.look(BOUGH);
       pip.look(BOUGH);
       later(L(0, 0.8), () => hans.do('yawn'));
@@ -196,6 +200,7 @@ export function sheets(S) {
       });
       // After the game of the bells.
       later(L(2, -0.3), () => {
+        box(0, 1.3, 6, 3.4, [0.05, 1.35, 5.1, 4.6]);
         wood.land.light('day');
         white.face(-0.2);
         hans.do('hush');
@@ -203,7 +208,7 @@ export function sheets(S) {
       const flights = [[L(4, -0.1), [2.6, 2.1, -1.6]], [L(5, -0.1), [3.4, 2.4, -2.8]], [L(6, -0.2), [ROOF[0] - 0.2, ROOF[1] + 0.4, ROOF[2] + 0.4]]];
       flights.forEach(([when, to], i) => {
         later(when, () => {
-          wood.house.group.visible = true;
+          if (i === 0) wood.curtain.forEach((half, n) => cast.arc(half.rotation, { x: 0, y: 0, z: n ? -1.25 : 1.25 }, 1.5, 0, undefined, true));
           white.fly(to, i === 2 ? 1.6 : 1.1);
           sound(`tune${3 + i}`);
           for (const who of all) who.look(to);

@@ -158,5 +158,5 @@ export function heap() {
     leaves.push(ball([Math.sin(a) * r * (1 + odd * 0.07), 0.05 + y + Math.sin(i * 3.1) * 0.03, Math.cos(a) * r * 0.75], [0.16 + odd * 0.03, 0.04, 0.1], colours[(i * 7) % 5], null, [Math.cos(a) * 0.6 + odd * 0.4, a + Math.sin(i * 5.7), -Math.sin(a) * 0.6], [8, 4]));
   }
   // What shows between them is leaves too.
-  return solid([ball([0, 0.1, 0], [0.44, 0.46, 0.3], '#c4742a'), ...leaves]);
+  return solid([ball([0, 0.23, 0], [0.42, 0.22, 0.28], '#c4742a'), ...leaves]);
 }

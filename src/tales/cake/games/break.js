@@ -9,6 +9,8 @@ import { clamp, spot, TAP, timers, shows } from './kit.js';
 
 /** How far a finger has to pull, in units, before a piece breaks off. */
 const PULL = 0.75;
+/** How long the threads of toffee hang on, in seconds. */
+const FLING = 0.65;
 const WHO = ['gretel', 'hans', 'pip'];
 const CRUNCH = ['snap', 'crunch', 'toffee'];
 const UP = new Vector3(0, 1, 0);
@@ -26,7 +28,7 @@ export function breakAct({ theatre, cast, places, sound }) {
     return piece.getWorldPosition(new Vector3());
   });
   const threads = [-0.05, 0, 0.05].map(() => {
-    const one = new Mesh(new CylinderGeometry(0.016, 0.016, 1, 6), new MeshBasicMaterial({ color: '#e59a2c', toneMapped: false }));
+    const one = new Mesh(new CylinderGeometry(0.032, 0.032, 1, 6), new MeshBasicMaterial({ color: '#e59a2c', toneMapped: false }));
     one.visible = false;
     cast.scene.add(one);
     return one;
@@ -50,7 +52,7 @@ export function breakAct({ theatre, cast, places, sound }) {
       const long = way.length();
       one.visible = long > 0.05;
       one.position.copy(from).addScaledVector(way, 0.5);
-      one.scale.set(thin / (1 + long), Math.max(0.001, long), thin / (1 + long));
+      one.scale.set(thin / (1 + long * 0.4), Math.max(0.001, long), thin / (1 + long * 0.4));
       one.quaternion.setFromUnitVectors(UP, way.normalize());
     });
   }
@@ -59,7 +61,9 @@ export function breakAct({ theatre, cast, places, sound }) {
   function give(k, by) {
     const i = got;
     const piece = pieces[i];
-    piece.position.set(homes[i].x + by[0] * k * 0.55, homes[i].y + by[1] * k * 0.55, homes[i].z + 0.2 * k);
+    // Toffee gives further than biscuit does.
+    const much = i === 2 ? 1.1 : 0.55;
+    piece.position.set(homes[i].x + by[0] * k * much, homes[i].y + by[1] * k * much, homes[i].z + 0.2 * k);
     if (i === 2) draw(piece.position);
     else piece.rotation.z += Math.sin(time * 40) * 0.012 * k;
   }
@@ -81,8 +85,8 @@ export function breakAct({ theatre, cast, places, sound }) {
     sound(CRUNCH[i]);
     fx.crumbs(piece.position.toArray(), i === 2 ? 4 : 12);
     if (i === 2) {
-      // The threads fling back to the door.
-      fling = 0.35;
+      // The threads go along with it a while, thinner and thinner.
+      fling = FLING;
       sound('boing');
     }
     const person = cast.actors[who];
@@ -101,7 +105,16 @@ export function breakAct({ theatre, cast, places, sound }) {
         clock.later(1, () => pip.setPose(null));
       } else {
         cast.hold(who, piece, [0, -0.05, 0.1]);
+        // Face to us again, and a bite out of it.
+        person.look(null);
         person.do('eat');
+        clock.later(0.5, () => {
+          cast.cheeks(who);
+          if (who === 'hans') {
+            sweet.house.bite.visible = false;
+            fx.crumbs([to.x, to.y + 0.1, to.z], 5);
+          }
+        });
         clock.later(1.2, () => person.do('eat'));
       }
     }, false);
@@ -124,7 +137,7 @@ export function breakAct({ theatre, cast, places, sound }) {
       pieces.forEach((piece) => {
         piece.userData.size = piece.getWorldScale(new Vector3()).x;
       });
-      theatre.box(0.55, 1.85, 5.8, 3.9, [0.5, 1.9, 5.8, 5.4]);
+      theatre.box(0.55, 1.85, 5.8, 3.9, [0.45, 1.9, 6.4, 5.6]);
       for (const who of [hans, gretel]) who.look(at(0));
       pip.look(at(0));
     },
@@ -198,8 +211,8 @@ export function breakAct({ theatre, cast, places, sound }) {
       if (after >= 0) after += dt;
       if (fling > 0) {
         fling = Math.max(0, fling - dt);
-        const k = fling / 0.35;
-        draw(homes[2].clone().lerp(pieces[2].position, k * 0.5), k);
+        const k = fling / FLING;
+        draw(pieces[2].position.clone(), k);
         if (!fling) for (const one of threads) one.visible = false;
       }
       if (got >= 3) return;

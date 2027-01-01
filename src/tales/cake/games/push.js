@@ -5,10 +5,10 @@
  */
 
 import { OVEN } from '../places/kitchen.js';
-import { AT_OVEN, SHOE } from '../sheets-kitchen.js';
+import { AT_OVEN, BENT, SHOE } from '../sheets-kitchen.js';
 import { clamp, spot, TAP, timers, shows } from './kit.js';
 
-const BEHIND = Object.freeze([AT_OVEN.x, 0.95, AT_OVEN.z + 0.25]);
+const BEHIND = Object.freeze([AT_OVEN.x - 0.2, 0.95, AT_OVEN.z + 0.22]);
 /** How deep she goes. */
 const IN = OVEN.z + 0.25;
 
@@ -91,6 +91,9 @@ export function pushAct({ theatre, cast, places, sound, shut }) {
     const y = lerp(lerp(0, 0.28, tip) - back * 0.12, 0.62, gone);
     go.witch.me.z = z;
     go.witch.me.y = y;
+    // As she goes in, she turns straight to the mouth.
+    go.witch.me.x = lerp(AT_OVEN.x, OVEN.x, tip * 0.4 + gone * 0.6);
+    go.witch.me.turn = lerp(BENT, Math.PI, tip * 0.5 + gone * 0.5);
     // The paddling swells up and does not start all at once.
     const kick = t > 0.45 && gone < 0.6 && !theatre.calm ? Math.sin((t - 0.45) * 15) * clamp((t - 0.45) / 0.5) : 0;
     witch.want = { pitch, headP: -0.5, upLx: 2.2 + kick * 0.4, upRx: 2.2 - kick * 0.4, elL: 0.3, elR: 0.3, hipY: 0.1 };
@@ -98,8 +101,8 @@ export function pushAct({ theatre, cast, places, sound, shut }) {
     const up = clamp((t - 0.25) / 0.4);
     cast.posed(up > 0 && t < 3.05 ? () => witch.legs.forEach((leg, i) => {
       const s = i ? 1 : -1;
-      leg.thigh.rotation.x += (-0.35 + s * kick * 0.6 - leg.thigh.rotation.x) * up;
-      leg.shin.rotation.x += (0.7 - s * kick * 0.35 - leg.shin.rotation.x) * up;
+      leg.thigh.rotation.x += (-0.7 + s * kick * 0.85 - leg.thigh.rotation.x) * up;
+      leg.shin.rotation.x += (0.55 - s * kick * 0.5 - leg.shin.rotation.x) * up;
     }) : null);
   }
 
@@ -146,7 +149,8 @@ export function pushAct({ theatre, cast, places, sound, shut }) {
     coach() {
       if (pushed || finger) return null;
       const to = spot(theatre, BEHIND.slice(), 0.55);
-      return { kind: 'drag', at: [{ ...to, x: to.x - to.unit * 1.1, y: to.y + to.unit * 0.25 }], to: { x: to.x, y: to.y } };
+      // Any touch of her behind pushes: the hint rests right on it.
+      return { kind: 'tap', at: [to] };
     },
     help() {
       shows(pip, BEHIND.slice(), sound);
@@ -164,6 +168,7 @@ export function pushAct({ theatre, cast, places, sound, shut }) {
       // Her behind wobbles: it asks to be pushed.
       const wobble = theatre.calm ? 0 : Math.sin(time * 6) * (0.07 + (shown > 0 ? 0.07 : 0));
       go.witch.me.x = AT_OVEN.x;
+      go.witch.me.turn = BENT;
       witch.want = { pitch: 1.35 + wobble * 0.5, headP: -0.45, roll: wobble, hipX: wobble * 0.6, upLx: 1.5, upRx: 1.5, elL: 0.3, elR: 0.3 };
     },
     stop() {

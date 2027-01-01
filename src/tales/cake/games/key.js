@@ -7,7 +7,6 @@
 import { Group } from 'three';
 import { ball, loop, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { CAGE } from '../places/kitchen.js';
-import { PEN } from '../sheets-house.js';
 import { clamp, spot, timers, shows } from './kit.js';
 
 /** Where the lock sits, on the door of the cage. */
@@ -32,7 +31,7 @@ function locks() {
   const plate = solid([block([0, 0, 0], [0.56, 0.56, 0.1], IRON, 0.1), ...[-1, 1].flatMap((x) => [-1, 1].map((y) => ball([x * 0.2, y * 0.2, 0.06], 0.035, '#8b98a2'))), ball([0, 0, 0.06], [0.11, 0.11, 0.03], '#2a2224')]);
   const chain = new Group();
   chain.add(solid(Array.from({ length: 6 }, (_, i) => loop([i * 0.13, -Math.sin((i / 5) * Math.PI) * 0.1, 0], 0.085, 0.024, '#8b98a2', { rot: [i % 2 ? 1.1 : 0, 0, 0] }))));
-  chain.position.set(-0.78, 0.5, 0.02);
+  chain.position.set(-0.78, -0.06, 0.02);
   const bolt = new Group();
   bolt.add(solid([rod([0, 0, 0], 0.055, 0.5, '#8b98a2', { axis: 'x' }), ball([-0.16, 0.1, 0.02], 0.065, IRON), block([0.14, 0, -0.03], [0.1, 0.18, 0.08], IRON, 0.02)]));
   bolt.position.set(0.5, 0.46, 0.04);
@@ -114,13 +113,15 @@ export function keyAct({ theatre, cast, places, sound }) {
     all.visible = false;
     sound('door');
     cast.arc(kitchen.cage.door.rotation, { x: 0, y: -1.9, z: 0 }, 0.8, 0, undefined, true);
-    clock.later(0.5, () => {
-      go.hans.go([[PEN.x + 0.6, 0.1], [LOCK[0] - 0.1, 0.55]], 0.9, 2);
-      go.gretel.go([[LOCK[0] + 1.45, 0.55]], -1.55, 1.5);
+    // Through the doorway, and into her arms.
+    clock.later(0.6, () => {
+      go.hans.go([[LOCK[0], -0.65], [LOCK[0] + 0.1, 0.2], [LOCK[0] + 0.62, 0.6]], 1.5, 2.4);
+      go.gretel.go([[LOCK[0] + 2, 0.6]], -1.55, 1.5);
+      hans.look(null);
       gretel.look(null);
       gretel.do('big');
     });
-    clock.later(1.4, () => {
+    clock.later(2, () => {
       hans.do('big');
       sound('yay');
       pip.setPose('cheer');
@@ -149,7 +150,7 @@ export function keyAct({ theatre, cast, places, sound }) {
       return quarters >= 4 && after >= 0 ? 1 : 0;
     },
     get done() {
-      return after >= 2.4;
+      return after >= 3;
     },
     start() {
       theatre.box(-2.25, 1.35, 3.8, 2.9, [-2.4, 1.4, 3.1, 3.7]);
@@ -204,6 +205,8 @@ export function keyAct({ theatre, cast, places, sound }) {
       time += dt;
       clock.update(dt);
       if (after >= 0) after += dt;
+      // Out of the cage he steps down from its floor.
+      if (after >= 0 && go.hans.me.z > CAGE.z + CAGE.deep / 2) go.hans.me.y = Math.max(0, go.hans.me.y - dt * 0.6);
       if (quarters >= 4) {
         shown = turned;
       } else {

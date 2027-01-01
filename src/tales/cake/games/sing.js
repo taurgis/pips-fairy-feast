@@ -4,7 +4,7 @@
  * played the bird sings back with a trill on top, dancing, rounder with pride.
  */
 
-import { BELLS, BOUGH } from '../places/wood.js';
+import { BELL, BELLS, BOUGH } from '../places/wood.js';
 import { spot, TAP, timers, shows } from './kit.js';
 
 /** The notes of the five bells, all of one chord, low to high. */
@@ -37,6 +37,7 @@ export function singAct({ theatre, cast, places, sound }) {
     wood.ring(i);
     sound(NOTES[i]);
     cast.fx.spark([BELLS[i][0], 0.75, BELLS[i][2] + 0.2], 3);
+    cast.fx.note([BELLS[i][0], 0.95, BELLS[i][2] + 0.2], BELL[i]);
   }
 
   function play(i) {
@@ -55,7 +56,7 @@ export function singAct({ theatre, cast, places, sound }) {
     SONG.forEach((i, n) => clock.later(n * 0.55, () => {
       white.sing(0.4);
       ring(i);
-      cast.fx.spark(note(), 3);
+      cast.fx.note(note());
     }));
   }
 
@@ -66,7 +67,7 @@ export function singAct({ theatre, cast, places, sound }) {
     tune.forEach((i, n) => clock.later(0.2 + n * 0.3, () => {
       white.sing(0.35);
       ring(i);
-      cast.fx.spark(note(), 4);
+      cast.fx.note(note());
     }));
     const end = 0.2 + tune.length * 0.3;
     clock.later(end, () => {
@@ -106,7 +107,7 @@ export function singAct({ theatre, cast, places, sound }) {
       return answered >= 0.2 + Math.min(4, played.length) * 0.3 + 3.2;
     },
     start() {
-      theatre.box(0.1, 1.25, 4.8, 3.2, [0.1, 1.3, 3.9, 4.4]);
+      theatre.box(0.1, 1.25, 4.8, 3.2, [0.05, 1.3, 5, 4.8]);
       lead();
     },
     /** @param {number} px @param {number} py @param {boolean} down */
