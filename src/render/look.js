@@ -1,8 +1,8 @@
 /**
  * @file The richer light of this game, over that of pips-engine: a tinted shade, a dark foot with the colour of the
  * ground thrown up into it, a rim of sky, and a thinner line in the figure's own colour. Here is also how much
- * grows and floats in a land on each quality: Battery saver and an old iPad go without the rim, the grass and
- * the motes.
+ * grows and floats in a land on each quality: Battery saver and an old iPad go without the richer light, the
+ * grass and the motes.
  */
 
 import { describeDevice } from 'pips-engine/look/Engine.js';
@@ -49,7 +49,11 @@ export function lightUp(engine) {
     line.uniforms.uDark.value = LINE.dark;
     line.uniforms.uThickness.value *= LINE.width;
   }
-  const wear = (material) => light.wear(material);
+  // A material that wears the light is slower to draw, also with all of it switched off: the frugal form
+  // does not put it on at all.
+  const wear = (material) => {
+    if (!frugal()) light.wear(material);
+  };
   let preset = '';
   let floor = LIGHT.ground.bounce;
   let indoors = false;
@@ -75,6 +79,6 @@ export function lightUp(engine) {
     }
   };
   const compile = engine.compile.bind(engine);
-  engine.compile = (part = engine.scene) => compile(light.wear(part));
+  engine.compile = (part = engine.scene) => compile(frugal() ? part : light.wear(part));
   return engine;
 }

@@ -42,6 +42,34 @@ function dive(cast) {
   });
 }
 
+/**
+ * Out of the gable window: head first and on her tummy in the air, and then her feet swing under her on the
+ * way down, so that she lands on them in the moss.
+ * @param {ReturnType<typeof import('./cast.js').createCast>} cast
+ */
+function out(cast) {
+  const goud = /** @type {any} */ (cast.actors.goud);
+  const [x, y, z] = UPPER;
+  const { position, rotation, scale } = goud.group;
+  /** The middle of her, which is what is thrown; half of her height in the world. */
+  const middle = { x, y, z: z - 0.7 };
+  const half = 0.76;
+  const place = (tip, size) => {
+    position.set(middle.x, middle.y - half * size * Math.cos(tip), middle.z - half * size * Math.sin(tip));
+    rotation.set(tip, 0, 0);
+    scale.setScalar(GOUD_SIZE * size);
+  };
+  cast.go.goud.put(x, z, 0, y);
+  goud.flying = true;
+  goud.spot.visible = false;
+  goud.want = { mouth: 0.6, upLx: 2.9, upRx: 2.9, headP: -0.5 };
+  place(Math.PI / 2, 0.82);
+  cast.arc(middle, { x, y: y + 0.05, z: z + 0.8 }, 0.45, 0.01, (k) => {
+    place(Math.PI / 2, 0.82);
+    if (k >= 1) cast.arc(middle, { x: MOSS[0], y: 0.16 + half, z: MOSS[1] }, 0.65, 0.3, (j) => place((Math.PI / 2) * (1 - ease(j)), 0.82 + 0.18 * j));
+  });
+}
+
 /** @param {import('./set.js').Toolbox} S */
 export function lateSheets(S) {
   const { pip, goud, b1, b2, b3, cast, things, go, later, box, cut, L, places, sound } = S;
@@ -49,10 +77,10 @@ export function lateSheets(S) {
   const { home, front } = places;
 
   /** All three go on four paws to places along the path. */
-  const march = (to, speed, turn = 1.57) => {
-    for (const who of BEARIES) {
+  const march = (to, speed, whom = BEARIES) => {
+    for (const who of whom) {
       bears[who].four = true;
-      go[who].go([[to[who], LANE]], turn, speed[who] ?? 0.9);
+      go[who].go([[to[who], LANE]], 1.57, speed[who]);
     }
   };
 
@@ -68,22 +96,25 @@ export function lateSheets(S) {
         for (const who of BEARIES) bears[who].do('sniff');
         sound('sniff');
       });
-      // After the game they come together and stop to think about the porridge.
+      // After the game they come together, up on their hind legs, and stop to think about the porridge.
       later(L(4, -0.8), () => {
-        // They turn to each other.
-        const mid = (go.b1.me.x + go.b2.me.x) / 2;
+        const mid = go.b3.me.x;
+        const to = { b1: mid - 1.35, b2: mid + 1.25 };
         for (const who of BEARIES) {
           bears[who].four = false;
           bears[who].want = {};
-          go[who].face(go[who].me.x < mid ? 1.15 : -1.15);
         }
+        for (const who of /** @type {const} */ (['b1', 'b2'])) {
+          go[who].go([[to[who], LANE]], who === 'b1' ? 1.15 : -1.15, Math.max(0.8, Math.abs(to[who] - go[who].me.x) / 1.3));
+        }
+        go.b3.face(-1.15);
+        // On a telephone the picture comes near, to the three of them.
+        box(-0.35, 0.95, 7.2, 3, [mid, 1.3, 4.3, 3.2]);
+        b1.look([mid, 0.6, LANE]);
+        b2.look([mid, 0.6, LANE]);
+        b3.look([to.b1, 1.8, LANE]);
       });
-      later(L(4, -0.1), () => {
-        b1.look([go.b3.me.x, 0.6, LANE]);
-        b2.look([go.b3.me.x, 0.6, LANE]);
-        b3.look([go.b1.me.x, 1.8, LANE]);
-        b3.do('scratch');
-      });
+      later(L(4, -0.1), () => b3.do('scratch'));
       later(L(6, -0.1), () => b1.do('nod'));
       later(L(8, -0.2), () => {
         b1.do('point');
@@ -91,8 +122,11 @@ export function lateSheets(S) {
       });
       later(L(8, 1), () => {
         for (const who of BEARIES) bears[who].look(null);
-        march({ b1: 6.2, b3: 7.6, b2: 8.9 }, { b1: 0.9, b2: 1.1, b3: 1 });
+        box(-0.35, 0.95, 7.2, 3, [-0.3, 1.7, 6.5, 3.3]);
+        march({ b3: 7.6, b2: 8.9 }, { b2: 1.1, b3: 1 }, ['b2', 'b3']);
       });
+      // The large one is long on four paws: he lets the small one get ahead before he goes down.
+      later(L(8, 2.4), () => march({ b1: 6.2 }, { b1: 0.9 }, ['b1']));
     },
 
     // home | porridge? x3 | all gone | chair? x3 | broken
@@ -120,7 +154,7 @@ export function lateSheets(S) {
       later(L(0, 1.7), () => box(...KITCHEN, [...KITCHEN_TALL]));
       // The bowls are brought by the child (who.js); then the chair.
       later(L(8, -0.2), () => {
-        box(-0.7, 1.3, 6, 3.2, [-0.85, 1.15, 4.9, 3.3]);
+        box(-0.7, 1.3, 6, 3.2, [-0.45, 1.15, 5.5, 3.3]);
         for (const who of BEARIES) bears[who].look([PIECES[0], 0.2, PIECES[1]]);
       });
       // And each of them asks after the chair, the large one first.
@@ -237,12 +271,14 @@ export function lateSheets(S) {
         cast.sit('pip');
         pip.look([UPPER[0], UPPER[1], UPPER[2]]);
       });
-      later(L(11, 1.45), () => {
-        go.goud.put(UPPER[0], UPPER[2] + 0.1, 0.3, UPPER[1] - 0.4);
-        goud.spot.visible = false;
-        cast.arc(goud.group.position, { x: MOSS[0], y: 0.16, z: MOSS[1] }, 0.75, 0.6);
+      later(L(11, 1.4), () => {
+        if (!cast.calm()) out(cast);
       });
-      later(L(11, 2.2), () => {
+      later(L(11, 2.55), () => {
+        goud.flying = false;
+        goud.want = {};
+        goud.group.rotation.set(0, 0, 0);
+        goud.group.scale.setScalar(GOUD_SIZE);
         // Soft moss: she lands with a puff and bounces up again.
         cast.fx.dust(MOSS[0], MOSS[1], 1.3, 0.1);
         sound('puff');

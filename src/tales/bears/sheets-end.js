@@ -135,7 +135,7 @@ export function lastSheets(S) {
       things.ladle.visible = true;
       things.ladle.position.set(POT[0], 0.5, POT[2]);
       // Half round the pot, in front of the table and the chairs, so that everybody is seen.
-      go.b1.put(-2, 0.65, 1.1);
+      go.b1.put(-2.17, 0.95, 1.1);
       go.b2.put(-0.9, 0.2, 0.55);
       go.goud.put(0.55, 0.3, -0.5);
       go.b3.put(1.14, 0.78, -0.9);

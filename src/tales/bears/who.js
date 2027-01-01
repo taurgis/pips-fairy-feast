@@ -59,9 +59,9 @@ export function whoAct({ theatre, cast, sound }) {
     const to = chest(t.who);
     if (now().thing === 'chair') {
       // Held well out in front, clear of the table and of his own tummy.
-      to[0] += 0.3;
+      to[0] += 0.52;
       to[1] -= LIFT;
-      to[2] += 0.45;
+      to[2] += 0.55;
     }
     const fly = clamp(t.t / 0.45);
     if (!t.right) {
@@ -120,7 +120,7 @@ export function whoAct({ theatre, cast, sound }) {
       trip = null;
       for (const w of WHO) actors[w].look(null);
       // The chair lies over at the right: it is fetched, and the camera moves to see it arrive.
-      if (turn === 3) theatre.box(-0.7, 1.25, 5.6, 3.1, [-0.85, 1.15, 4.9, 3.3]);
+      if (turn === 3) theatre.box(-0.7, 1.25, 5.6, 3.1, [-0.45, 1.15, 5.5, 3.3]);
       if (turn < 4) {
         const at = home();
         const nextOne = object();
