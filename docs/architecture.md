@@ -118,7 +118,8 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 
 | What | High | Balanced | Battery saver, and any old iPad |
 | --- | --- | --- | --- |
-| Tinted shade, dark foot with the ground's colour, thinner coloured line, soft shade under who stands | yes | yes | yes |
+| Thinner coloured line, soft shade under who stands | yes | yes | yes |
+| Tinted shade, dark foot with the ground's colour (pips-engine's `rich-light`) | yes | yes | no |
 | Rim of sky | yes | yes | no |
 | Blades of grass in a land (one triangle each, one draw) | 5,200 | 2,200 | none |
 | The same in a crowded land (`createLand`, `crowded`: the pigs' yard) | 4,400 | none | none |
@@ -128,6 +129,7 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 - The last coat over the painted pictures (shade towards blue, sun towards gold) is in the painting, not in a shader: `tools/wood/grade.js`. The painted rooms do not get it.
 - Calm motion: the grass and the motes stand still.
 - An old iPad (`isOld` of pips-engine) starts on Balanced and gets the frugal form of the last column all the same.
+- The frugal form does not put the rich light on at all: a material that wears it is a few per cent slower to draw, also with every part switched off. One that already wears it, because the quality stepped down in the middle of a visit, keeps it without the rim.
 
 ## 7. Where code comes from
 - **pips-engine**, commit `3fd436888bc1c5f9f70a51f9c6d0e3a30682d712` (version 0.50.0); the plan began on 0.46.0, moved for the knees and elbows of Pip and the wolf, and for the richer look. Its `docs/how-to.md` has a section for each part.
