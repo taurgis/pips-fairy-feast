@@ -1,0 +1,167 @@
+/**
+ * @file The great hall of the castle: a wall of pale stone with tall windows on the stars, red hangings, a
+ * chandelier, a tiled floor, and the long table with its cloth. The same hall holds the ball and the wedding.
+ */
+
+import { Group } from 'three';
+import { ball, flat, loop, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { reseed, rnd } from '../../../render/scenery.js';
+
+const BACK = -3.4;
+const STONE = '#efe6f4';
+const GOLD = '#e8b23c';
+const RED = '#b8404a';
+export const TABLE = Object.freeze({ y: 0.74, z: -1.05, wide: 5.9 });
+/** Where the chairs behind the table stand, from left to right; few enough for a phone held upright. */
+export const SEATS = Object.freeze([-2.88, -1.9, -1.04, 0, 1.04, 1.9, 2.88].map((x) => Object.freeze([x, -1.77])));
+/** Where the door stands open for the wolf, at the side. */
+export const DOOR = Object.freeze({ x: 4.6, z: -2.4 });
+
+/** A tall window with a round top: night sky and stars in a frame of stone, on a wall at `z`. */
+export function windows(x, wall = BACK) {
+  const inked = [block([x, 2.3, wall + 0.06], [1.2, 2.4, 0.14], '#d5c6e6', 0.06), ball([x, 3.5, wall + 0.06], [0.6, 0.55, 0.09], '#d5c6e6'), block([x, 1.05, wall + 0.16], [1.4, 0.12, 0.3], '#cbb9e0', 0.03)];
+  const plain = [
+    block([x, 2.3, wall + 0.14], [0.94, 2.2, 0.02], '#353c72', 0.01),
+    ball([x, 3.4, wall + 0.14], [0.47, 0.42, 0.012], '#353c72'),
+    block([x, 2.4, wall + 0.17], [0.05, 2.5, 0.01], '#d5c6e6', 0.005),
+    ...[1.75, 2.7].map((y) => block([x, y, wall + 0.17], [0.94, 0.05, 0.01], '#d5c6e6', 0.005)),
+    ...Array.from({ length: 9 }, () => flat([x + rnd(-0.38, 0.38), rnd(1.35, 3.6), wall + 0.165], [0.022, 0.022, 0.006], '#fff2b8')),
+  ];
+  return { inked, plain };
+}
+
+/** A red hanging with a gold rod, a fringe and a leaf on it, on a wall at `z`. */
+export function hanging(x, wall = BACK) {
+  const inked = [rod([x, 3.95, wall + 0.16], 0.035, 0.9, GOLD, { axis: 'x' }), ball([x - 0.47, 3.95, wall + 0.16], 0.065, GOLD), ball([x + 0.47, 3.95, wall + 0.16], 0.065, GOLD), block([x, 2.9, wall + 0.12], [0.72, 2, 0.05], RED, 0.02)];
+  const plain = [
+    ...Array.from({ length: 7 }, (_, i) => rod([x - 0.3 + i * 0.1, 1.82, wall + 0.13], 0.035, 0.17, '#f2c14e', { top: 0.015, sides: 6 })),
+    flat([x, 3.1, wall + 0.155], [0.12, 0.23, 0.008], '#f2c14e', [0, 0, 0.5]),
+    rope([[x - 0.1, 2.9, wall + 0.165], [x + 0.08, 3.26, wall + 0.165]], 0.012, RED, 2),
+  ];
+  return { inked, plain };
+}
+
+/** A column of stone with a base and a crown. */
+const column = (x, z = BACK + 0.35) => [
+  rod([x, 2.5, z], 0.26, 4.8, STONE, { sides: 16 }),
+  rod([x, 0.14, z], 0.38, 0.28, '#d9cbe8', { sides: 16 }),
+  rod([x, 0.34, z], 0.32, 0.12, STONE, { sides: 16 }),
+  loop([x, 4.25, z], 0.28, 0.07, GOLD, { rot: [Math.PI / 2, 0, 0] }),
+  rod([x, 4.62, z], 0.27, 0.34, '#d9cbe8', { top: 0.44, sides: 16 }),
+];
+
+/** Wheels of candles that hang on chains. */
+function chandelier(x, y, z) {
+  const inked = [loop([x, y, z], 0.68, 0.045, GOLD, { rot: [Math.PI / 2, 0, 0], seg: [5, 24] }), loop([x, y - 0.18, z], 0.3, 0.03, GOLD, { rot: [Math.PI / 2, 0, 0], seg: [4, 16] })];
+  const plain = [];
+  for (let i = 0; i < 3; i += 1) {
+    const a = (i / 3) * Math.PI * 2;
+    plain.push(rope([[x + Math.sin(a) * 0.66, y, z + Math.cos(a) * 0.66], [x, y + 1.4, z]], 0.012, '#c29730', 2));
+  }
+  for (let i = 0; i < 8; i += 1) {
+    const a = (i / 8) * Math.PI * 2;
+    const [cx, cz] = [x + Math.sin(a) * 0.68, z + Math.cos(a) * 0.68];
+    inked.push(rod([cx, y + 0.13, cz], 0.035, 0.18, '#fdf6e3', { sides: 7 }));
+    plain.push(ball([cx, y + 0.29, cz], [0.032, 0.062, 0.032], '#ffc23d', null, null, [6, 5]), ball([cx, y - 0.08, cz], 0.028, '#bfe6ff', null, null, [6, 5]));
+  }
+  return { inked, plain };
+}
+
+/** Tiles of two stones, and the red carpet down the middle. */
+function floor() {
+  const plain = [];
+  for (let ix = -9; ix <= 9; ix += 1) {
+    for (let iz = -4; iz <= 5; iz += 1) {
+      plain.push(block([ix * 0.9, -0.03, iz * 0.9 + 0.1], [0.895, 0.06, 0.895], (ix + iz) % 2 ? '#e9dcc8' : '#d6c3ae', 0.005));
+    }
+  }
+  plain.push(block([0, 0.005, 1.6], [2.4, 0.012, 5.6], RED, 0.004), ...[-1.13, 1.13].map((x) => block([x, 0.014, 1.6], [0.07, 0.008, 5.6], '#f2c14e', 0.002)));
+  return plain;
+}
+
+/** The long table with its cloth that hangs to near the floor, and the chairs behind it. */
+function longTable(wide = TABLE.wide, z = TABLE.z) {
+  const { y } = TABLE;
+  const inked = [block([0, y - 0.03, z], [wide, 0.07, 0.92], '#fdf8ee', 0.025), block([0, y - 0.24, z + 0.45], [wide, 0.4, 0.04], '#fdf8ee', 0.015)];
+  const plain = [];
+  for (let i = 0; i < Math.round(wide / 0.42); i += 1) {
+    const x = -wide / 2 + 0.21 + i * 0.42;
+    plain.push(ball([x, y - 0.43, z + 0.47], [0.2, 0.09, 0.025], '#fdf8ee', null, null, [10, 6]), ball([x, y - 0.46, z + 0.49], [0.035, 0.035, 0.012], GOLD, null, null, [6, 5]));
+  }
+  plain.push(block([0, y - 0.07, z + 0.477], [wide, 0.035, 0.008], GOLD, 0.002));
+  for (const x of [-wide / 2 + 0.2, wide / 2 - 0.2]) inked.push(rod([x, (y - 0.06) / 2, z - 0.25], 0.06, y - 0.06, '#8a5a32', { sides: 8 }));
+  return { inked, plain };
+}
+
+/** A chair with a high back, its seat at the height a person sits. */
+export const chair = (x, z, colour = '#8a5a32') => [
+  block([x, 0.32, z], [0.5, 0.08, 0.46], colour, 0.03),
+  block([x, 0.9, z - 0.22], [0.48, 1.08, 0.07], colour, 0.04),
+  block([x, 0.98, z - 0.18], [0.34, 0.68, 0.04], RED, 0.05),
+  ball([x - 0.24, 1.48, z - 0.22], 0.055, GOLD),
+  ball([x + 0.24, 1.48, z - 0.22], 0.055, GOLD),
+  ...[-0.2, 0.2].flatMap((dx) => [-0.18, 0.18].map((dz) => rod([x + dx, 0.15, z + dz], 0.032, 0.3, colour, { sides: 6 }))),
+];
+
+/** Flowers and leaves in garlands, for the wedding. */
+function garlands() {
+  const plain = [];
+  for (let s = 0; s < 4; s += 1) {
+    const x0 = -6 + s * 3;
+    for (let i = 0; i <= 14; i += 1) {
+      const u = i / 14;
+      const [x, y] = [x0 + u * 3, 4.15 - Math.sin(u * Math.PI) * 0.55];
+      plain.push(ball([x, y, BACK + 0.5], [0.13, 0.09, 0.09], i % 2 ? '#5fa050' : '#78b456', null, null, [8, 6]));
+      if (i % 3 === 1) plain.push(ball([x, y - 0.04, BACK + 0.6], [0.075, 0.075, 0.05], ['#ff8ea3', '#ffffff', '#ffd24d'][i % 3], null, null, [8, 6]), flat([x, y - 0.04, BACK + 0.66], [0.025, 0.025, 0.01], '#f2a32c'));
+    }
+  }
+  return plain;
+}
+
+/** @param {import('three').PointLight} lamp */
+export function hall(lamp) {
+  reseed(1201);
+  const g = new Group();
+  const inked = [block([0, 3, BACK - 0.2], [20, 6, 0.3], STONE, 0.05), block([0, 0.5, BACK], [20, 1, 0.1], '#d9cbe8', 0.02), block([0, 1.03, BACK + 0.05], [20, 0.08, 0.1], GOLD, 0.02), block([0, 4.75, BACK + 0.08], [20, 0.3, 0.3], '#d9cbe8', 0.05)];
+  const plain = floor();
+  // Blocks of stone that show in the wall.
+  for (let i = 0; i < 40; i += 1) plain.push(block([rnd(-8, 8), rnd(1.4, 4.4), BACK - 0.04], [rnd(0.3, 0.6), 0.22, 0.02], i % 2 ? '#e6dbee' : '#f6f0fa', 0.01));
+  for (const x of [-3.3, 0, 3.3]) {
+    const w = windows(x);
+    inked.push(...w.inked);
+    plain.push(...w.plain);
+  }
+  for (const x of [-1.65, 1.65]) {
+    const h = hanging(x);
+    inked.push(...h.inked);
+    plain.push(...h.plain);
+  }
+  for (const x of [-5, 5]) inked.push(...column(x));
+  for (const x of [-2.4, 2.4]) {
+    const c = chandelier(x, 3.65, -1.6);
+    inked.push(...c.inked);
+    plain.push(...c.plain);
+  }
+  g.add(solid(inked, plain));
+  const table = longTable();
+  const furniture = [...table.inked];
+  for (const [x, z] of SEATS) furniture.push(...chair(x, z));
+  const set = solid(furniture, table.plain);
+  g.add(set);
+  const wedding = solid([], garlands());
+  wedding.visible = false;
+  g.add(wedding);
+  return {
+    group: g,
+    /** The table and the chairs. */
+    table: set,
+    /** @param {{ wedding?: boolean, table?: boolean }} [how] */
+    reset({ wedding: on = false, table: laid = true } = {}) {
+      wedding.visible = on;
+      set.visible = laid;
+      lamp.position.set(0, 3, 0.4);
+    },
+    load: () => Promise.resolve(true),
+    update() {},
+  };
+}

@@ -1,8 +1,8 @@
-/** @file The castle of the feast on its low hill. Not made yet (T08): shut and asleep. */
+/** @file The castle of the feast on its low hill. Before the feast one window waits; after it all of them burn. */
 
 import { ball, plank as block, rod } from '../../figures/shapes.js';
 import { reseed, rnd } from '../../scenery.js';
-import { shutters, sleepSign } from './parts.js';
+import { frame } from './parts.js';
 import { ivy } from './roofs.js';
 
 const WALL = '#efe6f6';
@@ -10,8 +10,11 @@ const SHADE = '#d9cbe8';
 const TIP = '#7d6bc4';
 const SCALE = 0.68;
 
-/** @returns {import('./parts.js').House} */
-export function feast() {
+/** Where the windows are, before they are made smaller: the middle of each and how large. */
+const PANES = [[0, 2.45, 0.37, 0.38, 0.56], [-0.95, 1.2, 0.77, 0.32, 0.5], [0.95, 1.2, 0.77, 0.32, 0.5]];
+
+/** @param {'before'|'after'} [look] @returns {import('./parts.js').House} */
+export function feast(look = 'before') {
   reseed(61);
   const inked = [block([0, 1, 0], [2.9, 2, 1.5], WALL, 0.06), block([0, 2.35, -0.2], [1.5, 1.3, 1.1], WALL, 0.05)];
   for (const [x, z, r, y] of [[-1.55, 0.45, 0.42, 2.7], [1.55, 0.45, 0.42, 2.7], [-0.75, -0.3, 0.34, 4], [0.75, -0.3, 0.34, 4], [0, -0.55, 0.44, 5]]) {
@@ -36,10 +39,20 @@ export function feast() {
   }
   for (let i = 0; i < 5; i += 1) inked.push(block([-1 + i * 0.5, 2.08, 0.72], [0.26, 0.26, 0.18], WALL, 0.03));
   inked.push(block([0, 0.62, 0.76], [0.86, 1.24, 0.12], '#8f5f3c', 0.3), block([0, 0.58, 0.8], [0.7, 1.1, 0.1], '#6d4128', 0.28));
-  for (const x of [-0.95, 0.95]) inked.push(...shutters(x, 1.2, 0.77, 0.32, 0.5, '#8d7bc4'));
-  inked.push(...shutters(0, 2.45, 0.37, 0.38, 0.56, '#8d7bc4'), ...sleepSign(0, 0.78, 0.92));
+  for (const [x, y, z, w, h] of PANES) inked.push(frame(x, y, z, w, h), ball([x, y + h / 2 + 0.04, z], [w / 2 + 0.05, w / 3, 0.05], '#8f5f3c'));
   const plain = ivy([[-1.12, 0.15], [-1.02, 0.7], [-0.62, 0.95], [-0.6, 1.4], [-0.35, 1.62], [0.2, 1.58]], 0.8, { flowers: ['#ff8ea3', '#ffffff'], dense: 8 });
+  if (look === 'after') {
+    // Everybody's light: every window burns, and a garland of little flags hangs over the door.
+    for (const [x, y, z, w, h] of PANES) plain.push(block([x, y, z + 0.045], [w, h, 0.01], '#ffe27a', 0.004));
+    for (let i = 0; i <= 10; i += 1) {
+      const u = i / 10;
+      inked.push(ball([-1.4 + u * 2.8, 1.98 - Math.sin(u * Math.PI) * 0.22, 0.86], [0.07, 0.09, 0.02], ['#ff8ea3', '#ffd24d', '#7fc8ff'][i % 3]));
+    }
+  } else {
+    for (const [x, y, z, w, h] of PANES) plain.push(block([x, y, z + 0.045], [w, h, 0.01], '#6f8fa0', 0.004));
+  }
   for (const g of [...inked, ...plain]) g.scale(SCALE, SCALE, SCALE);
   inked.push(block([0, 0.04, 0.68], [0.8, 0.08, 0.3], '#d9cbe8', 0.03));
-  return { inked, plain, panes: [], tag: [0, 4.35, -0.2], reach: 1.6, door: [0, 0.8], zz: [1.45, 1.9, 0.8] };
+  const panes = PANES.map(([x, y, z, w, h]) => [[x * SCALE, y * SCALE, (z + 0.05) * SCALE], [w * SCALE, h * SCALE]]);
+  return { inked, plain, panes, tag: [0, 4.35, -0.2], reach: 1.6, door: [0, 0.8], zz: [1.45, 1.9, 0.8] };
 }

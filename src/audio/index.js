@@ -37,6 +37,8 @@ export function createAudio(env = {}) {
   });
   return {
     ...sound,
+    /** Where the tune is in its beat, or null. */
+    beat: () => music?.beat() ?? null,
     /** How loud the tune is: by itself, very soft under the reading, or not there. @param {import('./music.js').Loud} next */
     music(next) {
       if (next === loud) return;

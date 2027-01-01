@@ -45,7 +45,8 @@ src/tales/<tale>/     all of one tale, and nothing else knows it:
   voice/nl.json       the time of each word and sentence, and how loud
   tale.css, index.js  what the app loads
 src/tales/index.js    the list: id, name, which house. The only file that names them all; loads a tale with import()
-src/render/stage/     camera, light, cues, walking, clouds of dust and other small flying things, what games share (`kit.js`), warm-up. Knows no tale
+src/render/stage/     camera, light, cues, walking, clouds of dust and other small flying things (particles), many of one
+                      thing in one drawing (herd), what games share (`kit.js`), warm-up. Knows no tale
 src/render/figures/   Pip, the wolf, people and beasts that more than one tale uses, what they wear and carry; `farm/` the donkey, dog,
                       cat and cock, with how an animal on four feet and a bird walk
 src/render/acts/      (when two tales need them) the hands that several games use: drag onto, tap in order, hold, draw round
@@ -53,7 +54,8 @@ src/render/scenery.js a sky, a flower and `still`, that the places of a tale sha
 src/render/look.js    the richer light over that of the engine, and how much grows and floats on each quality
 src/render/cloud.js   a cloud of lumpy balls with a shaded side, for dust and steam
 src/render/land/      the painted land round a tale: `createLand` with its trees, bushes, path, knolls and light (painted by `tools/wood/land.js`, `npm run paint land`),
-                      with blades of grass (`blades.js`) and motes of dust over it
+                      with blades of grass (`blades.js`) and motes of dust over it; `side` says how far the grass runs past
+                      the sides
 src/render/room/      a painted room in a tale: `createRoom` with its wall, floor, what hangs and lies there and its light by day and by lamp; `quilt`
                       (painted by `tools/wood/walls.js` and `indoors.js`, `npm run paint indoors`)
 src/render/wood/      the wood: layout (where everything stands), planting (what grows where), painted (draws it), camera, lights, residents, items (what Pip

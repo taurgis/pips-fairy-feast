@@ -17,7 +17,7 @@ import { bird } from './birds.js';
 import { astride, duck as makeDuck } from './duck.js';
 import { father, gretel, hans, witch, witchShoe } from '../../render/figures/cake-people.js';
 import { createFx } from './fx.js';
-import { herd } from './herd.js';
+import { herd } from '../../render/stage/herd.js';
 import { bone, bread, crumb, crust, heap, moon, pan, pancake, pearl, pebble, plate, porridge, ruler, syrup } from './things.js';
 
 const PACE = { pip: 1.8, wolf: 1.7, hans: 1.15, gretel: 1.1, father: 1.3, witch: 0.75, soot: 0.6 };

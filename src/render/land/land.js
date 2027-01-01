@@ -37,6 +37,7 @@ const FLOWERS = ['daisy', 'pinks', 'grass', 'blues', 'grass', 'grass'];
 /**
  * @typedef {object} LandOptions
  * @property {'hills'|'deep'} [far] what is seen far off
+ * @property {number} [side] how far the grass goes to either side, for a road longer than a picture
  * @property {Plant[]} [trees] @property {Plant[]} [bushes] @property {Plant[]} [more]
  * @property {number[][]} [path] @property {number} [wide] how wide the path is
  * @property {number} [grass] how many tufts and flowers
@@ -153,9 +154,9 @@ const flatPicture = (map) => new ShaderMaterial({
   fragmentShader: 'uniform sampler2D map; uniform vec3 tint; varying vec2 at; void main() { gl_FragColor = texture2D( map, at ) * vec4( tint, 1.0 ); }',
 });
 
-function floor(long) {
+function floor(long, wide) {
   const geometry = new BufferGeometry();
-  const [side, back] = long ? [90, -long] : [30, -14.2];
+  const [side, back] = long ? [90, -long] : [wide, -14.2];
   geometry.setAttribute('position', new BufferAttribute(new Float32Array([-side, 0, 9, side, 0, 9, side, 0, back, -side, 0, back]), 3));
   geometry.setIndex([0, 1, 2, 0, 2, 3]);
   return geometry;
@@ -215,7 +216,7 @@ function away(far, z, k) {
 }
 
 /** @param {LandOptions} [options] */
-export function createLand({ far = 'hills', trees = [], bushes = [], more = [], path = [], wide = 0.55, grass = 90, free = [], shade = [], boughs = [], knolls = [], light = 'day', long = 0, mown = [], crowded = false } = {}) {
+export function createLand({ far = 'hills', trees = [], bushes = [], more = [], path = [], wide = 0.55, grass = 90, free = [], shade = [], boughs = [], knolls = [], light = 'day', long = 0, mown = [], crowded = false, side = 30 } = {}) {
   const chance = chances(4711 + trees.length * 131);
   const group = new Group();
   /** What is too far off to come nearer. */
@@ -267,7 +268,7 @@ export function createLand({ far = 'hills', trees = [], bushes = [], more = [], 
     return mesh;
   };
   const k = long ? 3.4 : 1;
-  add(floor(long), ground, -3.5);
+  add(floor(long, side), ground, -3.5);
   // A road that comes towards the child is seen from too far off for single blades, and leaves the motes behind.
   const count = long ? 0 : grassBlades(crowded);
   const tufts = count ? blades(ground.uniforms, { count, chance: chances(91), line, wide, free, mown, tile: TILE }) : null;

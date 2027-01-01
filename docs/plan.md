@@ -63,6 +63,7 @@ The plan is of 2026-12-30. That evening the owner asked for tales closer to the 
 | T03 The wood | [`progress/T03.md`](progress/T03.md) |
 | T05 Goldilocks and the three bears, built before the child test | [`progress/T05.md`](progress/T05.md) |
 | T07 The Bremen town musicians, built before the child test | [`progress/T07.md`](progress/T07.md) |
+| T08 Cinderella and the feast | [`progress/T08.md`](progress/T08.md) |
 | T10 Start screen, name, icon, settings, grown-ups corner, privacy page | [`progress/T10.md`](progress/T10.md) |
 | T11, the music | [`progress/T11-music.md`](progress/T11-music.md) |
 | T13 Little Red Riding Hood, longer | [`progress/T13.md`](progress/T13.md) |

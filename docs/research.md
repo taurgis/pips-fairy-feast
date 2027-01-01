@@ -27,3 +27,8 @@ Told in our own words from old texts without copyright: [Grimm](https://archive.
 - A dog that trots moves a front paw together with the hind paw of the other side. Ours trots when it hurries (general knowledge, not looked up again).
 - A walking bird holds its head still while the body moves on under it, then darts it forward, once a step: [head bobbing in quail](https://pmc.ncbi.nlm.nih.gov/articles/PMC3987125/). The cock does that, and looks about in little quick turns between.
 - The crow is on the notes of the tale's key. The spoken words beside it are the voice's.
+
+## How mice, horses and dogs move
+- A horse walks in four beats, one leg after another: hind, front, the other hind, the other front. It trots in diagonal pairs, with a moment in the air: [Montana State University, equine locomotion](https://animalrangeextension.montana.edu/equine/locomotion.html). Ours walk to the coach and trot before it, and lift their knees when they show off.
+- A mouse changes from a walk to a trot with diagonal pairs when it hurries: [Bellardita and Kiehn, 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4469368). It sits up on its hind legs to look and smell: [Stanford, mouse ethogram](https://med.stanford.edu/mousebehavior/ethogram/active-behaviors/general-activity/exploratory-behavior/search/rearing.html). So ours scurry, stop, sit up and nod quickly with their noses.
+- The dog trots in diagonal pairs; how it sits and sleeps is the tale's own.

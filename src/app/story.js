@@ -15,12 +15,14 @@ const TUNE_AFTER = 1.2;
 /**
  * @param {Object} parts
  * @param {Pick<typeof import('../tales/red/index.js'), 'tale'|'voiceOf'> & {
- *   createSet(theatre: any, sound: (name: string) => void, kept?: { face: number[], keep(face: number[]): void }, voiced?: () => boolean):
+ *   createSet(theatre: any, sound: (name: string) => void, kept?: { face: number[], read: string[],
+ *     keep(face: number[]): void, beat(): { since: number, long: number } | null, aside(file: string): void }, voiced?: () => boolean):
  *     ReturnType<typeof import('../tales/red/index.js').createSet> }} parts.book the tale; `kept` is what a
- *   game of it may leave in the save
+ *   game of it may leave in the save, who was met, and the beat
  * @param {any} parts.theatre the theatre of this tale's own stage
  * @param {ReturnType<typeof import('../ui/book/index.js').createBook>} parts.ui
- * @param {{ unlock(): void, sfx(name: string): void, music(loud: 'full'|'soft'|'off'): void }} parts.audio
+ * @param {{ unlock(): void, sfx(name: string): void, music(loud: 'full'|'soft'|'off'): void,
+ *   beat?(): { since: number, long: number } | null }} parts.audio
  * @param {ReturnType<typeof import('../audio/voice.js').createVoice>} parts.voice one for all tales: iOS only
  *   lets an element play that a finger started once
  * @param {ReturnType<typeof import('./state.js').createState>} parts.state
@@ -31,6 +33,14 @@ export function createStory({ book, theatre, ui, audio, voice, state, onEnd = ()
   const set = book.createSet(theatre, (name) => audio.sfx(name), {
     get face() {
       return state.save.face;
+    },
+    get read() {
+      return state.save.read;
+    },
+    beat: () => audio.beat?.() ?? null,
+    /** Something said beside the reading, by the same voice. Not for who reads alone. */
+    aside: (file) => {
+      if (reader.voiced && !paused) voice.aside(file);
     },
     keep: (face) => state.faced(face),
   }, () => reader.voiced);
