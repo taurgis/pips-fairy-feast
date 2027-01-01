@@ -160,6 +160,18 @@ export function sheets(S) {
       pip.look([DOOR.x, 1.3, -1]);
       goud.look([DOOR.x, 1.2, -2]);
       box(0, 1.45, 5.4, 3.5, [-0.35, 1.4, 3.9, 3.7]);
+      // She peeps in round the door and sniffs, before she says that she will go in.
+      later(L(0, -0.3), () => {
+        go.goud.face(2.7);
+        goud.look([DOOR.x, 0.9, -2.5]);
+        goud.want = { pitch: 0.3, headP: -0.14 };
+      });
+      later(L(0, 0.9), () => {
+        goud.want = {};
+        goud.do('smell');
+        sound('sniff');
+      });
+      later(L(1, -0.5), () => go.goud.face(1.85));
       later(L(1, -0.3), () => {
         goud.look([-1.75, 0.7, 0.75]);
         goud.do('nod');
@@ -272,7 +284,9 @@ export function sheets(S) {
       go.goud.put(-4, 0.2, 1.57, up);
       go.pip.put(3.85, 0.35, -1.3, up);
       cast.sit('pip');
-      box(...UPSTAIRS, [...UPSTAIRS_TALL]);
+      /** On a telephone the picture goes along with her, from bed to bed. */
+      const follow = (x) => box(...UPSTAIRS, [x, up + 1.05, 5.4, 3.4]);
+      follow(-1);
       const near = 0.05;
       later(0.2, () => go.goud.go([[BEDS.b1.x, 0.3]], 0, 1.3));
       later(L(1, -0.4), () => {
@@ -285,6 +299,7 @@ export function sheets(S) {
         goud.do('shake');
       });
       later(L(2, -0.9), () => {
+        follow(UPSTAIRS_TALL[0]);
         cast.rise();
         go.goud.go([[BEDS.b2.x - 0.3, near + 0.35], [BEDS.b2.x, -0.05]], 0, 1.7);
       });
@@ -297,6 +312,7 @@ export function sheets(S) {
         cast.fx.dust(BEDS.b2.x, 0, 0.7, up);
       });
       later(L(3, -0.9), () => {
+        follow(0.7);
         cast.rise();
         go.goud.go([[BEDS.b3.x - 0.5, 0.45], [BEDS.b3.x, 0.1]], 0, 1.7);
       });

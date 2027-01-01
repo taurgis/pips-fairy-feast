@@ -81,6 +81,26 @@ function windowAt([x, y, z], w, h, box) {
   return list;
 }
 
+/**
+ * The round window in the gable, the same one as in the attic: its frame with the dark of the room in it stays
+ * in the wall, and the lit pane swings out to the left.
+ */
+function gableWindow() {
+  const [x, y, z] = UPPER;
+  const frame = [
+    flat([x, y, z - 0.03], [0.42, 0.42, 0.02], '#4a352a'),
+    loop([x, y, z + 0.02], 0.44, 0.08, BEAM, { seg: [6, 30] }),
+  ];
+  const pane = solid([
+    flat([0.42, 0, 0], [0.38, 0.38, 0.012], '#ffe9b0'),
+    loop([0.42, 0, 0.01], 0.37, 0.04, '#a86f45', { seg: [6, 30] }),
+    rod([0.42, 0, 0.02], 0.025, 0.74, '#a86f45', { sides: 8 }),
+    rod([0.42, 0, 0.02], 0.025, 0.74, '#a86f45', { axis: 'x', sides: 8 }),
+  ]);
+  pane.position.set(x - 0.42, y, z + 0.08);
+  return { frame, pane };
+}
+
 /** The door, with a keyhole big enough to look through, and its frame. */
 function doorway() {
   const { x, w, h, keyhole } = DOOR;
@@ -156,8 +176,8 @@ export function front() {
   const { frame, hinge } = doorway();
   const { list, moss } = outside();
   const lower = windowAt(WINDOW, 0.72, 0.7, true);
-  const upper = windowAt(UPPER, 0.66, 0.66, false);
-  const house = still([...walls(), ...roof(), ...frame, ...lower, ...upper, ...list]);
+  const gable = gableWindow();
+  const house = still([...walls(), ...roof(), ...frame, ...lower, ...gable.frame, ...list]);
   const bed = still(moss);
   const fly = flutterers();
   const lamp = solid([ball([0.35, 2.3, -0.95], [0.11, 0.14, 0.11], '#ffdf7e'), rod([0.35, 2.48, -0.95], 0.02, 0.2, BEAM)]);
@@ -168,10 +188,7 @@ export function front() {
   // What shows inside when the door stands open.
   const dark = new Mesh(flat([DOOR.x, DOOR.h / 2, WALL - 0.001], [DOOR.w / 2, DOOR.h / 2, 0.004], '#6b4a32'), new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
   g.add(dark);
-  // The shutters of the upper window, thrown open when she jumps.
-  const shutter = solid([...[-1, 1].map((s) => block([s * 0.19, 0, 0], [0.36, 0.66, 0.06], '#3f8a72', 0.03))]);
-  shutter.position.set(UPPER[0], UPPER[1], UPPER[2] + 0.11);
-  g.add(shutter);
+  g.add(gable.pane);
   const vine = solid([], [rope([[2.75, 0.1, -1], [2.8, 1, -0.98], [2.7, 1.9, -0.98], [2.4, 2.45, -0.95]], 0.03, '#5f9e4a', 14), ...Array.from({ length: 14 }, (_, i) => ball([2.75 - (i % 2) * 0.13 - Math.max(0, i - 9) * 0.06, 0.2 + i * 0.17, -0.94], [0.1, 0.07, 0.04], i % 3 ? '#6fae4e' : '#83c05c', null, [0, 0, (i % 2 ? 1 : -1) * 0.6]))]);
   g.add(vine);
 
@@ -194,7 +211,7 @@ export function front() {
     },
     /** The upper window, open or shut. */
     upper(on) {
-      shutter.visible = !on;
+      gable.pane.rotation.y = on ? -2.5 : 0;
     },
     /** How the little chair by the door looks: new wood where it was broken. */
     mended(on) {
