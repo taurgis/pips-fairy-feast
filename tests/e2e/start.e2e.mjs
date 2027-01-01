@@ -1,11 +1,10 @@
 /**
  * The start and the wood: at four sizes, with every button whole and large enough, no name over another or
- * over a door, no error and no other host. A house that sleeps answers in a friendly way, to its name and
- * to a finger on the picture.
+ * over a door, no error and no other host. A house answers to its name and to a finger on the picture.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { key, PHONE, serveGame, shot, SIDEWAYS, SMALL, stopClock, TABLET } from './game.mjs';
+import { key, PHONE, serveGame, shot, SIDEWAYS, SMALL, stopClock, TABLET, untilTale } from './game.mjs';
 
 const game = serveGame();
 const HOUSES = ['red', 'pigs', 'bears', 'cake', 'band', 'feast'];
@@ -59,7 +58,7 @@ for (const [name, size] of Object.entries({ small: SMALL, phone: PHONE, sideways
     assert.match(await page.getAttribute(key('house-pigs'), 'aria-label'), /^De drie biggetjes$/);
     assert.match(await page.getAttribute(key('house-cake'), 'aria-label'), /^Hans en Grietje$/);
     assert.match(await page.getAttribute(key('house-band'), 'aria-label'), /^De Bremer stadsmuzikanten$/);
-    assert.match(await page.getAttribute(key('house-feast'), 'aria-label'), /nog niet klaar/);
+    assert.match(await page.getAttribute(key('house-feast'), 'aria-label'), /^Assepoester$/);
     await shot(page, `wood-${name}`);
     await page.tap(key('wood-home'));
     await whole(page, 'go', size);
@@ -112,21 +111,15 @@ test('when the painted wood does not come, the game starts with a bare one and f
   await page.close();
 });
 
-test('a house that sleeps answers, and Pip goes there and stays in the wood', async () => {
+test('another tap on the way only makes Pip hurry, and the castle opens its tale', async () => {
   const { page, problems } = await game.open(PHONE);
   await stopClock(page);
   await page.tap(key('go'));
   await pass(page, 4);
   await page.tap(key('house-feast'));
-  assert.match(await page.textContent(key('say')), /slapen/);
-  // Another tap on the way only makes him hurry.
   await page.tap(key('house-red'), { force: true });
-  await pass(page, 20);
-  const where = await page.evaluate(() => {
-    const { screens, wood } = /** @type {any} */ (window).__pip;
-    return { screen: screens.screen, walking: wood.walking, spot: wood.spot };
-  });
-  assert.deepEqual(where, { screen: 'wood', walking: false, spot: 'feast' });
+  assert.equal(await untilTale(page), 'tale');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).__pip.wood.spot), 'feast');
   assert.deepEqual(problems, []);
   await page.close();
 });
