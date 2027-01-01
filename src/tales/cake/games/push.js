@@ -4,6 +4,7 @@
  * she goes, the door falls shut with a click and one shoe stays outside.
  */
 
+import { show } from '../../../render/figures/bake.js';
 import { OVEN } from '../places/kitchen.js';
 import { AT_OVEN, BENT, SHOE } from '../sheets-kitchen.js';
 import { clamp, spot, TAP, timers, shows } from './kit.js';
@@ -18,6 +19,7 @@ export function pushAct({ theatre, cast, places, sound, shut }) {
   const { go, items, fx } = cast;
   const { kitchen } = places;
   const clock = timers();
+  const headSize = witch.head.scale.x;
   let pushed = false;
   let finger = null;
   /** Seconds since the push. */
@@ -96,7 +98,11 @@ export function pushAct({ theatre, cast, places, sound, shut }) {
     go.witch.me.turn = lerp(BENT, Math.PI, tip * 0.5 + gone * 0.5);
     // The paddling swells up and does not start all at once.
     const kick = t > 0.45 && gone < 0.6 && !theatre.calm ? Math.sin((t - 0.45) * 15) * clamp((t - 0.45) / 0.5) : 0;
-    witch.want = { pitch, headP: -0.5, upLx: 2.2 + kick * 0.4, upRx: 2.2 - kick * 0.4, elL: 0.3, elR: 0.3, hipY: 0.1 };
+    // Once she hangs on the edge her arms come in along her sides, so that no hand sticks out under the stones.
+    const arms = lerp(2.2, 0.15, (t - 0.25) / 0.35);
+    witch.want = { pitch, headP: -0.5, upLx: arms + kick * 0.1, upRx: arms - kick * 0.1, elL: 0.2, elR: 0.2, hipY: 0.1 };
+    // Her head is in the oven and out of sight; hidden, its long nose cannot come through the bricks below.
+    if (t > 0.35) show(witch.head, false);
     // Her legs paddle in the air.
     const up = clamp((t - 0.25) / 0.4);
     cast.posed(up > 0 && t < 3.05 ? () => witch.legs.forEach((leg, i) => {
@@ -179,6 +185,7 @@ export function pushAct({ theatre, cast, places, sound, shut }) {
       witch.want = {};
       gretel.want = {};
       cast.posed(null);
+      witch.head.scale.setScalar(headSize);
       for (const leg of witch.legs) leg.thigh.rotation.z = 0;
     },
   };

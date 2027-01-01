@@ -238,7 +238,7 @@ export function witchShoe(colour = '#3d2b4f', buckle = '#f2c14e') {
  */
 export function witch({ soot = false } = {}) {
   const tone = (hex, k = 0.72) => (soot ? sooted(hex, k) : hex);
-  const clean = '#f6cfae';
+  const clean = '#ffdcbf';
   // Her face keeps its own colour: the soot lies on it in grey smudges, and on her hands.
   const skin = clean;
   const hair = tone('#dfe2e8', 0.86);

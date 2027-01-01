@@ -287,6 +287,15 @@ export function createLand({ far = 'hills', trees = [], bushes = [], more = [], 
   if (ofLand.length || above.length) painted.push(add(quads([...ofLand.map((one, i) => upright(one, i, !long)), ...above].sort((a, b) => a.corners[0][2] - b.corners[0][2])), ofTheLand, 1));
   painted.push(add(quads(ofWood.map((one, i) => upright(one, i, !long))), ofTheWood, 2));
 
+  /** Bushes of their own, that can move aside: each stands where it is said, from the middle of the clump. @param {Plant[]} list */
+  const clump = (list) => {
+    const own = new Group();
+    painted.push(add(quads(list.map((one, i) => upright(one, i, false))), ofTheWood, 2, own));
+    group.add(own);
+    show();
+    return own;
+  };
+
   let night = false;
   /** The sky of each light that was asked for. */
   const skies = {};
@@ -321,6 +330,7 @@ export function createLand({ far = 'hills', trees = [], bushes = [], more = [], 
     group,
     still,
     load,
+    clump,
     light: turn,
     update(t, calm) {
       // The quality may step down in the middle of a tale: fewer blades at once, without building anything.

@@ -208,7 +208,7 @@ export function sheets(S) {
       const flights = [[L(4, -0.1), [2.6, 2.1, -1.6]], [L(5, -0.1), [3.4, 2.4, -2.8]], [L(6, -0.2), [ROOF[0] - 0.2, ROOF[1] + 0.4, ROOF[2] + 0.4]]];
       flights.forEach(([when, to], i) => {
         later(when, () => {
-          if (i === 0) wood.curtain.forEach((half, n) => cast.arc(half.rotation, { x: 0, y: 0, z: n ? -1.25 : 1.25 }, 1.5, 0, undefined, true));
+          if (i === 0) wood.curtain.forEach((half, n) => cast.arc(half.position, { x: half.position.x + (n ? 2.1 : -2.1), y: 0, z: half.position.z }, 1.5, 0, undefined, true));
           white.fly(to, i === 2 ? 1.6 : 1.1);
           sound(`tune${3 + i}`);
           for (const who of all) who.look(to);

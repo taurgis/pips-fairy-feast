@@ -91,16 +91,19 @@ function bell(at, i) {
   return { object: g, stalk, head };
 }
 
-/** Bushes before the far house, until the white bird shows the way: they bow aside, one to each side. */
-function thicket() {
-  const tones = ['#5f9e46', '#72b052', '#4f8a3d', '#86bf5a'];
+/** Where the two halves of the thicket stand before they move. */
+const AT = (s) => 3.95 + s * 0.65;
+
+/** Painted bushes before the far house, until the white bird shows the way: then they move aside. */
+function thicket(land) {
   return [-1, 1].map((s) => {
-    const half = solid(
-      [[0, 0.4, 0.75], [s * 0.35, 1.05, 0.65], [-s * 0.15, 1.35, 0.7], [s * 0.15, 1.95, 0.6], [-s * 0.3, 2.35, 0.55], [s * 0.3, 2.65, 0.45], [s * 0.75, 0.35, 0.55]].map(([x, y, r], i) =>
-        ball([x, y, 0], [r, r * 0.85, r * 0.6], tones[(i + s + 1) % 4], (v, u) => v.multiplyScalar(1 + 0.09 * Math.sin(u.x * 10 + i) * Math.sin(u.y * 9)), null, [16, 12]),
-      ),
-    );
-    half.position.set(3.95 + s * 0.65, 0, -4.4);
+    const half = land.clump([
+      [0, 0, 1.55, 'bush'],
+      [s * 0.75, 0.01, 1.1, 'bush2'],
+      [s * 0.4, 0.02, 1.35, 'bush2', 0.8],
+      [-s * 0.25, 0.03, 1.3, 'bush', 1.45],
+    ]);
+    half.position.set(AT(s), 0, -4.4);
     return half;
   });
 }
@@ -137,8 +140,7 @@ export function wood() {
   house.group.position.set(ROOF[0], 0, ROOF[2]);
   house.group.rotation.y = -0.3;
   g.add(house.group);
-  const curtain = thicket();
-  g.add(...curtain);
+  const curtain = thicket(land);
   let shake = 0;
   let side = 0;
   /** How long each bell still swings. */
@@ -167,10 +169,10 @@ export function wood() {
       branch.visible = what.includes('bough');
       flowers.object.visible = what.includes('bells');
       house.group.visible = what.includes('house');
-      for (const half of curtain) {
+      curtain.forEach((half, i) => {
         half.visible = what.includes('curtain');
-        half.rotation.z = 0;
-      }
+        half.position.x = AT(i ? 1 : -1);
+      });
       shake = 0;
       side = 0;
       swing.fill(0);
