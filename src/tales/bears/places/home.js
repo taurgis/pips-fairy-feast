@@ -204,6 +204,8 @@ export function home() {
     bushes: [[-5.8, -1.2, 1.1], [5.9, -1.3, 1.1], [-7.6, 0.6, 0.9], [7.8, 0.4, 0.9]],
     more: [[-5.4, 0.9, 1, 'bells'], [5.6, 1.1, 1, 'rocks'], [-6.6, 2.2, 1, 'verge'], [6.6, 2.2, 1, 'verge']],
     free: [[0, 0.8, 6.8, 4.1]],
+    // No grass through the floor of the kitchen.
+    mown: [[(left + right) / 2, (back + 3.5) / 2, (right - left) / 2 + 0.08, (3.5 - back) / 2 + 0.08]],
   });
   const [tableList, squares] = table();
   const fire = flames();
