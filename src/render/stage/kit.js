@@ -1,5 +1,5 @@
 /**
- * @file What the games of this tale share: where a thing is on the picture, where a finger is on the ground,
+ * @file What the games of the tales share: where a thing is on the picture, where a finger is on the ground,
  * a clock of their own (the story stands still while somebody plays), and how Pip shows what to do.
  */
 

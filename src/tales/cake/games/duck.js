@@ -6,7 +6,7 @@
 
 import { FAR, LEVEL, NEAR } from '../places/water.js';
 import { CROSS } from '../sheets-home.js';
-import { atGround, clamp, spot, timers, shows } from './kit.js';
+import { atGround, clamp, spot, timers, shows } from '../../../render/stage/kit.js';
 
 const RIDERS = ['gretel', 'hans', 'pip'];
 /** How fast she swims, quicker every time. */

@@ -6,7 +6,7 @@
 
 import { BOUGH, TREE } from '../places/wood.js';
 import { SLEEP } from '../sheets.js';
-import { clamp, spot, timers, shows } from './kit.js';
+import { clamp, spot, timers, shows } from '../../../render/stage/kit.js';
 
 /** How many swings of the finger there are to each of the three times. */
 const SWINGS = 2;

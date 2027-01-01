@@ -5,7 +5,7 @@
  */
 
 import { PEN } from '../sheets-house.js';
-import { clamp, spot, TAP, timers, shows } from './kit.js';
+import { clamp, spot, TAP, timers, shows } from '../../../render/stage/kit.js';
 
 /** Where the bone is at first, just inside the bars, and where her fingers find it. */
 const FROM = Object.freeze([PEN.x + 0.5, 1.05, -0.3]);
