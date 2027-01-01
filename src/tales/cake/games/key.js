@@ -56,6 +56,7 @@ export function keyAct({ theatre, cast, places, sound }) {
   const { kitchen } = places;
   const clock = timers();
   const turns = key();
+  turns.scale.setScalar(1.2);
   const L = locks();
   const all = new Group();
   all.add(L.plate, L.chain, L.bolt, L.latch, L.bow, turns);
