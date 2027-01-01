@@ -127,8 +127,9 @@ export function createStory({ book, theatre, ui, audio, voice, state, onEnd = ()
     reader.open(page, way, heard?.times ?? null);
     ui.screen('story');
     ui.anew(false);
-    ui.page({ lines: written(page), all: tale.pages.map((_, i) => written(i)), index: page, voiced: Boolean(voiceOf(page)) });
     set.open(page, reader.times);
+    // After the picture was built: the arrows of the new page rest from the moment a child can see it.
+    ui.page({ lines: written(page), all: tale.pages.map((_, i) => written(i)), index: page, voiced: Boolean(voiceOf(page)) });
     if (heard) {
       voice.load(heard.url);
       voice.play();

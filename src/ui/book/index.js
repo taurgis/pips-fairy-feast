@@ -3,6 +3,7 @@
  * told and says what was tapped.
  */
 
+import { createSettle } from 'pips-engine/ui/play/settle.js';
 import { onLocale, t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { drawing } from '../base/icons.js';
@@ -37,6 +38,13 @@ export function createBook(root, on, end) {
   const page = el('section', { class: 'book-page' }, [nav, text, end.node, back, next]);
   root.append(page, anew);
   const coach = createCoach(root);
+  /**
+   * A button that has just come, or an arrow on a new page or part, rests a moment, and longer while the
+   * finger goes on tapping: a child who taps three times turns one page. The way to the wood never rests.
+   */
+  const rest = createSettle(document);
+  rest.guard(page);
+  rest.guard(anew);
 
   /** What the page shows now, to draw it again in another language or size. */
   let shown = { lines: [], all: [], index: 0, count: 0 };
@@ -60,6 +68,8 @@ export function createBook(root, on, end) {
     page.hidden = !on_;
     if (name !== 'story') anew.hidden = true;
     end.node.hidden = name !== 'end';
+    // The end comes under a finger that may still be tapping on the arrow.
+    if (name === 'end') rest.wait(end.node.querySelectorAll('button'), { card: true });
     text.hidden = name === 'end';
     next.hidden = name === 'end';
     back.hidden = name === 'end';
@@ -100,6 +110,7 @@ export function createBook(root, on, end) {
     text.replaceChildren(...made.rows);
     [...dots.children].forEach((dot, i) => dot.classList.toggle('now', i === shown.index));
     back.disabled = shown.index === 0 && part === 0;
+    rest.wait([back, next], { card: true });
   }
 
   /** @param {number} to */
@@ -138,6 +149,7 @@ export function createBook(root, on, end) {
     /** The button to begin again, for who opened a tale where they had stopped. @param {boolean} there */
     anew(there) {
       anew.hidden = !there;
+      if (there) rest.wait([anew], { card: true });
     },
     /**
      * @param {{ lines: [string, string][], all: [string, string][][], index: number, voiced: boolean }} next_
