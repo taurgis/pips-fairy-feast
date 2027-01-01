@@ -228,9 +228,9 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
   let want = 0;
   // The fox poses its bones anew for every picture it draws; what is added here is added once.
   /** How he holds his head and ears besides, for a tale that asks for it. */
-  const turned = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0, wag: 0, stamp: 0, gape: 0 };
+  const turned = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0, wag: 0, stamp: 0, gape: 0, neck: 0, squint: 0, tail: 0 };
   /** The head turns to where it is asked for, never in one picture. */
-  const head = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0 };
+  const head = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0, neck: 0, tail: 0 };
   /** Where he was, so that his tummy wobbles after he has moved. */
   const was = new Vector3(NaN);
   /** Time, for the beat of his tail. */
@@ -248,12 +248,13 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
     // Head up with an open mouth, so that the child looks into it.
     ['head', 'x', () => LIE.nod * back + head.headX + mine.headX + felt.headX - 0.3 * maws.open],
     ['head', 'y', () => head.headY + mine.headY],
+    ['neck', 'x', () => head.neck],
     ['head', 'z', () => LIE.roll * back + head.headZ + mine.headZ + felt.headZ],
     ['earL', 'z', () => head.earL + mine.earL + felt.ears],
     ['earR', 'z', () => -head.earR - mine.earR - felt.ears],
     ['tail1', 'y', () => Math.sin(beat * 11) * wag() + mine.tail],
     // Up off the ground, so that the wag is seen when he sits.
-    ['tail1', 'x', () => (turned.wag + felt.wag) * 0.9],
+    ['tail1', 'x', () => (turned.wag + felt.wag) * 0.9 + head.tail],
     ['tail3', 'y', () => Math.sin(beat * 11 - 1) * wag()],
   ].map(([bone, axis, by]) => ({ bone, axis, by, base: 0, set: NaN }));
   const tip = () => {
@@ -313,11 +314,12 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
       belly.update(dt, calm, dozing, Number.isNaN(was.x) ? 0 : Math.hypot(x - was.x, y - was.y, z - was.z));
       was.set(x, y, z);
       back += (want - back) * Math.min(1, dt * (calm ? 20 : 5));
-      for (const part of /** @type {const} */ (['headX', 'headY', 'headZ', 'earL', 'earR'])) head[part] += (turned[part] - head[part]) * Math.min(1, dt * 9);
+      for (const part of /** @type {const} */ (['headX', 'headY', 'headZ', 'earL', 'earR', 'neck', 'tail'])) head[part] += (turned[part] - head[part]) * Math.min(1, dt * 9);
       tip();
       wear();
       maws.update(dt, mouth);
       if (mouth) mouth.value.y = Math.max(mouth.value.y, turned.gape);
+      if (lids && turned.squint > lids.value.x) lids.value.x = turned.squint;
       if (dozing && lids) Object.assign(lids.value, { x: 1, y: 1, z: 0 });
       const { cross } = felt;
       // Brows down in a frown over narrowed eyes, the mouth turned down.

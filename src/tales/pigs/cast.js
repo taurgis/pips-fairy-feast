@@ -206,7 +206,7 @@ export function createCast(scene, { preset, sound, calm }) {
       }
       wolf.cap(false);
       wolf.flush(false);
-      Object.assign(wolf.turned, { headX: 0, headZ: 0, earL: 0, earR: 0, wag: 0, gape: 0 });
+      Object.assign(wolf.turned, { headX: 0, headZ: 0, earL: 0, earR: 0, wag: 0, gape: 0, neck: 0, squint: 0, tail: 0 });
       wolf.feel('calm', true);
       wolf.belly.set(0);
       wolf.doze(false);

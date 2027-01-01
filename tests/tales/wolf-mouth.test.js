@@ -27,7 +27,7 @@ test('every bone of a fox has a name of its own', () => {
   }
 });
 
-test('the tongue of the wolf and the mouth he blows with touch his snout', () => {
+test('the tongue of the wolf touches his snout, and his breath leaves him there', () => {
   const skin = skinOf(createWolf({ more: PUFF }));
   const { position, skinIndex } = skin.geometry.attributes;
   const pointsOf = (name) => {
@@ -38,10 +38,11 @@ test('the tongue of the wolf and the mouth he blows with touch his snout', () =>
     return points;
   };
   const head = pointsOf('head');
-  for (const part of ['tongue', 'blowing']) {
-    const own = pointsOf(part);
-    assert.ok(own.length > 0, `${part} is there`);
-    const gap = Math.min(...own.map((a) => Math.min(...head.map((b) => a.distanceTo(b)))));
-    assert.ok(gap < 0.04, `${part} hangs ${gap.toFixed(3)} from his head`);
-  }
+  const near = (a) => Math.min(...head.map((b) => a.distanceTo(b)));
+  const tongue = pointsOf('tongue');
+  assert.ok(tongue.length > 0, 'the tongue is there');
+  assert.ok(Math.min(...tongue.map(near)) < 0.04, 'the tongue hangs off his head');
+  // The shapes are built at twice the figure's numbers.
+  const mouth = new Vector3(...PUFF.bones.find((bone) => bone.name === 'blowing').at).multiplyScalar(2);
+  assert.ok(near(mouth) < 0.04, `the breath leaves him ${near(mouth).toFixed(3)} from his head`);
 });

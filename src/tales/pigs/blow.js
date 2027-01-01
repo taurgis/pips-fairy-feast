@@ -4,7 +4,7 @@
  * the house of straw once; at the house of stone as often as the child likes, with something else each time.
  */
 
-import { Euler, Quaternion } from 'three';
+import { Euler, Quaternion, Vector3 } from 'three';
 import { STRAW } from './houses/straw.js';
 import { HOUSE } from './places/yard.js';
 import { LOOSE } from './spots.js';
@@ -13,11 +13,16 @@ import { LOOSE } from './spots.js';
 const FULL = 2.6;
 const SHORT = 0.55;
 const BLOW = 1.2;
+/** Full of air he waits this long before it goes: the moment that makes the blow a blow. */
+const HELD = 0.32;
 /** At the house of stone the game lasts about this long. */
 const ENOUGH = 15;
 const names = /** @type {(keyof typeof LOOSE)[]} */ (Object.keys(LOOSE));
-/** A sock along the top of a snout: its leg runs back from the nose, and its foot stands up. */
-const LAID = new Quaternion().setFromEuler(new Euler(Math.PI / 2, 0, Math.PI / 2, 'ZYX'));
+/** A sock as a nightcap: open end down, leaning back, its foot hanging behind. */
+const CAPPED = new Quaternion().setFromEuler(new Euler(0, 0, Math.PI + 0.45));
+/** Where the sock comes flying from, and how long it is in the air. */
+const LINE = new Vector3(-3.4, 1.8, 1);
+const FLIGHT = 0.7;
 
 /** @param {import('./set.js').Stage} stage */
 export function blowAct({ theatre, cast, places, page, sound }) {
@@ -26,7 +31,7 @@ export function blowAct({ theatre, cast, places, page, sound }) {
   const stone = page !== 'straw';
   const house = stone ? places.yard.houses.brick : places.yard.houses.straw;
   const target = [HOUSE[0] + 0.5, 0.9, HOUSE[1] + 0.75];
-  /** 'ready', 'breathing', 'blowing' or 'over'. */
+  /** 'ready', 'breathing', 'held', 'blowing' or 'over'. */
   let state = 'ready';
   let time = 0;
   /** Since the first breath. */
@@ -36,6 +41,9 @@ export function blowAct({ theatre, cast, places, page, sound }) {
   let done = false;
   /** How full of air he is, 0 to 1, and how long the door has been about. */
   let full = 0;
+  /** How far the sock is on its way to the hen, 0 to 1; below nought it has not set off. */
+  let sockWay = -1;
+  const spot = new Vector3();
   let doorTime = -1;
   let fell = false;
 
@@ -46,18 +54,32 @@ export function blowAct({ theatre, cast, places, page, sound }) {
     since ??= 0;
     wolf.setPose(null);
     sound('inhale');
-    // The second time a sock comes along off somebody's washing line, and sticks to his nose.
+    // The second time a sock comes along off somebody's washing line, and lands on the hen.
     if (stone && count === 1) {
       things.sock.visible = true;
-      things.sock.position.set(-3.4, 1.8, 1);
-      cast.arc(things.sock.position, at(wolf.bones.blowing.getWorldPosition(things.hen.position.clone()).toArray()), 1, 0.6, (k) => {
-        things.sock.rotation.z = (1 - k) * 9;
-        if (k >= 1) sound('pop');
-      });
+      things.sock.scale.setScalar(1.15);
+      sockWay = 0;
     }
   }
 
-  const at = ([x, y, z]) => ({ x, y, z });
+  /** The sock sails to the hen's head, wherever she is by then, and stays on it. */
+  function sock(dt) {
+    if (sockWay < 0) return;
+    const before = sockWay;
+    sockWay = Math.min(1, sockWay + dt / FLIGHT);
+    const { head } = parts.bird;
+    head.updateWorldMatrix(true, false);
+    head.localToWorld(spot.set(0.02, 0.11, 0));
+    head.getWorldQuaternion(things.sock.quaternion).multiply(CAPPED);
+    things.sock.position.lerpVectors(LINE, spot, sockWay);
+    things.sock.position.y += Math.sin(sockWay * Math.PI) * 0.9;
+    // Turning over and over on the way.
+    things.sock.rotateZ((1 - sockWay) * 9);
+    if (before < 1 && sockWay >= 1) {
+      sound('pop');
+      sound('cluck');
+    }
+  }
 
   /** What he sends flying goes up and lands where it lay. */
   function scatter() {
@@ -78,7 +100,6 @@ export function blowAct({ theatre, cast, places, page, sound }) {
     holding = false;
     count += 1;
     tricks.blow(true);
-    wolf.belly.set(0);
     sound(stone ? 'puff' : 'gust');
     scatter();
     for (const who of ['p1', 'p2', 'p3']) if (cast.actors[who].group.visible) cast.actors[who].do('shiver');
@@ -129,6 +150,7 @@ export function blowAct({ theatre, cast, places, page, sound }) {
       sound('pant');
       cast.party([HOUSE[0], 2.6, HOUSE[1] + 0.8]);
     } else {
+      cast.go.wolf.hold(null);
       // Still holding the door: he shuts it, as if that helps.
       p1.do('push');
       doorTime = 0;
@@ -181,6 +203,8 @@ export function blowAct({ theatre, cast, places, page, sound }) {
       // Upright, only the house and the wolf: they are the game.
       theatre.box(stone ? 0.5 : 0.4, 1.3, 7.3, 3.8, stone ? [0.35, 1.4, 5.5, 3.8] : [0.2, 1.2, 5.1, 3.4]);
       wolf.setPose(null);
+      // On his four legs: one cannot blow a house down sitting.
+      cast.go.wolf.hold('go');
     },
     /** @param {number} px @param {number} py @param {boolean} down */
     touch(px, py, down) {
@@ -217,13 +241,21 @@ export function blowAct({ theatre, cast, places, page, sound }) {
       if (state === 'breathing') {
         full = Math.min(1, 0.25 + time / 2.2);
         tricks.breath(full);
-        wolf.belly.set(full * 1.05);
         // So round that he floats.
         me.y = Math.max(0, full - 0.45) * 0.55 * (theatre.calm ? 0.3 : 1);
         house.shake?.(full * 0.7);
         slide(dt);
         fx.suck(tricks.mouth(), [Math.sin(wolf.group.rotation.y), 0, Math.cos(wolf.group.rotation.y)], Math.min(1, time));
-        if ((!holding && time >= SHORT) || time >= FULL) blow();
+        if ((!holding && time >= SHORT) || time >= FULL) {
+          state = 'held';
+          time = 0;
+          // Even a short breath is a good one by the time it goes.
+          tricks.breath(Math.max(full, 0.85));
+          tricks.hold(true);
+        }
+      } else if (state === 'held') {
+        house.shake?.(full * 0.7);
+        if (time >= HELD) blow();
       } else {
         full = 0;
         if (me.y > 0 && count !== 4) me.y = Math.max(0, me.y - dt * 2);
@@ -240,15 +272,7 @@ export function blowAct({ theatre, cast, places, page, sound }) {
         }
         if (time >= BLOW + (stone ? 0 : 0.4)) over();
       } else if (state === 'ready' && stone && count > 0 && since >= ENOUGH) finish();
-      // The sock stays where it landed: on top of his nose, its toe in the air. Hung round the end of the
-      // snout it looked like something in his mouth.
-      if (things.sock.visible && count >= 2 && time > 0.05) {
-        const { head } = wolf.bones;
-        head.updateWorldMatrix(true, false);
-        head.localToWorld(things.sock.position.set(0, 0.05, 0.56));
-        things.sock.scale.setScalar(1.1);
-        head.getWorldQuaternion(things.sock.quaternion).multiply(LAID);
-      }
+      sock(dt);
       if (things.cap.visible && count === 3 && state !== 'blowing') {
         const head = wolf.bones.head.getWorldPosition(things.cap.position);
         head.y += 0.55;
@@ -258,7 +282,8 @@ export function blowAct({ theatre, cast, places, page, sound }) {
     stop() {
       tricks.blow(false);
       tricks.breath(0);
-      wolf.belly.set(0);
+      tricks.hold(false);
+      cast.go.wolf.hold(null);
     },
   };
 }

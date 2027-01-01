@@ -92,8 +92,9 @@ export function brickSheets(S) {
       });
       later(L(6, -0.1), () => {
         cast.sit('wolf', false);
-        tricks.breath(0.6);
+        tricks.breath(0.85);
       });
+      later(L(6, 0.6), () => tricks.hold(true));
       later(L(6, 0.9), () => {
         tricks.blow(true);
         cast.wind([HOUSE[0], 1.2, HOUSE[1]]);
