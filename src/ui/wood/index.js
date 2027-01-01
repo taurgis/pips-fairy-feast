@@ -3,6 +3,7 @@
  * also a button, for a keyboard, a switch or a screen reader), and the words that answer a tap.
  */
 
+import { fullscreenButton } from 'pips-engine/ui/base/fullscreen.js';
 import { onLocale, t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { drawing } from '../base/icons.js';
@@ -63,7 +64,9 @@ export function createWoodBar(root, tales, on) {
   const wayLabel = el('span', { class: 'label' });
   const way = el('button', { class: 'pill', 'data-key': 'way', onClick: on.way }, [wayIcon, wayLabel]);
   const sound = el('button', { class: 'round', 'data-key': 'sound', onClick: on.sound });
-  const bar = el('nav', { class: 'wood-bar' }, [home, el('div', { class: 'right' }, [way, sound])]);
+  // Only where the browser offers the whole screen in a tab.
+  const full = fullscreenButton({ className: 'round full', style: 'full' });
+  const bar = el('nav', { class: 'wood-bar' }, [home, el('div', { class: 'right' }, [way, ...(full ? [full] : []), sound])]);
   const names = new Map();
   const list = el('ul', { class: 'tags' });
   for (const { id, made } of tales) {
@@ -83,6 +86,7 @@ export function createWoodBar(root, tales, on) {
 
   function sync() {
     home.setAttribute('aria-label', t('wood.home'));
+    full?.setAttribute('aria-label', t('fullscreen.name'));
     const aloud = state.way === 'aloud';
     way.hidden = !state.voiced;
     way.setAttribute('aria-pressed', String(aloud));

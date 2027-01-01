@@ -2,7 +2,7 @@
 
 Six fairy tales in one wood, read aloud, with Pip the fox. Every house is a tale. What Pip is given in one tale is needed in the next, and at the end everybody sits at the feast in the castle. In each tale the child does what the story does: let the wolf huff and puff, cut the cake, mend the little chair.
 
-For children of about 5 to 8. No ads, no purchases, no accounts, no tracking. It works without a connection.
+For children of about 5 to 8. No ads, no purchases, no accounts, no tracking. It works without a connection. What is stored, and where, stands on [the privacy page](https://taurgis.github.io/pips-fairy-feast/privacy.html).
 
 ![The wood, as a sketch](docs/pictures/wood.jpg)
 

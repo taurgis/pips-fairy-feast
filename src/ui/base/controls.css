@@ -1,7 +1,10 @@
 /* What the start, the wood and the book share: the colours, a bare button, the large buttons. */
 #ui-root { --book-ink: #173f45; --book-paper: #fff8e8; --book-red: #c9252e; --book-teal: #13707c; --book-glow: #ffd873; }
-#ui-root button { border: 0; padding: 0; margin: 0; font: inherit; color: var(--book-ink); background: none; cursor: pointer; touch-action: manipulation; }
-#ui-root svg { width: 28px; height: 28px; fill: currentColor; flex: none; }
+/* The buttons and drawings of pips-engine keep their own look. */
+#ui-root button:where(:not(.btn, .update-button)) { border: 0; padding: 0; margin: 0; font: inherit; color: var(--book-ink); background: none; cursor: pointer; touch-action: manipulation; }
+#ui-root svg:where(:not(.home-icon, .update-icon, .wordmark)) { width: 28px; height: 28px; fill: currentColor; flex: none; }
+/* The drawing of the whole screen is of lines only, and comes from pips-engine. */
+#ui-root .full-icon { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 #ui-root svg .line { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 #ui-root :focus-visible { outline: 4px solid var(--book-glow); outline-offset: 3px; }
 #ui-root [hidden] { display: none !important; }

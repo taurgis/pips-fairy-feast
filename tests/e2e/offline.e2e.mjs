@@ -1,14 +1,17 @@
 /**
  * The game as it is online, under its own folder, from a server of its own: a tale that was opened once
- * plays without a connection, sound included, and a new version takes over on the tap on a house.
+ * plays without a connection, sound included, so do all after “Keep all tales”, and a new version takes
+ * over on the tap on a house.
  * PIP_BROWSER=webkit runs it in Safari's engine.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, rm } from 'node:fs/promises';
 import * as playwright from 'playwright';
+import { answerGate } from 'pips-engine/testing/browser/gate.mjs';
 import { nextVersion, serveFolder } from 'pips-engine/testing/browser/update.mjs';
-import { key, PHONE, stopClock, untilTale } from './game.mjs';
+import { TALES } from '../../src/tales/index.js';
+import { key, openTale, PHONE, stopClock, untilTale } from './game.mjs';
 
 const BASE = '/pips-fairy-feast/';
 const ENGINE = process.env.PIP_BROWSER === 'webkit' ? 'webkit' : 'chromium';
@@ -83,6 +86,39 @@ test(`a tale that was opened once plays without a connection, sound included (${
   }
 });
 
+test(`after “Keep all tales” every tale is read aloud without a connection (${ENGINE})`, { timeout: 420_000 }, async () => {
+  const made = TALES.filter((tale) => tale.load).map((tale) => tale.id);
+  let recorded = 0;
+  for (const id of made) recorded += (await readdir(`public/voice/${id}/nl`)).filter((name) => name.endsWith('.mp3')).length;
+  const site = await serveFolder(BASE);
+  const browser = await launch();
+  try {
+    const { context, page, problems } = await visit(browser, site.url);
+    await page.tap(key('settings'));
+    await page.tap(key('grownups'));
+    await answerGate(page, { locale: 'nl' });
+    await page.tap(key('tab-game'));
+    await page.tap(key('keep-tales'));
+    await page.waitForSelector(key('keep-tales'), { state: 'hidden', timeout: 120_000 });
+    assert.equal(await kept(page), recorded, 'every page of every tale is kept');
+
+    await site.close();
+    for (const id of made) {
+      await page.reload();
+      await page.waitForFunction(() => window.__pip);
+      await stopClock(page);
+      await openTale(page, 'aloud', id);
+      const heard = await listen(page, 4);
+      assert.ok(heard.at > 1.5, `the voice reads ${id} (${heard.at} s)`);
+    }
+    assert.deepEqual(problems, []);
+    await context.close();
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+});
+
 test(`without a connection a tale that was never opened says so, and reading it yourself works (${ENGINE})`, { timeout: 120_000 }, async () => {
   const site = await serveFolder(BASE);
   const browser = await launch();
@@ -103,6 +139,32 @@ test(`without a connection a tale that was never opened says so, and reading it 
   } finally {
     await browser.close();
     await site.close();
+  }
+});
+
+test(`a new version shows itself with a bar on the start, and the bar takes it (${ENGINE})`, { timeout: 120_000 }, async () => {
+  const site = await serveFolder(BASE);
+  const next = await nextVersion();
+  const browser = await launch();
+  try {
+    const { context, page, problems } = await visit(browser, site.url);
+    await page.evaluate(() => {
+      window.__samePage = true;
+    });
+    assert.equal(await page.isVisible(key('update')), false);
+
+    site.folder = next;
+    await page.evaluate(() => navigator.serviceWorker.getRegistration().then((found) => found.update()));
+    await page.waitForSelector(key('update'), { timeout: 30_000 });
+    assert.ok(await page.evaluate(() => window.__samePage), 'nothing happens before the tap');
+    await page.tap(key('update'));
+    await page.waitForFunction(() => window.__pip && !window.__samePage && document.querySelector('meta[name="next-version"]'));
+    assert.deepEqual(problems, []);
+    await context.close();
+  } finally {
+    await browser.close();
+    await site.close();
+    await rm(next, { recursive: true, force: true });
   }
 });
 

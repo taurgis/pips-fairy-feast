@@ -18,8 +18,8 @@ const pass = (page, seconds) => page.evaluate((frames) => {
 }, Math.round(seconds * 30));
 
 /** Whether a button is all in the picture and large enough for a child's finger. */
-async function whole(page, name, size, least = 44) {
-  const box = await page.locator(key(name)).boundingBox();
+async function whole(page, name, size, least = 44, within = '') {
+  const box = await page.locator(`${within}${key(name)}`).boundingBox();
   assert.ok(box, `${name} is there`);
   const inside = box.x >= -1 && box.y >= -1 && box.x + box.width <= size.width + 1 && box.y + box.height <= size.height + 1;
   assert.ok(box.height >= least - 0.5 && box.width >= least - 0.5 && inside, `${name} is whole and large enough: ${JSON.stringify(box)}`);
@@ -32,13 +32,15 @@ for (const [name, size] of Object.entries({ small: SMALL, phone: PHONE, sideways
     await page.waitForSelector('#loading.is-done', { state: 'attached' });
     assert.ok((await page.textContent(key('name'))).length > 5);
     await whole(page, 'go', size);
+    for (const id of ['language', 'fullscreen', 'sound', 'settings']) await whole(page, id, size, 44, '.home ');
     await shot(page, `start-${name}`);
     await stopClock(page);
     await page.tap(key('go'));
     await pass(page, 4);
     const boxes = [];
     for (const id of HOUSES) boxes.push([id, await whole(page, `house-${id}`, size)]);
-    for (const id of ['wood-home', 'way', 'sound']) await whole(page, id, size);
+    // The start has a button for the sound too: these are the wood's own.
+    for (const id of ['wood-home', 'way', 'fullscreen', 'sound']) await whole(page, id, size, 44, '.wood-bar ');
     for (const [i, [one, a]] of boxes.entries()) {
       for (const [other, b] of boxes.slice(i + 1)) {
         const apart = a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1;

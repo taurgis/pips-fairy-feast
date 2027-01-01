@@ -4,6 +4,11 @@ import './polyfills.js';
 import './ui/base/index.css';
 import 'pips-engine/ui/base/register.js';
 import { onNewSize } from 'pips-engine/app/on-new-size.js';
+import { createPlayTime } from 'pips-engine/app/play-time.js';
+import { createReader } from 'pips-engine/audio/read-aloud.js';
+import { createBackNavigation } from 'pips-engine/platform/back-navigation.js';
+import { createInstall } from 'pips-engine/platform/shell.js';
+import { isDialogOpen } from 'pips-engine/ui/base/dialog.js';
 import { createLoop } from 'pips-engine/app/loop.js';
 import { keepStill } from 'pips-engine/input/still.js';
 import { isCalm, onSystemCalm } from 'pips-engine/ui/base/calm.js';
@@ -12,10 +17,12 @@ import { guardGhostTaps } from 'pips-engine/ui/base/ghost-taps.js';
 import { guardZoom } from 'pips-engine/ui/base/zoom.js';
 import { onSystemContrast } from 'pips-engine/ui/base/contrast.js';
 import { createTouchMarks } from 'pips-engine/feel/touch.js';
+import { getLocale } from './i18n/index.js';
 import { wireHands } from './app/hands.js';
 import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
 import { createLibrary } from './app/library.js';
+import { createMenus } from './app/menus.js';
 import { createScreens } from './app/screens.js';
 import { createState } from './app/state.js';
 import { createAudio } from './audio/index.js';
@@ -42,10 +49,17 @@ async function start() {
   const theatre = createTheatre(engine);
   const marks = createTouchMarks({ calm: isCalm });
   const audio = createAudio();
+  // The browser offers to install once, early.
+  const install = createInstall();
+  const back = createBackNavigation();
   let screens = null;
+  let home = null;
   const state = createState({
     audio: {
-      setVolumes: (volumes) => audio.setVolumes(volumes),
+      setVolumes: (volumes) => {
+        audio.setVolumes(volumes);
+        screens?.volume(volumes.master);
+      },
       setMuted: (muted) => {
         audio.setMuted(muted);
         screens?.mute(muted);
@@ -59,11 +73,15 @@ async function start() {
   }, {
     onApplied: () => {
       book.sync();
+      home?.sync();
       screens?.sync();
     },
   });
   const root = document.getElementById('ui-root');
   const end = createEnd({ wood: () => screens.toWood(), stop: () => screens.toStart() });
+  const playTime = createPlayTime(() => state);
+  const reader = createReader({ getLocale, isEnabled: () => state.save.readAloud, isMuted: () => state.save.muted });
+  const library = createLibrary(TALES);
   const book = createBook(root, {
     home: () => screens.toWood(),
     next: () => screens.story?.next(),
@@ -75,7 +93,30 @@ async function start() {
   // Before the figures are made: they take their detail from the quality that was chosen.
   state.apply();
   const wood = createWood(theatre, { sound: (name) => audio.sfx(name) });
-  const home = createHome(root, { go: () => screens.go() });
+  const menus = createMenus({
+    root,
+    back,
+    install,
+    state: () => state,
+    playing: () => screens.screen === 'tale',
+    sfx: (name, detail) => audio.sfx(name, detail),
+    onClose: () => screens.sync(),
+    reader,
+    keeper: {
+      voiced: () => TALES.some((tale) => tale.spoken?.includes(getLocale())),
+      kept: () => library.kept(),
+      keepAll: (onStep) => library.keepAll(onStep),
+      bytes: () => import.meta.env?.VOICE_BYTES?.[getLocale()] ?? 0,
+    },
+  });
+  home = createHome(root, {
+    save: () => state.save,
+    sound: (muted) => state.change({ muted, soundChosen: true }),
+    sfx: (name) => audio.sfx(name),
+    go: () => screens.go(),
+    language: () => menus.openSettings('language'),
+    settings: () => menus.openSettings('settings'),
+  });
   const bar = createWoodBar(root, TALES.map(({ id, load }) => ({ id, made: Boolean(load) })), {
     home: () => screens.toStart(),
     way: () => screens.way(),
@@ -86,9 +127,11 @@ async function start() {
   let pwa = null;
   screens = createScreens({
     engine, theatre, wood, home, bar, book, audio, state,
-    library: createLibrary(TALES),
+    library,
     tales: TALES,
     makeRoom: () => Boolean(pwa?.makeRoom?.()),
+    allow: (go) => menus.allow(go),
+    onTaleEnd: () => end.rest(playTime.done()),
   });
   wireHands({ canvas, screens, marks, audio });
 
@@ -99,7 +142,10 @@ async function start() {
       screens.update(dt);
       engine.render(lively);
     },
-    always() {},
+    // Time counts only while a tale is open and the page is visible.
+    always(dt) {
+      if (screens.screen === 'tale' && screens.story.state.screen === 'story') playTime.add(dt);
+    },
     onHidden() {
       screens.hide();
       audio.suspend();
@@ -129,8 +175,11 @@ async function start() {
   });
   /** @type {any} */ (window).__PIP_TEST__?.attach?.({ engine, state, screens, wood });
 
-  // A new version waits while a tale is told: the update bar comes in T10.
-  registerPwa({ canApply: () => screens.screen !== 'tale' })
+  // A new version waits while a tale is told or a grown-up is busy; the start screen offers it.
+  registerPwa({
+    canApply: () => screens.screen !== 'tale' && !isDialogOpen(),
+    onUpdateReady: () => home.updateReady(() => pwa?.applyUpdate?.()),
+  })
     .then((made) => {
       pwa = made;
     })

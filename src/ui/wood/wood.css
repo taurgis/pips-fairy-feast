@@ -3,10 +3,11 @@
 /* A finger on the picture goes through to the canvas. As strong as the rule that gives every child of the root the finger. */
 #ui-root > .wood-ui { pointer-events: none; }
 .wood-bar { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between;
-  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
+  padding: max(10px, var(--safe-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
 .wood-bar .right { display: flex; align-items: center; }
 .wood-bar button { pointer-events: auto; }
 #ui-root .wood-bar .round { width: 52px; height: 52px; }
+#ui-root .wood-bar .full { margin-right: 10px; }
 #ui-root .pill { display: flex; align-items: center; min-height: 52px; margin-right: 10px; padding: 0 18px 0 14px; border-radius: 26px; background: #fff; box-shadow: 0 2px 0 rgba(23, 63, 69, 0.22); font-weight: 750; font-size: 18px; font-family: var(--display); }
 #ui-root .pill .icon { display: flex; margin-right: 8px; }
 .tags { list-style: none; margin: 0; padding: 0; transition: opacity 0.25s; }

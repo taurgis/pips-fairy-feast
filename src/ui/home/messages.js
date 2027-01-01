@@ -1,8 +1,6 @@
-/** @file The words of the start. Dutch and English until T11 brings the other languages. */
+/** @file The shared texts of a start screen (pips-engine), with this game's own words. */
+import shared from 'pips-engine/ui/home/messages.js';
+import { mergeMessages, registerMessages } from '../../i18n/index.js';
+import own from './own-messages.js';
 
-import { registerMessages } from '../../i18n/index.js';
-
-registerMessages('home', {
-  en: { first: 'Pip’s', second: 'Fairy Feast', play: 'Play', note: 'Read by a computer voice.' },
-  nl: { first: 'Pip’s', second: 'Fairy Feast', play: 'Spelen', note: 'Voorgelezen door een computerstem.' },
-});
+registerMessages('home', mergeMessages(shared, own));

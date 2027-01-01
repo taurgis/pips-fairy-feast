@@ -21,8 +21,9 @@ const TUNE_AFTER = 1.2;
  * @param {ReturnType<typeof import('../audio/voice.js').createVoice>} parts.voice one for all tales: iOS only
  *   lets an element play that a finger started once
  * @param {ReturnType<typeof import('./state.js').createState>} parts.state
+ * @param {() => void} [parts.onEnd] the tale came to its end
  */
-export function createStory({ book, theatre, ui, audio, voice, state }) {
+export function createStory({ book, theatre, ui, audio, voice, state, onEnd = () => {} }) {
   const { tale } = book;
   const set = book.createSet(theatre, (name) => audio.sfx(name));
   const sentences = (page) => tale.pages[page].lines.map(([, key]) => t(key));
@@ -140,6 +141,7 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
     ending = 0;
     voice.pause();
     ui.screen('end');
+    onEnd();
   }
 
   return {

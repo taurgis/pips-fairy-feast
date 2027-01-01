@@ -2,21 +2,7 @@
 
 import 'pips-engine/ui/base/register.js';
 import { showNotice as notice } from 'pips-engine/ui/base/notice.js';
-import { PIP_BOX } from 'pips-engine/ui/pip-face/pip-face.js';
-
-const SVG = 'http://www.w3.org/2000/svg';
-
-/** Pip as index.html draws him while the game loads. */
-function emblem() {
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', PIP_BOX);
-  svg.setAttribute('class', 'brand-pip');
-  svg.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS(SVG, 'use');
-  use.setAttribute('href', '#pip-emblem');
-  svg.append(use);
-  return svg;
-}
+import { emblem } from './brand.js';
 
 /**
  * @param {string} key message key

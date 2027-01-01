@@ -43,7 +43,7 @@ importRules({
     ['src/contracts.js', ['./core/reader.js'], ['./core/reader.js']],
   ],
   pure: ['core', 'shared'],
-  features: { home: 'start', book: 'book', end: 'end', wood: 'wood', prompts: 'prompt', settings: 'settings' },
+  features: { home: 'home', book: 'book', end: 'end', wood: 'wood', prompts: 'prompt', settings: 'settings' },
 });
 
 const source = (file) => readFileSync(join(root, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/[^\n]*/g, '$1');

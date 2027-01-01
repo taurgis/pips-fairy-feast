@@ -58,7 +58,32 @@ export function createLibrary(tales) {
     return books.get(id);
   }
 
+  /** The address of every recorded page of every tale that is made, in this language. */
+  async function allSound() {
+    const locale = getLocale();
+    const made = await Promise.all(tales.filter((tale) => tale.load).map((tale) => bookOf(tale.id)));
+    return made.flatMap((book) => book.tale.pages.map((_, n) => book.voiceOf(n, locale)?.url).filter(Boolean));
+  }
+
   return {
+    /** Whether every tale can be played without a connection. */
+    async kept() {
+      if (!window.caches) return false;
+      const urls = await allSound();
+      const store = await window.caches.open(VOICE_CACHE);
+      for (const url of urls) {
+        if (!(await store.match(new URL(url, window.location.href).href, { ignoreVary: true }))) return false;
+      }
+      return true;
+    },
+    /** Fetches the code and the sound of every tale; the pictures came with the game. @param {(done: number, all: number) => void} onStep */
+    async keepAll(onStep) {
+      const urls = await allSound();
+      for (const [i, url] of urls.entries()) {
+        await keep(url);
+        onStep(i + 1, urls.length);
+      }
+    },
     /**
      * The tale, ready to open at `page`. Rejects when it is not here and cannot be fetched.
      * @param {string} id @param {number} page @param {import('../contracts.js').Way} way

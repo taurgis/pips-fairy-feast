@@ -1,0 +1,5 @@
+/* The drawn name is as high as its heading's size asks. It is a name: it reads from left to right everywhere.
+   #ui-root: the size and the colour of the buttons' drawings must not reach it. */
+#ui-root .wordmark { display: block; width: 3.74em; max-width: 100%; height: auto; aspect-ratio: 1054 / 282; margin: 0 auto; direction: ltr; fill: initial; }
+/* For a screen reader only. */
+.brand-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }

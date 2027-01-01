@@ -89,8 +89,7 @@ export function sanitize(input) {
   };
 }
 
-/** What the game does with its save: `pips-engine/platform/store.js` says what each does. The settings (T10) use the last four. */
-// fallow-ignore-next-line unused-export
+/** What the game does with its save: `pips-engine/platform/store.js` says what each does. */
 export const {
   loadStore, readStored, watchStore, saveStore, storageWorks, exportSave, importSave, resetProgress,
 } = createStore({

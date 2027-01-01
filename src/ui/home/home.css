@@ -1,9 +1,40 @@
-/* The start over the wood: the name above, one button below. */
-.home { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none;
-  padding: max(5vh, env(safe-area-inset-top)) 20px max(4vh, env(safe-area-inset-bottom)); box-sizing: border-box; }
+/* The start over the wood: the top row and the drawn name above, one large Play below.
+   The top row, its drawings and the question about sound are pips-engine's. */
+@import 'pips-engine/ui/home/top.css';
+
+.home { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; overflow: hidden;
+  padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(12px + var(--safe-left)); }
+/* A tap between the buttons goes through to the wood: Pip, the wolf and the door answer. */
+#ui-root > .home { pointer-events: none; }
 .home > * { pointer-events: auto; }
-.home h1 { margin: 0; text-align: center; line-height: 0.9; font-weight: 800; font-family: var(--display); pointer-events: none; }
-.home h1 small { display: inline-block; font-size: min(11vw, 9vh, 64px); color: #173f45; background: #ffd873; padding: 0.1em 0.6em 0.18em; border-radius: 1em; margin-bottom: 0.2em; }
-.home h1 span { display: block; font-size: min(15.5vw, 13vh, 112px); color: #fff; -webkit-text-stroke: 0.16em #c9252e; paint-order: stroke fill; letter-spacing: 0.005em; }
-.home .choices { margin-top: auto; }
-@media (orientation: landscape) and (max-height: 520px) { .home { padding: 8px 20px; } }
+.home > .home-title, .home > .home-actions { pointer-events: none; }
+.home-actions > * { pointer-events: auto; }
+
+.home-top { display: flex; flex: none; gap: var(--space-2); }
+.home-tools { gap: var(--space-2); }
+.home-top .btn { flex: none; min-width: 56px; min-height: 56px; padding: 0 var(--space-2); font-size: 16px; }
+.home-top .home-sound.is-asking { background: var(--sun); }
+/* On a phone the globe says it alone. */
+.home-lang-name { display: none; }
+
+.home-title { flex: none; width: 100%; margin: var(--space-2) 0 0; line-height: 0; }
+#ui-root .home-title .wordmark { width: min(90vw, 60vh, 620px); filter: drop-shadow(0 5px 6px rgba(10, 40, 30, 0.45)); }
+
+.home-actions { display: flex; flex-direction: column; align-items: center; flex: none; margin-top: auto; gap: var(--space-2); max-width: 440px; }
+.home-play { min-width: 240px; min-height: 80px; font-family: var(--display); font-size: 30px; font-weight: 800; }
+.home-play .home-icon { width: 34px; height: 34px; }
+.home .note { margin: 0; text-align: center; }
+
+@media (min-width: 700px) and (min-height: 521px) {
+  .home-lang-name { display: inline; }
+  .home-top .btn { min-height: 60px; font-size: 18px; }
+  .home-play { min-width: 300px; min-height: 92px; font-size: 36px; }
+}
+/* A phone lying down: the name stands between the buttons of the top row. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .home { padding-top: calc(8px + var(--safe-top)); padding-bottom: calc(8px + var(--safe-bottom)); }
+  .home-title { margin-top: -6px; }
+  #ui-root .home-title .wordmark { width: min(36vw, 250px); }
+  .home-play { min-height: 64px; font-size: 26px; }
+  .home .note { font-size: 14px; padding: 3px 12px; }
+}

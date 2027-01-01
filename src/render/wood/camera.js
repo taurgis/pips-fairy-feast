@@ -32,6 +32,9 @@ export function views(camera, { width, height }, layout, houses) {
     const [hx, hz] = layout.houses[id];
     near.push([hx, houses[id].tag[1] - 1, hz]);
   }
+  // The wolf sits by for the start, whole: his back and tail reach further than his place.
+  const [wx, wz] = layout.wolf;
+  near.push([wx + 1.2, 0.8, wz]);
   const front = frameOf(camera, near, {
     side: edge(12, width, 0.1),
     top: edge(Math.min(175, height * 0.3), height, 0.6),

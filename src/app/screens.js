@@ -25,8 +25,12 @@ const SNIFF_AFTER = 350;
  * @param {ReturnType<typeof import('./state.js').createState>} parts.state
  * @param {readonly import('../tales/index.js').Entry[]} parts.tales
  * @param {() => boolean} parts.makeRoom reloads when a new version has taken over, and says whether it does
+ * @param {(go: () => void) => void} [parts.allow] runs `go`, unless today's time is used up
+ * @param {() => void} [parts.onTaleEnd] a tale came to its end
  */
-export function createScreens({ engine, theatre, wood, home, bar, book, audio, library, state, tales, makeRoom }) {
+export function createScreens({
+  engine, theatre, wood, home, bar, book, audio, library, state, tales, makeRoom, allow = (go) => go(), onTaleEnd = () => {},
+}) {
   const made = tales.filter((tale) => tale.load).map((tale) => tale.id);
   /** The tales that were opened, each with its stage. @type {Map<string, { story: ReturnType<typeof createStory>, group: Group }>} */
   const stories = new Map();
@@ -99,7 +103,7 @@ export function createScreens({ engine, theatre, wood, home, bar, book, audio, l
     let stage = stories.get(id);
     if (!stage) {
       const group = new Group();
-      const story = createStory({ book: tale, theatre: theatre.stage(group), ui: book, audio, voice, state });
+      const story = createStory({ book: tale, theatre: theatre.stage(group), ui: book, audio, voice, state, onEnd: onTaleEnd });
       story.set.setCalm(theatre.calm);
       stage = { story, group };
       stories.set(id, stage);
@@ -131,6 +135,16 @@ export function createScreens({ engine, theatre, wood, home, bar, book, audio, l
     if (makeRoom()) return;
     const entry = tales.find((tale) => tale.id === id);
     if (!entry) return;
+    // Only the opening of a tale asks about today's time: a tale that has begun is never stopped.
+    if (entry.load) allow(() => visit(entry));
+    else visit(entry);
+  }
+
+  /** @param {import('../tales/index.js').Entry} entry */
+  function visit(entry) {
+    const { id } = entry;
+    // The time may have been asked for: another screen can be up by now.
+    if (screen !== 'wood' || wood.walking) return;
     const turn = ++wanted;
     wood.wait(false);
     if (!entry.load) {
@@ -204,7 +218,15 @@ export function createScreens({ engine, theatre, wood, home, bar, book, audio, l
         return;
       }
       const what = wood.touch(x, y);
-      if (screen === 'wood' && tales.some((tale) => tale.id === what)) tap(what);
+      const house = tales.find((tale) => tale.id === what);
+      if (!house) return;
+      if (screen === 'wood') tap(what);
+      // At the start a door answers, and Pip stays: a cheer, or a snore from who still sleeps.
+      else if (house.load) wood.celebrate(what);
+      else {
+        audio.sfx('snore');
+        wood.snore(what);
+      }
     },
     /** The finger left the picture. */
     lift() {
@@ -227,6 +249,10 @@ export function createScreens({ engine, theatre, wood, home, bar, book, audio, l
     /** @param {boolean} muted */
     mute(muted) {
       voice.muted = muted;
+    },
+    /** How loud everything is (iOS leaves this to its own buttons). @param {number} value 0 to 1 */
+    volume(value) {
+      voice.volume = value;
     },
     /** The window goes out of sight. */
     hide() {
