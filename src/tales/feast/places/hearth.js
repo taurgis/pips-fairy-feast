@@ -3,7 +3,7 @@
  * bucket with its brush, a window on the evening, and the table.
  */
 
-import { Group, Mesh, MeshBasicMaterial, CircleGeometry } from 'three';
+import { CircleGeometry, Color, Group, InstancedMesh, MeshBasicMaterial, Object3D } from 'three';
 import { ball, flat, loop, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { createRoom } from '../../../render/room/room.js';
 import { reseed, rnd } from '../../../render/scenery.js';
@@ -76,17 +76,25 @@ function hearth() {
   return g;
 }
 
-/** The glow of the embers: small red and gold lumps that breathe. */
+/** The glow of the embers: small red and gold lumps that breathe, drawn all at once. */
 function embers() {
-  const g = new Group();
-  const list = Array.from({ length: 11 }, (_, i) => {
-    const m = new Mesh(new CircleGeometry(0.035 + (i % 3) * 0.012, 8), new MeshBasicMaterial({ color: i % 3 ? '#ff8a2a' : '#ffd24d', toneMapped: false }));
-    m.position.set(-0.3 + (i % 6) * 0.11, 0.27 + (i % 2) * 0.025, 0.56 + (i % 3) * 0.015);
-    g.add(m);
-    return m;
-  });
-  g.position.set(HEARTH.x, 0, HEARTH.z);
-  return { object: g, list };
+  const object = new InstancedMesh(new CircleGeometry(0.04, 8), new MeshBasicMaterial({ toneMapped: false }), 11);
+  const colour = new Color();
+  const lump = new Object3D();
+  /** Makes each as large as `beat` says. @param {(i: number) => number} beat */
+  const glow = (beat) => {
+    for (let i = 0; i < object.count; i += 1) {
+      lump.position.set(-0.3 + (i % 6) * 0.11, 0.27 + (i % 2) * 0.025, 0.56 + (i % 3) * 0.015);
+      lump.scale.setScalar((0.875 + (i % 3) * 0.3) * beat(i));
+      lump.updateMatrix();
+      object.setMatrixAt(i, lump.matrix);
+    }
+    object.instanceMatrix.needsUpdate = true;
+  };
+  for (let i = 0; i < object.count; i += 1) object.setColorAt(i, colour.set(i % 3 ? '#ff8a2a' : '#ffd24d'));
+  glow(() => 1);
+  object.position.set(HEARTH.x, 0, HEARTH.z);
+  return { object, glow };
 }
 
 /** The same view the next morning: a blue sky with a sun and clouds over the castle. */
@@ -198,7 +206,7 @@ export function hearthRoom(lamp) {
     update(dt, calm) {
       t += dt;
       if (calm) return;
-      glow.list.forEach((m, i) => m.scale.setScalar(1 + Math.sin(t * (2 + (i % 3) * 0.6) + i * 1.7) * 0.28));
+      glow.glow((i) => 1 + Math.sin(t * (2 + (i % 3) * 0.6) + i * 1.7) * 0.28);
     },
   };
 }

@@ -76,7 +76,7 @@ export function endSheets(S) {
       const tug = (x) => cast.arc(items.slipper.position, { x, y: toes[1], z: toes[2] }, 0.35, 0.04);
       later(L(0, 0), () => {
         tall.do('give');
-        go.tall.go([[TRY.tall[0] + 0.25, TRY.tall[1]]], 1.4, 0.5);
+        go.tall.go([[TRY.tall[0] + 0.14, TRY.tall[1]]], 1.4, 0.5);
         small.want = { brow: 0.5, worry: 0.6, lids: 0.5 };
         tall.want = { brow: -0.4, lids: 0.5 };
         tug(toes[0] + 0.08);

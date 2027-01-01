@@ -10,8 +10,8 @@ export const BEAT = 60 / 176;
 /** Who dances with whom: the one who leads, the other, where they dance, and how far apart they stand. */
 const PAIRS = Object.freeze([
   { lead: 'prince', follow: 'belle', x: 0.02, z: 0.75, apart: 0.96, way: 0.55 },
-  { lead: 'king', follow: 'tall', x: -1.85, z: -0.85, apart: 0.88, way: 0.22 },
-  { lead: 'baker', follow: 'small', x: 1.85, z: -0.85, apart: 0.94, way: 0.22 },
+  { lead: 'king', follow: 'tall', x: -2, z: -0.95, apart: 0.96, way: 0.22 },
+  { lead: 'baker', follow: 'small', x: 2, z: -0.95, apart: 1, way: 0.22 },
 ]);
 export const DANCING = Object.freeze(PAIRS.flatMap((p) => [p.lead, p.follow]));
 
