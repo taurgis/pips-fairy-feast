@@ -10,7 +10,7 @@ import { ball, flat, plank as block, rod, rope, solid } from '../../../render/fi
 import { reseed } from '../../../render/scenery.js';
 import { glow } from '../things.js';
 
-export const TREE = Object.freeze({ x: -0.2, z: -1.3 });
+const TREE = Object.freeze({ x: -0.2, z: -1.3 });
 /** Where the cat lies on her branch, and where the cock stands on his twig. */
 export const BRANCH = Object.freeze([1.35, 1.38, -0.72]);
 export const TWIG = Object.freeze([0, 3.05, -1.05]);
@@ -52,7 +52,7 @@ function twig() {
 }
 
 /** The moon: a round face that opens its eyes when somebody looks at it. */
-export function moon() {
+function moon() {
   const g = new Group();
   g.add(solid([], [
     ball([0, 0, 0], [0.62, 0.62, 0.12], '#fff1b8', null, null, [28, 20]),
