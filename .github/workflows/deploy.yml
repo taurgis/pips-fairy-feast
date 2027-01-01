@@ -54,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        part: [high, balanced, saver, play]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -64,7 +64,15 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - run: node --import pips-engine/testing/register.mjs --test --test-concurrency=1 --test-shard=${{ matrix.part }}/${{ strategy.job-total }} tests/e2e/*.e2e.mjs
+      # The budget draws every page of every tale, once for each quality: far the longest, so each quality has
+      # a runner of its own. Every other file of tests/e2e goes to `play`, also one that is new.
+      - run: |
+          run() { node --import pips-engine/testing/register.mjs --test --test-concurrency=1 "$@"; }
+          if [ "${{ matrix.part }}" = play ]; then
+            run $(ls tests/e2e/*.e2e.mjs | grep -v budget)
+          else
+            run --test-name-pattern="on ${{ matrix.part }} stays" tests/e2e/budget.e2e.mjs
+          fi
 
   # Every screen on a phone and a tablet: no errors, and nothing that axe refuses. WebKit on Linux is
   # not an iPad, but it is Safari's engine.
