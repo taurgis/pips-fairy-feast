@@ -57,13 +57,17 @@ function shapes() {
   ], torso);
 
   const head = part([0, 0.17, 0.015], [ball([0, 0.035, 0.005], [0.07, 0.07, 0.072], NECK)], [
-    // The comb stands on top and the wattles hang under the beak.
-    ball([0, 0.105, 0.045], [0.016, 0.036, 0.025], RED, null, [0.5, 0, 0]),
-    ball([0, 0.125, 0.008], [0.018, 0.048, 0.03], RED),
-    ball([0, 0.112, -0.035], [0.017, 0.04, 0.027], RED, null, [-0.55, 0, 0]),
+    // The wattles hang under the beak.
     ball([0.02, -0.04, 0.062], [0.018, 0.036, 0.016], RED),
     ball([-0.02, -0.04, 0.062], [0.018, 0.036, 0.016], RED),
   ], neck);
+
+  // The comb stands on top, and shoots up when he sees something.
+  const comb = part([0, 0.085, 0.005], [], [
+    ball([0, 0.02, 0.04], [0.016, 0.036, 0.025], RED, null, [0.5, 0, 0]),
+    ball([0, 0.04, 0.003], [0.018, 0.048, 0.03], RED),
+    ball([0, 0.027, -0.04], [0.017, 0.04, 0.027], RED, null, [-0.55, 0, 0]),
+  ], head);
 
   const beakUp = part([0, 0.032, 0.066], [ball([0, 0.002, 0.032], [0.032, 0.022, 0.05], YELLOW, (v, u) => { const k = 1 - Math.max(0, u.z) * 0.85; v.x *= k; v.y *= k; })], [], head);
   const beakLow = part([0, 0.018, 0.064], [ball([0, -0.006, 0.024], [0.022, 0.012, 0.034], '#d99b25', (v, u) => { const k = 1 - Math.max(0, u.z) * 0.8; v.x *= k; v.y *= k; })], [], head);
@@ -108,7 +112,7 @@ function shapes() {
     const foot = part([0, -0.1, 0], [...toes, rope([[0, -0.006, 0], [0, -0.016, -0.04]], 0.01, YELLOW, 4)], [], lower);
     return { upper, lower, foot, s };
   });
-  return { group, root, body, torso, neck, head, beakUp, beakLow, eyes, shut, glee, wings, tail, legs };
+  return { group, root, body, torso, neck, head, comb, beakUp, beakLow, eyes, shut, glee, wings, tail, legs };
 }
 
 export function rooster() {
@@ -120,7 +124,7 @@ export function rooster() {
   p.group.add(tree.object);
   const b = tree.bone;
   const bones = {
-    body: b(p.body), torso: b(p.torso), neck: b(p.neck), head: b(p.head), beakUp: b(p.beakUp), beakLow: b(p.beakLow),
+    body: b(p.body), torso: b(p.torso), neck: b(p.neck), head: b(p.head), comb: b(p.comb), beakUp: b(p.beakUp), beakLow: b(p.beakLow),
     eyes: p.eyes.map(b), shut: b(p.shut), glee: b(p.glee), wings: p.wings.map(b), tail: b(p.tail),
     legs: p.legs.map((l) => ({ upper: b(l.upper), lower: b(l.lower), foot: b(l.foot), s: l.s })),
   };

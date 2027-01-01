@@ -16,7 +16,7 @@ const frac = (v) => v - floor(v);
 const SPRINGS = {
   sit: [2, 0.9], tall: [3, 0.6], pitch: [2.8, 0.7], crouch: [3.5, 0.7], neck: [3, 0.6], neckY: [2.6, 0.7],
   headP: [3.6, 0.6], headY: [3.4, 0.62], headR: [2.8, 0.55], beak: [12, 0.75], wingL: [3.8, 0.55],
-  wingR: [3.8, 0.55], tail: [2.4, 0.45], lids: [10, 1], glee: [8, 1], puff: [3.5, 0.6], perch: [2.4, 0.85],
+  wingR: [3.8, 0.55], tail: [2.4, 0.45], lids: [10, 1], glee: [8, 1], puff: [3.5, 0.6], perch: [2.4, 0.85], comb: [4, 0.4],
 };
 const NAMES = Object.keys(SPRINGS);
 const STEP = 1 / 120;
@@ -54,7 +54,7 @@ const GESTURES = {
       w.wingL += k * 0.4;
     },
   },
-  gasp: { long: 1, move: (w, t) => (t < 0.7 ? ((w.tall += 1), (w.wingL += 0.35), (w.wingR += 0.35), (w.beak = 0.6)) : 0) },
+  gasp: { long: 1, move: (w, t) => (t < 0.7 ? ((w.tall += 1), (w.comb += 1), (w.wingL += 0.35), (w.wingR += 0.35), (w.beak = 0.6)) : 0) },
   /** One stroke on his chest, for the rehearsal. */
   strum: { long: 0.5, move: (w, t) => ((w.wingR += sin(min(1, t / 0.5) * PI) * 0.7), (w.headP += 0.15)) },
 };
@@ -206,8 +206,10 @@ export function moveBird(group, b, spot) {
     Object.assign(want, self.want);
     if (!self.asleep && live) {
       // A bird looks about in little quick turns, and holds still in between.
-      const look = floor(t / 1.3);
+      const look = floor(t / 1.05);
       want.headY += (frac(look * 0.618) - 0.5) * 0.7;
+      want.neckY += (frac(look * 0.618) - 0.5) * 0.45;
+      want.neck += frac(look * 0.397) < 0.4 ? 0.16 : 0;
       want.headR += (frac(look * 0.397) - 0.5) * 0.25;
       want.tail += sin(t * 2.1) * 0.04;
     }
@@ -271,6 +273,7 @@ export function moveBird(group, b, spot) {
       w.rotation.set(-k * 0.25, -s * k * 0.35, s * k * 1.5);
     });
     b.tail.rotation.set(-at.tail * 0.6 + sit * -0.1, sway * -0.12, 0);
+    b.comb.scale.set(1, 1 + at.comb * 0.8, 1);
     const closed = at.lids > 0.6 || blink < 0;
     const glad = at.glee > 0.5 && !closed;
     for (const e of b.eyes) e.scale.setScalar(closed || glad ? 0.00001 : 1);

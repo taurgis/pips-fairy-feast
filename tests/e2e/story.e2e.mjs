@@ -4,6 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { BAND_TALE } from '../../src/tales/band/tale.js';
 import { BEARS_TALE } from '../../src/tales/bears/tale.js';
 import { CAKE_TALE } from '../../src/tales/cake/tale.js';
 import { PIGS_TALE } from '../../src/tales/pigs/tale.js';
@@ -14,7 +15,7 @@ const game = serveGame();
 /** A story frame in seconds, and how many a game may wait: short of the 15 s after which it plays itself. */
 const FRAME = 1 / 30;
 const PATIENCE = 14 / FRAME;
-const TALES = [RED, PIGS_TALE, BEARS_TALE, CAKE_TALE];
+const TALES = [RED, PIGS_TALE, BEARS_TALE, CAKE_TALE, BAND_TALE];
 
 async function opened(size, way, tale = 'red') {
   const { page, problems } = await game.open(size);

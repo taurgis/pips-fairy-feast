@@ -7,9 +7,9 @@
 
 import { Euler, Vector3 } from 'three';
 import { show } from '../bake.js';
-import { gallop, two } from '../pig-legs.js';
-import { clamp, ease } from '../shapes.js';
+import { clamp } from '../shapes.js';
 import { QUAD_GESTURES } from './quad-gestures.js';
+import { quadLegs } from './quad-legs.js';
 
 const { sin, cos, PI, max, min, atan2, hypot, floor } = Math;
 const frac = (v) => v - floor(v);
@@ -81,9 +81,11 @@ export function moveQuad(b, m, habit) {
   let came = 0;
   let gait = 0;
   let turned = 0;
+  let stepping = 0;
   let hop = 0;
   let rise = 0;
   const contacts = [];
+  const legs = quadLegs(b, m, s0, contacts, () => self);
   const v = new Vector3();
   const euler = new Euler();
   const bodyAt = new Vector3();
@@ -101,6 +103,8 @@ export function moveQuad(b, m, habit) {
     calm: false,
     /** It stands on a back: the feet keep closer together. */
     riding: false,
+    /** Somebody stands on its back: it keeps its head low when it calls. */
+    carrying: false,
     say(s) {
       talk = s;
     },
@@ -144,6 +148,7 @@ export function moveQuad(b, m, habit) {
       goal = null;
       contacts.length = 0;
       turned = self.group.rotation.y;
+      stepping = 0;
       ask();
       for (const n of NAMES) at[n] = want[n];
       self.update(0);
@@ -197,6 +202,11 @@ export function moveQuad(b, m, habit) {
       want.earL = m.droop ? -0.9 : -0.25;
       want.earR = want.earL;
     }
+    // Carrying from the ground, it holds its head a little lower, out of the way of who stands on it.
+    if (self.carrying && !self.riding) {
+      want.neck += 0.12;
+      want.headP += 0.12;
+    }
     Object.assign(want, self.want);
     if (!self.asleep && live) {
       // Nobody is a statue: it breathes, shifts its weight, flicks an ear and swishes its tail.
@@ -205,7 +215,11 @@ export function moveQuad(b, m, habit) {
       want.tailY += sin(t * 1.9 + s0) * 0.16;
       want.earL += sin(t * 2.3) * 0.05;
       if (flick < 0) want[side > 0 ? 'earL' : 'earR'] += 0.5;
-      if (habit && !act && talk <= 0 && gait < 0.1 && self.calling <= 0) habit(want, t, true);
+      // Every other second or so it looks a little elsewhere, and its whole head goes along.
+      const now = frac(floor((t + s0 * 5) / 1.6) * 0.618);
+      want.neckY += (now - 0.5) * 0.28;
+      want.neck += now < 0.4 ? 0.09 : 0;
+      if (habit && !act && talk <= 0 && gait < 0.1 && self.calling <= 0 && !self.riding) habit(want, t, true);
     }
     look();
     if (talk > 0 && !self.asleep) {
@@ -219,8 +233,10 @@ export function moveQuad(b, m, habit) {
     if (self.calling > 0) {
       // The head goes up and forward and the ears back: the whole body makes the sound.
       const k = self.calling;
-      want.neck += m.call?.neck ?? -0.25;
-      want.headP += (m.call?.head ?? -0.5) * k;
+      // With somebody close above, the head stays where it is.
+      const lift = self.carrying ? (self.riding ? 0 : 0.2) : 1;
+      want.neck += (m.call?.neck ?? -0.25) * lift;
+      want.headP += (m.call?.head ?? -0.5) * k * lift;
       want.mouth = max(want.mouth, 0.5 + 0.5 * k);
       want.earL -= 0.5 * k;
       want.earR -= 0.5 * k;
@@ -229,6 +245,8 @@ export function moveQuad(b, m, habit) {
       want.glee += k > 0.6 ? 1 : 0;
     }
     if (gait > 0.3 && m.trot !== undefined) want.tail += 0.35;
+    // Nor does its tail stand up into whoever is on its back.
+    if (self.carrying) want.tail = min(want.tail, -0.35);
     if (!live) {
       want.wag = 0;
       want.tongue = min(want.tongue, 1);
@@ -253,7 +271,10 @@ export function moveQuad(b, m, habit) {
     const turn = self.group.rotation.y;
     if (dt > 0) {
       const spin = atan2(sin(turn - turned), cos(turn - turned));
-      if (Math.abs(spin) < 1) came += Math.abs(spin) * 0.16;
+      if (Math.abs(spin) < 1) came += Math.abs(spin) * 0.4;
+      // Turning on the spot, it lifts its feet round one after another and does not screw them into the ground.
+      const round = Math.abs(spin) < 1 ? min(0.7, (Math.abs(spin) / dt) * 0.4) : 0;
+      stepping += (round - stepping) * min(1, dt * 9);
       speed.roll += clamp(spin / dt, -6, 6) * 0.004;
       turned = turn;
     }
@@ -308,7 +329,7 @@ export function moveQuad(b, m, habit) {
       piece.rotation.set((i ? m.tailBend ?? 0 : m.tailRest - pitch * 0.5) + at.tail * (i ? 0.22 : 0.9) + after * (i ? 0.6 : 0), (i ? 0 : at.tailY) + at.tailY * 0.18 + wag * (i ? 0.3 : 0.55) + after, 0);
     });
     face();
-    legs(phase, walking, trotting, lie, sit, hop);
+    legs({ phase, walking: max(walking, stepping), trotting, lie, sit, up: hop, t, came, at });
     b.spot.scale.set(m.shadow[0] * (1 + lie * 0.25) * (1 - min(0.4, hop)), 1, m.shadow[1] * (1 - min(0.4, hop)));
     b.spot.position.z = -sit * 0.08;
     show(b.spot, self.group.position.y < 0.25);
@@ -336,40 +357,6 @@ export function moveQuad(b, m, habit) {
   }
   const live = () => !self.calm;
 
-  /** The four legs, each reaching from its hip to where its foot is. */
-  function legs(phase, walking, trotting, lie, sit, up) {
-    // Order of the legs: hind left, hind right, front left, front right.
-    const offsets = trotting ? [0, 0.5, 0.5, 0] : [0, 0.5, 0.25, 0.75];
-    const down = trotting ? 0.5 : 0.66;
-    const reach = m.stride * down * 0.5;
-    const near = self.riding ? 0.62 : 1;
-    b.legs.forEach((leg, i) => {
-      const front = i > 1;
-      const s = i % 2 ? -1 : 1;
-      const [x, y, z] = front ? m.shoulder : m.hip;
-      const [a, c] = front ? m.fore : m.hind;
-      joint.set(x * s, y, z).applyEuler(b.body.rotation).add(b.body.position);
-      const k = gallop(phase, { land: offsets[i], down, from: reach, to: -reach, lift: m.lift * (trotting ? 1.4 : 1) }, walking, (contacts[i] ??= {}), came);
-      const footZ = (z + (front ? 0.02 : -0.02)) * near + m.rest[2] + k.z;
-      const footY = m.sole + k.y + up * 0.7;
-      const [ux, uz, lx] = two(a, c, max(0.05, joint.y - footY), footZ - joint.z, front ? -1 : 1, (x * s * near - joint.x) * 0.9);
-      let joints = [ux, uz, lx, -ux - lx + k.toe * (front ? 0.9 : 0.6) + k.y * 2.5];
-      // Sitting: the hind legs fold with the knee forward and the front legs stand straight.
-      if (!front && sit > 0) joints = mix(joints, [-1.45, -s * 0.25, 2.35, -0.9], ease(sit));
-      if (lie > 0) joints = mix(joints, front ? [-1.5, -s * 0.12, -0.05, 1.5] : [-1.4, -s * 0.5, 2.6, -1.2], ease(lie));
-      if (!front && at.kick > 0) joints = mix(joints, [1.35 + s * 0.12, -s * 0.1, 0.05, -0.4], at.kick);
-      if (i === 2 && at.paw > 0) joints = mix(joints, [-1.3, 0.1, -0.35 + sin(t * 7) * 0.08 * (live() ? 1 : 0), 0.4], ease(clamp(at.paw, 0, 1)));
-      // Scratching behind the ear with the hind foot.
-      if (i === 1 && at.scratch > 0) joints = mix(joints, [-2.35 + sin(t * 26) * 0.22 * (live() ? 1 : 0), -0.75, 1.5, -0.5], ease(clamp(at.scratch, 0, 1)));
-      leg.upper.position.copy(joint);
-      leg.upper.rotation.set(joints[0], 0, joints[1]);
-      leg.lower.rotation.x = joints[2];
-      leg.foot.rotation.x = joints[3];
-    });
-  }
-
   self.update(0);
   return self;
 }
-
-const mix = (from, to, k) => from.map((v, i) => v + (to[i] - v) * k);

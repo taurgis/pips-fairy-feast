@@ -11,8 +11,11 @@ const near = (from, to) => {
   return ((d + 3 * PI) % (2 * PI)) - PI;
 };
 
-/** Gives a figure legs. `fox`: a fox or wolf, moved by `act`; with `stands` he stays on his four legs where he stops. */
-export function walker(actor, { fox = false, speed = 1.2, stands = false } = {}) {
+/**
+ * Gives a figure legs. `fox`: a fox or wolf, moved by `act`; with `stands` he stays on his four legs where he stops.
+ * `turning`: how fast it can come round; four legs need longer for it than two.
+ */
+export function walker(actor, { fox = false, speed = 1.2, stands = false, turning = 6.5 } = {}) {
   const me = { x: 0, y: 0, z: 0, turn: 0 };
   /** What a fox is held in where he is, such as sitting. @type {{ how: string, k: number } | null} */
   let held = null;
@@ -129,7 +132,7 @@ export function walker(actor, { fox = false, speed = 1.2, stands = false } = {})
         way.curve.getPointAt(clamp(way.done / way.long), p);
         way.curve.getTangentAt(clamp((way.done + 0.12) / way.long), d);
         const off = way.aside ? 0 : near(me.turn, atan2(d.x, d.z));
-        me.turn += clamp(off * (1 - exp(-dt * 8)), -dt * 6.5, dt * 6.5);
+        me.turn += clamp(off * (1 - exp(-dt * 8)), -dt * turning, dt * turning);
         // Turn first, then go; and slow down in time.
         const most = min(way.s, sqrt(2 * 2.6 * max(0, way.long - way.done)) + 0.05) * (abs(off) > 0.9 ? 0.15 : 1);
         v += clamp(most - v, -dt * 6, dt * 3.4);
@@ -148,7 +151,7 @@ export function walker(actor, { fox = false, speed = 1.2, stands = false } = {})
       k += clamp((way ? min(1, 0.35 + (v / way.s) * 1.2) * min(1, v * 9) : 0) - k, -dt * 4.5, dt * 7);
       if (face !== null && face !== undefined && !way) {
         const off = near(me.turn, face);
-        me.turn += clamp(off * (1 - exp(-dt * 6)), -dt * 4.2, dt * 4.2);
+        me.turn += clamp(off * (1 - exp(-dt * 6)), -dt * min(4.2, turning), dt * min(4.2, turning));
         if (abs(off) < 0.004) {
           me.turn = face;
           face = null;

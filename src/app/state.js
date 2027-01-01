@@ -36,6 +36,10 @@ export function createState(parts, { onApplied, onTakenOver }) {
     finished(tale) {
       onFresh(() => ({ read: state.save.read.includes(tale) ? state.save.read : [...state.save.read, tale], at: null }));
     },
+    /** The child cut a face into the pumpkin: it comes back in the last tale. @param {number[]} face */
+    faced(face) {
+      onFresh(() => ({ face }));
+    },
     /** The child is on this page. @param {string} tale @param {number} page */
     stoppedAt(tale, page) {
       onFresh(() => ({ at: { tale, page } }));

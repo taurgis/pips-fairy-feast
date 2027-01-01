@@ -56,7 +56,8 @@ for (const [name, size] of Object.entries({ small: SMALL, phone: PHONE, sideways
     assert.match(await page.getAttribute(key('house-red'), 'aria-label'), /Roodkapje, hier brandt licht/);
     assert.match(await page.getAttribute(key('house-pigs'), 'aria-label'), /^De drie biggetjes$/);
     assert.match(await page.getAttribute(key('house-cake'), 'aria-label'), /^Hans en Grietje$/);
-    assert.match(await page.getAttribute(key('house-band'), 'aria-label'), /nog niet klaar/);
+    assert.match(await page.getAttribute(key('house-band'), 'aria-label'), /^De Bremer stadsmuzikanten$/);
+    assert.match(await page.getAttribute(key('house-feast'), 'aria-label'), /nog niet klaar/);
     await shot(page, `wood-${name}`);
     await page.tap(key('wood-home'));
     await whole(page, 'go', size);
@@ -114,7 +115,7 @@ test('a house that sleeps answers, and Pip goes there and stays in the wood', as
   await stopClock(page);
   await page.tap(key('go'));
   await pass(page, 4);
-  await page.tap(key('house-band'));
+  await page.tap(key('house-feast'));
   assert.match(await page.textContent(key('say')), /slapen/);
   // Another tap on the way only makes him hurry.
   await page.tap(key('house-red'), { force: true });
@@ -123,7 +124,7 @@ test('a house that sleeps answers, and Pip goes there and stays in the wood', as
     const { screens, wood } = /** @type {any} */ (window).__pip;
     return { screen: screens.screen, walking: wood.walking, spot: wood.spot };
   });
-  assert.deepEqual(where, { screen: 'wood', walking: false, spot: 'band' });
+  assert.deepEqual(where, { screen: 'wood', walking: false, spot: 'feast' });
   assert.deepEqual(problems, []);
   await page.close();
 });

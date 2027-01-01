@@ -164,7 +164,8 @@ export function inside(lamp) {
     laid: [['rug', 1.5, 0.75, 3.6, 1.8]],
   });
   const fire = hearth();
-  g.add(painted.group, walls(), fire.object, table(), straw(), doorAndWindow(), beam(), spoons(), placed(solid([ball([0, 0.015, 0], [0.55, 0.035, 0.34], '#b4573f')], [ball([0, 0.035, 0], [0.38, 0.02, 0.22], '#d9a05a')]), MAT[0], 0, MAT[1]));
+  const board = table();
+  g.add(painted.group, walls(), fire.object, board, straw(), doorAndWindow(), beam(), spoons(), placed(solid([ball([0, 0.015, 0], [0.55, 0.035, 0.34], '#b4573f')], [ball([0, 0.035, 0], [0.38, 0.02, 0.22], '#d9a05a')]), MAT[0], 0, MAT[1]));
   /** How dark the room is, and how high the fire burns. */
   let night = 0;
   let burning = 1;
@@ -179,6 +180,11 @@ export function inside(lamp) {
     reset() {
       night = 0;
       burning = 1;
+      board.visible = true;
+    },
+    /** The table is carried aside, where the wall has to be seen. */
+    bare() {
+      board.visible = false;
     },
     update(t, calm) {
       const flicker = calm ? 0 : Math.sin(t * 9) * 0.08 + Math.sin(t * 23) * 0.05;

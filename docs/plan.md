@@ -62,6 +62,7 @@ The plan is of 2026-12-30. That evening the owner asked for tales closer to the 
 | T02 The book, with Little Red Riding Hood | [`progress/T02.md`](progress/T02.md) |
 | T03 The wood | [`progress/T03.md`](progress/T03.md) |
 | T05 Goldilocks and the three bears, built before the child test | [`progress/T05.md`](progress/T05.md) |
+| T07 The Bremen town musicians, built before the child test; the crow waits for the owner's ear | [`progress/T07.md`](progress/T07.md) |
 | T11, the music | [`progress/T11-music.md`](progress/T11-music.md) |
 | T13 Little Red Riding Hood, longer | [`progress/T13.md`](progress/T13.md) |
 

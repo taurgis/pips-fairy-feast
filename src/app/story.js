@@ -14,7 +14,10 @@ const TUNE_AFTER = 1.2;
 
 /**
  * @param {Object} parts
- * @param {Pick<typeof import('../tales/red/index.js'), 'tale'|'createSet'|'voiceOf'>} parts.book the tale
+ * @param {Pick<typeof import('../tales/red/index.js'), 'tale'|'voiceOf'> & {
+ *   createSet(theatre: any, sound: (name: string) => void, kept?: { face: number[], keep(face: number[]): void }):
+ *     ReturnType<typeof import('../tales/red/index.js').createSet> }} parts.book the tale; `kept` is what a
+ *   game of it may leave in the save
  * @param {any} parts.theatre the theatre of this tale's own stage
  * @param {ReturnType<typeof import('../ui/book/index.js').createBook>} parts.ui
  * @param {{ unlock(): void, sfx(name: string): void, music(loud: 'full'|'soft'|'off'): void }} parts.audio
@@ -24,7 +27,12 @@ const TUNE_AFTER = 1.2;
  */
 export function createStory({ book, theatre, ui, audio, voice, state }) {
   const { tale } = book;
-  const set = book.createSet(theatre, (name) => audio.sfx(name));
+  const set = book.createSet(theatre, (name) => audio.sfx(name), {
+    get face() {
+      return state.save.face;
+    },
+    keep: (face) => state.faced(face),
+  });
   const sentences = (page) => tale.pages[page].lines.map(([, key]) => t(key));
   const written = (page) => Object.assign(
     tale.pages[page].lines.map(([who, key]) => /** @type {[string, string]} */ ([who, t(key)])),

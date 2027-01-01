@@ -381,10 +381,10 @@ export function move(b) {
   function draw(dt) {
     const p = b.group.position;
     const loose = self.flying || self.seated > 0.5 || self.lying > 0.5 || self.down > 0.5 || hop > 0;
-    step(feet, { at: p, turn: b.group.rotation.y, size: s0, far, gait, stride, loose, was: stood }, dt);
-    stood.x = p.x;
-    stood.z = p.z;
-    pose(b, self, { at, t, hop, cape, swing, load, sz, blink, s0, feet });
+    const size = b.group.scale.y; // Drawn smaller or larger than she was made, her steps go with it.
+    step(feet, { at: p, turn: b.group.rotation.y, size, far, gait, stride, loose, was: stood }, dt);
+    Object.assign(stood, { x: p.x, z: p.z });
+    pose(b, self, { at, t, hop, cape, swing, load, sz, blink, s0: size, feet });
     if (!b.hood) return;
     show(b.hood, !self.bare);
     if (self.bare) return;

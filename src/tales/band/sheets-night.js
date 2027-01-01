@@ -1,0 +1,240 @@
+/**
+ * @file The direction of pages 9 to 12: the robbers behind their bush, the one who creeps back, what he
+ * says he met, and the sleep at the end.
+ */
+
+import { BEAM, FIRE, MAT, STRAW } from './places/inside.js';
+import { HIDERS } from './places/bush.js';
+import { HILL, RIDGE, WINDOW } from './places/yard.js';
+import { LANTERN } from './spots.js';
+
+const ROBBERS = /** @type {const} */ (['big', 'thin', 'small']);
+/** How deep they crouch behind the bush. */
+export const CROUCH = -0.3;
+/** Where each shadow falls on the wall of logs, and the one who throws it. */
+export const WALL = Object.freeze({ z: -2.46, y: 0.5, x: [-1.75, -0.4, 1.05, 2.45] });
+
+/** @param {import('./set.js').Toolbox} S */
+export function sheetsNight(S) {
+  const { donkey, dog, cat, cock, pip, big, thin, small, go, cast, items, fx, places, later, box, L, sound, dim, cut, kept } = S;
+
+  function crouched() {
+    ROBBERS.forEach((who, i) => {
+      go[who].put(HIDERS[i][0], HIDERS[i][1], 0, CROUCH);
+      cast.actors[who].sit = true;
+    });
+  }
+
+  /** Everybody asleep in the dark house. */
+  function asleep() {
+    const { inside } = places;
+    inside.reset();
+    inside.light(0.9, 0.22);
+    dim(0.6);
+    go.cat.put(FIRE.x + 0.75, FIRE.z + 0.75, 0.35);
+    go.dog.put(MAT[0], MAT[1], -0.9);
+    go.donkey.put(STRAW[0], STRAW[1], 0.75);
+    go.cock.put(BEAM[0], BEAM[2], 0.2, BEAM[1]);
+    for (const one of [cat, dog, donkey, cock]) one.asleep = true;
+  }
+
+  /** The pumpkin with its light, set down somewhere. */
+  function lantern(x, y, z, size = 0.72) {
+    cast.drop(items.lantern, [x, y, z]);
+    items.lantern.scale.setScalar(size);
+    cast.face(kept.face);
+  }
+
+  return {
+    // behind a bush | shivered | you go | no you | no you | straws | the shortest
+    bush() {
+      places.bush.reset();
+      cast.carries([]);
+      dim(0.25);
+      crouched();
+      box(0.1, 1.3, 6.4, 3.2, [0.1, 1.35, 4.4, 4.2]);
+      later(L(0, 0.6), () => sound('rattle'));
+      later(L(1), () => {
+        places.bush.shiver(1);
+        for (const who of ROBBERS) cast.actors[who].do('gasp');
+      });
+      later(L(2), () => {
+        big.look([HIDERS[2][0], 1.3, HIDERS[2][1]]);
+        big.do('point');
+        box(-0.9, 1.4, 4, 2.6, [-1.15, 1.45, 3, 3.2]);
+      });
+      later(L(3), () => {
+        thin.look([HIDERS[0][0], 1.4, HIDERS[0][1]]);
+        thin.do('point');
+        box(0, 1.5, 4, 2.6, [0, 1.55, 3.7, 3.2]);
+      });
+      later(L(4), () => {
+        small.look([HIDERS[1][0], 1.6, HIDERS[1][1]]);
+        small.do('shake');
+        box(0.9, 1.2, 4, 2.6, [0.9, 1.25, 3.2, 3.2]);
+      });
+      later(L(5), () => {
+        for (const who of ROBBERS) cast.actors[who].look(null);
+        box(0.05, 1.35, 5.4, 3, [0.05, 1.4, 4.2, 3.8]);
+      });
+      later(L(6), () => {
+        small.do('gasp');
+        big.do('nod');
+        thin.do('nod');
+      });
+    },
+
+    // in the night | very quiet | two lights | the cat | she scratched | snap | bonk | cock-a-doodle | cried
+    midnight() {
+      asleep();
+      cast.carries([]);
+      go.small.put(5, 0.6, -1.6);
+      small.group.visible = false;
+      box(0.1, 1.7, 7.6, 4, [0.3, 1.75, 5.4, 5.4]);
+      later(L(0, 0.8), () => {
+        small.group.visible = true;
+        go.small.go([[3.5, 0.4], [2.3, 0.55], [0.7, 0.5]], -1.75, 0.8);
+        sound('creak');
+      });
+      later(L(1), () => {
+        small.want = { headP: 0.1, lean: 0.2 };
+        const { object } = items.match;
+        cast.hold('small', object);
+        sound('soft');
+      });
+      later(L(2), () => {
+        box(-1.5, 1, 5, 2.8, [-1.7, 1, 3.6, 3.6]);
+        cat.asleep = false;
+        cat.want = { lie: 1, lids: 0 };
+        cast.gleamAt('cat');
+      });
+      later(L(3), () => {
+        box(-2.15, 0.75, 2.4, 1.6, [-2.15, 0.75, 1.9, 2]);
+        sound('miaow');
+      });
+    },
+
+    // a witch | panted | long nails | tongs | a giant | on the roof | then the shadows' six | and on the roof
+    // | cock-a-doodle
+    witch() {
+      places.bush.reset();
+      cast.carries([]);
+      dim(0.25);
+      crouched();
+      places.bush.shiver(0.5);
+      go.small.put(5.5, 0.6, -1.5);
+      small.sit = false;
+      go.small.go([[3.2, 0.5], [2.1, 0.1]], -1.35, 2.6);
+      box(0.4, 1.35, 6.4, 3.2, [0.8, 1.35, 4.6, 4.4]);
+      later(L(0), () => {
+        small.do('gasp');
+        big.look([2.1, 1.4, 0.1]);
+        thin.look([2.1, 1.4, 0.1]);
+      });
+      later(L(2, -0.15), () => {
+        cut('inside', [0.35, 1.7, 7, 3.8], [0.35, 1.75, 5.6, 4.6]);
+        asleep();
+        for (const who of ROBBERS) cast.actors[who].group.visible = false;
+        for (const one of [cat, dog, donkey, cock]) one.group.visible = false;
+        items.match.object.visible = false;
+      });
+      [L(2), L(3), L(4), L(5)].forEach((when, i) => {
+        later(when, () => {
+          const shade = items.shadows[i];
+          cast.drop(shade, [WALL.x[i], WALL.y, WALL.z + i * 0.002]);
+          shade.scale.setScalar(0.2);
+          cast.arc(shade.scale, { x: 1, y: 1, z: 1 }, 0.5, 0, undefined, true);
+          sound('whoosh');
+        });
+      });
+      later(L(12), () => {
+        cock.group.visible = true;
+        cock.asleep = false;
+        cock.look([0, 1, 4]);
+        box(0.2, 1.9, 7, 3.6, [0.3, 1.95, 5.8, 4.6]);
+      });
+      later(L(13), () => {
+        cock.calling = 1;
+        cock.do('flap');
+        sound('crow');
+        fx.wave([BEAM[0], BEAM[1] + 0.75, BEAM[2] + 0.5], 1.1);
+      });
+      later(L(13, 1.4), () => { cock.calling = 0; });
+    },
+
+    // never came back | and Bremen | never got there | too fine | all the spoons | a feast | said | we play |
+    // the wolf sang | sleep well | and you | sleep well
+    sleep() {
+      const { yard } = places;
+      yard.reset('night');
+      yard.window.reset(true);
+      yard.hill.visible = true;
+      dim(0.35);
+      cast.carries([]);
+      lantern(LANTERN[0], 0, LANTERN[1]);
+      go.donkey.put(0.35, -0.35, 0.25);
+      go.dog.put(1.95, -0.35, -0.4);
+      go.cat.put(WINDOW.x - 0.55, -1.22, 0.3, WINDOW.low + 0.03);
+      go.cock.put(RIDGE[0], RIDGE[2], 0.2, RIDGE[1]);
+      go.pip.put(-1.55, 0.45, 0.5);
+      cat.sit = true;
+      box(1.1, 1.9, 9, 4.6, [0, 1.75, 5.6, 5.4]);
+      later(L(1), () => donkey.do('shake'));
+      later(L(2), () => {
+        donkey.do('nod');
+        box(0, 1.5, 6, 3.4, [-0.1, 1.5, 4.6, 4.8]);
+      });
+      later(L(3), () => {
+        donkey.do('joy');
+        cat.do('joy');
+      });
+      later(L(4), () => {
+        cast.drop(items.spoons, [-0.75, 1.8, 0.65]);
+        cast.arc(items.spoons.position, { x: -0.95, y: 0, z: 0.75 }, 0.6, 0.3);
+        pip.setPose('cheer');
+        box(-1, 1, 3.6, 2.4, [-1.1, 1.05, 2.8, 3]);
+      });
+      later(L(5), () => {
+        pip.setPose(null);
+        donkey.do('nod');
+        box(0, 1.5, 6, 3.4, [0, 1.55, 4.8, 4.8]);
+      });
+      later(L(7), () => {
+        donkey.do('joy');
+        dog.do('joy');
+        cock.do('flap');
+      });
+      later(L(8), () => {
+        // Only now the camera looks to the hill, and there he is.
+        go.wolf.put(HILL[0] - 0.1, HILL[2], -1.4, HILL[1] - 0.05);
+        box(3.4, 2.5, 8.4, 4.4, [HILL[0] - 0.2, HILL[1] + 0.9, 3.6, 4]);
+        pip.look([HILL[0], HILL[1] + 1, HILL[2]]);
+      });
+      later(L(8, 0.7), () => {
+        cast.actors.wolf.look([HILL[0] - 1.5, HILL[1] + 5, HILL[2] + 1]);
+        cast.actors.wolf.say(2.4);
+        sound('howl');
+        fx.note([HILL[0] - 0.5, HILL[1] + 1.4, HILL[2] + 0.4]);
+      });
+      later(L(8, 1.9), () => fx.note([HILL[0] - 0.9, HILL[1] + 1.6, HILL[2] + 0.4]));
+      later(L(9), () => {
+        box(0.8, 1.9, 7.4, 4.4, [0.2, 1.75, 4.8, 5.2]);
+        cast.actors.wolf.look(null);
+        pip.look(null);
+        cat.asleep = true;
+        dog.asleep = true;
+        dim(0.45);
+      });
+      later(L(10), () => {
+        donkey.asleep = true;
+        pip.setPose('tired');
+      });
+      later(L(11), () => {
+        cock.asleep = true;
+        yard.lit(false);
+        dim(0.6);
+        sound('soft');
+      });
+    },
+  };
+}
