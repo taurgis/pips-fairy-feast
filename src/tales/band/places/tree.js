@@ -18,7 +18,7 @@ export const TWIG = Object.freeze([0, 3.05, -1.05]);
 export const OWL = Object.freeze([-2.35, 2.25, -1.25]);
 export const MOON = Object.freeze([3.4, 4.25, -6]);
 /** Under the owl's bough, and before the far fir: nothing stands between it and the child. */
-export const LIGHT = Object.freeze([-2.2, 1, -6.5]);
+export const LIGHT = Object.freeze([-2.2, 0.45, -6.5]);
 const BARK = '#7a5234';
 
 function tree() {
