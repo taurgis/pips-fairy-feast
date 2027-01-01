@@ -11,7 +11,7 @@ import * as playwright from 'playwright';
 import { answerGate } from 'pips-engine/testing/browser/gate.mjs';
 import { nextVersion, serveFolder } from 'pips-engine/testing/browser/update.mjs';
 import { TALES } from '../../src/tales/index.js';
-import { key, openTale, PHONE, stopClock, untilTale } from './game.mjs';
+import { key, openTale, PHONE, SIDEWAYS, SMALL, stopClock, TABLET, untilTale } from './game.mjs';
 
 const BASE = '/pips-fairy-feast/';
 const ENGINE = process.env.PIP_BROWSER === 'webkit' ? 'webkit' : 'chromium';
@@ -157,6 +157,21 @@ test(`a new version shows itself with a bar on the start, and the bar takes it (
     await page.evaluate(() => navigator.serviceWorker.getRegistration().then((found) => found.update()));
     await page.waitForSelector(key('update'), { timeout: 30_000 });
     assert.ok(await page.evaluate(() => window.__samePage), 'nothing happens before the tap');
+    // The bar has its stylesheet, and hides neither the name nor Play, also on a tablet.
+    for (const size of [TABLET, SMALL, SIDEWAYS, PHONE]) {
+      await page.setViewportSize(size);
+      const seen = await page.evaluate(() => {
+        const box = (name) => document.querySelector(name).getBoundingClientRect();
+        const bar = box('.update-banner');
+        const over = (other) => bar.bottom > other.top && bar.top < other.bottom && bar.right > other.left && bar.left < other.right;
+        return {
+          border: getComputedStyle(document.querySelector('.update-banner')).borderTopWidth,
+          inView: bar.top >= 0 && bar.bottom <= window.innerHeight,
+          over: ['.home-top', '.home-title .wordmark', '[data-key="go"]'].filter((name) => over(box(name))),
+        };
+      });
+      assert.deepEqual(seen, { border: '3px', inView: true, over: [] }, `the bar at ${size.width}x${size.height}`);
+    }
     await page.tap(key('update'));
     await page.waitForFunction(() => window.__pip && !window.__samePage && document.querySelector('meta[name="next-version"]'));
     assert.deepEqual(problems, []);

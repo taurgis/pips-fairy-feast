@@ -17,6 +17,10 @@
 /* On a phone the globe says it alone. */
 .home-lang-name { display: none; }
 
+/* The bar for a new version stands in the column, under the top row, and the name makes room: floating, it
+   lay over Play on a tablet and over the name on a phone. */
+.home > .update-banner.update-banner--screen { position: relative; top: auto; bottom: auto; left: auto; transform: none; flex: none; width: 100%; max-width: 520px; margin-top: var(--space-2); }
+
 .home-title { flex: none; width: 100%; margin: var(--space-2) 0 0; line-height: 0; }
 #ui-root .home-title .wordmark { width: min(90vw, 60vh, 620px); filter: drop-shadow(0 5px 6px rgba(10, 40, 30, 0.45)); }
 
@@ -34,6 +38,7 @@
 @media (orientation: landscape) and (max-height: 520px) {
   .home { padding-top: calc(8px + var(--safe-top)); padding-bottom: calc(8px + var(--safe-bottom)); }
   .home-title { margin-top: -6px; }
+  .home > .update-banner ~ .home-title { margin-top: var(--space-2); }
   #ui-root .home-title .wordmark { width: min(36vw, 250px); }
   .home-play { min-height: 64px; font-size: 26px; }
   .home .note { font-size: 14px; padding: 3px 12px; }

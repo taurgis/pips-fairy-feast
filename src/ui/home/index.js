@@ -4,6 +4,7 @@ import {
   languageButton, playButton, settingsButton, soundButton, titleOf, topRow,
 } from 'pips-engine/ui/home/parts.js';
 import { updateBanner } from 'pips-engine/ui/update/index.js';
+import 'pips-engine/ui/update/update.css';
 import { getLocale, LOCALES, onLocale, t } from '../../i18n/index.js';
 import { wordmark } from '../base/brand.js';
 import { el } from '../base/dom.js';
