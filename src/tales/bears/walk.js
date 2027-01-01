@@ -31,6 +31,8 @@ export function walkAct({ theatre, cast, places, sound }) {
   const gone = { b1: 0, b2: 0, b3: 0 };
   const last = { b1: 0, b2: 0, b3: 0 };
   let carried = false;
+  /** The way up or down while it lasts: how far, and where it began. */
+  let swing = null;
   let down = false;
   /** The bear that was touched, and when: a short touch is a tap. @type {{ who: string, at: number }|null} */
   let tapped = null;
@@ -65,17 +67,38 @@ export function walkAct({ theatre, cast, places, sound }) {
   function pickUp() {
     carried = true;
     moving.delete('b3');
-    const [bx, by] = scruff();
-    go.b3.put(bx, LANE + 0.06, 1.57, by);
+    const { me } = go.b3;
+    swing = { k: 0, x: me.x, y: me.y };
+    go.b3.put(me.x, LANE + 0.06, 1.57, me.y);
     actors.b3.do('wave');
     sound('squeak');
   }
 
   function putDown() {
     carried = false;
-    go.b3.put(Math.min(x('b1') + CLOSE, x('b2') - 1.1), LANE, 1.57);
-    fx.dust(x('b3'), LANE, 0.5);
-    sound('thud');
+    const { me } = go.b3;
+    swing = { k: 0, x: me.x, y: me.y };
+  }
+
+  /** From the ground to the large one's mouth and back, in one swing and never in one jump. @param {number} dt */
+  function carry(dt) {
+    if (!carried && !swing) return;
+    const { me } = go.b3;
+    const to = carried ? scruff() : [Math.min(x('b1') + CLOSE, x('b2') - 1.1), 0];
+    const bob = carried && !theatre.calm ? Math.abs(Math.sin(clock * 6)) * 0.04 : 0;
+    if (swing) swing.k = Math.min(1, swing.k + dt / 0.35);
+    const k = swing ? swing.k * swing.k * (3 - 2 * swing.k) : 1;
+    const from = swing ?? { x: to[0], y: to[1] };
+    me.x = from.x + (to[0] - from.x) * k;
+    me.y = from.y + (to[1] - from.y) * k + bob;
+    if (carried) actors.b3.walk(clock * 0.9, 1);
+    if (swing?.k === 1) {
+      swing = null;
+      if (carried) return;
+      go.b3.put(to[0], LANE, 1.57);
+      fx.dust(to[0], LANE, 0.5);
+      sound('thud');
+    }
   }
 
   function under(px, py) {
@@ -212,21 +235,17 @@ export function walkAct({ theatre, cast, places, sound }) {
         const lead = carried || !wants.has('b3') ? 'b1' : 'b3';
         if (!carried && (wants.has('b1') || moving.has('b1')) && x('b3') - x('b1') < CLOSE) wants.add('b3');
         if ((wants.has(lead) || wants.has('b3')) && x('b2') - (carried ? x('b1') + CLOSE : x('b3')) < 1.5) wants.add('b2');
-        for (const who of WHO) walk(who, wants.has(who) && x('b2') < END && !(carried && who === 'b3'));
-        if (carried) {
-          const { me } = go.b3;
-          const [bx, by] = scruff();
-          me.x = bx;
-          me.y = by + (theatre.calm ? 0 : Math.abs(Math.sin(clock * 6)) * 0.04);
-          actors.b3.walk(clock * 0.9, 1);
-        }
+        for (const who of WHO) walk(who, wants.has(who) && x('b2') < END && !((carried || swing) && who === 'b3'));
         rest = counted.size === 3 && !down && !paces.size ? rest + dt : 0;
         if (rest > 0.4) finish();
       }
+      carry(dt);
       steps();
       along(dt);
     },
     stop() {
+      if (carried) putDown();
+      carry(1);
       things.bird.visible = false;
     },
   };
