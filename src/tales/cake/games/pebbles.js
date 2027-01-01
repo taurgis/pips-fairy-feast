@@ -4,6 +4,7 @@
  * under the moon, they light up where they were laid.
  */
 
+import { bite } from '../../../render/figures/bite.js';
 import { along, TRAIL } from '../places/path.js';
 import { atGround, spot, TAP, timers, shows } from './kit.js';
 
@@ -51,8 +52,8 @@ export function pebblesAct({ theatre, cast, sound }) {
     // From the front: Gretel stands on the path beside it.
     go.pip.go([[home.x - 0.75, home.z + 0.8]], 2.3, 2.2);
     clock.later(0.8, () => {
-      pip.group.add(stone.group);
-      stone.group.position.set(0, 0.62, 0.52);
+      // The stone lies 0.06 over where it stands on the ground.
+      bite(pip, stone.group, 0.145, 0.04);
       sound('pop');
       const s = next();
       const [x, z] = along(s);
@@ -66,7 +67,9 @@ export function pebblesAct({ theatre, cast, sound }) {
     clock.later(3, () => {
       cast.scene.attach(stone.group);
       cast.arc(stone.group.position, home, 0.6, 0.7, (k) => {
-        if (k >= 1) sound('click');
+        if (k < 1) return;
+        stone.group.rotation.set(0, 0, 0);
+        sound('click');
       });
       fetched = null;
       walks();

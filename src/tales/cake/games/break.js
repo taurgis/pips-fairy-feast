@@ -5,6 +5,7 @@
  */
 
 import { CylinderGeometry, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { bite, jawsAt } from '../../../render/figures/bite.js';
 import { clamp, spot, TAP, timers, shows } from './kit.js';
 
 /** How far a finger has to pull, in units, before a piece breaks off. */
@@ -14,6 +15,8 @@ const FLING = 0.65;
 const WHO = ['gretel', 'hans', 'pip'];
 const CRUNCH = ['snap', 'crunch', 'toffee'];
 const UP = new Vector3(0, 1, 0);
+/** The knob of toffee, which is Pip's, in his mouth: how far under his jaws and ahead of them. */
+const KNOB = /** @type {[number, number]} */ ([0.08, 0.035]);
 
 /** @param {import('../set.js').Stage} stage */
 export function breakAct({ theatre, cast, places, sound }) {
@@ -91,7 +94,7 @@ export function breakAct({ theatre, cast, places, sound }) {
     }
     const person = cast.actors[who];
     const p = person.group.position;
-    const to = who === 'pip' ? { x: p.x, y: 0.75, z: p.z + 0.55 } : { x: p.x, y: 1.1, z: p.z + 0.35 };
+    const to = who === 'pip' ? jawsAt(pip, new Vector3(), ...KNOB) : { x: p.x, y: 1.1, z: p.z + 0.35 };
     cast.arc(piece.position, to, 0.7, 0.8, (k) => {
       piece.rotation.y = k * 5;
       piece.scale.setScalar(piece.userData.size * (1 - k * 0.45));
@@ -99,8 +102,7 @@ export function breakAct({ theatre, cast, places, sound }) {
       sound('munch');
       fx.crumbs([to.x, to.y, to.z], 4);
       if (who === 'pip') {
-        pip.group.add(piece);
-        piece.position.set(0, 0.62, 0.52);
+        bite(pip, piece, ...KNOB);
         pip.setPose('cheer');
         clock.later(1, () => pip.setPose(null));
       } else {

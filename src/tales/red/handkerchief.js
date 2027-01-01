@@ -4,6 +4,7 @@
  */
 
 import { Vector3 } from 'three';
+import { jawsAt } from '../../render/figures/bite.js';
 
 /** Where it lies for the night: under Pip's nose once he has curled up. */
 const BED = { x: -0.5, y: 0.02, z: 0.79 };
@@ -26,7 +27,12 @@ export function handkerchief(S, line) {
     grandma.arms[1].hand.getWorldPosition(other);
     return at.add(other).multiplyScalar(0.5);
   };
-  const mouth = () => pip.bones.mouth.getWorldPosition(at);
+  /** In Pip's mouth. It shows its flower to the child, so when he walks sideways it hangs a little ahead of his chest. */
+  const mouth = () => {
+    jawsAt(pip, at);
+    at.x += Math.sin(pip.group.rotation.y) * 0.1;
+    return at;
+  };
 
   later(L(line, 0.2), () => {
     red.group.parent.add(cloth);
@@ -43,7 +49,8 @@ export function handkerchief(S, line) {
   later(L(line, 2.75), () => {
     grandma.want = { headY: -0.3 };
     pip.look(null);
-    hang(2.1, 0.17, mouth);
+    // Half the cloth: its top edge is between his jaws.
+    hang(2.1, 0.21, mouth);
     go.pip.go([[1.6, 1.6], [0.2, 1.45], [-0.15, 0.8]], -1.57, 2.2);
   });
   later(L(line, 4.9), () => {

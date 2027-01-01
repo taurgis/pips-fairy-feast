@@ -4,6 +4,8 @@
  * jumps back, straight into the wet cement. In the cement every touch leaves a print.
  */
 
+import { Vector3 } from 'three';
+import { jawsAt } from '../../render/figures/bite.js';
 import { block, solid } from '../../render/figures/shapes.js';
 import { CEMENT } from './houses/brick.js';
 import { PLOTS, SMALL } from './places/clearing.js';
@@ -41,12 +43,9 @@ export function bricksAct({ theatre, cast, places, sound }) {
   let soon = [];
   const later = (wait, run) => soon.push({ wait, run });
 
-  /** In front of Pip's nose. */
-  const mouth = () => {
-    const turn = pip.group.rotation.y;
-    const p = pip.group.position;
-    return [p.x + Math.sin(turn) * 0.62, 0.62, p.z + Math.cos(turn) * 0.62];
-  };
+  /** In Pip's mouth, under his nose. */
+  const jaws = new Vector3();
+  const mouth = () => jawsAt(pip, jaws, 0.14, 0.02).toArray();
 
   const target = () => (laid < 2 ? WALL[laid] : SHOVE);
 
@@ -57,6 +56,7 @@ export function bricksAct({ theatre, cast, places, sound }) {
     }
     if (state !== 'held' && state !== 'dragged') return;
     state = 'flying';
+    brick.rotation.set(0, 0, 0);
     finger = null;
     const [x, y, z] = target();
     cast.arc(brick.position, { x, y, z }, FLY, 0.45);
@@ -217,9 +217,9 @@ export function bricksAct({ theatre, cast, places, sound }) {
           brick.position.set(...mouth());
         }
       } else if (state === 'held') {
-        const [x, y, z] = mouth();
-        const up = hint > 0 ? Math.abs(Math.sin(hint * 6)) * 0.18 : Math.sin(time * 2.4) * 0.02;
-        brick.position.set(x, y + up, z);
+        brick.position.set(...mouth());
+        // It rocks in his mouth, more when the child is shown to take it.
+        brick.rotation.set(0, pip.group.rotation.y, Math.sin(hint > 0 ? hint * 12 : time * 2.4) * (hint > 0 ? 0.16 : 0.02));
       } else if (state === 'dragged' && finger) {
         const k = 1 - Math.exp(-dt * 16);
         brick.position.x += (finger[0] - brick.position.x) * k;
