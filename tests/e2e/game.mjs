@@ -34,7 +34,13 @@ export const untilTale = (page, most = 30) => page.evaluate(async (frames) => {
 
 /** From the start into the wood and to the house of a tale. @param {import('../../src/contracts.js').Way} [way] */
 export async function openTale(page, way = 'self', tale = 'red') {
-  if (await page.isVisible('[data-key="go"]')) await page.click('[data-key="go"]');
+  if (await page.isVisible('[data-key="go"]')) {
+    await page.click('[data-key="go"]');
+    // The camera goes back to the whole wood: on a phone the far houses are off the picture until then.
+    await page.evaluate(() => {
+      for (let i = 0; i < 90; i += 1) /** @type {any} */ (window).__pip.screens.update(1 / 30);
+    });
+  }
   await page.evaluate((chosen) => /** @type {any} */ (window).__pip.state.change({ way: chosen }), way);
   // The names hang where their houses are only once the wood was drawn.
   await page.evaluate(() => {

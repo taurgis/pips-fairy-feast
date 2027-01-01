@@ -18,8 +18,12 @@ const FAR = 0.2;
 /** How high it comes off the ground. */
 const LIFT = 0.07;
 
-/** @param {{ group: import('three').Object3D, legs: { s: number }[] }} b */
-export function steps(b) {
+/**
+ * @param {{ group: import('three').Object3D, legs: { s: number }[] }} b
+ * @param {number} [hipX] how far apart the legs hang
+ * @param {number} [slow] how much longer than a pig's a step takes
+ */
+export function steps(b, hipX = PIG.hipX, slow = 1) {
   const feet = b.legs.map((l) => ({ s: l.s, at: new Vector3(), from: new Vector3(), to: new Vector3(), u: 1, long: 0.16 }));
   const here = new Vector3();
   const was = new Vector3(NaN);
@@ -29,7 +33,7 @@ export function steps(b) {
   let spin = 0;
 
   /** Where a trotter belongs under the pig as it stands now, a little ahead if it is on the way. */
-  const rest = (foot, ahead, out) => b.group.localToWorld(out.set(PIG.hipX * foot.s, 0, 0)).addScaledVector(speed, ahead);
+  const rest = (foot, ahead, out) => b.group.localToWorld(out.set(hipX * foot.s, 0, 0)).addScaledVector(speed, ahead);
 
   return {
     /**
@@ -83,7 +87,7 @@ export function steps(b) {
         }
         if (worst && (off > FAR || (!busy && off > (moving ? STRIDE : SETTLE)))) {
           worst.u = 0;
-          worst.long = clamp(0.19 - going * 0.05, 0.11, 0.19);
+          worst.long = clamp(0.19 - going * 0.05, 0.11, 0.19) * slow;
           worst.from.copy(worst.at);
         }
       }
@@ -91,7 +95,7 @@ export function steps(b) {
         v.copy(f.at);
         b.group.worldToLocal(v);
         return {
-          x: clamp(v.x - PIG.hipX * f.s - shift, -0.12, 0.12),
+          x: clamp(v.x - hipX * f.s - shift, -0.12, 0.12),
           z: clamp(v.z, -0.17, 0.17),
           y: f.u < 1 ? max(0, sin(PI * f.u)) ** 0.6 * LIFT : 0,
         };

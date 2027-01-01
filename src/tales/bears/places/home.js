@@ -1,0 +1,294 @@
+/**
+ * @file The house of the bears from inside, cut open like a doll's house: below the table, the three chairs,
+ * the hearth with the great pot and the door; above, the three beds under the roof and a round window.
+ */
+
+import { Group, Mesh, MeshBasicMaterial } from 'three';
+import { createRoom } from '../../../render/room/room.js';
+import { ball, block, finely, flat, loop, plank, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { createLand } from '../../../render/land/land.js';
+import { reseed, rnd, still } from '../../../render/scenery.js';
+
+/** The kitchen: how far it reaches, how high its ceiling, and where the attic floor lies. */
+export const ROOM = Object.freeze({ left: -4.4, right: 4.4, back: -1.7, ceiling: 3.05, up: 3.2 });
+/** The table, its top, and where the three bowls stand on it. */
+const TABLE = Object.freeze({ x: -1.25, z: -0.45, top: 0.76 });
+export const BOWLS = Object.freeze({ b1: [-2.05, 0.77, -0.35], b2: [-1.25, 0.77, -0.35], b3: [-0.55, 0.77, -0.35] });
+/** Where the chairs stand. */
+export const CHAIRS = Object.freeze({ b1: [0.9, -0.55], b2: [1.95, -0.5], b3: [2.95, -0.4] });
+const HEARTH = Object.freeze([-3.5, -1.3]);
+export const DOORWAY = Object.freeze([3.75, -1.62]);
+/**
+ * The beds: their middle, how high the mattress lies and how long they are. The little one's blanket bulges
+ * nearer the foot (`over`, `wide`: parts of its length), so that who lies in it has her face free.
+ */
+export const BEDS = Object.freeze({
+  b1: Object.freeze({ x: -2.6, high: 0.92, long: 2.05, blanket: '#3f8f8a' }),
+  b2: Object.freeze({ x: 0.05, high: 0.22, long: 1.75, blanket: '#c9455a' }),
+  b3: Object.freeze({ x: 2.3, high: 0.42, long: 1.45, blanket: '#e2a43b', over: 0.2, wide: 0.31 }),
+});
+export const ATTIC_WINDOW = Object.freeze([3.75, 4.2, -1.6]);
+
+const BEAM = '#8d5a35';
+
+/** Outer walls of round logs, the floors and the beams, and the roof above the attic. */
+function shell() {
+  const { left, right, ceiling, back, up } = ROOM;
+  const mid = (left + right) / 2;
+  const width = right - left;
+  const list = [
+    // The floor comes well forward: in an upright picture, and low in the keyhole, no grass shows indoors.
+    block([mid, -0.07, 0.9], [width + 0.2, 0.12, 5.2], '#7a4d2e', 0.02),
+    block([mid, ceiling + 0.08, -0.6], [width + 0.3, 0.16, 2.3], BEAM, 0.04),
+    block([mid, ceiling / 2, back - 0.09], [width, ceiling, 0.1], '#a87447', 0.02),
+  ];
+  // The ends of the logs, sticking out at the sides.
+  for (const x of [left - 0.05, right + 0.05]) {
+    for (let y = 0.14; y < up + 1.9; y += 0.27) list.push(rod([x, y, -0.55], 0.135, 2.2, ['#b98656', '#ad7a4b', '#c4935f'][Math.round(y * 10) % 3], { axis: 'z', sides: 10 }));
+    for (let y = 0.14; y < up + 1.9; y += 0.27) list.push(rod([x, y, 0.56], 0.095, 0.04, '#e3bd87', { axis: 'z', sides: 10 }));
+  }
+  // The rafters of the roof, meeting over the middle.
+  const top = up + 2.95;
+  const eave = up + 1.85;
+  for (const s of [-1, 1]) {
+    const x = mid + s * (width / 4);
+    const long = Math.hypot(width / 2 + 0.25, top - eave);
+    const lean = -s * Math.atan2(top - eave, width / 2);
+    list.push(block([x, (top + eave) / 2 + 0.14, -0.3], [long, 0.24, 0.6], '#357863', 0.07, [0, 0, lean]));
+    list.push(block([x, (top + eave) / 2 - 0.06, -0.1], [long, 0.12, 0.3], BEAM, 0.04, [0, 0, lean]));
+  }
+  list.push(ball([mid, top + 0.2, -0.3], [0.2, 0.2, 0.34], '#2f6d5a'));
+  return list;
+}
+
+/** The hearth of round stones with a mantel, the fire under the pot. */
+function hearth() {
+  const [x, z] = HEARTH;
+  const list = [
+    block([x, 0.65, z - 0.3], [1.5, 1.3, 0.14], '#2b1c17', 0.03),
+    block([x, 1.42, z - 0.1], [1.75, 0.16, 0.55], BEAM, 0.04),
+    block([x, 2.1, z - 0.3], [0.95, 1.3, 0.3], '#a9a39a', 0.05),
+    block([x, 0.03, z + 0.1], [1.7, 0.1, 0.8], '#b9b2a8', 0.04),
+  ];
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i += 1) list.push(ball([x + s * 0.74, 0.18 + i * 0.32, z - 0.12], [0.19, 0.17, 0.2], ['#a9a39a', '#b9b2a8', '#979ea9', '#aeb4bd'][(i + (s > 0 ? 1 : 0)) % 4]));
+  for (const [dx, tilt] of [[-0.16, 0.25], [0.16, -0.25]]) list.push(rod([x + dx, 0.13, z - 0.02], 0.065, 0.55, '#6b4428', { rot: [0, 0, Math.PI / 2 + tilt], sides: 8 }));
+  return list;
+}
+
+function flames() {
+  const [x, z] = HEARTH;
+  const g = new Group();
+  const each = [[-0.2, 0.14, '#ff8a3d'], [0.03, 0.2, '#ffc24a'], [0.22, 0.13, '#ff8a3d']].map(([dx, r, colour]) => {
+    const f = solid([], [ball([0, r * 1.2, 0], [r * 0.62, r * 1.5, r * 0.4], colour, (v, u) => {
+      if (u.y > 0) v.x *= 1 - u.y * 0.8;
+    })]);
+    f.position.set(x + dx, 0.14, z + 0.02);
+    g.add(f);
+    return f;
+  });
+  return {
+    group: g,
+    update(t, calm) {
+      each.forEach((f, i) => {
+        const k = calm ? 0 : Math.sin(t * 7 + i * 2.3) * 0.18;
+        f.scale.set(1 - k * 0.3, 1 + k, 1);
+      });
+    },
+  };
+}
+
+/** The table with its cloth of squares hanging in front. */
+function table() {
+  const { x, z, top } = TABLE;
+  const w = 2.45;
+  const list = [
+    plank([x, top - 0.04, z], [w, 0.08, 0.9], '#a86f45', 0.03),
+    ...[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sz]) => plank([x + sx * (w / 2 - 0.14), (top - 0.08) / 2, z + sz * 0.32], [0.12, top - 0.08, 0.12], '#8d5a35', 0.03)),
+    block([x, top + 0.008, z], [w - 0.35, 0.016, 0.92], '#fff6e4', 0.006),
+  ];
+  const squares = [];
+  for (let i = 0; i < 9; i += 1) squares.push(flat([x - 0.96 + i * 0.24, top - 0.05, z + 0.462], [0.085, 0.085, 0.006], i % 2 ? '#e8687c' : '#f2a0ab', [0, 0, Math.PI / 4]));
+  return [list, squares];
+}
+
+/** A door of planks in the back wall, that swings in from its left side. */
+function door() {
+  const [x, z] = DOORWAY;
+  const leaf = solid([
+    plank([0.5, 0.95, 0], [1.0, 1.9, 0.09], '#6fb7dd', 0.03),
+    plank([0.5, 0.35, 0.055], [0.86, 0.13, 0.03], '#4a92bb', 0.015),
+    plank([0.5, 1.5, 0.055], [0.86, 0.13, 0.03], '#4a92bb', 0.015),
+    ball([0.84, 0.92, 0.09], 0.055, '#ffd24d'),
+  ]);
+  const hinge = new Group();
+  hinge.position.set(x - 0.5, 0, z + 0.04);
+  hinge.add(leaf);
+  return hinge;
+}
+
+function doorFrame() {
+  const [x, z] = DOORWAY;
+  return [
+    block([x, 0.98, z - 0.05], [1.05, 1.98, 0.04], '#23402f', 0.01),
+    block([x - 0.58, 1.0, z + 0.02], [0.14, 2.05, 0.12], BEAM, 0.03),
+    block([x + 0.58, 1.0, z + 0.02], [0.14, 2.05, 0.12], BEAM, 0.03),
+    block([x, 2.05, z + 0.02], [1.34, 0.16, 0.14], BEAM, 0.03),
+  ];
+}
+
+/** The stairs up to the attic, along the left wall behind the table. */
+function stairs() {
+  const list = [];
+  for (let i = 0; i < 10; i += 1) list.push(plank([ROOM.left + 0.45, 0.15 + i * 0.31, -0.3 - i * 0.13], [0.82, 0.09, 0.3], '#a86f45', 0.025));
+  list.push(rope([[ROOM.left + 0.9, 0.95, -0.2], [ROOM.left + 0.9, 2.45, -0.9], [ROOM.left + 0.9, 3.6, -1.35]], 0.045, BEAM, 8));
+  return list;
+}
+
+/** A bed of its size, its head to the left. */
+function bed({ x, high, long, blanket }) {
+  const half = long / 2;
+  const list = [
+    block([x, high - 0.14, -0.55], [long, 0.14, 0.95], '#a86f45', 0.05),
+    block([x - half - 0.02, (high + 0.5) / 2, -0.55], [0.13, high + 0.5, 1.02], '#8d5a35', 0.05),
+    block([x + half + 0.02, (high + 0.16) / 2, -0.55], [0.11, high + 0.16, 1.02], '#8d5a35', 0.04),
+    block([x, high - 0.02, -0.55], [long - 0.12, 0.14, 0.88], '#fff8ea', 0.05),
+    ball([x - half + 0.36, high + 0.1, -0.68], [0.3, 0.11, 0.24], '#fffdf4'),
+    ball([x - half - 0.02, high + 0.52, -0.55], 0.09, blanket),
+  ];
+  return list;
+}
+
+/**
+ * The frame of the round window, which stays in the wall, with the crowns of the trees outside to be seen in
+ * it when the window stands open.
+ */
+function frame() {
+  const [x, y, z] = ATTIC_WINDOW;
+  const crowns = [[-0.17, -0.2, 0.17], [0.07, -0.25, 0.15], [0.24, -0.16, 0.11]];
+  return [
+    loop([x, y, z + 0.04], 0.45, 0.07, BEAM, { seg: [6, 30] }),
+    ...crowns.map(([dx, dy, r], i) => flat([x + dx, y + dy, z + 0.02], [r, r, 0.006], i % 2 ? '#7fbf5c' : '#9bd070')),
+  ];
+}
+
+/** The blanket that lies over who is in the bed, or flat on it. */
+function cover({ x, high, long, blanket, over = 0.12, wide = 0.38 }) {
+  const g = new Group();
+  const flatly = solid([block([x + long * 0.12, high + 0.07, -0.54], [long * 0.62, 0.07, 0.98], blanket, 0.035)]);
+  const hump = solid([ball([x + long * over, high + 0.07, -0.53], [long * wide, 0.37, 0.54], blanket, (v, u) => {
+    if (u.y < 0) v.y *= 0.2;
+  }, null, finely([20, 12]))]);
+  hump.visible = false;
+  g.add(flatly, hump);
+  return { group: g, hump, flatly };
+}
+
+export function home() {
+  reseed(131);
+  const { left, right, back, ceiling, up } = ROOM;
+  const g = new Group();
+  const kitchen = createRoom({
+    paper: 'wall', open: true, scale: 0.7, back: back - 0.02, left, right, front: 3.5, tall: ceiling, lamp: [-2, 1.9, -0.7],
+    hung: [['clock', 0.45, 2.0, 0.55], ['shelf', -1.6, 2.15, 1.35], ['posy', 1.8, 2.15, 0.75], ['herbs', -3.5, 2.55, 1.0]],
+    laid: [['rug', 1.3, 0.25, 3.1, 1.6], ['sun', -0.4, 0.4, 1.8, 1.3]],
+  });
+  const attic = createRoom({
+    paper: 'lime', open: true, scale: 0.7, back: back - 0.02, left, right, front: 0.6, tall: 2.6, lamp: [-1, 4.6, -0.8],
+    hung: [['posy', -1.2, 1.55, 0.7], ['child', 1.2, 1.5, 0.5]],
+    laid: [['rug', 0.1, 0.25, 2.2, 0.9]],
+  });
+  attic.group.position.y = up;
+  // Out of doors round the house, so that a cut-open house stands in a wood and not in the sky.
+  const land = createLand({
+    trees: [[-7.2, -3, 1.2, 'oak'], [7.4, -3, 1.15, 'lime'], [-9.8, -5, 1.1, 'fir'], [10, -5.2, 1.1, 'fir2'], [-4.5, -7, 1.1, 'beech'], [4.8, -7.2, 1.05]],
+    bushes: [[-5.8, -1.2, 1.1], [5.9, -1.3, 1.1], [-7.6, 0.6, 0.9], [7.8, 0.4, 0.9]],
+    more: [[-5.4, 0.9, 1, 'bells'], [5.6, 1.1, 1, 'rocks'], [-6.6, 2.2, 1, 'verge'], [6.6, 2.2, 1, 'verge']],
+    free: [[0, 0.8, 6.8, 4.1]],
+  });
+  const [tableList, squares] = table();
+  const fire = flames();
+  const leaf = door();
+  g.add(land.group, kitchen.group, attic.group, still([...shell(), ...hearth(), ...tableList, ...doorFrame(), ...stairs(), ...frame()], squares), fire.group, leaf);
+  // Through the open door the green of the wood.
+  const out = new Mesh(flat([DOORWAY[0], 0.95, DOORWAY[1] - 0.02], [0.5, 0.95, 0.01], '#a9d67a'), new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  g.add(out);
+
+  // The beds, on the attic floor.
+  const above = new Group();
+  above.position.y = up;
+  const covers = Object.fromEntries(Object.entries(BEDS).map(([who, b]) => [who, cover(b)]));
+  above.add(still(Object.values(BEDS).flatMap(bed)), ...Object.values(covers).map((c) => c.group));
+  g.add(above);
+
+  // The round window of the attic, with shutters that fly open.
+  const [wx, wy, wz] = ATTIC_WINDOW;
+  const sky = new Mesh(flat([wx, wy, wz + 0.012], [0.42, 0.42, 0.01], '#c4e8f2'), new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  const pane = solid([loop([0, 0, 0], 0.4, 0.045, '#a86f45', { seg: [6, 30] }), rod([0, 0, 0], 0.025, 0.8, '#a86f45', { sides: 8 }), rod([0, 0, 0], 0.025, 0.8, '#a86f45', { axis: 'x', sides: 8 })]);
+  // It swings into the room on its left side.
+  const hinge = new Group();
+  hinge.position.set(wx - 0.44, wy, wz + 0.11);
+  pane.position.x = 0.44;
+  hinge.add(pane);
+  g.add(sky, hinge);
+
+  const stars = Array.from({ length: 30 }, () => ball([rnd(-10, 10), rnd(4.8, 10), -13], rnd(0.03, 0.07), '#fff6cf'));
+  const night = still(stars);
+  g.add(night);
+
+  let open = 0;
+  let want = 0;
+  let ajar = 0;
+  let dusk = false;
+  return {
+    group: g,
+    covers,
+    get isNight() {
+      return dusk;
+    },
+    /** @param {boolean} on whether it is evening, with the lamp lit */
+    night(on) {
+      dusk = on;
+      land.light(on ? 'night' : 'day');
+      kitchen.light(on ? 0.8 : 0, on ? 0.95 : 0);
+      attic.light(on ? 0.8 : 0, on ? 0.7 : 0);
+      night.visible = on && attic.group.visible;
+      sky.material.color.set(on ? '#3c4f86' : '#ffffff');
+    },
+    /** Opens the door or shuts it. @param {number} k 0 shut, 1 wide open @param {boolean} [at_once] */
+    door(k, at_once = false) {
+      want = k;
+      if (at_once) {
+        open = k;
+        leaf.rotation.y = -k * 1.7;
+      }
+    },
+    /** Leaves the attic out while the story stays downstairs: less to draw. */
+    attic(on) {
+      attic.group.visible = on;
+      above.visible = on;
+      night.visible = on && dusk;
+    },
+    /** The window of the attic open or shut. */
+    window(on) {
+      ajar = on ? 1 : 0;
+    },
+    reset() {
+      this.door(0, true);
+      this.window(false);
+      hinge.rotation.y = 0;
+      this.attic(true);
+      for (const c of Object.values(covers)) {
+        c.hump.visible = false;
+        c.flatly.visible = true;
+        c.hump.scale.setScalar(1);
+      }
+    },
+    update(t, calm, dt) {
+      land.update(t, calm);
+      fire.update(t, calm);
+      open += (want - open) * Math.min(1, dt * 3);
+      leaf.rotation.y = -open * 1.7;
+      hinge.rotation.y += (-ajar * 2.5 - hinge.rotation.y) * (calm ? 1 : Math.min(1, dt * 9));
+    },
+  };
+}

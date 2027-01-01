@@ -56,6 +56,9 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
     go: () => {
       if (reader.voiced && !paused) voice.play();
     },
+    seek: (to) => {
+      if (reader.voiced) voice.skip(to);
+    },
     act: (run) => {
       act = set.start(run);
       // Once the camera has found the game, the hand shows it.
@@ -95,7 +98,7 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
     coach?.rings(what.at.map(onPage));
     if (showIn > 0) {
       showIn -= dt;
-      if (showIn <= 0) coach?.show({ kind: what.kind, from: onPage(what.at[0]), to: what.to && onPage(what.to), via: what.via && onPage(what.via) }, theatre.calm);
+      if (showIn <= 0) coach?.show({ kind: what.kind, from: onPage(what.at[0]), to: what.to && onPage(what.to), via: what.via && onPage(what.via), path: what.path?.map(onPage) }, theatre.calm);
     }
   }
 
@@ -246,7 +249,8 @@ export function createStory({ book, theatre, ui, audio, voice, state }) {
         const until = next === null ? Infinity : reader.times.lines[next - 1][1];
         reader.tick(dt, voice.playing ? voice.time : null, until);
         waiting = !reader.holding && reader.at >= until;
-        if (waiting) ui.ready();
+        // A game that is all in the hands is not interrupted by the arrow.
+        if (waiting && !(act?.quiet && !act.done)) ui.ready();
         const speaker = who();
         if (voice.playing && reader.voiced && speaker && lineAt(reader.times.lines, reader.at) >= 0) {
           set.loud(speaker, loudAt(reader.times.loud, reader.at));

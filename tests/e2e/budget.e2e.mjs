@@ -6,6 +6,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { BEARS_TALE } from '../../src/tales/bears/tale.js';
 import { CAKE_TALE } from '../../src/tales/cake/tale.js';
 import { PIGS_TALE } from '../../src/tales/pigs/tale.js';
 import { RED } from '../../src/tales/red/tale.js';
@@ -54,7 +55,7 @@ for (const [quality, [calls, triangles]] of Object.entries(BUDGET)) {
       await look('start', 1);
       await page.click(key('go'));
       await look('rest', 4);
-      for (const house of ['feast', 'bears', 'band', 'cake']) {
+      for (const house of ['feast', 'band', 'cake']) {
         await page.click(key(`house-${house}`));
         await look('walking', 16);
       }
@@ -67,7 +68,7 @@ for (const [quality, [calls, triangles]] of Object.entries(BUDGET)) {
     });
   }
 
-  for (const tale of [RED, PIGS_TALE, CAKE_TALE]) {
+  for (const tale of [RED, PIGS_TALE, BEARS_TALE, CAKE_TALE]) {
     test(`every page of ${tale.id} on ${quality} stays under ${calls} draw calls and ${triangles} triangles`, async () => {
       const { page, problems } = await at(quality, TABLET);
       await stopClock(page);

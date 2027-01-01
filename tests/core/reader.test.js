@@ -21,6 +21,8 @@ const TALE = {
     { place: 'bos', lines: [['v', 'a'], ['v', 'b']] },
     { place: 'bos', lines: [['v', 'a'], ['v', 'b'], ['v', 'c'], ['v', 'd'], ['v', 'e']], act: { after: 0, run: 'flowers', says: 3 } },
     { place: 'kamer', lines: [['v', 'a']] },
+    // A game before the first sentence, that tells its own sentences in the order the child chooses.
+    { place: 'bos', lines: [['v', 'a'], ['v', 'b'], ['v', 'c'], ['v', 'd'], ['v', 'e']], act: { after: -1, run: 'three', says: 3, next: 4 } },
     { place: 'kamer', lines: [['v', 'a'], ['v', 'b']], act: { after: -1, run: 'key' } },
   ],
 };
@@ -40,6 +42,7 @@ function setup(way = 'aloud') {
     itself: () => seen.push('itself'),
     read: () => seen.push('read'),
     turn: () => seen.push('turn'),
+    seek: (t) => { heard = t; },
   });
   return {
     reader,
@@ -205,9 +208,42 @@ test('who reads alone is waited for: the story does not run past the words that 
   assert.equal(s.reader.read, true);
 });
 
-test('a game can come before the first sentence', () => {
+test('a game before the first sentence is waited for at once', () => {
   const s = setup();
   s.open(3);
+  s.run(3);
+  assert.deepEqual(s.seen, ['hold', 'act three']);
+});
+
+test('a game may tell its sentences in any order, and the story goes on after them all', () => {
+  const s = setup();
+  s.open(3);
+  s.run(1);
+  const chosen = [1, 3, 2];
+  chosen.forEach((line, i) => {
+    s.reader.acted({ steps: i + 1, done: i === 2, say: [line, line] });
+    s.run(3);
+  });
+  s.run(8);
+  assert.deepEqual(s.seen.filter((one) => one.startsWith('line')), ['line 1', 'line 3', 'line 2', 'line 4']);
+  assert.ok(s.seen.includes('read'));
+});
+
+test('a game that ends on the last of its sentences does not jump', () => {
+  const s = setup();
+  s.open(3);
+  s.run(1);
+  [1, 2, 3].forEach((line, i) => {
+    s.reader.acted({ steps: i + 1, done: i === 2, say: [line, line] });
+    s.run(3);
+  });
+  s.run(8);
+  assert.deepEqual(s.seen.filter((one) => one.startsWith('line')), ['line 1', 'line 2', 'line 3', 'line 4']);
+});
+
+test('a game can come before the first sentence', () => {
+  const s = setup();
+  s.open(4);
   s.run(2);
   assert.deepEqual(s.seen, ['hold', 'act key']);
   s.reader.acted({ steps: 0, done: true });

@@ -90,6 +90,11 @@ export function createVoice({ onEnded, onFail }, make = () => new window.Audio()
     load,
     play,
     pause,
+    /** To another moment of the page it has. @param {number} to seconds */
+    skip(to) {
+      seek = to;
+      jump();
+    },
     prime,
     /** Only one word, from `from` to `to` seconds in the file of a page. */
     word(file, from, to) {

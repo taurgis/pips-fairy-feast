@@ -57,9 +57,9 @@ function standing(b, self, { at, t, hop, live, hipY, s0, feet }) {
     leg(l, clamp((goal.side - at.hipX * 0.9) / 0.43, -0.35, 0.35), goal.y - (hipY - drop), goal.z, feet[i].toe + air * 0.5);
     // Folded on the seat, or straight in bed.
     const bend = (from, to) => from * (1 - seat) * (1 - lying) + to * seat;
-    l.thigh.rotation.x = bend(l.thigh.rotation.x, -1.4);
+    l.thigh.rotation.x = bend(l.thigh.rotation.x, -1.4 - self.curl * 0.65);
     l.thigh.rotation.z *= (1 - seat) * (1 - lying);
-    l.shin.rotation.x = bend(l.shin.rotation.x, 1.35 + sin(t * 1.6 + i) * 0.05 * live);
+    l.shin.rotation.x = bend(l.shin.rotation.x, 1.35 + self.curl * 0.95 + sin(t * 1.6 + i) * 0.05 * live * (1 - self.curl));
     l.foot.rotation.x = bend(l.foot.rotation.x, 0);
   });
 }

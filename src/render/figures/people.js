@@ -6,6 +6,7 @@
 import { Color, Group } from 'three';
 import { bake } from './bake.js';
 import { move } from './move.js';
+import { boot, hangs, HOOD_Y, HOOD_Z, hoodShapes } from './people-extras.js';
 import { BONE } from './pose.js';
 import { ball, flat, loop, placed, rope, shadow, solid } from './shapes.js';
 
@@ -25,19 +26,6 @@ const glow = (hex) => ({
 });
 
 const R = 0.4;
-/** About where the middle of a hood is, over the neck. */
-const [HOOD_Y, HOOD_Z] = [0.42, -0.1];
-/** A hood round its own middle: on a head it sits at `HOOD_Y`, `HOOD_Z`. @param {string} colour */
-const hoodShapes = (colour) => [
-  ball([0, 0, 0], [R * 1.24, R * 1.22, R * 1.16], colour, (v, u) => {
-    if (u.z > 0.25) v.z = R * 0.29;
-    const k = Math.max(0, u.y - 0.55) * Math.max(0, 0.6 - u.z);
-    v.y += k * 0.3;
-    v.z -= k * 0.35;
-  }),
-  loop([0, 0, 0.02 - HOOD_Z], R * 1.17, 0.05, colour, { rot: [-0.06, 0, 0] }),
-];
-
 /** @param {object} o */
 export function person({
   height = 1,
@@ -60,6 +48,8 @@ export function person({
   wear,
   also,
   cap,
+  headSize = 1,
+  boots = false,
 }) {
   const skin = glow(skinHex);
   const sock = socks ?? (gown ? skin : '#fff3df');
@@ -75,7 +65,10 @@ export function person({
       0,
     );
     const shin = placed(
-      solid([ball([0, -BONE.shin / 2, 0], [0.074, BONE.shin / 2 + 0.05, 0.076], sock)]),
+      solid([
+        ball([0, -BONE.shin / 2, 0], [0.074, BONE.shin / 2 + 0.05, 0.076], sock),
+        ...(boots ? boot(shoes) : []),
+      ]),
       0,
       -BONE.thigh,
       0,
@@ -103,7 +96,7 @@ export function person({
       ? ball([0, 0.46, 0], [0.4, 0.34, 0.33], dress, bell(0.7))
       : ball([0, 0.355, 0], [0.42, 0.5, 0.36], dress, bell(0.85)),
   ];
-  if (wear?.torso) torso.add(solid(wear.torso));
+  if (wear?.torso) torso.add(solid(wear.torso, wear.stitched));
   if (apron) cloth.push(ball([0, 0.315, 0.085], [0.27, 0.46, 0.35], apron, bell(0.85)));
   if (shawl)
     cloth.push(
@@ -207,10 +200,13 @@ export function person({
   if (glasses)
     plain.push(rope([[-0.045, 0.395, 0.41], [0, 0.41, 0.415], [0.045, 0.395, 0.41]], 0.011, '#8c6a3f', 4));
   head.add(solid([...inked, ...(wear?.head ?? [])], plain));
+  // `trim`: small things on the head that are better without a line of their own.
+  head.add(solid([...inked, ...(wear?.head ?? [])], [...plain, ...(wear?.trim ?? [])]));
+  loose.push(...hangs(head, wear?.hang ?? []));
   /** A hood of its own, so that it can slide over her eyes, and come off. Round its own middle. */
   let hooded = null;
   if (hood) {
-    hooded = placed(solid(hoodShapes(hood)), 0, HOOD_Y, HOOD_Z);
+    hooded = placed(solid(hoodShapes(hood, R)), 0, HOOD_Y, HOOD_Z);
     head.add(hooded);
   }
   /** A cap that can be on her head or not. */
@@ -327,6 +323,7 @@ export function person({
   group.remove(body);
   group.add(tree.object);
   const b = tree.bone;
+  b(head).scale.setScalar(headSize);
   const figure = move({
     group,
     body: b(body),

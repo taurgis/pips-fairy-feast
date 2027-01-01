@@ -55,7 +55,7 @@ for (const [name, size] of Object.entries({ small: SMALL, phone: PHONE, sideways
     // Every house says its tale and how it stands, for a screen reader too.
     assert.match(await page.getAttribute(key('house-red'), 'aria-label'), /Roodkapje, hier brandt licht/);
     assert.match(await page.getAttribute(key('house-pigs'), 'aria-label'), /^De drie biggetjes$/);
-    assert.match(await page.getAttribute(key('house-bears'), 'aria-label'), /nog niet klaar/);
+    assert.match(await page.getAttribute(key('house-cake'), 'aria-label'), /nog niet klaar/);
     await shot(page, `wood-${name}`);
     await page.tap(key('wood-home'));
     await whole(page, 'go', size);
@@ -71,12 +71,12 @@ test('a finger on the picture of a house sends Pip there', async () => {
   await page.tap(key('go'));
   await pass(page, 4);
   const { x, y } = await page.evaluate(() => {
-    const { door } = /** @type {any} */ (window).__pip.wood.tags().bears;
+    const { door } = /** @type {any} */ (window).__pip.wood.tags().cake;
     return { x: door.x, y: (door.top + door.foot) / 2 };
   });
   await page.touchscreen.tap(x, y);
   await pass(page, 20);
-  assert.equal(await page.evaluate(() => /** @type {any} */ (window).__pip.wood.spot), 'bears');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).__pip.wood.spot), 'cake');
   assert.deepEqual(problems, []);
   await page.close();
 });
@@ -113,7 +113,7 @@ test('a house that sleeps answers, and Pip goes there and stays in the wood', as
   await stopClock(page);
   await page.tap(key('go'));
   await pass(page, 4);
-  await page.tap(key('house-bears'));
+  await page.tap(key('house-cake'));
   assert.match(await page.textContent(key('say')), /slapen/);
   // Another tap on the way only makes him hurry.
   await page.tap(key('house-red'), { force: true });
@@ -122,7 +122,7 @@ test('a house that sleeps answers, and Pip goes there and stays in the wood', as
     const { screens, wood } = /** @type {any} */ (window).__pip;
     return { screen: screens.screen, walking: wood.walking, spot: wood.spot };
   });
-  assert.deepEqual(where, { screen: 'wood', walking: false, spot: 'bears' });
+  assert.deepEqual(where, { screen: 'wood', walking: false, spot: 'cake' });
   assert.deepEqual(problems, []);
   await page.close();
 });

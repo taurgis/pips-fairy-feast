@@ -95,6 +95,8 @@ export function move(b) {
     hand: b.arms[0].hand,
     asleep: false,
     sit: false,
+    /** How far her knees are drawn up to her tummy while she sits: 1 is curled up in bed. */
+    curl: 0,
     /** How far down on a seat she is by now. */
     seated: 0,
     /** How far down in bed she is by now. */
@@ -131,12 +133,10 @@ export function move(b) {
         hop = 0.0001;
       }
     },
-    hopNow() {
-      self.do('jump');
-    },
-    wave() {
-      self.do('wave');
-    },
+    hopNow: () => self.do('jump'),
+    wave: () => self.do('wave'),
+    /** In the air for longer than a hop, carried: the feet go with the body. */
+    flying: false,
     /** Looks at a point of the world, or at nothing in particular. */
     look(p) {
       goal = p && new Vector3(...p);
@@ -380,7 +380,7 @@ export function move(b) {
   /** Once a picture: the feet go by how far she got in all of it. @param {number} dt */
   function draw(dt) {
     const p = b.group.position;
-    const loose = self.seated > 0.5 || self.lying > 0.5 || self.down > 0.5 || hop > 0;
+    const loose = self.flying || self.seated > 0.5 || self.lying > 0.5 || self.down > 0.5 || hop > 0;
     step(feet, { at: p, turn: b.group.rotation.y, size: s0, far, gait, stride, loose, was: stood }, dt);
     stood.x = p.x;
     stood.z = p.z;

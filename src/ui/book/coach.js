@@ -38,10 +38,13 @@ export function createCoach(root) {
   }
 
   /** One dot after the other lights up, from where the finger starts to where it goes. */
-  function trail(from, to, via, duration, iterations, calm) {
+  function trail(stroke, duration, iterations, calm) {
     dots.forEach((dot, i) => {
       const k = (i + 1) / (dots.length + 1);
-      const p = along(from, to, via, k);
+      const at_ = k * (stroke.length - 1);
+      const [a, b] = [stroke[Math.floor(at_)], stroke[Math.ceil(at_)]];
+      const rest = at_ - Math.floor(at_);
+      const p = { x: a.x + (b.x - a.x) * rest, y: a.y + (b.y - a.y) * rest };
       Object.assign(dot.style, { left: `${p.x}px`, top: `${p.y}px` });
       // Each at its own moment, while the hand passes it.
       const at = 0.26 + k * 0.44;
@@ -67,27 +70,30 @@ export function createCoach(root) {
     },
     /**
      * @param {{ kind: 'tap'|'hold'|'drag', from: { x: number, y: number }, to?: { x: number, y: number },
-     *   via?: { x: number, y: number } }} what
+     *   via?: { x: number, y: number }, path?: { x: number, y: number }[] }} what `path` is a way of more
+     *   than one bend, such as all the way round
      * @param {boolean} calm with less motion the hand only stands where it starts
      */
-    show({ kind, from, to = from, via }, calm) {
+    show({ kind, from, to = from, via, path }, calm) {
       still();
       if (!hand.animate) return;
       const low = { x: from.x + 20, y: from.y + 34 };
+      const stroke = path ?? [0, 0.2, 0.4, 0.6, 0.8, 1].map((k) => along(from, to, via, k));
+      const end = stroke[stroke.length - 1];
       const steps = {
         tap: [on(low, 0, 1, 0), on(from, 0.25), on(from, 0.36, 0.8), on(from, 0.5), on(from, 0.62, 0.8), on(from, 0.76), on(low, 1, 1, 0)],
         hold: [on(low, 0, 1, 0), on(from, 0.18), on(from, 0.28, 0.8), on(from, 0.86, 0.8), on(from, 0.92), on(low, 1, 1, 0)],
         drag: [
           on(low, 0, 1, 0), on(from, 0.14), on(from, 0.24, 0.8),
-          ...[0.2, 0.4, 0.6, 0.8].map((k) => on(along(from, to, via, k), 0.24 + k * 0.48, 0.8)),
-          on(to, 0.72, 0.8), on(to, 0.84), on(to, 1, 1, 0),
+          ...stroke.slice(1, -1).map((p, i) => on(p, 0.24 + ((i + 1) / (stroke.length - 1)) * 0.48, 0.8)),
+          on(end, 0.72, 0.8), on(end, 0.84), on(end, 1, 1, 0),
         ],
       };
       const duration = LONG[kind] * 1000;
       // A stroke says less by itself than a tap does: it is shown three times over.
       const iterations = kind === 'drag' ? 3 : 1;
       moves.push(hand.animate(calm ? [on(from, 0), on(from, 1)] : steps[kind], { duration, iterations, easing: 'ease-in-out' }));
-      if (kind === 'drag') trail(from, to, via, duration, iterations, calm);
+      if (kind === 'drag') trail(stroke, duration, iterations, calm);
       if (kind !== 'hold' || calm) return;
       // While the finger stays down a ring grows: hold on.
       Object.assign(press.style, { left: `${from.x}px`, top: `${from.y}px` });

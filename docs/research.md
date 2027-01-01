@@ -15,3 +15,8 @@ Told in our own words from old texts without copyright: [Grimm](https://archive.
 ## How pigs and wolves move
 - A pig walks hind right, front right, hind left, front left; at a walk a foot is on the ground for about 68% of a stride: [Boakye and others, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC9836690), measured on minipigs. Piglets that trot put more weight on their front legs: [Meijer and others, 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC3925128).
 - What a wolf says with ears, tail and back: [Living with Wolves](https://www.livingwithwolves.org/body-language-of-wolves/), [Wolf communication](https://en.wikipedia.org/wiki/Wolf_communication).
+
+## How bears move
+- A grizzly walks on the whole sole, and at a walk a hind foot comes down and then the front foot of the same side, with more than half of each step on the ground: [a study of the gaits of grizzly bears](https://journals.biologists.com/jeb/article/218/19/3102/14189/). So our bears roll from side to side on all four, and a paw on the ground stays where it is.
+- A brown bear has a slow, lumbering walk, stands up on its hind legs, and goes by its nose more than by its eyes: [Animal Diversity Web](https://animaldiversity.org/accounts/Ursus_arctos). So ours sniff before they look, and stand up to see.
+- Sitting at a table, waddling on two legs and sleeping on one side under a blanket are the tale's own, not looked up.

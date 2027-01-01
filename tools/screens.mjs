@@ -20,7 +20,7 @@ await screensCli({
     },
     sleeping: async (page) => {
       await page.click('[data-key="go"]');
-      await page.click('[data-key="house-bears"]');
+      await page.click('[data-key="house-cake"]');
     },
     // Pip walks there first. Without a voice in this language, the tale is read by oneself.
     story: async (page) => {

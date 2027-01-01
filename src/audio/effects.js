@@ -75,6 +75,16 @@ const PLANS = {
   crunch: () => each([0, 0.05, 0.11, 0.17], (at) => noise(at, 0.06, 1100 + at * 4000, 0.32)),
   toffee: () => [soft(0, 0.35, 280, 620, 0.06, 'sawtooth'), tone(0.36, 0.14, 700, 240, 0.12)],
   trumpet: () => [soft(0, 0.3, 233, 250, 0.11, 'sawtooth'), soft(0.34, 0.55, 310, 294, 0.11, 'sawtooth')],
+  // A bubble that bursts in porridge.
+  blub: () => [tone(0, 0.11, 180, 420, 0.13), tone(0.09, 0.07, 260, 520, 0.07)],
+  // A drainpipe that is knocked on.
+  dong: () => [tone(0, 0.7, 392, 385, 0.14), tone(0, 0.5, 1020, 1000, 0.04), noise(0, 0.03, 900, 0.2)],
+  thunder: () => [noise(0, 0.8, 170, 0.5), tone(0.05, 0.6, 90, 45, 0.2, 'triangle'), noise(0.35, 0.6, 240, 0.25)],
+  squeak: () => [soft(0, 0.1, 980, 1450, 0.06, 'triangle'), soft(0.12, 0.13, 1200, 1650, 0.05, 'triangle')],
+  // Teeth that chatter.
+  chatter: () => each([0, 0.08, 0.16, 0.24, 0.32, 0.4, 0.5, 0.58, 0.66], (at) => noise(at, 0.025, 2400, 0.3)),
+  // A small foot on the path.
+  tick: () => [tone(0, 0.05, 520, 380, 0.07, 'triangle'), noise(0, 0.02, 1400, 0.12)],
 };
 
 /** @type {Readonly<Record<string, import('pips-engine/audio/effects.js').Sound>>} */
