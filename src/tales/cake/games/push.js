@@ -7,7 +7,7 @@
 import { show } from '../../../render/figures/bake.js';
 import { OVEN } from '../places/kitchen.js';
 import { AT_OVEN, BENT, SHOE } from '../sheets-kitchen.js';
-import { clamp, spot, TAP, timers, shows } from './kit.js';
+import { clamp, spot, TAP, timers, shows } from '../../../render/stage/kit.js';
 
 const BEHIND = Object.freeze([AT_OVEN.x - 0.2, 0.95, AT_OVEN.z + 0.22]);
 /** How deep she goes. */

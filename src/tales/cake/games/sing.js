@@ -5,7 +5,7 @@
  */
 
 import { BELL, BELLS, BOUGH } from '../places/wood.js';
-import { spot, TAP, timers, shows } from './kit.js';
+import { spot, TAP, timers, shows } from '../../../render/stage/kit.js';
 
 /** The notes of the five bells, all of one chord, low to high. */
 const NOTES = ['bell0', 'bell1', 'bell2', 'bell3', 'bell4'];

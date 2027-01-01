@@ -4,7 +4,7 @@
  * full, so for each pebble that goes in a pearl pops out, and Pip catches it in his porridge pan.
  */
 
-import { spot, TAP, timers, shows } from './kit.js';
+import { spot, TAP, timers, shows } from '../../../render/stage/kit.js';
 
 const COUNT = 6;
 const NOTES = ['bell4', 'bell3', 'bell2', 'bell1', 'bell0', 'deep'];

@@ -6,7 +6,7 @@
 
 import { PEN } from '../sheets-house.js';
 import { PLATE } from '../sheets-kitchen.js';
-import { clamp, spot, TAP, timers, shows } from './kit.js';
+import { clamp, spot, TAP, timers, shows } from '../../../render/stage/kit.js';
 
 /** Where the pan is held for the game, large and in the middle. */
 const PAN = Object.freeze([0.15, 1.28, 0.75]);

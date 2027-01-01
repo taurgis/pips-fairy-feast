@@ -6,7 +6,7 @@
 
 import { CylinderGeometry, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { bite, jawsAt } from '../../../render/figures/bite.js';
-import { clamp, spot, TAP, timers, shows } from './kit.js';
+import { clamp, spot, TAP, timers, shows } from '../../../render/stage/kit.js';
 
 /** How far a finger has to pull, in units, before a piece breaks off. */
 const PULL = 0.75;

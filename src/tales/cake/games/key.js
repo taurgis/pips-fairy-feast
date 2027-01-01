@@ -8,7 +8,7 @@ import { Group } from 'three';
 import { ball, loop, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { bake, show } from '../../../render/figures/bake.js';
 import { CAGE } from '../places/kitchen.js';
-import { clamp, spot, timers, shows } from './kit.js';
+import { clamp, spot, timers, shows } from '../../../render/stage/kit.js';
 
 /** Where the lock sits, on the door of the cage. */
 const LOCK = Object.freeze([CAGE.x + 0.45, 1.12, CAGE.z + CAGE.deep / 2 + 0.14]);

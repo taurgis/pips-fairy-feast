@@ -6,7 +6,7 @@
 
 import { bite } from '../../../render/figures/bite.js';
 import { along, TRAIL } from '../places/path.js';
-import { atGround, spot, TAP, timers, shows } from './kit.js';
+import { atGround, spot, TAP, timers, shows } from '../../../render/stage/kit.js';
 
 /** How far apart the pebbles are, more or less. */
 const APART = 0.85;
