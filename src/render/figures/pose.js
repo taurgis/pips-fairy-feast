@@ -83,6 +83,8 @@ export function pose(b, self, { at, t, hop, cape, swing, load, sz, blink, s0, fe
   const lying = self.down;
   const floor = clamp(at.flop, 0, 1);
   b.body.position.set(at.hipX, hipY * (1 - lying) * (1 - floor) + 0.16 * floor + hop, -hipY * lying);
+  // A long skirt folds up over her lap when she sits, so that her shoes do not come through it.
+  if (self.trails) b.skirt.scale.set(1 - self.seated * 0.25, 1 - self.seated * 0.3, 1 - self.seated * 0.25);
   // Flat on her back: over about her heels, and her chin down so that her face is still seen.
   b.body.rotation.x = -1.5 * lying;
   const tall = 1 + at.tall;
@@ -126,7 +128,10 @@ export function pose(b, self, { at, t, hop, cape, swing, load, sz, blink, s0, fe
   });
   const open = clamp(at.mouth, 0, 1.3);
   const talking = open > 0.2;
-  show(b.smile, !talking);
+  // Who is cross, and has a mouth for it, does not smile.
+  const cross = Boolean(self.frown && self.cross);
+  show(b.smile, !talking && !cross);
+  if (self.frown) show(self.frown, !talking && cross);
   if (talking) b.mouth.scale.set(1.12 - open * 0.3 + at.glee * 0.35, max(0.4, open), 1);
   else show(b.mouth, false);
   b.smile.position.y = at.worry > 0.5 ? 0.008 : 0;

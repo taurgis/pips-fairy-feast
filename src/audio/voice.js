@@ -27,6 +27,8 @@ export function createVoice({ onEnded, onFail }, make = () => new window.Audio()
   let seek = null;
   /** Whether it should be playing: a play that was broken off by a pause is not a failure. */
   let wanted = false;
+  /** Where the reading stood when something is said on the side. @type {{ url: string, at: number }|null} */
+  let before = null;
 
   const speaking = () => speechBus.set(wanted && !audio.ended);
 
@@ -40,17 +42,31 @@ export function createVoice({ onEnded, onFail }, make = () => new window.Audio()
   audio.addEventListener('ended', () => {
     wanted = false;
     speaking();
-    if (!stopAt) onEnded();
+    if (before) restore();
+    else if (!stopAt) onEnded();
   });
   audio.addEventListener('error', () => {
     if (!url) return;
     wanted = false;
     speaking();
+    // A side remark that could not be loaded is only left out.
+    if (before) return restore();
     url = '';
     onFail();
   });
 
-  function play() {
+  /** Back to the page, where the reading stood. */
+  function restore() {
+    if (!before) return;
+    const { url: file, at } = before;
+    before = null;
+    url = file;
+    seek = at;
+    audio.src = file;
+    audio.load();
+  }
+
+  function start() {
     wanted = true;
     speaking();
     audio.play()?.catch?.((error) => {
@@ -62,13 +78,20 @@ export function createVoice({ onEnded, onFail }, make = () => new window.Audio()
     });
   }
 
+  function play() {
+    restore();
+    start();
+  }
+
   function pause() {
     wanted = false;
     audio.pause();
     speaking();
+    restore();
   }
 
   function load(next) {
+    before = null;
     pause();
     stopAt = 0;
     seek = 0;
@@ -90,8 +113,24 @@ export function createVoice({ onEnded, onFail }, make = () => new window.Audio()
     load,
     play,
     pause,
+    /**
+     * Says a short file of its own while the page waits, and stands where it was again after it. Nothing is
+     * said when the page is being read. @param {string} file
+     */
+    aside(file) {
+      if (!url || (wanted && !before)) return;
+      if (!before) before = { url, at: seek ?? audio.currentTime };
+      url = file;
+      stopAt = 0;
+      seek = null;
+      audio.src = file;
+      audio.load();
+      start();
+    },
     /** To another moment of the page it has. @param {number} to seconds */
     skip(to) {
+      restore();
+      stopAt = 0;
       seek = to;
       jump();
     },
@@ -118,11 +157,12 @@ export function createVoice({ onEnded, onFail }, make = () => new window.Audio()
       audio.volume = value;
     },
     get playing() {
-      return wanted && !audio.paused;
+      // A side remark is not where the story is.
+      return !before && wanted && !audio.paused;
     },
     /** It was on its way through a page and can go on. */
     get halfway() {
-      return !stopAt && seek === null && audio.currentTime > 0 && !audio.ended;
+      return !before && !stopAt && seek === null && audio.currentTime > 0 && !audio.ended;
     },
     /** Where the sound is, in seconds. */
     get time() {

@@ -44,7 +44,8 @@ export function herd(scene, things) {
       for (const many of drawn) many.setMatrixAt(i, on ? at : NONE);
     });
     for (const many of drawn) {
-      many.visible = any;
+      // The count and not `visible`, which is the stage's to set: the ink lines are hidden on the lightest quality.
+      many.count = any ? things.length : 0;
       many.instanceMatrix.needsUpdate = true;
     }
   };

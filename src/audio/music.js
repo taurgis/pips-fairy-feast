@@ -38,6 +38,15 @@ export class TaleMusic extends MusicEngine {
     this.shutAt = null;
     /** How often each tune was begun. @type {Record<string, number>} */
     this.begun = {};
+    /** When the last beat of the tune was, and how long one takes (s). @type {{ at: number, long: number } | null} */
+    this.pulse = null;
+  }
+
+  /** Where the tune is in its beat, for what is done in time with it; null while there is no tune. */
+  beat() {
+    if (!this.pulse || this.loud === 'off') return null;
+    const since = (((this.ctx.currentTime - this.pulse.at) % this.pulse.long) + this.pulse.long) % this.pulse.long;
+    return { since, long: this.pulse.long };
   }
 
   /** The second time a tune begins with its variation, and so by turns. @param {{ id: string }} theme */
@@ -73,6 +82,11 @@ export class TaleMusic extends MusicEngine {
   /** @param {number} step @param {number} time */
   onStep(step, time) {
     if (this.pendingTheme && step % BEAT === 0) this.restart();
+    if (step % BEAT === 0) {
+      const gone = this.pulse ? time - this.pulse.at : 0;
+      // A pause is no beat: only what could be one counts as its length.
+      this.pulse = { at: time, long: gone > 0.2 && gone < 1.2 ? gone : (this.pulse?.long ?? 60 / 176) };
+    }
     // A new tune starts behind the door too: then its notes are built before it is heard.
     if (this.shutAt !== null && time - this.shutAt > GONE && this.song && !this.pendingTheme) return;
     super.onStep(step, time);
