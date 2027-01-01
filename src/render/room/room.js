@@ -45,6 +45,8 @@ function cut([x, y, w, h]) {
 /** @param {RoomOptions} options */
 export function createRoom({ back, paper: name = 'wall', left = -14, right = 14, front = 9, tall = 12, open = false, scale = 1, hung = [], laid = [], lamp = [0, 1.4, back + 0.8] }) {
   const group = new Group();
+  // The light on who stands in it bounces off boards, not off grass (`look.js`).
+  group.userData.boards = true;
   const [indoors, boards, wall] = ['indoors', 'boards', name].map(sheet);
   wall.texture.wrapS = RepeatWrapping;
   boards.texture.wrapS = RepeatWrapping;

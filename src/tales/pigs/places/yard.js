@@ -4,7 +4,7 @@
  */
 
 import { Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
-import { rod } from '../../../render/figures/shapes.js';
+import { rod, shadow } from '../../../render/figures/shapes.js';
 import { brickHouse, CHIMNEY } from '../houses/brick.js';
 import { strawHouse } from '../houses/straw.js';
 import { timberHouse } from '../houses/timber.js';
@@ -45,6 +45,7 @@ export function yard() {
     more: [[5.6, -0.7, 1, 'rocks'], [-4.5, -1.6, 1, 'bells'], [1.5, -2, 1, 'daisy'], [-5.4, 1.5, 1, 'log'], [-4.4, 3.5, 1, 'verge'], [4.6, 3.5, 1, 'verge'], [-8, 3.2, 1, 'verge'], [8, 3.2, 1, 'verge']],
     free: [[HOUSE[0], HOUSE[1], 1.9, 1.3], [0.4, 1.6, 3.6, 1.3]],
     shade: [[HOUSE[0] + 0.3, HOUSE[1] + 0.2, 5]],
+    crowded: true,
   });
   g.add(land.group);
 
@@ -53,6 +54,9 @@ export function yard() {
     house.object.position.set(HOUSE[0], 0, HOUSE[1]);
     g.add(house.object);
   }
+  const under = shadow(1.75, 1.05);
+  under.position.set(HOUSE[0], 0.012, HOUSE[1]);
+  g.add(under);
   const chimney = smoke([HOUSE[0] + CHIMNEY.x, CHIMNEY.y, HOUSE[1] + CHIMNEY.z]);
   g.add(chimney.object);
   // What is left of the first house, when the second one is visited.
@@ -88,7 +92,12 @@ export function yard() {
     update(t, calm, dt) {
       fly.update(t, calm);
       land.update(t, calm);
-      for (const house of Object.values(houses)) if (house.object.visible) house.update(dt, calm);
+      for (const house of Object.values(houses)) {
+        if (!house.object.visible) continue;
+        house.update(dt, calm);
+        // Nothing stands there once it is blown away.
+        under.visible = !house.away;
+      }
       if (chimney.object.visible) chimney.update(t, calm);
     },
   };

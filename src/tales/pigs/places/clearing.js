@@ -6,7 +6,7 @@
 import { Group } from 'three';
 import { cottage } from '../../../render/wood/houses/parts.js';
 import { shingles } from '../../../render/wood/houses/roofs.js';
-import { ball, block, rod } from '../../../render/figures/shapes.js';
+import { ball, block, rod, shadow } from '../../../render/figures/shapes.js';
 import { brickHouse, gapShadows } from '../houses/brick.js';
 import { strawHouse } from '../houses/straw.js';
 import { timberHouse } from '../houses/timber.js';
@@ -69,6 +69,11 @@ export function clearing() {
   small.rotation.y = 0.35;
   small.scale.setScalar(0.82);
   start.add(still(heaps()), small);
+  for (const [x, z, r] of [...HEAPS.map(([a, b]) => [a, b, 0.75]), [-3.5, -2.5, 1.05]]) {
+    const under = shadow(r, r * 0.6);
+    under.position.set(x, 0.012, z);
+    start.add(under);
+  }
   g.add(start);
 
   // Page 2: what became of them.

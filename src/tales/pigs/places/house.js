@@ -84,6 +84,8 @@ export function house() {
     bushes: [[tx + 1.3, tz - 0.3, 0.8], [-4.2, -1.9, 0.9], [6.6, -1.3, 0.9]],
     more: [[6.4, 0.9, 1, 'rocks'], [-4, 0.6, 1, 'bells'], [6.2, -0.4, 1, 'daisy'], [5.4, 3.4, 1, 'verge'], [-5.4, 3.4, 1, 'verge']],
     free: [[0, 0, 3.3, 2.2], [3.2, 0.8, 2.8, 1.9]],
+    // The floor of the room.
+    mown: [[(ROOM.left + ROOM.right) / 2, (ROOM.back + 1.25) / 2, (ROOM.right - ROOM.left) / 2 + 0.08, (1.25 - ROOM.back) / 2 + 0.08]],
   });
   const inside = createRoom({
     paper: 'lime', open: true, scale: 0.62, back: ROOM.back - 0.03, left: ROOM.left, right: ROOM.right, front: 1.25, tall: ROOM.ceiling, lamp: [2.2, 0.8, -0.8],

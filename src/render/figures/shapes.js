@@ -1,6 +1,7 @@
 /** @file Small helpers that make things from the shapes of pips-engine: a part with its ink line, a soft shadow. */
 
-import { CircleGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
+import { Group, Mesh } from 'three';
+import { contactShade } from 'pips-engine/look/contact.js';
 import { blob, box, cyl, merge, ring, slab, soft, tube } from 'pips-engine/look/geo.js';
 import { actorInk, plainMaterial } from 'pips-engine/look/materials.js';
 
@@ -89,13 +90,12 @@ export function placed(object, x, y, z) {
   return object;
 }
 
-const shade = new MeshBasicMaterial({ color: '#17323a', transparent: true, opacity: 0.2, depthWrite: false });
-
 /** A soft dark patch on the ground under a figure. */
 export function shadow(rx, rz = rx) {
-  const patch = new Mesh(new CircleGeometry(1, 28), shade);
-  patch.rotation.x = -Math.PI / 2;
-  patch.scale.set(rx, rz, 1);
+  // Twelve sides: a soft rim hides them, and Battery saver has no triangles to spare.
+  const patch = contactShade({ around: 12 });
+  // Its rim fades to nothing, so it reaches well beyond the foot.
+  patch.scale.set(rx * 2, 1, rz * 1.82);
   patch.position.y = 0.025;
   patch.renderOrder = 1;
   return patch;

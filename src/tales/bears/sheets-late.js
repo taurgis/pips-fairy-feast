@@ -210,6 +210,8 @@ export function lateSheets(S) {
       later(L(10, -0.1), () => {
         cast.rise();
         goud.want = { wide: 1, brow: 1, mouth: 0.6, upLx: 0.8, upRx: 0.8, upLz: 0.4, upRz: 0.4 };
+        // On a telephone the picture goes along to the window, and still holds the large bear.
+        box(0.5, up + 1.05, 6.2, 3, [1.3, up + 1, 6.4, 3.5]);
         cast.arc(goud.group.position, { x: 2.35, y: up, z: 0.4 }, 0.6, 0.55);
         sound('boing');
       });

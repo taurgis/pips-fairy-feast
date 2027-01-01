@@ -31,8 +31,9 @@ function save(name, url) {
 if (wanted('things')) {
   const made = await page.evaluate(async (at) => {
     const { atlas, SIZE } = await import(`${at}tools/wood/atlas.js`);
+    const { grade } = await import(`${at}tools/wood/grade.js`);
     const sheet = atlas();
-    return { url: sheet.canvas.toDataURL('image/webp', 0.86), cells: sheet.cells, size: SIZE };
+    return { url: grade(sheet.canvas).toDataURL('image/webp', 0.86), cells: sheet.cells, size: SIZE };
   }, base);
   save('things', made.url);
   const cells = Object.entries(made.cells).map(([name, cell]) => `  ${name}: [${cell.slice(0, 4).join(', ')}],`);
@@ -50,8 +51,10 @@ ${cells.join('\n')}
 if (wanted('land')) {
   const made = await page.evaluate(async (at) => {
     const { land, meadow, track } = await import(`${at}tools/wood/land.js`);
+    const { grade } = await import(`${at}tools/wood/grade.js`);
     const sheet = land();
-    return { url: sheet.canvas.toDataURL('image/webp', 0.86), cells: sheet.cells, meadow: meadow().toDataURL('image/webp', 0.8), track: track().toDataURL('image/webp', 0.84) };
+    const deep = ['deep', 'trunk', 'trunk2'].map((name) => sheet.cells[name]);
+    return { url: grade(sheet.canvas, deep).toDataURL('image/webp', 0.86), cells: sheet.cells, meadow: grade(meadow()).toDataURL('image/webp', 0.8), track: grade(track()).toDataURL('image/webp', 0.84) };
   }, base);
   save('land', made.url);
   save('meadow', made.meadow);

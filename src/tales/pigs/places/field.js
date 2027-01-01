@@ -51,6 +51,8 @@ export function field() {
     bushes: [[-4.6, -2.6, 0.95], [4.7, -2.4, 1], [-6.6, -1.2, 0.9], [7.4, -1.2, 0.9]],
     more: [[4.1, -0.9, 1, 'rocks'], [-5.2, 0.4, 1, 'bells'], [-4.6, 3.5, 1, 'verge'], [4.6, 3.5, 1, 'verge'], [-8, 3.2, 1, 'verge'], [8, 3.2, 1, 'verge']],
     free: [[-0.6, 0.6, 3.6, 2.5]],
+    // The dark earth and its rows.
+    mown: [[-0.6, 0.3, 3.2, 2.5]],
   });
   g.add(land.group, sunrise());
   const things = [];
