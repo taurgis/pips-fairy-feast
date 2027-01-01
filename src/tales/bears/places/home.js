@@ -27,7 +27,7 @@ export const BEDS = Object.freeze({
   b2: Object.freeze({ x: 0.05, high: 0.22, long: 1.75, blanket: '#c9455a' }),
   b3: Object.freeze({ x: 2.3, high: 0.42, long: 1.45, blanket: '#e2a43b', over: 0.2, wide: 0.31 }),
 });
-export const WINDOW = Object.freeze([3.75, 4.2, -1.6]);
+export const ATTIC_WINDOW = Object.freeze([3.75, 4.2, -1.6]);
 
 const BEAM = '#8d5a35';
 
@@ -163,7 +163,7 @@ function bed({ x, high, long, blanket }) {
  * it when the window stands open.
  */
 function frame() {
-  const [x, y, z] = WINDOW;
+  const [x, y, z] = ATTIC_WINDOW;
   const crowns = [[-0.17, -0.2, 0.17], [0.07, -0.25, 0.15], [0.24, -0.16, 0.11]];
   return [
     loop([x, y, z + 0.04], 0.45, 0.07, BEAM, { seg: [6, 30] }),
@@ -221,7 +221,7 @@ export function home() {
   g.add(above);
 
   // The round window of the attic, with shutters that fly open.
-  const [wx, wy, wz] = WINDOW;
+  const [wx, wy, wz] = ATTIC_WINDOW;
   const sky = new Mesh(flat([wx, wy, wz + 0.012], [0.42, 0.42, 0.01], '#c4e8f2'), new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
   const pane = solid([loop([0, 0, 0], 0.4, 0.045, '#a86f45', { seg: [6, 30] }), rod([0, 0, 0], 0.025, 0.8, '#a86f45', { sides: 8 }), rod([0, 0, 0], 0.025, 0.8, '#a86f45', { axis: 'x', sides: 8 })]);
   // It swings into the room on its left side.

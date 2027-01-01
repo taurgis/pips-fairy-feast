@@ -6,7 +6,7 @@
 import { GOUD_SIZE } from '../../render/figures/goldilocks.js';
 import { ease } from '../../render/figures/shapes.js';
 import { BEARIES } from './cast.js';
-import { BEDS, DOORWAY, ROOM, WINDOW } from './places/home.js';
+import { BEDS, DOORWAY, ROOM, ATTIC_WINDOW } from './places/home.js';
 import { MOSS, UPPER } from './places/front.js';
 import { LANE } from './places/path.js';
 import { AT_TABLE, KITCHEN, KITCHEN_TALL, UPSTAIRS, UPSTAIRS_TALL } from './sheets.js';
@@ -24,7 +24,7 @@ const DREAMERS = Object.freeze({ b1: [-1.4, 0.55], b2: [0.25, 0.6], b3: [1.75, 0
  */
 function dive(cast) {
   const goud = /** @type {any} */ (cast.actors.goud);
-  const [x, y, z] = WINDOW;
+  const [x, y, z] = ATTIC_WINDOW;
   const { position, rotation, scale } = goud.group;
   const turn = rotation.y;
   goud.flying = true;
@@ -218,7 +218,7 @@ export function lateSheets(S) {
         goud.spot.visible = true;
         go.goud.face(2.5);
         sound('creak');
-        for (const who of BEARIES) bears[who].look([WINDOW[0], WINDOW[1], WINDOW[2]]);
+        for (const who of BEARIES) bears[who].look([ATTIC_WINDOW[0], ATTIC_WINDOW[1], ATTIC_WINDOW[2]]);
       });
       later(L(11, 0.05), () => dive(cast));
       later(L(11, 1.15), () => {
