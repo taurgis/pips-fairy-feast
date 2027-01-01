@@ -138,7 +138,7 @@ export function sheets(S) {
         hans.look(null);
         gretel.look(null);
         pip.setPose(null);
-        go.gretel.go([[-0.4, 0.99]], 0.35, 0.9);
+        go.gretel.go([[-0.45, 1.01]], 0.35, 0.9);
       });
       later(L(6, 0.4), () => {
         gretel.want = { upLz: 0.75, elL: 0.1 };
@@ -152,7 +152,7 @@ export function sheets(S) {
       wood.reset(['owl'], 'dawn');
       go.hans.put(-3.2, 1.2, 1.3);
       go.gretel.put(-2.05, 1.2, 1.3);
-      go.pip.put(-4.35, 1.5, 1.3);
+      go.pip.put(-4.75, 1.6, 1.3);
       box(-0.3, 1.45, 6, 3.7, [-0.1, 1.5, 4.2, 4.6]);
       go.hans.go([[-2, 0.9], SLEEP.hans], 0.15, 1.2);
       go.gretel.go([[-0.8, 1.1], SLEEP.gretel], -0.15, 1.2);

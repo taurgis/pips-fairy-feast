@@ -25,7 +25,7 @@ export function houseSheets(S) {
       sweet.reset('day');
       go.hans.put(2.6, 4.2, -2.7);
       go.gretel.put(1.3, 4.4, -2.8);
-      go.pip.put(3.3, 4.8, -2.7);
+      go.pip.put(3.5, 5.05, -2.7);
       const { white } = birds;
       white.group.visible = true;
       white.put([1.3, 4.65, HOME_Z + 0.3], -0.3);

@@ -36,7 +36,7 @@ export function pebblesAct({ theatre, cast, sound }) {
     const s = next();
     go.hans.go([at(s + 0.25)].map(([x, , z]) => [x, z]), 0.35, 1.3);
     go.gretel.go([along(s - 1.15)], 0.55, 1.15);
-    if (!aside) go.pip.go([along(s - 2.55)], 0.8, 1.5);
+    if (!aside) go.pip.go([along(s - 2.75)], 0.8, 1.5);
   }
 
   /** Pip trots back, takes the second one up and brings it to Hansel. */
@@ -53,7 +53,7 @@ export function pebblesAct({ theatre, cast, sound }) {
       sound('pop');
       const s = next();
       const [x, z] = along(s);
-      go.pip.go([[x - 1.5, z + 0.35]], 1.4, 2.2);
+      go.pip.go([[x - 1.8, z + 0.4]], 1.4, 2.2);
     });
     clock.later(2.1, () => {
       pip.hop(0.2);

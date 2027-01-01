@@ -114,7 +114,7 @@ export function homeSheets(S) {
       go.pip.put(5.1, 1.35, -1.5);
       cast.carries(['hanky', 'porridge']);
       box(0.6, 1.4, 6, 3.6, [0.6, 1.5, 4.2, 4.8]);
-      go.hans.go([[1.85, 0.3]], -1.2, 1.5);
+      go.hans.go([[2, 0.35]], -1.2, 1.5);
       go.gretel.go([[1.9, 1.65], [-0.35, 0.45]], 1.1, 1.7);
       later(L(0, 0.3), () => {
         father.do('big');
