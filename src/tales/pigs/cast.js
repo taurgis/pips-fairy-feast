@@ -71,7 +71,7 @@ export function createCast(scene, { preset, sound, calm }) {
   const things = { pot: pot(), feet: feet(), cloth: cloth(), hammer: hammer(), barrel: barrel(), roller: roller(), ...weights(), ...blown };
   for (const thing of Object.values(things)) scene.add(thing);
 
-  /** Who is running and drops on two legs again when he is there. */
+  /** Who is running, and walks again when he is there. */
   const running = new Set();
   /** Who sits: a fox does not sit while he has legs to walk with. */
   const sitting = new Set();
@@ -128,11 +128,11 @@ export function createCast(scene, { preset, sound, calm }) {
     lean,
     /** Whoever asked for less movement. */
     calm,
-    /** A pig drops on all fours and runs. @param {string} who @param {number[][]} points */
+    /** A pig runs, on its two trotters. @param {string} who @param {number[][]} points */
     run(who, points, turn, speed = RUN) {
       const p = asPig(who);
       p.stop();
-      p.four = true;
+      p.rush = true;
       running.add(who);
       go[who].go(points, turn, speed);
     },
@@ -193,7 +193,7 @@ export function createCast(scene, { preset, sound, calm }) {
         actor.group.rotation.set(0, 0, 0);
         if (who === 'pip' || who === 'wolf') continue;
         const p = asPig(who);
-        Object.assign(p, { four: false, asleep: false, sit: false, seat: 0.3, emptyHands: false, want: {} });
+        Object.assign(p, { rush: false, asleep: false, sit: false, seat: 0.3, emptyHands: false, want: {} });
         p.spot.visible = true;
         for (const item of Object.values(p.items)) item.scale.setScalar(1);
         p.settle();
@@ -244,7 +244,7 @@ export function createCast(scene, { preset, sound, calm }) {
         w.update(dt, calm());
         if (running.has(who) && !w.going) {
           running.delete(who);
-          asPig(who).four = false;
+          asPig(who).rush = false;
         }
       }
       for (const actor of Object.values(actors)) if (actor.group.visible) actor.update(dt);

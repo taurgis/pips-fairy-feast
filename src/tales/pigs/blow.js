@@ -166,7 +166,7 @@ export function blowAct({ theatre, cast, places, page, sound }) {
       parts.leaf.rotation.y = -1.2 * (1 - Math.min(1, Math.max(0, doorTime - 0.5) / 0.3));
       if (before < 0.8 && doorTime >= 0.8) sound('door');
     }
-    if (p1.four || fell) {
+    if (p1.rush || fell) {
       if (!fell) sound('plank');
       fell = true;
       parts.leaf.rotation.x = Math.min(Math.PI / 2, parts.leaf.rotation.x + dt * 5);

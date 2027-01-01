@@ -1,8 +1,8 @@
 /**
  * @file The legs of a pig. The knee and elbow follow from where the trotter has to be, so that a foot
- * stands still on the ground until it steps (pig-steps.js). Upright it walks on two; on all four it gallops:
- * stretched out, then all four drawn in under the belly and off the ground. From one way of standing to
- * another is not a switch: both are worked out and the legs go over from one into the other.
+ * stands still on the ground until it steps (pig-steps.js). It walks on two and it runs on two: leaning
+ * forward, long quick strides with a moment in the air between them. From one way of going to another is not
+ * a switch: both are worked out and the legs go over from one into the other.
  */
 
 import { clamp, ease } from './shapes.js';
@@ -24,16 +24,15 @@ const frac = (v) => v - floor(v);
 /** The joint of a foot stands this far over the ground. */
 const SOLE = 0.05;
 /**
- * The gallop, one stride from 0 to 1: the hind pair lands and pushes off, then the front pair, and then all
- * four are off the ground, drawn in under the belly. `land` is when a foot comes down, `down` how long it
- * stays, `from` and `to` how far ahead of its joint it lands and leaves.
+ * The run, one stride from 0 to 1, the other trotter half a stride later. `land` is when a foot comes down,
+ * `down` how long it stays, `from` and `to` how far ahead of its hip it lands and leaves. Less than half a
+ * stride on the ground each: between two steps both are in the air.
  */
-const HIND = { land: 0.15, down: 0.33, from: 0.17, to: -0.24, lift: 0.17 };
-const FRONT = { land: 0.52, down: 0.31, from: 0.24, to: -0.15, lift: 0.17 };
-/** The second foot of a pair follows the first by this much of a stride. */
-const APART = 0.07;
+const RUN = { land: 0, down: 0.3, from: 0.15, to: -0.15, lift: 0.15 };
+/** One stride of the run takes it this far, in its own numbers. */
+export const STRIDE = (RUN.from - RUN.to) / RUN.down;
 /** How much longer the legs are when stretched out to run. */
-const LONGER = Object.freeze({ hind: 0.6, front: 0.55 });
+const LONGER = 0.22;
 
 /**
  * How two pieces turn so that their end comes `down` below and `ahead` of where they hang, and `aside`.
@@ -49,7 +48,7 @@ export function two(a, c, down, ahead, bend, aside = 0) {
 }
 
 /**
- * Where a foot is in the gallop, `run` being how much of one it is. While it is on the ground it goes back
+ * Where a foot is in a run or a gallop, `run` being how much of one it is. While it is on the ground it goes back
  * exactly as far as the pig came on, so that it stays where it landed.
  * @param {{ on?: boolean, far?: number, z?: number, left?: number }} memory of this foot
  * @param {number} came how far the pig has come, in its own numbers
@@ -75,16 +74,18 @@ export function gallop(phase, { land, down, from, to, lift }, run, memory, came)
 const mix = (from, to, k) => (k <= 0 ? from : from.map((v, i) => v + (to[i] - v) * k));
 
 /**
- * The hind legs: walking upright, sitting, lying, or the back pair of the gallop.
+ * The legs: walking, running, sitting or lying.
  * @param {any} b the bones
- * @param {{ kick: number, t: number, four: number, lie: number, sit: number, phase: number, came: number, walking: number, hipY: number, hop: number,
+ * @param {{ kick: number, t: number, rush: number, lie: number, sit: number, phase: number, came: number, walking: number, hipY: number, hop: number,
  *   stamp: number, live: number, feet: { x: number, z: number, y: number }[] }} now
+ * @returns {number[]} how far ahead each trotter of a running pig is: the arms swing against them
  */
-export function legs(b, { four, lie, sit, phase, came, walking, hipY, hop, stamp, live, feet, kick, trail = 0, t }) {
+export function legs(b, { rush, lie, sit, phase, came, walking, hipY, hop, stamp, live, feet, kick, trail = 0, t }) {
   // Stretched to run, and let out a little on a seat, or nothing of them is seen under its tummy.
-  const long = 1 + LONGER.hind * four + 0.5 * sit;
+  const long = 1 + LONGER * rush + 0.5 * sit;
   const [a, c] = [PIG.thigh * long, PIG.shin * long];
   const air = hop > 0 ? min(1, hop * 14) : 0;
+  const ahead = [0, 0];
   // Each of the four ways: thigh about x and z, shin about x, and the foot about x.
   const stands = (down, ahead, aside, toe) => {
     const [x, z, knee] = two(a, c, down, ahead, -1, aside);
@@ -97,10 +98,10 @@ export function legs(b, { four, lie, sit, phase, came, walking, hipY, hop, stamp
     const stamped = i === 0 ? stamp * 0.09 : 0;
     const down = max(0.05, hipY - SOLE - foot.y - stamped - air * 0.05);
     let pose = stands(down, foot.z - air * 0.04, foot.x * (1 - air), air * 0.4 + foot.y * 4);
-    if (four > 0) {
-      const run = walking * live * ease((four - 0.5) * 2);
-      const k = gallop(phase - i * APART, HIND, run, (b.contacts[i] ??= {}), came);
-      pose = mix(pose, stands(max(0.05, hipY - SOLE - k.y - air * 0.05), k.z - air * 0.04, 0, k.toe + air * 0.4), ease(four * 1.3));
+    if (rush > 0) {
+      const k = gallop(phase - i * 0.5, RUN, walking, (b.contacts[i] ??= {}), came);
+      ahead[i] = k.z * rush;
+      pose = mix(pose, stands(max(0.05, hipY - SOLE - k.y - air * 0.05), k.z - air * 0.04, 0, k.toe + air * 0.4), ease(rush * 1.3));
     }
     if (lie > 0) pose = mix(pose, [-1.15 - i * 0.2, 0, 0.3 + i * 0.2, 0.25], ease(lie));
     // On a seat the knees are apart and the shins hang and swing a little.
@@ -113,35 +114,5 @@ export function legs(b, { four, lie, sit, phase, came, walking, hipY, hop, stamp
     l.shin.rotation.x = pose[2];
     l.foot.rotation.x = pose[3];
   });
-}
-
-/**
- * On all four the arms reach the ground: the front pair of the gallop, gone over into from where they hang.
- */
-export function legsFour(b, { four, phase, came, walking, hipY, hop, pitch, reach = 0 }) {
-  const [, sy, sz] = PIG.shoulder;
-  const long = 1 + LONGER.front * four;
-  // First down through the knees, then over onto the hands.
-  const over = ease((four - 0.15) / 0.7);
-  b.arms.forEach(({ upper, fore, paw }, i) => {
-    fore.position.y = -PIG.upper * long;
-    paw.position.y = -(PIG.fore + 0.012) * long;
-    // A stretched arm keeps its trotter the shape it was.
-    upper.scale.y = 1 + reach;
-    paw.scale.y = 1 / (1 + reach);
-    if (over <= 0) return;
-    const run = walking * ease((four - 0.5) * 2);
-    const k = gallop(phase - i * APART, FRONT, run, (b.contacts[2 + i] ??= {}), came);
-    // Where the trotter has to be, in the room, from the hips.
-    const y = SOLE + k.y + (hop > 0 ? min(1, hop * 12) * 0.06 : 0) - hipY;
-    const z = sy * sin(pitch) + 0.02 + k.z;
-    // And the same seen from the leaning back.
-    const up = y * cos(pitch) + z * sin(pitch);
-    const out = -y * sin(pitch) + z * cos(pitch);
-    // The back leans so far that a trotter reached forward lies above the shoulder as the back sees it.
-    const [x, , elbow] = two(PIG.upper * long, (PIG.fore + 0.03) * long, sy - up, out - sz, 1);
-    const at = mix([upper.rotation.x, upper.rotation.z, fore.rotation.x], [x, 0, elbow], over);
-    upper.rotation.set(at[0], 0, at[1]);
-    fore.rotation.x = at[2];
-  });
+  return ahead;
 }

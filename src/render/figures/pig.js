@@ -1,6 +1,6 @@
 /**
  * @file A pig of this wood: round, pink, with a snout disc, floppy ears and a curly tail. It stands on its
- * hind legs in its trousers and drops on all four when it is frightened. Here are only the shapes and the
+ * hind legs in its trousers, also when it runs. Here are only the shapes and the
  * joints; how it moves is in pig-move.js. The three little pigs, their mother and the pigs at the window of
  * the brick house are all made of these.
  */
@@ -152,7 +152,7 @@ export function pig({ scale = 1, trousers = '#e2a43b', wear = 'braces', item = n
   });
   const torso = new Group();
   body.add(torso);
-  // The belly and what is worn round it: flatter on all four, without bending the head.
+  // The belly and what is worn round it.
   const trunk = new Group();
   torso.add(trunk);
   trunk.add(solid([
@@ -285,7 +285,7 @@ export function pig({ scale = 1, trousers = '#e2a43b', wear = 'braces', item = n
     spot,
     height: scale,
     temper,
-    /** Where each foot of the gallop landed (pig-legs.js). */
+    /** Where each foot of the run landed (pig-legs.js). */
     contacts: [],
   });
 }
