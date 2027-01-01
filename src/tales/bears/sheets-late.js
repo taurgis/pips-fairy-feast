@@ -15,7 +15,7 @@ import { PIECES } from './who.js';
 /** Where the bears start their walk, from the left. */
 const WALK_FROM = Object.freeze({ b1: -2.85, b2: 1.5, b3: -0.45 });
 /** Where the bears stand at the beds, and below the dream. */
-const AT_BEDS = Object.freeze({ b1: [-1.45, 0.45], b2: [-0.1, 0.5], b3: [1.2, 0.45] });
+const AT_BEDS = Object.freeze({ b1: [-1.45, 0.45], b2: [0.4, 0.5], b3: [1.35, 0.5] });
 const DREAMERS = Object.freeze({ b1: [-1.4, 0.55], b2: [0.25, 0.6], b3: [1.75, 0.55] });
 
 /**
@@ -206,13 +206,16 @@ export function lateSheets(S) {
       box(...UPSTAIRS, [...UPSTAIRS_TALL]);
       const at = (who, n, how, noise, look) => {
         later(L(n, -0.3), () => {
-          go[who].face(Math.atan2(look - AT_BEDS[who][0], -1));
+          // Side on to the bed, so that their faces stay in the picture.
+          go[who].face(Math.sign(look - AT_BEDS[who][0]) * 1.75);
           bears[who].look([look, up + 0.6, -0.5]);
         });
         later(L(n, -0.05), () => {
           bears[who].do(how);
           sound(noise);
         });
+        // And round again to the others, for the next one's turn.
+        if (who !== 'b3') later(L(n + 1, -0.2), () => go[who].face(0.55));
       };
       at('b1', 1, 'rumble', 'growl', BEDS.b1.x);
       at('b2', 3, 'mumble', 'soft', BEDS.b2.x);
@@ -263,7 +266,7 @@ export function lateSheets(S) {
         goud.want = {};
         goud.group.rotation.set(0, 0, 0);
         goud.group.scale.setScalar(GOUD_SIZE);
-        cut('front', [0.9, 1.9, 6.4, 4.2], [0.9, 1.9, 4.4, 4.4]);
+        cut('front', [0.7, 1.95, 6.4, 4.4], [0.7, 1.95, 4.4, 4.5]);
         front.upper(true);
         front.chair(true);
         for (const who of BEARIES) bears[who].group.visible = false;

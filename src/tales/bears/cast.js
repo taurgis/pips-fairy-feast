@@ -70,7 +70,7 @@ export function createCast(scene, { preset, sound, calm }) {
   for (const thing of loose) scene.add(thing);
 
   const sitting = new Set();
-  /** The seat Goldilocks sits on: the floor under it, how high it is, and whether her legs are up. @type {{ y: number, high: number, up: boolean }|null} */
+  /** The seat Goldilocks sits on: the floor under it, how high it is, and how her legs are. @type {{ y: number, high: number, legs: string }|null} */
   let seated = null;
   let arcs = [];
   /** Which bowls steam. */
@@ -164,10 +164,8 @@ export function createCast(scene, { preset, sound, calm }) {
     back.rotation.set(-1.45, 0, 0.25);
   }
 
-  /**
-   * Goldilocks in a bed: on her side, her knees drawn up and her head on the pillow. She is as long as the
-   * bed, so she lies from the headboard down: her curls stay clear of it. @param {'b1'|'b2'|'b3'} which
-   */
+  /** Goldilocks in a bed: on her side, knees drawn up, head on the pillow. She is as long as the bed, so she
+   * lies from the headboard down: her curls stay clear of it. @param {'b1'|'b2'|'b3'} which */
   function lie(which, asleep = true) {
     const { x, high, long } = BEDS[which];
     const g = actors.goud;
@@ -230,10 +228,10 @@ export function createCast(scene, { preset, sound, calm }) {
     lie,
     lieDown,
     /**
-     * Goldilocks sits down at `x, z`, on a seat `high` above the floor at `y`; `high` 0 is the floor itself.
-     * `up` is after a fall: her legs in the air.
+     * Goldilocks sits down at `x, z`, `high` above the floor at `y` (0: on the floor). `legs`: 'out' before
+     * her, as a small one on a big seat; 'hang' over the edge of one that just fits; 'up' after a fall.
      */
-    seat(x, z, high, y = 0, turn = 0, up = false) {
+    seat(x, z, high, y = 0, turn = 0, legs = 'out') {
       const g = actors.goud;
       const { position, rotation } = g.group;
       // Where she is coming from: from near by she lets herself down, or falls, and is not simply there.
@@ -241,7 +239,7 @@ export function createCast(scene, { preset, sound, calm }) {
       go.goud.put(x, z, turn, y);
       floor = null;
       const near = !calm() && Math.hypot(from[0] - x, from[1] - y, from[2] - z) < 1.6;
-      seated = { y, high, up, turn, from: near ? from : null, t: 0 };
+      seated = { y, high, legs, turn, from: near ? from : null, t: 0 };
       g.sit = true;
       g.curl = 0;
     },
@@ -350,9 +348,9 @@ export function createCast(scene, { preset, sound, calm }) {
       waits(dt);
       if (seated) {
         const g = actors.goud;
-        // Her hips come onto the seat; on the floor or a low bed her legs stick out before her.
+        // The hem of her frock lies on the seat, her legs on top of it; on the floor she is lower still.
         const low = seated.high < 0.3;
-        g.group.position.y = seated.y + Math.max(-0.29, seated.high - 0.34);
+        g.group.position.y = seated.y + (low ? Math.max(-0.29, seated.high - 0.34) : seated.high - 0.26);
         seated.t += dt;
         if (seated.from) {
           const k = ease(Math.min(1, seated.t / 0.3));
@@ -363,11 +361,12 @@ export function createCast(scene, { preset, sound, calm }) {
           g.group.rotation.set(0, at[3], at[4]);
           if (k >= 1) seated.from = null;
         }
+        const [up, hang] = [seated.legs === 'up', seated.legs === 'hang'];
         for (const { thigh, shin, foot, s } of g.legs) {
-          // On a chair her feet do not reach the floor, so she swings them.
-          const swing = calm() || g.asleep || (low && !seated.up) ? 0 : Math.sin(seated.t * 2.4 + s * 1.3) * 0.3;
-          thigh.rotation.set(seated.up ? -2.35 - s * 0.15 : low ? -1.55 : -1.45, 0, s * (seated.up ? 0.25 : 0.08));
-          shin.rotation.x = seated.up ? 0.5 + s * 0.2 + swing : low ? 0.1 : 1.35 + swing;
+          // Her feet do not reach the floor, so she swings them; a sleeper and one on the floor hold still.
+          const swing = calm() || g.asleep || (low && !up) ? 0 : Math.sin(seated.t * 2.4 + s * 1.3) * 0.3;
+          thigh.rotation.set(up ? -2.35 - s * 0.15 : low || hang ? -1.55 : -1.4, 0, s * (up ? 0.25 : 0.08));
+          shin.rotation.x = up ? 0.5 + s * 0.2 + swing : low ? 0.1 : hang ? 1.35 + swing : 0.25 + swing;
           foot.rotation.x = 0;
         }
       }

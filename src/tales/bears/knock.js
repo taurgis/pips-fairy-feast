@@ -62,7 +62,7 @@ export function knockAct({ theatre, cast, places, sound }) {
       return done;
     },
     start() {
-      theatre.box(0.45, 1.55, 5.6, 3.6, [0.45, 1.55, 5.1, 3.9]);
+      theatre.box(0.3, 1.95, 5.9, 4.3, [0.1, 1.95, 5.6, 4.4]);
       goud.want = { ...FIST };
       pip.poke(1);
     },

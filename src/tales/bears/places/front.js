@@ -14,13 +14,19 @@ import { flutterers } from './land.js';
 const WALL = -1.2;
 export const DOOR = Object.freeze({ x: -0.55, w: 1.05, h: 2.05, keyhole: [-0.22, 0.95, -1.11] });
 export const WINDOW = Object.freeze([1.35, 1.3, -1.14]);
-export const UPPER = Object.freeze([1.5, 3.25, -1.14]);
+/** The round window in the middle of the gable. */
+export const UPPER = Object.freeze([0.55, 2.95, -1.14]);
 export const PIPE = Object.freeze([2.55, 1.4, -1.05]);
-export const ROOFTOP = Object.freeze([-0.55, 2.75, -0.9]);
+export const ROOFTOP = Object.freeze([-0.75, 3.1, -0.9]);
 export const MOSS = Object.freeze([1.75, -0.35]);
 
 const BEAM = '#7a5136';
 const LOGS = ['#b98656', '#ad7a4b', '#c4935f'];
+/** The middle of the house, how high its roof comes, and where its two eaves hang. */
+const MIDDLE = 0.55;
+const APEX = 3.98;
+const EAVES = Object.freeze([-2.02, 3.12]);
+const EAVE = 2.28;
 
 /** Walls of logs with their ends sticking out at the corners, and the gable above them. */
 function walls() {
@@ -34,31 +40,36 @@ function walls() {
     }
     for (const x of [-1.7, 2.8]) list.push(rod([x, y, WALL - 0.1], 0.1, 0.05, '#e3bd87', { axis: 'x', sides: 10 }));
   }
-  // The gable: shorter and shorter logs.
-  for (let i = 0; i < 6; i += 1) {
+  // The gable: shorter and shorter logs, under the roof, with boards behind them so that no sky shows.
+  const slope = (APEX - EAVE) / (MIDDLE - EAVES[0]);
+  for (let i = 0; i < 5; i += 1) {
     const y = 2.52 + i * 0.26;
-    const half = 1.9 - i * 0.3;
-    list.push(rod([0.95, y, WALL - 0.14], 0.135, half * 2, LOGS[(i + 1) % 3], { axis: 'x', sides: 10 }));
+    const half = (APEX - 0.16 - y - 0.13) / slope;
+    list.push(block([MIDDLE, y, WALL - 0.3], [half * 2 + 0.5, 0.28, 0.2], '#8d5a35', 0.03));
+    list.push(rod([MIDDLE, y, WALL - 0.14], 0.135, half * 2 + 0.1, LOGS[(i + 1) % 3], { axis: 'x', sides: 10 }));
   }
   return list;
 }
 
-/** The roof: two slopes of green shingles, the left one long and low over the door. */
+/** The roof: two thick slopes that meet over the middle, their shingles hanging over the gable. */
 function roof() {
   const list = [];
-  const slope = (from, to, z, depth, tone) => {
-    const dx = to[0] - from[0];
-    const dy = to[1] - from[1];
+  const slope = (x, tone) => {
+    const dx = MIDDLE - x;
+    const dy = APEX - EAVE;
     const long = Math.hypot(dx, dy);
-    const lean = Math.atan2(dy, dx);
-    list.push(block([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, z], [long, 0.2, depth], tone, 0.06, [0, 0, lean]));
-    for (let k = 0.08; k < 1; k += 0.17) list.push(block([from[0] + dx * k, from[1] + dy * k + 0.02, z + depth / 2 + 0.02], [long * 0.15, 0.24, 0.08], '#4f9b80', 0.05, [0, 0, lean]));
+    const lean = Math.atan(dy / dx);
+    const at = (k, out, z) => [x + dx * k - Math.sin(lean) * out, EAVE + dy * k + Math.cos(lean) * out, z];
+    list.push(block(at(0.5, 0, WALL - 0.04), [long + 0.08, 0.26, 0.66], tone, 0.07, [0, 0, lean]));
+    // Rows of round shingles, and a light board along the top.
+    for (let i = 0; i < 12; i += 1) list.push(ball(at((i + 0.5) / 12, -0.11, WALL + 0.3), [0.13, 0.11, 0.05], i % 2 ? '#4f9b80' : '#458f76', null, [0, 0, lean]));
+    list.push(block(at(0.5, 0.13, WALL + 0.3), [long + 0.12, 0.08, 0.08], '#6fb39a', 0.03, [0, 0, lean]));
   };
-  slope([-2.05, 2.45], [0.95, 4.3], WALL - 0.05, 0.6, '#3f8a72');
-  slope([3.25, 2.45], [0.95, 4.3], WALL - 0.05, 0.6, '#357863');
-  list.push(ball([0.95, 4.34, WALL - 0.05], [0.17, 0.15, 0.36], '#2f6d5a'));
-  // The chimney with its smoke hole.
-  list.push(block([2.25, 3.95, WALL - 0.4], [0.45, 0.75, 0.45], '#c4604a', 0.05), block([2.25, 4.38, WALL - 0.4], [0.55, 0.1, 0.55], '#8c4a61', 0.02));
+  slope(EAVES[0], '#3f8a72');
+  slope(EAVES[1], '#357863');
+  list.push(ball([MIDDLE, APEX + 0.08, WALL], [0.17, 0.15, 0.4], '#2f6d5a'));
+  // The chimney on the right slope.
+  list.push(block([2.05, 3.3, WALL - 0.2], [0.42, 0.9, 0.4], '#c4604a', 0.05), block([2.05, 3.78, WALL - 0.2], [0.54, 0.1, 0.52], '#8c4a61', 0.02));
   return list;
 }
 
@@ -88,16 +99,16 @@ function windowAt([x, y, z], w, h, box) {
 function gableWindow() {
   const [x, y, z] = UPPER;
   const frame = [
-    flat([x, y, z - 0.03], [0.42, 0.42, 0.02], '#4a352a'),
-    loop([x, y, z + 0.02], 0.44, 0.08, BEAM, { seg: [6, 30] }),
+    flat([x, y, z - 0.03], [0.4, 0.4, 0.02], '#4a352a'),
+    loop([x, y, z + 0.02], 0.42, 0.075, BEAM, { seg: [6, 30] }),
   ];
   const pane = solid([
-    flat([0.42, 0, 0], [0.38, 0.38, 0.012], '#ffe9b0'),
-    loop([0.42, 0, 0.01], 0.37, 0.04, '#a86f45', { seg: [6, 30] }),
-    rod([0.42, 0, 0.02], 0.025, 0.74, '#a86f45', { sides: 8 }),
-    rod([0.42, 0, 0.02], 0.025, 0.74, '#a86f45', { axis: 'x', sides: 8 }),
+    flat([0.4, 0, 0], [0.36, 0.36, 0.012], '#ffe9b0'),
+    loop([0.4, 0, 0.01], 0.35, 0.04, '#a86f45', { seg: [6, 30] }),
+    rod([0.4, 0, 0.02], 0.025, 0.7, '#a86f45', { sides: 8 }),
+    rod([0.4, 0, 0.02], 0.025, 0.7, '#a86f45', { axis: 'x', sides: 8 }),
   ]);
-  pane.position.set(x - 0.42, y, z + 0.08);
+  pane.position.set(x - 0.4, y, z + 0.08);
   return { frame, pane };
 }
 
@@ -114,7 +125,7 @@ function doorway() {
   const leaf = solid([
     plank([w / 2, h / 2, 0], [w, h - 0.02, 0.1], '#6fb7dd', 0.03),
     ...[0.32, h - 0.36].map((y) => plank([w / 2, y, 0.06], [w * 0.86, 0.14, 0.03], '#4a92bb', 0.015)),
-    loop([w / 2, h - 0.3, 0.07], 0.16, 0.035, '#4a92bb', { seg: [5, 22] }),
+    loop([w / 2, h - 0.28, 0.07], 0.09, 0.025, '#4a92bb', { seg: [5, 22] }),
     ball([w - 0.16, 1.1, 0.1], 0.065, '#ffd24d'),
   ], [
     // The keyhole: round above, wider below.
@@ -137,12 +148,17 @@ function outside() {
     rod([px + 0.1, 0.26, pz + 0.08], 0.09, 0.3, '#8f98a6', { rot: [0, 0, -1] }),
   ];
   const [mx, mz] = MOSS;
-  const moss = [];
-  for (let i = 0; i < 34; i += 1) {
+  // A soft flat bed of it, with little tufts on top.
+  const moss = [
+    ball([mx, 0, mz], [0.56, 0.18, 0.44], '#76b552'),
+    ball([mx - 0.42, 0, mz + 0.1], [0.34, 0.12, 0.3], '#6fae4e'),
+    ball([mx + 0.46, 0, mz - 0.06], [0.3, 0.13, 0.28], '#7fbd59'),
+  ];
+  for (let i = 0; i < 26; i += 1) {
     const a = rnd(0, Math.PI * 2);
-    const r = Math.sqrt(rnd(0, 1));
-    const size = rnd(0.13, 0.24);
-    moss.push(ball([mx + Math.cos(a) * r * 0.65, size * 0.3, mz + Math.sin(a) * r * 0.42], [size, size * 0.6, size], ['#6fae4e', '#83c05c', '#5f9e4a', '#97cc66'][i % 4]));
+    const r = Math.sqrt(rnd(0, 1)) * 0.9;
+    const size = rnd(0.07, 0.12);
+    moss.push(ball([mx + Math.cos(a) * r * 0.65, 0.17 * Math.sqrt(1 - r * r * 0.8), mz + Math.sin(a) * r * 0.42], [size, size * 0.45, size], ['#83c05c', '#5f9e4a', '#97cc66'][i % 3]));
   }
   return { list, moss };
 }
@@ -186,10 +202,17 @@ export function front() {
   seat.add(patch);
   g.add(land.group, house, bed, hinge, fly.object, lamp, seat);
   // What shows inside when the door stands open.
-  const dark = new Mesh(flat([DOOR.x, DOOR.h / 2, WALL - 0.001], [DOOR.w / 2, DOOR.h / 2, 0.004], '#6b4a32'), new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  const dark = new Mesh(block([DOOR.x, DOOR.h / 2, WALL - 0.001], [DOOR.w, DOOR.h, 0.004], '#6b4a32', 0.001), new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
   g.add(dark);
   g.add(gable.pane);
-  const vine = solid([], [rope([[2.75, 0.1, -1], [2.8, 1, -0.98], [2.7, 1.9, -0.98], [2.4, 2.45, -0.95]], 0.03, '#5f9e4a', 14), ...Array.from({ length: 14 }, (_, i) => ball([2.75 - (i % 2) * 0.13 - Math.max(0, i - 9) * 0.06, 0.2 + i * 0.17, -0.94], [0.1, 0.07, 0.04], i % 3 ? '#6fae4e' : '#83c05c', null, [0, 0, (i % 2 ? 1 : -1) * 0.6]))]);
+  // Ivy up the corner: pointed leaves, two by two.
+  const leaves = Array.from({ length: 30 }, (_, i) => {
+    const side = i % 2 ? 1 : -1;
+    const y = 0.15 + i * 0.075;
+    const x = 2.76 + Math.sin(y * 2.4) * 0.07 - Math.max(0, y - 1.9) * 0.4 + side * 0.09;
+    return ball([x, y, -0.93 + (i % 3) * 0.01], [0.09, 0.045, 0.02], ['#5f9e4a', '#6fae4e', '#83c05c'][i % 3], null, [0, 0, side * 0.5]);
+  });
+  const vine = solid([], [rope([[2.75, 0.05, -0.97], [2.82, 0.9, -0.95], [2.7, 1.8, -0.95], [2.5, 2.35, -0.95]], 0.022, '#4f7f3c', 14), ...leaves]);
   g.add(vine);
 
   let open = 0;
@@ -211,7 +234,8 @@ export function front() {
     },
     /** The upper window, open or shut. */
     upper(on) {
-      gable.pane.rotation.y = on ? -2.5 : 0;
+      // Open, it stands square to the wall and is seen on its edge.
+      gable.pane.rotation.y = on ? -1.55 : 0;
     },
     /** How the little chair by the door looks: new wood where it was broken. */
     mended(on) {

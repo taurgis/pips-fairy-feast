@@ -5,7 +5,7 @@
 
 import { Group, Mesh, MeshBasicMaterial } from 'three';
 import { createRoom } from '../../../render/room/room.js';
-import { ball, block, finely, flat, loop, plank, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { ball, block, finely, flat, loop, plank, rod, solid } from '../../../render/figures/shapes.js';
 import { createLand } from '../../../render/land/land.js';
 import { reseed, rnd, still } from '../../../render/scenery.js';
 
@@ -136,11 +136,36 @@ function doorFrame() {
   ];
 }
 
-/** The stairs up to the attic, along the left wall behind the table. */
+/** What is seen through the door, painted flat behind it. */
+function outOfDoors() {
+  const [x, z] = DOORWAY;
+  const at = z - 0.028;
+  const sheet = (dx, y, w, h, colour, layer) => block([x + dx, y, at + layer * 0.004], [w, h, 0.004], colour, 0.001);
+  const crown = (dx, y, r, colour, layer) => flat([x + dx, y, at + layer * 0.004], [r, r, 0.004], colour);
+  const picture = [
+    sheet(0, 1.35, 1, 1.1, '#bfe6f5', 0),
+    sheet(0, 0.42, 1, 0.84, '#a9d67a', 1),
+    crown(-0.26, 1.08, 0.23, '#7fbf5c', 2),
+    crown(0.24, 1.0, 0.2, '#6aae55', 2),
+    crown(0.05, 0.9, 0.16, '#8cc867', 3),
+    sheet(0.02, 0.3, 0.26, 0.62, '#e7c891', 4),
+    crown(-0.33, 0.62, 0.09, '#5f9e4a', 4),
+    crown(0.34, 0.5, 0.1, '#5f9e4a', 4),
+  ];
+  const seen = solid([], picture);
+  seen.traverse((part) => {
+    if (part.isMesh) part.material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  });
+  return seen;
+}
+
+/** The stairs up to the attic, steep and narrow against the left wall: two strings with the treads between. */
 function stairs() {
   const list = [];
-  for (let i = 0; i < 10; i += 1) list.push(plank([ROOM.left + 0.45, 0.15 + i * 0.31, -0.3 - i * 0.13], [0.82, 0.09, 0.3], '#a86f45', 0.025));
-  list.push(rope([[ROOM.left + 0.9, 0.95, -0.2], [ROOM.left + 0.9, 2.45, -0.9], [ROOM.left + 0.9, 3.6, -1.35]], 0.045, BEAM, 8));
+  const [foot, head, rise] = [-0.1, -1.4, ROOM.up];
+  const lean = Math.atan2(head - foot, rise);
+  for (const x of [ROOM.left + 0.08, ROOM.left + 0.66]) list.push(block([x, rise / 2, (foot + head) / 2], [0.1, Math.hypot(rise, head - foot), 0.26], BEAM, 0.04, [lean, 0, 0]));
+  for (let i = 1; i < 11; i += 1) list.push(plank([ROOM.left + 0.37, (rise * i) / 11, foot + ((head - foot) * i) / 11], [0.52, 0.08, 0.28], '#c48a58', 0.025));
   return list;
 }
 
@@ -175,9 +200,19 @@ function frame() {
 function cover({ x, high, long, blanket, over = 0.12, wide = 0.38 }) {
   const g = new Group();
   const flatly = solid([block([x + long * 0.12, high + 0.07, -0.54], [long * 0.62, 0.07, 0.98], blanket, 0.035)]);
-  const hump = solid([ball([x + long * over, high + 0.07, -0.53], [long * wide, 0.37, 0.54], blanket, (v, u) => {
-    if (u.y < 0) v.y *= 0.2;
-  }, null, finely([20, 12]))]);
+  // A quilt, not an egg: flat on top with soft sides, higher over the shoulders than over the feet, its sheet
+  // turned down by the sleeper's chin.
+  const [mid, rx] = [x + long * over, long * wide];
+  const round = (a) => Math.sign(a) * Math.abs(a) ** 0.55;
+  const hump = solid([
+    ball([mid, high + 0.07, -0.53], [rx, 0.39, 0.56], blanket, (v, u) => {
+      v.x = round(u.x) * rx;
+      v.y = u.y < 0 ? u.y * 0.07 : round(u.y) * 0.39 * (1 - 0.3 * Math.max(0, u.x));
+      v.z = round(u.z) * 0.56;
+    }, null, finely([24, 14])),
+    block([mid - rx + 0.07, high + 0.25, -0.53], [0.14, 0.12, 0.98], '#fff8ea', 0.055),
+    ...[-0.45, 0.02, 0.5].map((k, i) => block([mid + rx * k, high + 0.18, 0.035], [0.11, 0.11, 0.012], i % 2 ? '#fff0d6' : '#ffffff', 0.004, [0, 0, Math.PI / 4])),
+  ]);
   hump.visible = false;
   g.add(flatly, hump);
   return { group: g, hump, flatly };
@@ -193,7 +228,8 @@ export function home() {
     laid: [['rug', 1.3, 0.25, 3.1, 1.6], ['sun', -0.4, 0.4, 1.8, 1.3]],
   });
   const attic = createRoom({
-    paper: 'lime', open: true, scale: 0.7, back: back - 0.02, left, right, front: 0.6, tall: 2.6, lamp: [-1, 4.6, -0.8],
+    // Under the roof: its wall goes up to a point, as the rafters do.
+    paper: 'lime', open: true, scale: 0.7, back: back - 0.02, left, right, front: 0.6, tall: 1.85, gable: 1.08, lamp: [-1, 4.6, -0.8],
     hung: [['posy', -1.2, 1.55, 0.7], ['child', 1.2, 1.5, 0.5]],
     laid: [['rug', 0.1, 0.25, 2.2, 0.9]],
   });
@@ -211,9 +247,8 @@ export function home() {
   const fire = flames();
   const leaf = door();
   g.add(land.group, kitchen.group, attic.group, still([...shell(), ...hearth(), ...tableList, ...doorFrame(), ...stairs(), ...frame()], squares), fire.group, leaf);
-  // Through the open door the green of the wood.
-  const out = new Mesh(flat([DOORWAY[0], 0.95, DOORWAY[1] - 0.02], [0.5, 0.95, 0.01], '#a9d67a'), new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
-  g.add(out);
+  // Through the open door: the sky, the wood and the path.
+  g.add(outOfDoors());
 
   // The beds, on the attic floor.
   const above = new Group();

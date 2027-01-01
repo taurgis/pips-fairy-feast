@@ -20,6 +20,9 @@ export const KITCHEN_TALL = Object.freeze([-1.05, 1.3, 4, 3.1]);
 export const UPSTAIRS = Object.freeze([-0.1, ROOM.up + 1.05, 7.4, 3]);
 export const UPSTAIRS_TALL = Object.freeze([0.1, ROOM.up + 1.05, 5.4, 3.4]);
 
+/** How the chairs stand on the page where she tries them: the smallest one she can rock stands square. */
+const TURN = Object.freeze({ b1: 0.5, b2: 0.5, b3: 0 });
+
 /** @param {import('./set.js').Toolbox} S */
 export function sheets(S) {
   const { pip, goud, b1, b2, b3, cast, things, go, later, box, cut, L, places, sound } = S;
@@ -138,7 +141,7 @@ export function sheets(S) {
       // After the game: back before the door.
       later(L(5, -0.5), () => {
         cast.veil.hide();
-        cut('front', [0.3, 1.4, 6, 3.4], [0, 1.3, 3.6, 3.6]);
+        cut('front', [0.4, 1.95, 6, 4.3], [0.2, 1.9, 4, 4.4]);
         cast.stash();
         cast.rise();
         go.goud.put(DOOR.keyhole[0] + 0.1, -0.55, -0.6);
@@ -154,12 +157,12 @@ export function sheets(S) {
     // nothing stirred | then I go in | said she | would you | asked Pip
     knock() {
       go.goud.put(DOOR.x - 0.4, -0.8, 1.85);
-      // In front and to the left: between the camera and neither the door nor the window.
-      go.pip.put(-1.75, 0.75, 1.9);
+      // Far to the left: between the camera and neither the door, the window nor the little chair.
+      go.pip.put(-2.45, 0.8, 1.8);
       cast.sit('pip');
       pip.look([DOOR.x, 1.3, -1]);
       goud.look([DOOR.x, 1.2, -2]);
-      box(0, 1.45, 5.4, 3.5, [-0.35, 1.4, 3.9, 3.7]);
+      box(0.1, 1.95, 5.8, 4.3, [-0.35, 1.9, 4.8, 4.4]);
       // She peeps in round the door and sniffs, before she says that she will go in.
       later(L(0, -0.3), () => {
         go.goud.face(2.7);
@@ -173,7 +176,7 @@ export function sheets(S) {
       });
       later(L(1, -0.5), () => go.goud.face(1.85));
       later(L(1, -0.3), () => {
-        goud.look([-1.75, 0.7, 0.75]);
+        goud.look([-2.45, 0.7, 0.8]);
         goud.do('nod');
       });
       later(L(3, -0.2), () => {
@@ -193,14 +196,18 @@ export function sheets(S) {
     taste() {
       cast.set(1);
       cast.seats();
-      // The small chair waits at the end of the table, where she sits down when it is just right.
+      // The small chair waits at the end of the table, where she sits down when it is just right: the big ones
+      // stand a little farther along, clear of it.
+      things.chairs.b1.position.x += 0.8;
+      things.chairs.b2.position.x += 0.65;
       things.chairs.b3.position.set(TASTE_SEAT[0], 0, TASTE_SEAT[1]);
       cast.steams('b1');
       go.goud.put(-1.55, -1.12, 0.15);
-      go.pip.put(1.25, 0.55, -1);
+      // Pip a little to the side of the small chair, so that he does not sit in front of her on it.
+      go.pip.put(1.6, 0.7, -1.05);
       cast.sit('pip');
       pip.look([-1.25, 1, -0.4]);
-      box(-0.65, 1.2, 4.6, 2.7, [-0.35, 1.2, 4.4, 2.9]);
+      box(-0.5, 1.2, 4.7, 2.75, [-0.2, 1.2, 4.5, 2.95]);
       later(L(0), () => goud.do('gasp'));
       // She scrapes it empty, and the bowl ends on her nose.
       later(L(4, -0.2), () => {
@@ -210,8 +217,8 @@ export function sheets(S) {
       });
       later(L(4, 1), () => {
         const b = things.bowls.b3;
-        cast.arc(b.position, { x: goud.group.position.x, y: goud.group.position.y + 1.02, z: goud.group.position.z + 0.36 }, 0.5, 0.25, (k) => {
-          b.rotation.x = -k * 1.9;
+        cast.arc(b.position, { x: goud.group.position.x, y: goud.group.position.y + 0.96, z: goud.group.position.z + 0.36 }, 0.5, 0.25, (k) => {
+          b.rotation.x = -k * 1.25;
         });
         b.userData.left(0);
         sound('gulp');
@@ -231,35 +238,67 @@ export function sheets(S) {
       go.pip.put(3.85, 0.75, -1.6);
       cast.sit('pip');
       box(1.6, 1.05, 4.8, 2.8, [2.15, 1.05, 4.6, 3]);
-      /** She climbs onto the chair of `who`. */
-      const climb = (who, when) => later(when, () => {
-        cast.rise();
-        const [x, z] = CHAIRS[who];
-        go.goud.go([[x, z + 0.55]], 0, 1.7);
-        later(when + 0.75, () => {
-          cast.arc(goud.group.position, { x, y: SEAT[who] - 0.34, z: z + 0.1 }, 0.4, 0.35);
+      // The big ones stand turned a little, so that she is seen from the side on them.
+      things.chairs.b1.rotation.y = TURN.b1;
+      things.chairs.b2.rotation.y = TURN.b2;
+      /** A spot `far` before the chair of `who`. */
+      const before = (who, far) => [CHAIRS[who][0] + Math.sin(TURN[who]) * far, CHAIRS[who][1] + Math.cos(TURN[who]) * far];
+      /** A hop: the walker is told where she is all the way, or she would snap back. */
+      const hop = (x, y, z, long, up) => cast.arc(goud.group.position, { x, y, z }, long, up, () => {
+        const p = goud.group.position;
+        go.goud.carried(p.x, p.y, p.z);
+      });
+      /** How far before each chair she stands, clear of it with her frock. */
+      const clear = { b1: 0.8, b2: 0.75, b3: 0.62 };
+      /** How far forward on the seat she sits, so that her boots are over the edge and not in it. */
+      const edge = { b1: 0.23, b2: 0.2, b3: 0.18 };
+      let on = null;
+      /** The soft seat sags as far as `deep` under her. */
+      const soft = (deep) => {
+        const { seat, h } = things.chairs.b2.userData;
+        seat.position.y = h - deep;
+        seat.scale.y = deep ? 0.6 : 1;
+      };
+      /** She climbs onto the chair of `who`: off the last one, over there, round, and up. */
+      const climb = (who, when) => {
+        later(when, () => {
+          const last = on;
+          on = who;
+          if (last) {
+            if (last === 'b2') soft(0);
+            cast.rise();
+            const [x, z] = before(last, clear[last]);
+            hop(x, 0, z, 0.3, 0.2);
+          }
+          later(when + (last ? 0.31 : 0), () => go.goud.go([before(who, clear[who])], TURN[who], 2.2));
+          pip.look([CHAIRS[who][0], SEAT[who] + 0.4, CHAIRS[who][1]]);
+        });
+        later(when + 1.15, () => {
+          const [x, z] = before(who, edge[who]);
+          go.goud.face(TURN[who]);
+          hop(x, SEAT[who] - 0.26, z, 0.4, 0.4);
           sound('creak');
         });
-        later(when + 1.2, () => cast.seat(x, z + 0.1, SEAT[who]));
-        pip.look([x, SEAT[who] + 0.4, z]);
-      });
-      climb('b1', L(1, -1.5));
+        later(when + 1.57, () => {
+          const [x, z] = before(who, edge[who]);
+          cast.seat(x, z, SEAT[who], 0, TURN[who], who === 'b3' ? 'hang' : 'out');
+        });
+      };
+      climb('b1', L(1, -2.1));
       later(L(1, 0.2), () => {
         goud.do('shake');
         sound('grunt');
       });
-      climb('b2', L(2, -1.25));
+      climb('b2', L(2, -1.4));
       later(L(2, 0.2), () => {
         // So soft that she sinks into it.
-        cast.seat(CHAIRS.b2[0], CHAIRS.b2[1] + 0.1, SEAT.b2 - 0.14);
-        things.chairs.b2.userData.seat.scale.y = 0.6;
+        const [x, z] = before('b2', edge.b2);
+        soft(0.1);
+        cast.seat(x, z, SEAT.b2 - 0.1, 0, TURN.b2);
         goud.do('gasp');
         sound('puff');
       });
-      later(L(2, 1.1), () => {
-        things.chairs.b2.userData.seat.scale.y = 1;
-      });
-      climb('b3', L(3, -1.25));
+      climb('b3', L(3, -1.15));
       later(L(3, 0.3), () => {
         goud.do('laugh');
         sound('giggle');

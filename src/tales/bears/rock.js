@@ -43,8 +43,8 @@ export function rockAct({ theatre, cast, sound }) {
     chair.position.set(X, 0, Z);
     chair.rotation.z = 0;
     goud.group.rotation.z = 0;
-    // In the seat, on the floor, her legs up.
-    cast.seat(X, Z + 0.08, 0.07, 0, -0.6, true);
+    // In the seat, on the floor, her legs up, seen from the side.
+    cast.seat(X, Z + 0.08, 0.07, 0, -1.15, 'up');
     goud.do('gasp');
     sound('planks');
     fx.chips([X, 0.4, Z + 0.2], 12);

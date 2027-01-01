@@ -40,7 +40,8 @@ export function whoAct({ theatre, cast, sound }) {
   const chest = (who) => {
     const g = actors[who].group.position;
     const s = actors[who].group.scale.x;
-    return [g.x, 0.9 * s, g.z + 0.45 * s];
+    // At their tummy, well under the chin: a bowl any higher hides the face.
+    return [g.x, 0.66 * s, g.z + 0.54 * s];
   };
 
   function bring(who) {

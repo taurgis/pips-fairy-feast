@@ -44,7 +44,7 @@ export function lastSheets(S) {
       later(L(4, -0.5), () => {
         cast.sit('wolf', false);
         wolf.group.visible = false;
-        cut('front', [0, 1.45, 5.6, 3.5], [0, 1.4, 3.4, 3.7]);
+        cut('front', [0.2, 1.95, 5.6, 4.3], [0, 1.9, 3.8, 4.4]);
         path.reset();
         front.night(true);
         front.chair(true);
@@ -104,10 +104,12 @@ export function lastSheets(S) {
         things.hammer.visible = false;
         cast.rise();
         go.goud.put(MEND[0] - 1, MEND[1] + 0.15, 1.3);
-        go.b3.go([[MEND[0], MEND[1] + 0.45]], 0, 0.8);
+        go.b3.go([[MEND[0] + 0.25, MEND[1] + 0.45]], 0, 0.8);
+        // The chair is turned a little, so that it is seen to be a chair with him on it.
+        cast.arc(things.chairs.b3.rotation, { x: 0, y: 0.55, z: 0 }, 0.6, 0);
       });
       later(L(12, -0.2), () => {
-        go.b3.put(MEND[0], MEND[1] + 0.05, 0);
+        go.b3.put(MEND[0] + 0.03, MEND[1] + 0.05, 0.55);
         b3.seat = SEAT.b3;
         b3.sit = true;
         // He looks out of the picture: it holds.
@@ -170,7 +172,7 @@ export function lastSheets(S) {
       });
       // Goldilocks goes home, waving.
       later(L(5, -0.5), () => {
-        cut('front', [0.6, 1.3, 6, 3.4], [0.2, 1.3, 3.8, 3.6]);
+        cut('front', [0.6, 1.9, 6.2, 4.3], [0.3, 1.9, 4.2, 4.4]);
         cast.stash();
         front.night(true);
         front.mended(true);

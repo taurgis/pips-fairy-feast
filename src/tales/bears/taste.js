@@ -97,8 +97,8 @@ export function tasteAct({ theatre, cast, sound }) {
     } else {
       sound('giggle');
       const c = chair();
-      // Round the end of the table, not through it.
-      go.goud.go([[c.x + 0.05, -1.2], [c.x, c.z + 0.04]], 0, 2);
+      // Round the end of the table and round the chair, not through them, and up on it from the front.
+      go.goud.go([[c.x, -1.25], [c.x + 0.52, -0.85], [c.x + 0.5, 0], [c.x, c.z + 0.62]], 0, 2.4);
     }
   }
 
@@ -151,14 +151,24 @@ export function tasteAct({ theatre, cast, sound }) {
       if (b.t > 1.2) end();
     } else {
       move(mouth(), REST, clamp((b.t - 0.3) / 0.4), 0.3);
-      if (!go.goud.going && !b.sat) {
-        b.sat = true;
-        const c = chair();
-        cast.seat(c.x, c.z + 0.04, SEAT.b3, 0, 0);
+      const c = chair();
+      if (!go.goud.going && b.hop === undefined) {
+        b.hop = b.t;
+        go.goud.face(0);
+        cast.arc(goud.group.position, { x: c.x, y: SEAT.b3 - 0.26, z: c.z + 0.18 }, 0.4, 0.35, () => {
+          const p = goud.group.position;
+          go.goud.carried(p.x, p.y, p.z);
+        });
+        sound('creak');
+      }
+      if (b.sat === undefined && b.t > b.hop + 0.42) {
+        b.sat = b.t;
+        cast.seat(c.x, c.z + 0.18, SEAT.b3, 0, 0, 'hang');
         goud.do('laugh');
         fx.stars([c.x, 1.3, c.z + 0.2], 10);
       }
-      if (b.t > 1.6) end();
+      // Not over before she sits.
+      if (b.t > b.sat + 1) end();
     }
   }
 
@@ -186,7 +196,7 @@ export function tasteAct({ theatre, cast, sound }) {
       things.icicle.visible = true;
       // Over the front of the rim, outside the bowl.
       things.icicle.position.set(BOWLS.b2[0] + 0.1, BOWLS.b2[1] + 0.15, BOWLS.b2[2] + 0.21);
-      theatre.box(-0.55, 1.2, 4.6, 2.7, [-0.3, 1.2, 4.4, 2.9]);
+      theatre.box(-0.45, 1.2, 4.7, 2.75, [-0.15, 1.2, 4.5, 2.95]);
       pip.look(above('b2'));
     },
     touch(px, py, first) {

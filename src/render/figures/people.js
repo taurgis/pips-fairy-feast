@@ -199,7 +199,6 @@ export function person({
       );
   if (glasses)
     plain.push(rope([[-0.045, 0.395, 0.41], [0, 0.41, 0.415], [0.045, 0.395, 0.41]], 0.011, '#8c6a3f', 4));
-  head.add(solid([...inked, ...(wear?.head ?? [])], plain));
   // `trim`: small things on the head that are better without a line of their own.
   head.add(solid([...inked, ...(wear?.head ?? [])], [...plain, ...(wear?.trim ?? [])]));
   loose.push(...hangs(head, wear?.hang ?? []));

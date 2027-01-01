@@ -23,6 +23,7 @@ const NIGHT = '#6f6596';
  * @property {[string, number, number, number, number?][]} [hung] on the wall: `[name, x, y, wide, z?]`, y of its middle
  * @property {[string, number, number, number, number][]} [laid] on the floor: `[name, x, z, wide, deep]`, the lowest first
  * @property {[number, number, number]} [lamp] where its light comes from
+ * @property {number} [gable] how much higher the wall comes to a point in the middle, under a roof
  */
 
 /** A shape of flat pieces: `[corners, uv]`, both from the lower left and round against the clock. */
@@ -43,7 +44,7 @@ function cut([x, y, w, h]) {
 }
 
 /** @param {RoomOptions} options */
-export function createRoom({ back, paper: name = 'wall', left = -14, right = 14, front = 9, tall = 12, open = false, scale = 1, hung = [], laid = [], lamp = [0, 1.4, back + 0.8] }) {
+export function createRoom({ back, paper: name = 'wall', left = -14, right = 14, front = 9, tall = 12, gable = 0, open = false, scale = 1, hung = [], laid = [], lamp = [0, 1.4, back + 0.8] }) {
   const group = new Group();
   // The light on who stands in it bounces off boards, not off grass (`look.js`).
   group.userData.boards = true;
@@ -89,7 +90,11 @@ export function createRoom({ back, paper: name = 'wall', left = -14, right = 14,
   };
   const [mid, width] = [(left + right) / 2, right - left];
   const along = (x) => x / WIDE / scale;
-  const paper = add([[upright(mid, tall / 2, width, tall, back), [[along(left), 0], [along(right), 0], [along(right), tall / HIGH[name] / scale], [along(left), tall / HIGH[name] / scale]]]], lit(wall.texture, '#f6e2bb'), open ? 0 : -4);
+  const up = (y) => y / HIGH[name] / scale;
+  const walls = [[upright(mid, tall / 2, width, tall, back), [[along(left), 0], [along(right), 0], [along(right), up(tall)], [along(left), up(tall)]]]];
+  // The gable is a piece with its two upper corners in one.
+  if (gable) walls.push([[[left, tall, back], [right, tall, back], [mid, tall + gable, back], [mid, tall + gable, back]], [[along(left), up(tall)], [along(right), up(tall)], [along(mid), up(tall + gable)], [along(mid), up(tall + gable)]]]);
+  const paper = add(walls, lit(wall.texture, '#f6e2bb'), open ? 0 : -4);
   const deep = front - back;
   const floor = add([[lying(mid, back + deep / 2, width, deep, 0), [[along(left), 0], [along(right), 0], [along(right), along(deep)], [along(left), along(deep)]]]], lit(boards.texture, '#c18a58'), open ? 0 : -3.5);
   const things = [];
