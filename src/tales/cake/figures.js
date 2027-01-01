@@ -5,30 +5,11 @@
  */
 
 import { Color } from 'three';
+import { collar, hips, neck, sleeves } from '../../render/figures/clothes.js';
 import { person } from '../../render/figures/people.js';
 import { ball, flat, loop, plank, rod, rope, solid } from '../../render/figures/shapes.js';
 
 const HAIR = '#6b3f22';
-
-/** Hips under a coat or a dress, so that the legs do not start in the air. The torso turns about them. */
-const hips = (colour, wide = 0.21, high = 0.2) => [ball([0, high, 0], [wide, high * 0.95, wide * 0.8], colour)];
-
-/** A short neck, and puffed shoulders where the sleeves start: a head sits on a body, not on a point. */
-const neck = (skin, coat, wide = 0.27) => [
-  ball([0, 0.85, 0.01], [0.092, 0.11, 0.09], skin),
-  ball([0, 0.73, 0], [wide * 0.85, 0.13, wide * 0.65], coat),
-  ...[1, -1].map((s) => ball([s * wide, 0.675, 0.02], [0.12, 0.11, 0.12], coat)),
-];
-/** The two leaves of a collar. */
-const collar = (colour) => [1, -1].map((s) => ball([s * 0.085, 0.805, 0.13], [0.09, 0.035, 0.055], colour, null, [0.55, s * 0.45, -s * 0.3]));
-
-/** Sleeves that are one line from shoulder to wrist, with no waist at the elbow. */
-function sleeves(arms, colour, wide = 1) {
-  for (const arm of arms) {
-    arm.upper.add(solid([], [rod([0, -0.1, 0], 0.092 * wide, 0.21, colour, { top: 0.096 * wide, sides: 10 })]));
-    arm.fore.add(solid([], [rod([0, -0.07, 0], 0.074 * wide, 0.16, colour, { top: 0.09 * wide, sides: 10 })]));
-  }
-}
 
 /** Cheeks as round as apples, for who has a mouth full; they show only then. */
 function fullCheeks(head, skin) {
