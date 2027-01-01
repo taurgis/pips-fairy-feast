@@ -5,7 +5,7 @@
  */
 
 import { ball, loop, rope } from '../shapes.js';
-import { animal, part } from './frame.js';
+import { animal, onFace, part } from './frame.js';
 
 const COAT = '#e7b879';
 const CREAM = '#fbeedb';
@@ -13,8 +13,11 @@ const BROWN = '#8a5632';
 const NOSE = '#33272a';
 const COLLAR = '#c9353a';
 
-const SKULL = [[0, 0.11, 0.02, 0.175, 0.16, 0.155], [0, 0.06, 0.15, 0.095, 0.075, 0.12], [0.04, 0.035, 0.18, 0.065, 0.055, 0.09], [-0.04, 0.035, 0.18, 0.065, 0.055, 0.09]];
-/** An old dog: his muzzle has gone grey and his lids are heavy. */
+const SKULL = [[0, 0.11, 0.02, 0.175, 0.16, 0.155], [0, 0.06, 0.15, 0.095, 0.075, 0.12], [0.04, 0.035, 0.18, 0.065, 0.055, 0.09], [-0.04, 0.035, 0.18, 0.065, 0.055, 0.09],
+  // The brown patch round one eye lies over the skull, so that the eye is set on it.
+  [0.062, 0.14, 0.104, 0.074, 0.078, 0.058]];
+const EYES = { at: [0.07, 0.15], size: [0.032, 0.042], brow: [0.075, 0.222], browColour: BROWN };
+/** An old dog: his muzzle has gone grey. */
 const GREY = '#e6e0d8';
 
 /** A leg from the top: wide where it leaves the body, narrow at the knee. */
@@ -96,7 +99,9 @@ export function dog() {
       ], [
         ball([0, 0.105, 0.26], [0.044, 0.032, 0.03], NOSE),
         // The patch round one eye.
-        ball([0.076, 0.145, 0.118], [0.07, 0.075, 0.052], BROWN, null, [0, 0.5, 0]),
+        ball([0.062, 0.14, 0.104], [0.074, 0.078, 0.058], BROWN),
+        // A pale rim, or the eye in the patch would be lost in it.
+        ball([EYES.at[0], EYES.at[1], onFace(SKULL, ...EYES.at).z - 0.018], [0.045, 0.056, 0.018], CREAM, null, [onFace(SKULL, ...EYES.at).pitch, onFace(SKULL, ...EYES.at).yaw, 0]),
         ball([0, 0.22, 0.1], [0.04, 0.075, 0.035], CREAM, null, [0.6, 0, 0]),
       ]));
       return [1, -1].map((s) => part([s * 0.14, 0.2, -0.01], [
@@ -114,7 +119,7 @@ export function dog() {
       ], jaw);
     },
     skull: SKULL,
-    eyes: { at: [0.07, 0.15], size: [0.032, 0.042], lid: [BROWN, COAT], brow: [0.075, 0.222], browColour: BROWN },
+    eyes: EYES,
     tailAt: [0, 0.07, -0.29],
     tail: [0, 1, 2, 3, 4].map((i) => (piece) => {
       const r = 0.042 - i * 0.005;

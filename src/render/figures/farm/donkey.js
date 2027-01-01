@@ -5,7 +5,7 @@
  */
 
 import { soft } from 'pips-engine/look/geo.js';
-import { ball, rope } from '../shapes.js';
+import { ball, rod, rope } from '../shapes.js';
 import { animal, onFace, part } from './frame.js';
 
 const COAT = '#9b979f';
@@ -90,8 +90,6 @@ export function donkey() {
       const torso = part([0, 0, 0], [ball([0, 0.01, 0], SIZE, coat, barrel, null, [22, 30])], [
         stripe([-0.8, -0.55, -0.3, 0, 0.25, 0.48, 0.68].map((z) => on(0, z)), 0.016),
         stripe([-0.86, -0.65, -0.35, 0, 0.35, 0.65, 0.86].map((x) => on(x, 0.4)), 0.015),
-        // A fluffy tuft under his chest.
-        ...[-1, 0, 1].map((i) => ball([i * 0.06, -0.2 - (i ? 0 : 0.025), 0.35], [0.038, 0.08, 0.032], PALE, (v, u) => { v.x *= 1 + Math.min(0, u.y) * 0.85; }, [0.5, 0, i * 0.4])),
       ], body);
       const hump = part([0, 0.18, -0.05], [], [], torso);
       return { torso, hump };
@@ -157,8 +155,8 @@ export function donkey() {
       return {
         upper: [ball([0, -a * 0.4, front ? 0 : 0.01], [front ? 0.082 : 0.095, a * 0.72, front ? 0.11 : 0.15], COAT, taper, null, [14, 16])],
         lower: [ball([0, -c * 0.47, 0], [0.043, c * 0.62, 0.046], SHIN, (v, u) => { const k = 1 - Math.max(0, -u.y) * 0.12 + Math.max(0, u.y) * 0.1; v.x *= k; v.z *= k; })],
-        // A round hoof, flat underneath.
-        foot: [ball([0, -0.035, 0.016], [0.064, 0.058, 0.072], HOOF, (v, u) => { if (v.y < -0.042) v.y = -0.042; else if (u.y > 0) v.x *= 1 - u.y * 0.15; })],
+        // A hoof is a blunt cone: flat on the ground and wider there than above.
+        foot: [rod([0, -0.034, 0.014], 0.068, 0.086, HOOF, { top: 0.046, sides: 14 })],
       };
     },
   }, habit);
