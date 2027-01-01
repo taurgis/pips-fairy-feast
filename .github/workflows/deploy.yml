@@ -49,7 +49,8 @@ jobs:
   # browsers side by side slow each other.
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Drawing is done in software here. With grass and soft light the budget test of three tales takes long.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
