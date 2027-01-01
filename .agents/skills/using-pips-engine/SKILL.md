@@ -20,7 +20,7 @@ The engine on `main` may be ahead of the pin. A file, argument or section that e
 | --- | --- | --- |
 | `pips-engine/fox/` | `src/fox/` | Pip: figure, poses, moods, moves |
 | `pips-engine/creatures/` | `src/creatures/` | animals of one mesh |
-| `pips-engine/look/` | `src/look/` | toon materials, ink line, renderer, lights, quality, pace |
+| `pips-engine/look/` | `src/look/` | toon materials, ink line, renderer, lights, quality, pace, the richer light, motes, contact shade |
 | `pips-engine/world/` | `src/world/` | land far off, places, what lives in a background |
 | `pips-engine/ui/`, `i18n/`, `input/` | `src/ui/`, `src/i18n/`, `src/input/` | screens, dialogs, settings (with the grown-ups corner and what it tells a parent), cards, languages, keyboard |
 | `pips-engine/audio/` | `src/audio/` | music, effects, Pip's voice, reading aloud |

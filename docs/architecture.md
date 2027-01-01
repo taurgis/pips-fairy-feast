@@ -49,8 +49,10 @@ src/render/stage/     camera, light, cues, walking, clouds of dust, warm-up. Kno
 src/render/figures/   Pip, the wolf, people and beasts that more than one tale uses, what they wear and carry
 src/render/acts/      (when two tales need them) the hands that several games use: drag onto, tap in order, hold, draw round
 src/render/scenery.js a sky, a flower and `still`, that the places of a tale share
+src/render/look.js    the richer light over that of the engine, and how much grows and floats on each quality
 src/render/cloud.js   a cloud of lumpy balls with a shaded side, for dust and steam
-src/render/land/      the painted land round a tale: `createLand` with its trees, bushes, path, knolls and light (painted by `tools/wood/land.js`, `npm run paint land`)
+src/render/land/      the painted land round a tale: `createLand` with its trees, bushes, path, knolls and light (painted by `tools/wood/land.js`, `npm run paint land`),
+                      with blades of grass (`blades.js`) and motes of dust over it
 src/render/room/      a painted room in a tale: `createRoom` with its wall, floor, what hangs and lies there and its light by day and by lamp; `quilt`
                       (painted by `tools/wood/walls.js` and `indoors.js`, `npm run paint indoors`)
 src/render/wood/      the wood: layout (where everything stands), planting (what grows where), painted (draws it), camera, lights, residents, items (what Pip
@@ -111,6 +113,20 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 - No step over 50 ms on the page while the voice reads. Prepare a page's shapes and shaders during the page before.
 - Nothing moves: 30 pictures a second are enough for breathing and blinking.
 - The build machine has no graphics chip. It counts calls, and says nothing about frames per second.
+
+**The look** (`render/look.js`, on pips-engine's `rich-light`, `contact` and `motes`):
+
+| What | High | Balanced | Battery saver |
+| --- | --- | --- | --- |
+| Tinted shade, dark foot with the ground's colour, thinner coloured line, soft shade under who stands | yes | yes | yes |
+| Rim of sky | yes | yes | no |
+| Blades of grass in a land (one triangle each, one draw) | 5,200 | 2,200 | none |
+| The same in a crowded land (`createLand`, `crowded`: the pigs' yard) | 4,400 | none | none |
+| Motes of dust (one draw; not at night), a gust over the grass, sun on the tops of low plants | yes | yes | no |
+
+- What the ground throws up is green in a land and brown in a painted room. A place with a floor or bare earth inside a land says where no grass grows (`createLand`, `mown`); where the story happens (`free`) it stays half as high.
+- The last coat over the painted pictures (shade towards blue, sun towards gold) is in the painting, not in a shader: `tools/wood/grade.js`. The painted rooms do not get it.
+- Calm motion: the grass and the motes stand still.
 
 ## 7. Where code comes from
 - **pips-engine**, commit `1dbc03d80c9b634253312cd716791ae3e267d307` (version 0.48.0); the plan began on 0.46.0, moved for the knees and elbows of Pip and the wolf. Its `docs/how-to.md` has a section for each part.
