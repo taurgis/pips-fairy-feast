@@ -39,6 +39,7 @@ const SPRINGS = {
   mouth: [11, 0.75],
   gazeX: [13, 1],
   gazeY: [13, 1],
+  lift: [4.5, 0.75], flop: [4.5, 0.8], // one foot up behind; and down on the seat of his trousers
 };
 const NAMES = Object.keys(SPRINGS);
 const STEP = 1 / 120;
@@ -95,15 +96,13 @@ export function move(b) {
     hand: b.arms[0].hand,
     asleep: false,
     sit: false,
-    /** How far her knees are drawn up to her tummy while she sits: 1 is curled up in bed. */
-    curl: 0,
-    /** How far down on a seat she is by now. */
-    seated: 0,
-    /** How far down in bed she is by now. */
-    down: 0,
+    curl: 0, // how far her knees are drawn up while she sits: 1 is curled up in bed
+    seated: 0, // how far down on a seat she is by now
+    down: 0, // how far down in bed she is by now
     /** How far her hips are down so that the standing foot reaches the ground. */
     low: 0,
     calm: false,
+    longer: 1, // longer strides, for somebody who runs
     /** How far her hood has slid over her eyes, 0 to 1; and whether she wears it. */
     over: 0,
     bare: false,
@@ -280,7 +279,7 @@ export function move(b) {
       W.upRx += 0.35;
     }
     // Walking: arms against the legs, hips over the leg that stands.
-    const f = far / (stride * s0);
+    const f = far / (stride * self.longer * s0);
     const g = gait * (self.sit ? 0 : 1);
     if (g > 0) {
       const sw = sin(2 * PI * f);
@@ -382,7 +381,7 @@ export function move(b) {
     const p = b.group.position;
     const loose = self.flying || self.seated > 0.5 || self.lying > 0.5 || self.down > 0.5 || hop > 0;
     const size = b.group.scale.y; // Drawn smaller or larger than she was made, her steps go with it.
-    step(feet, { at: p, turn: b.group.rotation.y, size, far, gait, stride, loose, was: stood }, dt);
+    step(feet, { at: p, turn: b.group.rotation.y, size, far, gait, stride: stride * self.longer, loose, was: stood }, dt);
     Object.assign(stood, { x: p.x, z: p.z });
     pose(b, self, { at, t, hop, cape, swing, load, sz, blink, s0: size, feet });
     if (!b.hood) return;

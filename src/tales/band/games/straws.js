@@ -68,7 +68,8 @@ export function strawsAct({ theatre, cast, sound }) {
     clock.later(1.4, () => {
       big.do('wave');
       thin.do('wave');
-      cast.go.small.go([[HIDERS[2][0] + 0.75, 0.15]], 0.25, 0.9);
+      // Up he gets, and round the end of the bush, not through it.
+      cast.go.small.go([[2.95, -0.85], [2.85, -0.05], [HIDERS[2][0] + 0.75, 0.2]], 0.25, 1.6);
       small.sit = false;
       sound('soft');
       // The two others let go; the little one takes his along, in his own hand.
@@ -78,7 +79,7 @@ export function strawsAct({ theatre, cast, sound }) {
       });
       cast.hold('small', items.straws[drawn[2]]);
     });
-    clock.later(2.2, () => small.do('gasp'));
+    clock.later(3.4, () => small.do('gasp'));
   }
 
   return {
@@ -86,10 +87,10 @@ export function strawsAct({ theatre, cast, sound }) {
       return 0;
     },
     get done() {
-      return after >= 3;
+      return after >= 4.2;
     },
     start() {
-      theatre.box(0.2, 1.35, 5, 2.8, [0.25, 1.4, 5, 3.7]);
+      theatre.box(0.2, 1.35, 5, 2.8, [0.45, 1.4, 5.4, 3.7]);
       cast.drop(items.fist, FIST.slice());
       cast.arc(items.fist.position, { x: FIST[0], y: FIST[1], z: FIST[2] }, 0.01, 0);
     },
@@ -145,6 +146,9 @@ export function strawsAct({ theatre, cast, sound }) {
       time += dt;
       clock.update(dt);
       if (after >= 0) after += dt;
+      // From his crouch onto his feet as he goes.
+      const me = cast.go.small.me;
+      if (after >= 1.4 && me.y < 0) me.y = Math.min(0, me.y + dt * 0.7);
       const shake = theatre.calm || after >= 0 ? 0 : Math.sin(time * 27) * 0.012;
       items.fist.position.x = FIST[0] + shake;
       items.straws.forEach((straw, i) => {

@@ -3,6 +3,7 @@
  * springs of move.js bring it there. Before every large movement it first goes the other way.
  * `up?x` lifts an arm forward, `up?z` sideways, `el?` bends the elbow.
  */
+import { FRIGHTS } from './frights.js';
 import { during, ease } from './shapes.js';
 
 const { sin, max } = Math;
@@ -35,6 +36,7 @@ export const GESTURES = {
       if (t > 0.5) me.leapt = false;
     },
   },
+  ...FRIGHTS,
   /** Hello: the arm comes up by the elbow and the hand waves about the wrist. */
   wave: {
     long: 2.3,

@@ -38,10 +38,12 @@ function standing(b, self, { at, t, hop, live, hipY, s0, feet }) {
   const lying = self.down;
   const seat = self.seated * (1 - lying);
   const air = hop > 0 ? min(1, hop * 14) : 0;
+  const down = clamp(at.flop, 0, 1);
   const goals = feet.map((foot) => {
     const x = ((foot.x - position.x) * c - (foot.z - position.z) * s) / s0;
     const z = ((foot.x - position.x) * s + (foot.z - position.z) * c) / s0;
-    return { side: x - foot.side, z: z - air * (foot.side > 0 ? -0.02 : 0.08), y: 0.045 + foot.y + air * (foot.side > 0 ? 0.03 : 0.08) };
+    const up = foot.side > 0 ? 0 : at.lift;
+    return { side: x - foot.side, z: z - air * (foot.side > 0 ? -0.02 : 0.08) - up * 0.14, y: 0.045 + foot.y + air * (foot.side > 0 ? 0.03 : 0.08) + up * 0.17 };
   });
   // Hips no higher than a foot that stands can reach: that is the bob of a walk. Never much, and never at once.
   let need = 0;
@@ -50,7 +52,7 @@ function standing(b, self, { at, t, hop, live, hipY, s0, feet }) {
     need = max(need, stands * (hipY - goal.y - sqrt(max(0.05, REACH * REACH - goal.z * goal.z))));
   }
   self.low += clamp(min(need, 0.07) - self.low, -0.012, 0.012);
-  const drop = self.low * (1 - seat) * (1 - lying);
+  const drop = self.low * (1 - seat) * (1 - lying) * (1 - down);
   b.body.position.y -= drop;
   b.legs.forEach((l, i) => {
     const goal = goals[i];
@@ -61,6 +63,12 @@ function standing(b, self, { at, t, hop, live, hipY, s0, feet }) {
     l.thigh.rotation.z *= (1 - seat) * (1 - lying);
     l.shin.rotation.x = bend(l.shin.rotation.x, 1.35 + self.curl * 0.95 + sin(t * 1.6 + i) * 0.05 * live * (1 - self.curl));
     l.foot.rotation.x = bend(l.foot.rotation.x, 0);
+    // Sat down hard: both legs out in front of him, a little apart.
+    const out = (from, to) => from + (to - from) * down;
+    l.thigh.rotation.x = out(l.thigh.rotation.x, -1.5);
+    l.thigh.rotation.z = out(l.thigh.rotation.z, (i ? -1 : 1) * 0.25);
+    l.shin.rotation.x = out(l.shin.rotation.x, 0.15);
+    l.foot.rotation.x = out(l.foot.rotation.x, -0.35);
   });
 }
 /**
@@ -73,7 +81,8 @@ export function pose(b, self, { at, t, hop, cape, swing, load, sz, blink, s0, fe
   const breathe = sin(t * (self.asleep ? 1.5 : 2.3)) * live;
   const hipY = BONE.hip - 0.035 + at.hipY;
   const lying = self.down;
-  b.body.position.set(at.hipX, hipY * (1 - lying) + hop, -hipY * lying);
+  const floor = clamp(at.flop, 0, 1);
+  b.body.position.set(at.hipX, hipY * (1 - lying) * (1 - floor) + 0.16 * floor + hop, -hipY * lying);
   // Flat on her back: over about her heels, and her chin down so that her face is still seen.
   b.body.rotation.x = -1.5 * lying;
   const tall = 1 + at.tall;
