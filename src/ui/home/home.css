@@ -20,6 +20,8 @@
 /* The bar for a new version stands in the column, under the top row, and the name makes room: floating, it
    lay over Play on a tablet and over the name on a phone. */
 .home > .update-banner.update-banner--screen { position: relative; top: auto; bottom: auto; left: auto; transform: none; flex: none; width: 100%; max-width: 520px; margin-top: var(--space-2); }
+/* The engine gives its button no font of its own, so it would have the browser's. */
+.home .update-button { font-family: inherit; }
 
 .home-title { flex: none; width: 100%; margin: var(--space-2) 0 0; line-height: 0; }
 #ui-root .home-title .wordmark { width: min(90vw, 60vh, 620px); filter: drop-shadow(0 5px 6px rgba(10, 40, 30, 0.45)); }

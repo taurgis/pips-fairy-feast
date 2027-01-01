@@ -166,11 +166,12 @@ test(`a new version shows itself with a bar on the start, and the bar takes it (
         const over = (other) => bar.bottom > other.top && bar.top < other.bottom && bar.right > other.left && bar.left < other.right;
         return {
           border: getComputedStyle(document.querySelector('.update-banner')).borderTopWidth,
+          font: getComputedStyle(document.querySelector('.update-button')).fontFamily === getComputedStyle(document.body).fontFamily,
           inView: bar.top >= 0 && bar.bottom <= window.innerHeight,
           over: ['.home-top', '.home-title .wordmark', '[data-key="go"]'].filter((name) => over(box(name))),
         };
       });
-      assert.deepEqual(seen, { border: '3px', inView: true, over: [] }, `the bar at ${size.width}x${size.height}`);
+      assert.deepEqual(seen, { border: '3px', font: true, inView: true, over: [] }, `the bar at ${size.width}x${size.height}`);
     }
     await page.tap(key('update'));
     await page.waitForFunction(() => window.__pip && !window.__samePage && document.querySelector('meta[name="next-version"]'));
