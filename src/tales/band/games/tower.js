@@ -12,9 +12,10 @@ import { faceGame } from './face.js';
 
 const CLIMB = /** @type {const} */ (['dog', 'cat', 'cock']);
 const UP = { dog: 0.5, cat: 0.35, cock: 0.4 };
-/** How high over their places they go, and how far they swing out to the child on the way. */
-const ABOVE = 0.75;
-const bow = (k) => Math.sin(Math.PI * Math.min(1, Math.max(0, k))) * 0.7;
+/** How high over their places they go, each so that the donkey's head is well under him, and how far they swing
+ *  out to the child on the way. */
+const ABOVE = Object.freeze({ dog: 1.15, cat: 0.9, cock: 0.7 });
+const bow = (k) => Math.sin(Math.PI * Math.min(1, Math.max(0, k))) * 0.85;
 
 /** @param {import('../set.js').Stage} stage */
 export function towerAct(stage) {
@@ -68,7 +69,7 @@ export function towerAct(stage) {
       // Up first, then over in a bow in front of the donkey's head, then down: so nobody goes through anybody.
       const over = ease((k - 0.25) / 0.6);
       const up = ease(k / 0.45);
-      actor.group.position.set(from.x + (to.x - from.x) * over, from.y + (to.y + ABOVE - from.y) * up - ABOVE * ease((k - 0.75) / 0.25), from.z + (to.z - from.z) * over + bow(over));
+      actor.group.position.set(from.x + (to.x - from.x) * over, from.y + (to.y + ABOVE[who] - from.y) * up - ABOVE[who] * ease((k - 0.75) / 0.25), from.z + (to.z - from.z) * over + bow(over));
       carry(who);
       round((k - 0.35) / 0.55);
       if (k < 1) return;
@@ -180,7 +181,7 @@ export function towerAct(stage) {
       return Boolean(face?.done);
     },
     start() {
-      theatre.box(-0.1, 1.5, 5.4, 3.2, [-0.65, 1.55, 6, 4.4]);
+      theatre.box(-0.1, 1.65, 5.6, 3.6, [-0.65, 1.55, 6, 4.4]);
       donkey.do('bow');
       /** @type {any} */ (actors.dog).do('paw');
     },

@@ -91,28 +91,28 @@ export function sheetsRoad(S) {
       go.donkey.go([[MEET.donkey[0], MEET.donkey[1]]], MEET.donkey[2], 1.3);
       go.pip.go([[MEET.pip[0], MEET.pip[1]]], MEET.pip[2], 1.8);
       // On an upright screen nobody is ever cut in half by a look at who speaks.
-      box(0, 1.15, 7.4, 3.2, [0, 1.15, 6.5, 4]);
+      box(0, 1.15, 7.4, 3.2, [0, 1.8, 6.4, 4]);
       later(L(0, 1), () => {
         dog.do('nod');
         cat.look([-1.5, 1.2, 0.4]);
         cock.look([-1.5, 1.2, 0.4]);
       });
       later(L(1), () => {
-        box(0, 1.05, 6.4, 3, [-0.05, 1.05, 6.4, 3.6]);
+        box(0, 1.05, 6.4, 3, [-0.05, 1.75, 6.4, 3.6]);
         dog.look([-1.5, 1.2, 0.4]);
         dog.do('sigh');
       });
       later(L(3), () => {
-        box(0.25, 1.05, 6.4, 3, [0.05, 1.05, 6.4, 3.6]);
+        box(0.25, 1.05, 6.4, 3, [0.05, 1.75, 6.4, 3.6]);
         cat.do('wash');
       });
       later(L(5), () => {
-        box(0.5, 1.15, 6.4, 3, [0.1, 1.15, 6.4, 3.6]);
+        box(0.5, 1.15, 6.4, 3, [0.1, 1.8, 6.4, 3.6]);
         cock.do('gasp');
       });
       later(L(5, 0.9), () => cock.do('flap'));
       later(L(7), () => {
-        box(0.1, 1.15, 7, 3.2, [0, 1.15, 6.5, 4]);
+        box(0.1, 1.15, 7, 3.2, [0, 1.8, 6.4, 4]);
         donkey.do('nod');
         for (const one of [dog, cat, cock]) one.look([-1.5, 1.5, 0.5]);
       });
@@ -140,7 +140,7 @@ export function sheetsRoad(S) {
       lute.object.rotation.set(-0.1, 0.1, -0.1);
       cast.drop(drum.object, [BAND.drum[0], 0, BAND.drum[1]]);
       drum.object.scale.setScalar(0.55);
-      box(-0.05, 1.4, 6.2, 3.2, [-0.05, 1.6, 6.4, 3.5]);
+      box(-0.05, 1.4, 6.2, 3.2, [-0.05, 2.1, 6.4, 3.5]);
       const note = (x, y, z, i) => fx.note([x, y, z], NOTE_COLOURS[i % NOTE_COLOURS.length]);
       for (let i = 0; i < 4; i += 1) {
         later(L(1, i * 0.55), () => {

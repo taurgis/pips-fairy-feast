@@ -96,7 +96,7 @@ export function callsAct({ theatre, cast, sound }) {
       return over >= 2.2;
     },
     start() {
-      theatre.box(0.05, 1.1, 6.6, 3, [-0.2, 1.15, 6.7, 4]);
+      theatre.box(0.05, 1.1, 6.6, 3, [-0.2, 1.75, 6.6, 4]);
     },
     /** @param {number} px @param {number} py @param {boolean} down */
     touch(px, py, down) {

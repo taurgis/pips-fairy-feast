@@ -111,7 +111,7 @@ export function practiseAct({ theatre, cast, sound }) {
       return over >= 3.2;
     },
     start() {
-      theatre.box(0, 1.35, 5.6, 3, [0.05, 1.55, 5.9, 3.4]);
+      theatre.box(0, 1.35, 5.6, 3, [0.05, 2.05, 5.9, 3.4]);
     },
     /** @param {number} px @param {number} py @param {boolean} down */
     touch(px, py, down) {

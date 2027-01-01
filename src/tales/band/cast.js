@@ -347,7 +347,7 @@ export function createCast(scene, { preset, sound, calm }) {
       }
       arcs = arcs.filter((a) => a.t < a.long);
       // A shade lies on the floor: none in the air under who stands on a back, or behind the sill.
-      for (const [group, shade, robber] of shades) shade.visible = group.position.y < 0.25 && !(robber && indoors);
+      for (const [group, shade, robber] of shades) shade.visible = group.position.y < 0.25 && group.position.y > -0.05 && !(robber && indoors);
       fx.update(dt);
     },
   };

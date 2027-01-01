@@ -11,8 +11,9 @@ import { CALLS, CARVE, LANTERN, WAIT } from './spots.js';
 const ROBBERS = /** @type {const} */ (['big', 'thin', 'small']);
 const FOUR = /** @type {const} */ (['donkey', 'dog', 'cat', 'cock']);
 /** Where each ends behind the sill, donkey first: across, how high so that its head shows, and how deep. Who
- * jumps first goes farthest, so that nobody jumps over anybody. */
-const INDOORS = [[0.08, 0.3, -0.45], [-0.68, 0.62, -0.85], [-1.32, 0.74, -0.45], [-1.84, 0.8, -0.85]];
+ * jumps first goes farthest, so that nobody jumps over anybody. The donkey reaches a whole unit forward: he
+ * stands that much farther in, or his nose comes through the wall on the way up. */
+const INDOORS = [[0.08, 0.3, -1.2], [-0.68, 0.62, -0.85], [-1.32, 0.74, -0.45], [-1.84, 0.8, -0.85]];
 
 /** @param {import('./set.js').Toolbox} S */
 export function sheetsHouse(S) {
@@ -44,19 +45,26 @@ export function sheetsHouse(S) {
     cast.arc(at, { x, y: WINDOW.low + 0.12, z: HOUSE.z + 0.05 }, 0.55, 0.35, (k) => {
       carry();
       if (k < 1) return;
-      // Right down behind the sill, where nobody sees them turn round.
-      cast.arc(at, { x, y: -1.5, z }, 0.35, 0.25, (j) => {
+      // Through: now the head goes right down, and he is gone under the sill.
+      actor.want = { lie: 1, neck: 1, headP: 0.5 };
+      cast.arc(at, { x, y: -0.1, z }, 0.35, 0.25, (j) => {
         carry();
         if (j < 1) return;
-        go[who].put(x, z, 0, -1.5);
-        actor.want = {};
-        cast.arc(at, { x, y: lift, z }, 0.35, 0.1, (up) => {
-          carry();
-          if (up < 1) return;
-          go[who].put(x, z, 0, lift);
-          actor.carrying = false;
-          actor.do('joy');
-          fx.bits([x, WINDOW.low + 0.1, HOUSE.z + 0.2], 6, 1.2);
+        // Nobody sees them turn round: they are gone until they face us, down behind the sill. Never lower
+        // than the floor: what is under it shows through the grass in front of the house.
+        go[who].put(x, z);
+        actor.group.visible = false;
+        cast.arc(at, { x, y: 0, z }, 0.15, 0, (wait) => {
+          if (wait < 1) return;
+          actor.group.visible = true;
+          cast.arc(at, { x, y: lift, z }, 0.35, 0.1, (up) => {
+            carry();
+            if (up < 1) return;
+            go[who].put(x, z, 0, lift);
+            Object.assign(actor, { carrying: false, want: {} });
+            actor.do('joy');
+            fx.bits([x, WINDOW.low + 0.1, HOUSE.z + 0.2], 6, 1.2);
+          });
         });
       });
     });
@@ -116,7 +124,7 @@ export function sheetsHouse(S) {
         go.dog.put(5.9, 0.9, -1.6);
         donkey.look(null);
         dog.look(null);
-        go.donkey.go([[2.6, 0.3], [0.75, -0.55]], 3.6, 1.2);
+        go.donkey.go([[2.6, 0.3], [1.15, -0.5]], 3.6, 1.2);
         go.dog.go([[3.4, 0.9], [2.35, 0.5]], -1.9, 1.4);
       });
       later(L(3, 0.6), () => {

@@ -17,7 +17,8 @@ export const TWIG = Object.freeze([0, 3.05, -1.05]);
 /** What the cock sees to the left, to the right and far behind. */
 export const OWL = Object.freeze([-2.35, 2.25, -1.25]);
 export const MOON = Object.freeze([3.4, 4.25, -6]);
-export const LIGHT = Object.freeze([-3.9, 1.45, -9]);
+/** Under the owl's bough, and before the far fir: nothing stands between it and the child. */
+export const LIGHT = Object.freeze([-2.2, 1, -6.5]);
 const BARK = '#7a5234';
 
 function tree() {
@@ -89,14 +90,16 @@ function far() {
     block([0, -0.02, 0.07], [0.025, 0.26, 0.01], '#a8743a', 0.002),
     block([0, -0.02, 0.07], [0.3, 0.025, 0.01], '#a8743a', 0.002),
   ]);
-  // A warm glow round it, so that it is seen between the trees.
-  const halo = glow([1, 0.76, 0.3], 0.7);
+  // A warm glow round it, and two thin rays that flash: so a small light is seen between the trees.
+  const halo = glow([1, 0.72, 0.2], 0.6);
   halo.position.z = 0.1;
-  window_.add(halo);
+  const rays = [glow([1, 0.86, 0.45], 0.9), glow([1, 0.86, 0.45], 0.9)];
+  rays[1].rotation.z = Math.PI / 2;
+  for (const ray of rays) ray.position.z = 0.11;
+  window_.add(halo, ...rays);
   g.add(window_);
   g.position.set(LIGHT[0], LIGHT[1], LIGHT[2]);
-  g.scale.setScalar(1.35);
-  return { object: g, window: window_, halo };
+  return { object: g, window: window_, halo, rays };
 }
 
 export function treePlace() {
@@ -169,7 +172,10 @@ export function treePlace() {
       land.update(t, calm);
       owl.update(dt, calm);
       const beat = calm ? 0 : Math.sin(t * (found ? 11 : 2.2));
-      house.halo.scale.setScalar(found ? 0.95 + beat * 0.22 : 0.6 + beat * 0.05);
+      house.halo.scale.setScalar(found ? 0.55 + beat * 0.08 : 0.4 + beat * 0.04);
+      // A twinkle: short and now and then, often when it is found.
+      const flash = calm ? 0.5 : Math.max(0, Math.sin(t * (found ? 7 : 2.6))) ** 6;
+      for (const ray of house.rays) ray.scale.set((found ? 0.55 : 0.3) + flash * 0.55, 0.035, 1);
       // A bough is a spring: it bends, comes back a little and settles.
       bent += (weight - bent) * Math.min(1, dt * 7);
       top.position.y = 2.8 - bent * 0.04 + (calm ? 0 : Math.sin(t * 1.7) * 0.008 * bent);
