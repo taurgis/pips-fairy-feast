@@ -291,6 +291,8 @@ export function applesAct({ theatre, cast, sound }) {
       } else if (state === 'fetching') {
         if (go.wolf.going) return;
         state = 'bringing';
+        // The apple is in his mouth now: his tongue waits until he has set it down.
+        tricks.tongue(false);
         sound('pop');
         go.wolf.go([[WOLF_HOME[0], WOLF_HOME[1]]], -1.2, 2.2);
       } else if (state === 'bringing') {

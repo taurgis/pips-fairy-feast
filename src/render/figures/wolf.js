@@ -228,7 +228,7 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
   let want = 0;
   // The fox poses its bones anew for every picture it draws; what is added here is added once.
   /** How he holds his head and ears besides, for a tale that asks for it. */
-  const turned = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0, wag: 0, stamp: 0 };
+  const turned = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0, wag: 0, stamp: 0, gape: 0 };
   /** The head turns to where it is asked for, never in one picture. */
   const head = { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0 };
   /** Where he was, so that his tummy wobbles after he has moved. */
@@ -317,6 +317,7 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
       tip();
       wear();
       maws.update(dt, mouth);
+      if (mouth) mouth.value.y = Math.max(mouth.value.y, turned.gape);
       if (dozing && lids) Object.assign(lids.value, { x: 1, y: 1, z: 0 });
       const { cross } = felt;
       // Brows down in a frown over narrowed eyes, the mouth turned down.

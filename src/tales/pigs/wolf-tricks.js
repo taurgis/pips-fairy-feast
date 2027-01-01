@@ -23,18 +23,20 @@ export const kerchief = (c, s = 1, rot = [-0.3, 0, 0.78]) => [
   ...[0, 1, 2, 3, 4].map((i) => ball([c[0] + Math.cos((i * 2 * Math.PI) / 5) * 0.05 * s, c[1] + Math.sin((i * 2 * Math.PI) / 5) * 0.05 * s, c[2] + 0.033], 0.032 * s, '#e2455a')),
 ];
 
-const AT = { blowing: [0, 0.45, 0.405], tongue: [0.03, 0.433, 0.355], atNose: [0, 0.41, 0.45], atNeck: neck };
+const AT = { blowing: [0, 0.45, 0.405], tongue: [0.042, 0.43, 0.34], atNose: [0, 0.41, 0.45], atNeck: neck };
 /** Lean of his neck, and a quarter turn for a corner that points down. */
 const LEAN = 0.55;
 const PARENT = { blowing: 'head', tongue: 'head', atNose: 'head', atNeck: 'neck' };
 const SHAPES = {
   // A round mouth to blow with, under the nose.
   blowing: () => [ball(twice(AT.blowing, 0, 0, 0.006), [0.062, 0.058, 0.045], '#eef0ee'), ball(twice(AT.blowing, 0, -0.002, 0.04), [0.032, 0.032, 0.018], '#2b2230')],
-  // Hanging out to one side when he is out of breath.
+  // Out of breath: one broad tongue from inside his open mouth, over the lip and down at the side.
   tongue: () => [
-    ball(twice(AT.tongue, 0, -0.012, 0.012), [0.042, 0.06, 0.024], '#e96d86', null, [0.3, 0, 0.25]),
-    ball(twice(AT.tongue, 0.022, -0.075, 0.025), [0.05, 0.062, 0.02], '#f58ca0', null, [0.15, 0, 0.4]),
-    ball(twice(AT.tongue, 0.012, -0.046, 0.043), [0.007, 0.062, 0.006], '#c94f6a', null, [0.22, 0, 0.3]),
+    ball(twice(AT.tongue), [0.056, 0.095, 0.026], '#f2748e', (v, u) => {
+      // Narrow where it comes out, round and curled a little forward at the tip.
+      if (u.y > 0) v.x *= 1 - 0.45 * u.y;
+      else v.z += 0.025 * u.y * u.y;
+    }, [0.12, 0.8, 0.36]),
   ],
   atNose: () => kerchief(twice(AT.atNose, 0, -0.05, 0.02), 0.95, [0.2, 0, 0.6]),
   // Knotted round his neck: a band, and the corner on his chest.
@@ -72,6 +74,7 @@ export function wolfTricks(wolf) {
   let swollen = '';
   let sneeze = -1;
   let shaken = 0;
+  let panting = false;
   let t = 0;
   const show = (bone, k) => wolf.bones[bone].scale.setScalar(k > 0.02 ? k : GONE);
   // A puddle round him while he is wet: that one can see it without the colour of his fur. It lies on the
@@ -162,6 +165,7 @@ export function wolfTricks(wolf) {
     },
     /** His tongue hangs out. @param {boolean} on */
     tongue(on) {
+      panting = on;
       show('tongue', on ? 1 : 0);
     },
     reset() {
@@ -209,6 +213,10 @@ export function wolfTricks(wolf) {
       const ears = now.breath * 0.5 + now.blow * 0.7;
       wolf.turned.earL = ears * 0.8 + now.droop * 1.25;
       wolf.turned.earR = ears * 0.8;
+      // Panting: his mouth stays open, and mouth and tongue go with each breath.
+      const puff = panting && !calm ? Math.sin(t * 13) : 0;
+      wolf.turned.gape = panting ? 0.8 + 0.2 * puff : 0;
+      wolf.bones.tongue.rotation.x = 0.14 * puff;
       swell(Math.min(1, now.breath * 1.3 + now.blow * 0.7), Math.max(now.breath, now.blow * 0.4));
       show('blowing', now.blow > 0.3 ? 1 : 0);
       wolf.group.scale.y = wolf.group.scale.x * (1 - squash * 0.12 * live);
