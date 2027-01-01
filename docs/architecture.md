@@ -116,7 +116,7 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 
 **The look** (`render/look.js`, on pips-engine's `rich-light`, `contact` and `motes`):
 
-| What | High | Balanced | Battery saver |
+| What | High | Balanced | Battery saver, and any old iPad |
 | --- | --- | --- | --- |
 | Tinted shade, dark foot with the ground's colour, thinner coloured line, soft shade under who stands | yes | yes | yes |
 | Rim of sky | yes | yes | no |
@@ -127,8 +127,9 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 - What the ground throws up is green in a land and brown in a painted room. A place with a floor or bare earth inside a land says where no grass grows (`createLand`, `mown`); where the story happens (`free`) it stays half as high.
 - The last coat over the painted pictures (shade towards blue, sun towards gold) is in the painting, not in a shader: `tools/wood/grade.js`. The painted rooms do not get it.
 - Calm motion: the grass and the motes stand still.
+- An old iPad (`isOld` of pips-engine) starts on Balanced and gets the frugal form of the last column all the same.
 
 ## 7. Where code comes from
-- **pips-engine**, commit `1dbc03d80c9b634253312cd716791ae3e267d307` (version 0.48.0); the plan began on 0.46.0, moved for the knees and elbows of Pip and the wolf. Its `docs/how-to.md` has a section for each part.
+- **pips-engine**, commit `3fd436888bc1c5f9f70a51f9c6d0e3a30682d712` (version 0.50.0); the plan began on 0.46.0, moved for the knees and elbows of Pip and the wolf, and for the richer look. Its `docs/how-to.md` has a section for each part.
 - **[Pip's Post](https://github.com/taurgis/pips-post)** (MIT, same author), commit `727ba83331bf7e7578820983ad62661dd98709c1`: the youngest game, so its scaffolding is the one to copy. Nothing of its sums, houses or letters.
 - **`docs/reference/`** here: the trial and the sketches.

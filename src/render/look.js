@@ -1,10 +1,13 @@
 /**
  * @file The richer light of this game, over that of pips-engine: a tinted shade, a dark foot with the colour of the
  * ground thrown up into it, a rim of sky, and a thinner line in the figure's own colour. Here is also how much
- * grows and floats in a land on each quality: Battery saver goes without the rim, the grass and the motes.
+ * grows and floats in a land on each quality: Battery saver and an old iPad go without the rim, the grass and
+ * the motes.
  */
 
+import { describeDevice } from 'pips-engine/look/Engine.js';
 import { actorInk, sceneInk } from 'pips-engine/look/materials.js';
+import { isOld } from 'pips-engine/look/quality.js';
 import { createRichLight } from 'pips-engine/look/rich-light.js';
 
 /** `k` of the shade stays at 0.6 or less: stronger, and faces turn purple. */
@@ -21,13 +24,16 @@ const BLADES = { high: 5200, balanced: 2200, saver: 0 };
 const CROWDED = { high: 4400, balanced: 0, saver: 0 };
 
 let quality = () => 'high';
+/** An old iPad gets the frugal form, whatever quality it draws. */
+let old = false;
+const frugal = () => old || quality() === 'saver';
 /** How many blades of grass a land has on this quality. @param {boolean} [crowded] */
-export const grassBlades = (crowded = false) => (crowded ? CROWDED : BLADES)[quality()];
-/** 1 where the painted grass may stir and catch the sun, 0 on Battery saver. Every painted material shares it. */
+export const grassBlades = (crowded = false) => (frugal() ? 0 : (crowded ? CROWDED : BLADES)[quality()]);
+/** 1 where the painted grass may stir and catch the sun, 0 in the frugal form. Every painted material shares it. */
 export const lush = { value: 1 };
 
 /** Whether dust floats in the air on this quality. */
-export const dusty = () => quality() !== 'saver';
+export const dusty = () => !frugal();
 
 /**
  * Puts the look on everything this engine draws, now and later.
@@ -37,6 +43,7 @@ export const dusty = () => quality() !== 'saver';
  */
 export function lightUp(engine) {
   quality = () => engine.preset;
+  old = isOld(describeDevice(engine.renderer));
   const light = createRichLight(LIGHT, { renderer: engine.renderer });
   for (const line of [actorInk, sceneInk]) {
     line.uniforms.uDark.value = LINE.dark;
@@ -63,8 +70,8 @@ export function lightUp(engine) {
     }
     if (engine.preset !== preset) {
       preset = engine.preset;
-      light.show({ rim: preset !== 'saver' });
-      lush.value = preset === 'saver' ? 0 : 1;
+      light.show({ rim: !frugal() });
+      lush.value = frugal() ? 0 : 1;
     }
   };
   const compile = engine.compile.bind(engine);
