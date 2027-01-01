@@ -24,7 +24,8 @@ function hearth() {
   const stones = ['#9a928c', '#aaa29a', '#8a827e'];
   const inked = [
     block([0, 1.52, 0], [1.9, 0.18, 0.62], '#6e4a30', 0.05),
-    block([0, 2.1, -0.16], [1.1, 1.1, 0.34], '#a39c96', 0.08),
+    // The chimney goes up through the ceiling, and holds the end of the beam.
+    block([0, 3.3, -0.16], [1.1, 3.5, 0.34], '#a39c96', 0.08),
   ];
   for (const s of [-1, 1]) for (let i = 0; i < 6; i += 1) inked.push(block([s * 0.72 + rnd(-0.02, 0.02), 0.12 + i * 0.24, 0], [0.36, 0.22, 0.52], stones[(i + (s > 0 ? 1 : 0)) % 3], 0.07));
   const hollow = [block([0, 0.75, -0.22], [1.1, 1.4, 0.06], '#3a2622', 0.01), block([0, 0.04, 0.16], [1.5, 0.08, 0.7], '#6f6a66', 0.02)];
@@ -87,13 +88,64 @@ function doorAndWindow() {
   return solid(inked, night);
 }
 
+/** The walls are of logs, as outside, with what the robbers left on their nails. */
+function walls() {
+  const logs = [];
+  for (let i = 0; i < 17; i += 1) {
+    const y = 0.16 + i * 0.31;
+    // Each row is two logs, joined somewhere else than the row below.
+    const joint = rnd(-3.5, 3.5);
+    for (const [a, b] of [[-8, joint - 0.01], [joint + 0.01, 8]]) logs.push(rod([(a + b) / 2, y, BACK - 0.13], 0.165, b - a, ['#76503a', '#6c4833', '#80573d'][(i + (a < joint - 1 ? 0 : 1)) % 3], { axis: 'x', sides: 9 }));
+  }
+  const nail = (x, y) => ball([x, y, BACK + 0.11], 0.03, '#3a3236');
+  const hat = (x, y, turn, colour, band) => [
+    ball([x, y - 0.05, BACK + 0.1], [0.25, 0.055, 0.07], colour, null, [0, 0, turn]),
+    ball([x - Math.sin(turn) * 0.11, y + 0.06, BACK + 0.09], [0.15, 0.15, 0.07], colour, null, [0, 0, turn]),
+    ball([x - Math.sin(turn) * 0.04, y + 0.01, BACK + 0.14], [0.16, 0.032, 0.035], band, null, [0, 0, turn]),
+  ];
+  const things = [
+    ...hat(-4.4, 2.15, 0.28, '#5d6470', '#a8403a'), nail(-4.4, 2.34),
+    ...hat(-4.2, 1.45, -0.4, '#6d7c3c', '#d9a05a'), nail(-4.2, 1.64),
+    ...hat(4.35, 1.9, 0.5, '#b8453c', '#f3e3c2'), nail(4.35, 2.09),
+    // A plank that was put up in a hurry: it hangs by one nail.
+    block([4.6, 1.15, BACK + 0.09], [1.1, 0.14, 0.08], '#a8703f', 0.02, [0, 0, -0.34]), nail(4.15, 1.31),
+  ];
+  return solid(logs, things);
+}
+
 /** The beam that runs under the ceiling, where a cock can sit. */
 function beam() {
   const [, y, z] = BEAM;
-  return solid([
-    rod([0.4, y - 0.1, z], 0.1, 6.6, '#6e4a30', { axis: 'x', sides: 10 }),
-    ...[-2.4, 3.4].map((x) => rod([x, y - 0.45, z - 0.18], 0.06, 0.75, '#6e4a30', { rot: [0.5, 0, 0] })),
-  ]);
+  const wood = '#6e4a30';
+  const [left, right] = [-2.75, 3.95];
+  const inked = [
+    rod([(left + right) / 2, y - 0.11, z], 0.11, right - left, wood, { axis: 'x', sides: 10 }),
+    // Its right end rests on a post, its left one in the chimney.
+    block([right - 0.1, (y - 0.2) / 2, z - 0.05], [0.2, y - 0.2, 0.2], wood, 0.04),
+    rod([right - 0.42, y - 0.48, z - 0.02], 0.055, 0.66, wood, { rot: [0, 0, 0.72] }),
+  ];
+  // The robbers' provisions hang from it: sausages on a string, and a ham.
+  const plain = [];
+  for (const x of [-1.75, -1.5]) {
+    plain.push(rope([[x, y - 0.2, z], [x + 0.02, y - 0.44, z + 0.03]], 0.01, '#c9b48a', 3));
+    for (let i = 0; i < 3; i += 1) inked.push(ball([x + 0.02 + (i % 2) * 0.05, y - 0.52 - i * 0.15, z + 0.03], [0.065, 0.095, 0.065], '#b4503c', null, [0, 0, (i % 2 ? -1 : 1) * 0.35]));
+  }
+  inked.push(ball([2.15, y - 0.55, z + 0.05], [0.17, 0.25, 0.15], '#c9734a', (v, u) => { const k = 1 - Math.max(0, u.y) * 0.5; v.x *= k; v.z *= k; }));
+  plain.push(rope([[2.15, y - 0.2, z], [2.15, y - 0.32, z + 0.05]], 0.012, '#c9b48a', 3), rod([2.15, y - 0.31, z + 0.05], 0.045, 0.07, '#f3e3c2'));
+  return solid(inked, plain);
+}
+
+/** The wooden spoons on their rack: Pip gets them all in the end. */
+function spoons() {
+  const inked = [block([0, 0.3, 0], [1.05, 0.1, 0.07], WOOD, 0.02)];
+  const plain = [];
+  for (let i = 0; i < 5; i += 1) {
+    const x = -0.4 + i * 0.2;
+    inked.push(ball([x, -0.17, 0.03], [0.065, 0.095, 0.03], i % 2 ? '#d9a56f' : '#c78a52'));
+    inked.push(rod([x, 0.08, 0.03], 0.018, 0.36, i % 2 ? '#d9a56f' : '#c78a52', { sides: 7 }));
+    plain.push(ball([x, 0.3, 0.05], 0.022, '#4a3020'));
+  }
+  return placed(solid(inked, plain), -1.3, 1.62, BACK + 0.08);
 }
 
 /** @param {import('three').PointLight} lamp */
@@ -105,13 +157,14 @@ export function inside(lamp) {
     paper: 'lime',
     lamp: [FIRE.x, 0.9, BACK + 0.9],
     hung: [
-      ['shelf', -1.1, 2.9, 1.5],
-      ['herbs', 4.9, 2.9, 1.9],
+      ['shelf', 2.25, 1.75, 1.25, BACK + 0.07],
+      ['herbs', 4.9, 2.4, 1.6, BACK + 0.07],
+      ['clock', -0.35, 2.05, 0.5, BACK + 0.07],
     ],
     laid: [['rug', 1.5, 0.75, 3.6, 1.8]],
   });
   const fire = hearth();
-  g.add(painted.group, fire.object, table(), straw(), doorAndWindow(), beam(), placed(solid([ball([0, 0.015, 0], [0.55, 0.035, 0.34], '#b4573f')], [ball([0, 0.035, 0], [0.38, 0.02, 0.22], '#d9a05a')]), MAT[0], 0, MAT[1]));
+  g.add(painted.group, walls(), fire.object, table(), straw(), doorAndWindow(), beam(), spoons(), placed(solid([ball([0, 0.015, 0], [0.55, 0.035, 0.34], '#b4573f')], [ball([0, 0.035, 0], [0.38, 0.02, 0.22], '#d9a05a')]), MAT[0], 0, MAT[1]));
   /** How dark the room is, and how high the fire burns. */
   let night = 0;
   let burning = 1;

@@ -4,7 +4,7 @@
  * behind his ear with a hind foot.
  */
 
-import { ball, loop, rod, rope } from '../shapes.js';
+import { ball, loop, rope } from '../shapes.js';
 import { animal, part } from './frame.js';
 
 const COAT = '#e7b879';
@@ -12,6 +12,17 @@ const CREAM = '#fbeedb';
 const BROWN = '#8a5632';
 const NOSE = '#33272a';
 const COLLAR = '#c9353a';
+
+const SKULL = [[0, 0.11, 0.02, 0.175, 0.16, 0.155], [0, 0.06, 0.15, 0.095, 0.075, 0.12], [0.04, 0.035, 0.18, 0.065, 0.055, 0.09], [-0.04, 0.035, 0.18, 0.065, 0.055, 0.09]];
+/** An old dog: his muzzle has gone grey and his lids are heavy. */
+const GREY = '#e6e0d8';
+
+/** A leg from the top: wide where it leaves the body, narrow at the knee. */
+const taper = (v, u) => {
+  const k = 1 + Math.min(0, u.y) * 0.46;
+  v.x *= k;
+  v.z *= k;
+};
 
 const MEASURES = Object.freeze({
   scale: 1,
@@ -25,8 +36,8 @@ const MEASURES = Object.freeze({
   trot: 0.85,
   lift: 0.07,
   neckRest: 0.55,
-  tailRest: 0.85,
-  tailBend: 0.25,
+  tailRest: 0.65,
+  tailBend: 0.19,
   nod: 0.05,
   sitPitch: -0.72,
   lieDrop: 0.25,
@@ -79,9 +90,9 @@ export function dog() {
     head(head) {
       head.add(part([0, 0, 0], [
         ball([0, 0.11, 0.02], [0.175, 0.16, 0.155], COAT),
-        ball([0, 0.06, 0.15], [0.095, 0.075, 0.12], CREAM),
-        ball([0.04, 0.035, 0.18], [0.065, 0.055, 0.09], CREAM),
-        ball([-0.04, 0.035, 0.18], [0.065, 0.055, 0.09], CREAM),
+        ball([0, 0.06, 0.15], [0.095, 0.075, 0.12], GREY),
+        ball([0.04, 0.035, 0.18], [0.065, 0.055, 0.09], GREY),
+        ball([-0.04, 0.035, 0.18], [0.065, 0.055, 0.09], GREY),
       ], [
         ball([0, 0.105, 0.26], [0.044, 0.032, 0.03], NOSE),
         // The patch round one eye.
@@ -94,7 +105,7 @@ export function dog() {
     },
     jawAt: [0, 0.015, 0.09],
     jaw(jaw) {
-      jaw.add(part([0, 0, 0], [ball([0, -0.028, 0.08], [0.072, 0.032, 0.095], CREAM)], [
+      jaw.add(part([0, 0, 0], [ball([0, -0.028, 0.08], [0.072, 0.032, 0.095], GREY)], [
         ball([0, -0.006, 0.08], [0.055, 0.016, 0.08], '#7a2630'),
       ]));
       return part([0, -0.002, 0.11], [], [
@@ -102,19 +113,20 @@ export function dog() {
         ball([0, -0.012, 0.13], [0.038, 0.013, 0.035], '#f4788c'),
       ], jaw);
     },
-    eyes: { at: [0.072, 0.155, 0.162], size: [0.032, 0.042], brow: [0.075, 0.225, 0.16], browColour: BROWN },
-    tailAt: [0, 0.07, -0.3],
-    tail: [0, 1, 2].map((i) => (piece) => {
-      const r = 0.042 - i * 0.008;
-      piece.add(part([0, 0, 0], [rope([[0, 0, 0], [0, 0.01, -0.055], [0, 0.02, -0.11]], r, i === 2 ? CREAM : BROWN, 6)], i === 2 ? [ball([0, 0.022, -0.115], 0.028, CREAM)] : []));
-      return [0, 0.018, -0.1];
+    skull: SKULL,
+    eyes: { at: [0.07, 0.15], size: [0.032, 0.042], lid: [BROWN, COAT], brow: [0.075, 0.222], browColour: BROWN },
+    tailAt: [0, 0.07, -0.29],
+    tail: [0, 1, 2, 3, 4].map((i) => (piece) => {
+      const r = 0.042 - i * 0.005;
+      const end = i === 4 ? [ball([0, 0.012, -0.062], 0.022, CREAM)] : [];
+      piece.add(part([0, 0, 0], end, [rope([[0, 0, 0], [0, 0.006, -0.032], [0, 0.012, -0.064]], r, i === 4 ? CREAM : BROWN, 4)]));
+      return [0, 0.011, -0.058];
     }),
     leg(front, s) {
       const [a, c] = front ? MEASURES.fore : MEASURES.hind;
       return {
-        upper: [rod([0, -a * 0.64, 0], 0.04, a * 0.72, COAT, { top: 0.052 })],
-        thigh: [ball([0, -a * 0.28, 0], [front ? 0.06 : 0.074, a * 0.54, front ? 0.068 : 0.096], front ? COAT : s > 0 ? BROWN : COAT), ball([0, -a, 0], 0.041, COAT)],
-        lower: [ball([0, -c * 0.48, 0], [0.038, c * 0.62, 0.042], front ? CREAM : COAT)],
+        upper: [ball([0, -a * 0.4, 0], [front ? 0.062 : 0.072, a * 0.74, front ? 0.078 : 0.108], front || s < 0 ? COAT : BROWN, taper, null, [12, 14])],
+        lower: [ball([0, -c * 0.47, 0], [0.036, c * 0.64, 0.039], front ? CREAM : COAT)],
         foot: [ball([0, -0.018, 0.025], [0.05, 0.034, 0.07], CREAM)],
         plain: [-1, 0, 1].map((i) => ball([i * 0.024, -0.022, 0.09], [0.007, 0.012, 0.007], BROWN)),
       };

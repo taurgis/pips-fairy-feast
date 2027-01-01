@@ -3,18 +3,23 @@
  * the door, the roof for the cock, and far off a hill where the wolf sings to the moon.
  */
 
-import { Group } from 'three';
+import { AdditiveBlending, BufferAttribute, CircleGeometry, Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
 import { createLand } from '../../../render/land/land.js';
-import { ball, flat, placed, plank as block, rod, solid } from '../../../render/figures/shapes.js';
+import { ball, flat, placed, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { reseed } from '../../../render/scenery.js';
 import { shingles } from '../../../render/wood/houses/roofs.js';
+import { moon } from './tree.js';
 import { breakWindow } from './window.js';
 
 /** The front of the house, its window, and where the cock stands on the ridge. */
 export const HOUSE = Object.freeze({ x: 0, z: -1.5, wide: 5.2, high: 2.65 });
-export const WINDOW = Object.freeze({ x: -0.3, low: 0.9, high: 2.3, wide: 2.2 });
+export const WINDOW = Object.freeze({ x: -0.85, low: 0.9, high: 2.44, wide: 2.4 });
 export const RIDGE = Object.freeze([1.35, 3.5, -2.15]);
-export const ROBBERS = Object.freeze([[-1.05, -2.55], [0, -2.65], [0.8, -2.5]]);
+export const ROBBERS = Object.freeze([[-1.6, -2.55], [-0.75, -2.65], [0.05, -2.5]]);
+/** Seen through the window they are drawn a little smaller, so that their heads are whole. */
+export const ROBBER_SIZE = 0.82;
+/** Where the donkey stands, beside the window, with the others on top of him. */
+export const TOWER = Object.freeze({ x: 1.5, z: -0.5, turn: -1.4 });
 export const HILL = Object.freeze([5.4, 2.2, -9]);
 const LOGS = ['#8a5c3b', '#7a5136'];
 
@@ -54,7 +59,16 @@ function within() {
     block([0, 0.01, HOUSE.z - 0.8], [5, 0.04, 1.6], '#8a5a32', 0.005),
     ...[-1, 1].map((s) => block([s * 2.5, 1.35, HOUSE.z - 0.8], [0.1, 2.7, 1.6], '#915a36', 0.01)),
   ];
-  const things = [flat([-1.1, 1.75, z + 0.07], [0.2, 0.25, 0.01], '#ffd66e'), flat([1.1, 1.6, z + 0.07], [0.26, 0.04, 0.02], '#5a3a24'), flat([1.1, 1.72, z + 0.09], [0.08, 0.09, 0.02], '#c9573f')];
+  // Their lamp, on its chain, and a shelf with a pot.
+  const iron = '#3a3236';
+  const things = [
+    rod([-1.15, 2.2, z + 0.2], 0.012, 0.5, iron),
+    ...[1.97, 1.62].map((y) => rod([-1.15, y, z + 0.2], 0.13, 0.05, iron, { sides: 10 })),
+    ball([-1.15, 1.8, z + 0.2], [0.11, 0.17, 0.11], '#ffe28a'),
+    ...[-1, 1].map((s) => rod([-1.15 + s * 0.11, 1.8, z + 0.25], 0.012, 0.34, iron)),
+    flat([1.1, 1.6, z + 0.07], [0.26, 0.04, 0.02], '#5a3a24'),
+    flat([1.1, 1.72, z + 0.09], [0.08, 0.09, 0.02], '#c9573f'),
+  ];
   return solid([], [...back, ...things]);
 }
 
@@ -63,7 +77,11 @@ export function spread(top) {
   return [
     ball([-0.62, top + 0.14, 0], [0.24, 0.15, 0.17], '#b5652f'),
     ...[-1, 1].map((s) => rod([-0.62 + s * 0.27, top + 0.17, 0], 0.035, 0.12, '#f3e3c2', { axis: 'x', sides: 7 })),
-    ball([-0.05, top + 0.09, 0.08], [0.22, 0.1, 0.13], '#d9a05a'),
+    ball([-0.05, top + 0.09, 0.14], [0.22, 0.1, 0.13], '#d9a05a'),
+    // The pan of soup that the cock did not end up in.
+    rod([-0.24, top + 0.11, -0.16], 0.16, 0.22, '#59636b', { top: 0.18, sides: 16 }),
+    ball([-0.24, top + 0.22, -0.16], [0.16, 0.035, 0.16], '#e59a3c'),
+    rope([[-0.24, top + 0.22, -0.16], [-0.12, top + 0.34, -0.14], [-0.02, top + 0.4, -0.12]], 0.022, '#c78a52', 6),
     rod([0.45, top + 0.1, -0.05], 0.17, 0.18, '#f4c13d', { sides: 14 }),
     rod([0.85, top + 0.14, 0.06], 0.08, 0.28, '#8aa9b8', { top: 0.06 }),
     ...[[0.14, 0.05, -0.12], [0.22, 0.05, -0.02], [0.28, 0.05, -0.14]].map(([x, y, dz]) => ball([x, top + y, dz], 0.065, '#d8262f')),
@@ -92,47 +110,73 @@ function roof() {
   return g;
 }
 
-/** A round hill far off with a dark fir, for the wolf against the moon. */
-function hill() {
+/** The moon rising large behind the hill, for the wolf to stand against. */
+function hillMoon() {
   const [x, y, z] = HILL;
-  return solid([], [
-    // A dome with a flat foot, narrower at the top, and a lighter one before it.
-    ball([x, 0, z], [2.9, y, 0.8], '#31486f', (v, u) => { if (u.y < 0) v.y = 0; else v.x *= 1 - u.y * 0.3; }, null, [32, 22]),
-    ball([x - 2.2, 0, z + 0.3], [1.9, y * 0.55, 0.5], '#2a3f62', (v, u) => { if (u.y < 0) v.y = 0; }, null, [24, 16]),
-    ball([x + 1.2, y - 0.2, z + 0.1], [0.22, 0.6, 0.1], '#1d2b4a', (v, u) => { v.x *= 1 - (u.y + 1) * 0.4; }),
-    ball([x - 1.3, y - 0.35, z + 0.1], [0.18, 0.45, 0.1], '#1d2b4a', (v, u) => { v.x *= 1 - (u.y + 1) * 0.4; }),
-    // The moon behind him.
-    ball([x - 0.1, y + 0.85, z - 1.2], [1.05, 1.05, 0.1], '#fff1b8', null, null, [28, 20]),
-  ]);
+  const { object } = moon();
+  object.position.set(x - 0.1, y + 0.95, z - 1.3);
+  object.scale.setScalar(2.1);
+  return object;
 }
 
-export function yard() {
+/** The window light on the grass: the little light that they saw from their tree. */
+function glow() {
+  // Brightest in the middle and gone at its edge: added light, so black adds nothing.
+  const disc = new CircleGeometry(1, 28);
+  const colours = new Float32Array(disc.attributes.position.count * 3);
+  colours.set([1, 0.68, 0.24], 0);
+  disc.setAttribute('color', new BufferAttribute(colours, 3));
+  const m = new Mesh(disc, new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.32, depthWrite: false, blending: AdditiveBlending }));
+  m.rotation.x = -Math.PI / 2;
+  m.scale.set(2.4, 1.4, 1);
+  m.position.set(WINDOW.x + 0.3, 0.03, HOUSE.z + 1.1);
+  return m;
+}
+
+/** The same house seen from far off, its window lit. @param {number} size */
+export function smallHouse(size) {
+  const g = new Group();
+  g.add(front(), roof(), solid([], [block([WINDOW.x, (WINDOW.low + WINDOW.high) / 2, HOUSE.z - 0.15], [WINDOW.wide, WINDOW.high - WINDOW.low, 0.05], '#ffd66e', 0.01)]));
+  g.scale.setScalar(size);
+  return g;
+}
+
+/** @param {import('three').PointLight} [lamp] for the light that falls out of the window */
+export function yard(lamp) {
   reseed(1187);
   const g = new Group();
   const land = createLand({
-    far: 'deep',
+    far: 'hills',
     path: [[1.85, -1.3], [1.9, -0.2], [1.2, 1], [1.8, 2.6], [1.5, 4.4]],
     wide: 0.55,
     mown: [[0, -2.3, 3, 1.1]],
-    trees: [[-5.4, -3.2, 1.2, 'fir'], [-4, -6, 1.1, 'fir2'], [1.2, -6.8, 1.05, 'fir'], [-6.8, -0.6, 1.05, 'oak'], [7.6, -3, 1.1, 'fir2']],
+    trees: [[-5.4, -3.2, 1.2, 'fir'], [-4, -6, 1.1, 'fir2'], [1.2, -6.8, 1.05, 'fir'], [-6.8, -0.6, 1.05, 'oak'], [7.9, -3, 1.1, 'fir2'], [-1.8, -7.4, 0.95, 'fir'], [9.6, -7, 1, 'fir']],
     bushes: [[-3.5, -1.3, 0.95], [3.5, -1.5, 0.85], [-5, 1.4, 0.75], [4.6, 0.8, 0.8]],
-    more: [[-2.9, 0.2, 1, 'toads'], [3.1, 0.1, 1, 'log'], [-4.4, 3.6, 1, 'verge'], [4.4, 3.6, 1, 'verge'], [0, 4.8, 1, 'verge']],
+    more: [
+      [-2.9, 0.2, 1, 'toads'], [3.1, 0.1, 1, 'log'], [-4.4, 3.6, 1, 'verge'], [4.4, 3.6, 1, 'verge'], [0, 4.8, 1, 'verge'],
+      // What grows on the wolf's hill.
+      [HILL[0] - 2.2, HILL[2] + 0.6, 0.5, 'fir', 0.95], [HILL[0] - 2.8, HILL[2] + 1, 0.4, 'fir2', 0.6], [HILL[0] + 2.4, HILL[2] + 0.7, 0.45, 'fir', 0.7],
+      [HILL[0] - 1.3, HILL[2] + 1.2, 0.8, 'bush', 0.75], [HILL[0] + 1.7, HILL[2] + 1.15, 0.7, 'bush2', 0.65],
+      [HILL[0] - 0.5, HILL[2] + 0.5, 0.8, 'rocks', 1.85], [HILL[0] + 0.8, HILL[2] + 1.2, 0.65, 'rocks', 1.05],
+    ],
+    // The wolf's hill, in the same grass as the ground: a top and two shoulders.
+    knolls: [[HILL[0], 0, HILL[2], 2.5, HILL[1], 1.4], [HILL[0] - 2.1, 0, HILL[2] + 0.4, 2.2, HILL[1] * 0.6, 1.1], [HILL[0] + 2, 0, HILL[2] + 0.2, 2.4, HILL[1] * 0.45, 1.2]],
     free: [[0, -2.3, 3.1, 1.5], [0, 0, 2.6, 1.2]],
     shade: [[0, -1.3, 6]],
   });
   g.add(land.group);
   const glass = breakWindow(WINDOW, HOUSE.z + 0.04);
-  const moonHill = hill();
-  g.add(within(), table(), front(), roof(), glass.object, moonHill);
-  // The smoke from the chimney, which a loud noise sends back down.
-  const smoke = new Group();
-  const puffs = [0, 1, 2, 3].map((i) => {
-    const p = solid([], [ball([0, 0, 0], [0.2, 0.15, 0.15], '#aeb4c4'), ball([0.14, 0.06, 0], [0.13, 0.11, 0.11], '#bfc5d4')]);
-    smoke.add(p);
-    return { object: p, at: i / 4 };
+  const moonHill = hillMoon();
+  const pool = glow();
+  g.add(within(), table(), front(), roof(), glass.object, moonHill, pool);
+  // The smoke from the chimney, soft and thin, which a loud noise sends back down.
+  const puff = new SphereGeometry(0.17, 12, 9);
+  const puffs = [0, 1, 2, 3, 4].map((i) => {
+    const p = new Mesh(puff, new MeshBasicMaterial({ color: '#dfe6f2', transparent: true, depthWrite: false }));
+    g.add(p);
+    return { object: p, at: i / 5 };
   });
-  g.add(smoke);
-  /** How much the house shakes, 0 to 1, and whether the hill and the moon show. */
+  /** How much the house shakes, 0 to 1. */
   let shake = 0;
   let back = 0;
   return {
@@ -149,21 +193,27 @@ export function yard() {
       moonHill.visible = false;
       shake = 0;
       back = 0;
+      pool.visible = light === 'night';
     },
     update(t, calm, dt) {
       land.update(t, calm);
       glass.update(dt);
+      if (lamp && g.visible) {
+        lamp.position.set(WINDOW.x + 0.9, 1.5, HOUSE.z + 1);
+        lamp.intensity = pool.visible ? 2.4 : 0;
+      }
       back += ((shake > 0.75 ? 1 : 0) - back) * Math.min(1, dt * 3);
       for (const p of puffs) {
         p.at = (p.at + dt * (calm ? 0.04 : 0.16) * (1 - back * 2)) % 1;
         if (p.at < 0) p.at += 1;
         p.object.position.set(-1.75 + Math.sin(p.at * 4 + 1) * 0.16 + p.at * 0.35, 4 + p.at * 1.5, HOUSE.z - 0.9);
-        p.object.scale.setScalar(0.35 + Math.sin(p.at * Math.PI) * 0.75);
+        p.object.scale.set(0.5 + p.at * 1.1, 0.4 + p.at * 0.8, 0.6);
+        p.object.material.opacity = Math.sin(p.at * Math.PI) * 0.4;
       }
       // The whole front shivers: a picture of the noise, also with the sound off.
       const j = calm ? 0 : shake * shake * 0.03;
       for (const part of g.children) {
-        if (part === land.group || part === moonHill) continue;
+        if (part === land.group || part === moonHill || part === pool) continue;
         part.position.x += Math.sin(t * 47 + part.id) * j - (part.userData.shook ?? 0);
         part.userData.shook = Math.sin(t * 47 + part.id) * j;
       }

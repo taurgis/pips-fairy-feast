@@ -8,7 +8,6 @@ import { createLand } from '../../../render/land/land.js';
 import { owl as makeOwl } from '../../../render/figures/owl.js';
 import { ball, flat, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { reseed } from '../../../render/scenery.js';
-import { leafy } from './leaves.js';
 
 export const TREE = Object.freeze({ x: -0.2, z: -1.3 });
 /** Where the cat lies on her branch, and where the cock stands on his twig. */
@@ -24,7 +23,6 @@ function tree() {
   const g = new Group();
   const [tx, tz] = [TREE.x, TREE.z];
   const [bx, by, bz] = BRANCH;
-  const [wx, wy, wz] = TWIG;
   const bark = [
     rod([tx, 1.15, tz], 0.34, 2.35, BARK, { top: 0.21, sides: 14 }),
     ...[-1, 1].map((s) => rod([tx + s * 0.32, 0.12, tz + 0.06], 0.13, 0.5, BARK, { top: 0.08, rot: [0, 0, s * 1.05] })),
@@ -32,23 +30,28 @@ function tree() {
     rope([[tx + 0.15, 0.95, tz], [0.75, 1.15, -0.95], [bx - 0.2, by - 0.13, bz], [bx + 0.55, by - 0.08, bz + 0.05]], (t) => 0.15 - 0.075 * t, BARK, 16),
     // The owl's.
     rope([[tx - 0.15, 1.6, tz], [-1.4, 2.05, -1.25], [OWL[0] - 0.4, OWL[1] - 0.06, OWL[2]]], (t) => 0.13 - 0.07 * t, BARK, 12),
-    // Up into the top, and the bare twig that he stands on.
-    rope([[tx, 2.2, tz], [tx + 0.12, 2.65, -1.2], [wx, wy - 0.07, wz]], (t) => 0.16 - 0.1 * t, BARK, 12),
-    rope([[wx - 0.32, wy - 0.09, wz], [wx, wy - 0.045, wz], [wx + 0.34, wy - 0.06, wz + 0.02]], 0.045, BARK, 8),
+    // Up into the top, where it grows thin.
+    rope([[tx, 2.2, tz], [tx + 0.06, 2.55, -1.2], [tx - 0.02, 2.82, -1.12]], (t) => 0.16 - 0.11 * t, BARK, 12),
     ball([tx - 0.05, 1.2, tz + 0.3], [0.1, 0.15, 0.05], '#4f3320'),
   ];
   g.add(solid(bark));
-  // Dark leaves in clumps, round the trunk and under the cock: he stands free above them.
-  const clumps = [
-    [-1.15, 2.75, -1.6, 0.72], [-0.35, 2.45, -1.75, 0.8], [0.55, 2.6, -1.65, 0.75], [1.25, 2.3, -1.55, 0.62], [-1.75, 2.9, -1.7, 0.45],
-    [2.0, 1.95, -1.4, 0.42], [-0.85, 2.15, -1.65, 0.55], [0.15, 2.05, -1.8, 0.6],
-  ];
-  g.add(leafy(clumps, ['#3f6f52', '#4d7f57', '#356349', '#5c8a52'], ['#6fa366', '#80b06a', '#5a9162', '#c9a23a'], 170, 0.68));
+  return g;
+}
+
+/** The thinnest bough, right at the top: it gives under a cock, and on it he can turn. */
+function twig() {
+  const [wx, wy, wz] = TWIG;
+  const from = [TREE.x - 0.02, 2.8, -1.12];
+  const g = new Group();
+  g.position.set(from[0], from[1], from[2]);
+  const at = (x, y, z) => [x - from[0], y - from[1], z - from[2]];
+  g.add(solid([rope([at(...from), at(wx - 0.05, wy - 0.045, wz), at(wx + 0.38, wy - 0.035, wz), at(wx + 0.62, wy + 0.07, wz)], (t) => 0.055 - 0.04 * t, BARK, 18)]));
+  g.add(solid([], [[0, 0.06, 0.6], [0.05, 0.01, -0.5], [-0.05, 0.08, 0.1]].map(([x, y, a]) => ball([wx + 0.64 + x - from[0], wy + 0.09 + y - from[1], wz - from[2]], [0.07, 0.035, 0.012], '#6fa366', null, [0, 0, a]))));
   return g;
 }
 
 /** The moon: a round face that opens its eyes when somebody looks at it. */
-function moon() {
+export function moon() {
   const g = new Group();
   g.add(solid([], [
     ball([0, 0, 0], [0.62, 0.62, 0.12], '#fff1b8', null, null, [28, 20]),
@@ -94,12 +97,16 @@ export function treePlace() {
   reseed(887);
   const g = new Group();
   const land = createLand({
-    far: 'deep',
+    far: 'hills',
     path: [[-9, 2.3], [-3, 1.7], [1, 2.1], [4, 1.6], [9, 2.2]],
     wide: 0.6,
-    trees: [[-6.5, -2.6, 1.2, 'fir'], [-4.4, -4.6, 1.15, 'beech'], [5.4, -3.6, 1.2, 'fir2'], [7.4, -1.4, 1.1, 'oak'], [2.6, -6.6, 1.05, 'fir'], [-8, 0.2, 1, 'fir2']],
+    trees: [[-6.5, -2.6, 1.2, 'fir'], [-4.4, -4.6, 1.15, 'beech'], [5.4, -3.6, 1.2, 'fir2'], [7.4, -1.4, 1.1, 'oak'], [1.6, -7, 0.85, 'fir'], [-2.6, -7.4, 0.9, 'fir2'], [6.6, -7, 1, 'fir'], [-8, 0.2, 1, 'fir2']],
     bushes: [[-3.6, -1.5, 0.9], [3.4, -2, 0.85], [-6, 1.4, 0.7]],
-    more: [[-2.4, 0.9, 1, 'toads'], [2.5, 0.8, 1, 'rocks'], [-4.4, 3.6, 1, 'verge'], [4.4, 3.6, 1, 'verge'], [0, 4.6, 1, 'verge']],
+    more: [
+      // The crown of their tree, painted as the others are, high on its trunk.
+      [TREE.x - 0.05, TREE.z - 0.5, 0.78, 'canopy', 1.5], [TREE.x - 1.05, TREE.z - 0.55, 0.46, 'canopy', 1.75], [TREE.x + 1.05, TREE.z - 0.55, 0.5, 'canopy', 1.6],
+      [-2.4, 0.9, 1, 'toads'], [2.5, 0.8, 1, 'rocks'], [-4.4, 3.6, 1, 'verge'], [4.4, 3.6, 1, 'verge'], [0, 4.6, 1, 'verge'],
+    ],
     free: [[TREE.x, -0.5, 2.4, 1.7]],
     shade: [[TREE.x, TREE.z + 0.4, 4.6]],
   });
@@ -109,22 +116,37 @@ export function treePlace() {
   owl.object.rotation.y = 0.35;
   const sky = moon();
   const house = far();
-  g.add(tree(), owl.object, sky.object, house.object);
+  const top = twig();
+  g.add(tree(), top, owl.object, sky.object, house.object);
+  /** How much he weighs on the top bough, and how far it has given. */
+  let weight = 0;
+  let bent = 0;
   return {
     group: g,
     land,
     owl,
     moon: sky,
     house,
+    /** The cock lands on the top bough or leaves it; returns how far below `TWIG` his feet are now. @param {number} [k] */
+    weigh(k) {
+      if (k !== undefined) weight = k;
+      return bent * 0.06;
+    },
     /** @param {'dawn'|'night'} light */
     reset(light = 'night') {
       land.light(light);
       sky.look(false);
       house.window.visible = true;
+      weight = 0;
+      bent = 0;
     },
     update(t, calm, dt) {
       land.update(t, calm);
       owl.update(dt, calm);
+      // A bough is a spring: it bends, comes back a little and settles.
+      bent += (weight - bent) * Math.min(1, dt * 7);
+      top.position.y = 2.8 - bent * 0.04 + (calm ? 0 : Math.sin(t * 1.7) * 0.008 * bent);
+      top.rotation.z = -bent * 0.045;
     },
   };
 }
