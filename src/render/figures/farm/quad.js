@@ -194,8 +194,8 @@ export function moveQuad(b, m, habit) {
       want.tailY = m.curl ?? 0;
       want.neck = m.sleepNeck;
       want.headP = m.sleepHead;
-      want.earL = -0.25;
-      want.earR = -0.25;
+      want.earL = m.droop ? -0.9 : -0.25;
+      want.earR = want.earL;
     }
     Object.assign(want, self.want);
     if (!self.asleep && live) {
@@ -297,11 +297,15 @@ export function moveQuad(b, m, habit) {
     b.ears.forEach((e, i) => {
       const s = i ? -1 : 1;
       const k = i ? at.earR : at.earL;
-      e.rotation.set(-k * 0.7 - Math.abs(bounce) * 3, 0, -s * k * 0.25);
+      // A long ear that is let go hangs out to the side.
+      const down = m.droop ? Math.max(0, -k) : 0;
+      e.rotation.set(-(k + down * 0.7) * 0.7 - Math.abs(bounce) * 3, 0, -s * ((k + down) * 0.25 + down * (m.droop ?? 0)));
     });
     const wag = sin(t * 13) * clamp(at.wag, 0, 1) * live;
     b.tail.forEach((piece, i) => {
-      piece.rotation.set((i ? m.tailBend ?? 0 : m.tailRest - pitch * 0.5) + at.tail * (i ? 0.35 : 0.9), (i ? 0 : at.tailY) + (at.tailY * 0.3 + wag * 0.5) * (i ? 1 : 1.2), 0);
+      // Each piece follows the one before a moment later: the tail moves as one curve.
+      const after = sin(t * 2.6 - i * 0.9) * 0.06 * live;
+      piece.rotation.set((i ? m.tailBend ?? 0 : m.tailRest - pitch * 0.5) + at.tail * (i ? 0.22 : 0.9) + after * (i ? 0.6 : 0), (i ? 0 : at.tailY) + at.tailY * 0.18 + wag * (i ? 0.3 : 0.55) + after, 0);
     });
     face();
     legs(phase, walking, trotting, lie, sit, hop);
@@ -316,9 +320,12 @@ export function moveQuad(b, m, habit) {
     for (const e of b.eyes) e.scale.setScalar(shut || glad ? 0.00001 : 1 + at.wide * 0.25);
     show(b.shut, shut);
     show(b.glee, glad);
+    // Brows come only when they tell something, and their inner ends go up: no animal here is ever cross.
+    const told = Math.abs(at.brow) > 0.2 || at.wide > 0.3;
     b.brows.forEach((brow, i) => {
-      brow.position.y = brow.userData.y + at.brow * 0.035 + at.wide * 0.02;
-      brow.rotation.z = (i ? 1 : -1) * at.brow * -0.3;
+      show(brow, told);
+      brow.position.y = brow.userData.y + at.brow * 0.02 + at.wide * 0.02;
+      brow.rotation.z = (i ? 1 : -1) * Math.abs(at.brow) * 0.3;
     });
     if (b.tongue) {
       const out = clamp(at.tongue, 0, 1);

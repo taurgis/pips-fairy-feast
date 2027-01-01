@@ -5,31 +5,11 @@
 
 import { Group } from 'three';
 import { createLand } from '../../../render/land/land.js';
-import { ball, plank as block, solid } from '../../../render/figures/shapes.js';
 import { reseed } from '../../../render/scenery.js';
-import { leafy } from './leaves.js';
+import { smallHouse } from './yard.js';
 
 /** Where each of the three robbers crouches behind it: the big one, the thin one, the small one. */
 export const HIDERS = Object.freeze([[-1.4, -1], [0.05, -1.15], [1.35, -0.9]]);
-
-/** A thick bush of several crowns, high enough to crouch behind. */
-function bush() {
-  const clumps = [[-1.55, 0.36, -0.28, 0.72], [-0.65, 0.48, -0.15, 0.78], [0.25, 0.44, -0.22, 0.74], [1.2, 0.36, -0.15, 0.68], [2.0, 0.22, -0.3, 0.45], [-2.25, 0.22, -0.2, 0.45]];
-  return leafy(clumps, ['#3d7a4c', '#468552', '#356c45'], ['#6fae5a', '#8cc465', '#57995a', '#a4cf6a'], 260, 0.78);
-}
-
-function farHouse() {
-  const g = new Group();
-  g.add(solid([], [
-    block([0, 0.5, 0], [1.6, 1, 0.1], '#3a2d3f', 0.02),
-    ball([0, 1, 0], [1.05, 0.65, 0.05], '#2d2340', (v, u) => { if (u.y < 0) v.y = 0; else v.x *= 1 - u.y * 0.85; }),
-    block([-0.2, 0.52, 0.07], [0.5, 0.4, 0.02], '#ffd66e', 0.01),
-    block([-0.2, 0.52, 0.09], [0.04, 0.4, 0.01], '#6b4a32', 0.003),
-    block([-0.2, 0.52, 0.09], [0.5, 0.04, 0.01], '#6b4a32', 0.003),
-  ]));
-  g.position.set(3.6, 0, -6.5);
-  return g;
-}
 
 export function bushPlace() {
   reseed(309);
@@ -44,8 +24,11 @@ export function bushPlace() {
     free: [[0, -0.5, 3, 1.4]],
     shade: [[0, -0.4, 5]],
   });
-  const leaves = bush();
-  g.add(land.group, leaves, farHouse());
+  // Painted bushes, as all others in the wood, so high that only hats, eyes and noses show.
+  const leaves = land.clump([[-2.35, -0.6, 1.05, 'bush'], [-1.5, -0.4, 1.55, 'bush2'], [-0.65, -0.65, 1.3, 'bush'], [0.1, -0.45, 1.6, 'bush2'], [0.85, -0.6, 1.25, 'bush'], [1.45, -0.35, 1.35, 'bush2'], [2.3, -0.6, 0.95, 'bush']]);
+  const house = smallHouse(0.34);
+  house.position.set(3.7, 0, -6.2);
+  g.add(land.group, house);
   let shiver = 0;
   return {
     group: g,

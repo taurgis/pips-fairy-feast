@@ -4,13 +4,22 @@
  * herself, and makes herself tall with a round back to hiss.
  */
 
-import { ball, flat, rod, rope } from '../shapes.js';
+import { ball, flat, rope } from '../shapes.js';
 import { animal, part } from './frame.js';
 
 const WHITE = '#fdf6ec';
 const GINGER = '#e98f3b';
 const DARK = '#54464c';
 const PINK = '#f2939a';
+
+const SKULL = [[0, 0.1, 0.02, 0.17, 0.142, 0.135], [0.075, 0.06, 0.04, 0.115, 0.085, 0.095], [-0.075, 0.06, 0.04, 0.115, 0.085, 0.095]];
+
+/** A leg from the top: wide where it leaves the body, narrow at the knee. */
+const taper = (v, u) => {
+  const k = 1 + Math.min(0, u.y) * 0.46;
+  v.x *= k;
+  v.z *= k;
+};
 
 const MEASURES = Object.freeze({
   scale: 1,
@@ -24,7 +33,7 @@ const MEASURES = Object.freeze({
   lift: 0.055,
   neckRest: 0.5,
   tailRest: 1.05,
-  tailBend: 0.12,
+  tailBend: 0.1,
   nod: 0.02,
   sitPitch: -0.85,
   lieDrop: 0.19,
@@ -95,20 +104,20 @@ export function cat() {
       jaw.add(part([0, 0, 0], [ball([0, -0.022, 0.035], [0.042, 0.022, 0.04], WHITE)], [ball([0, -0.002, 0.04], [0.03, 0.012, 0.032], '#7a2630')]));
       return part([0, 0, 0.055], [], [ball([0, -0.006, 0.028], [0.018, 0.008, 0.035], PINK)], jaw);
     },
-    eyes: { at: [0.068, 0.12, 0.142], size: [0.037, 0.046], iris: '#7fc257', brow: [0.07, 0.19, 0.138], browColour: '#b7a09a' },
+    skull: SKULL,
+    eyes: { at: [0.066, 0.118], size: [0.037, 0.046], iris: '#7fc257', brow: [0.07, 0.186], browColour: '#b7a09a' },
     tailAt: [0, 0.05, -0.23],
-    tail: [0, 1, 2, 3].map((i) => (piece) => {
-      const colour = i === 3 ? DARK : i === 1 ? GINGER : WHITE;
-      piece.add(part([0, 0, 0], [rope([[0, 0, 0], [0, 0.006, -0.046], [0, 0.012, -0.092]], 0.034 - i * 0.002, colour, 5)], i === 3 ? [ball([0, 0.013, -0.096], 0.029, DARK)] : []));
-      return [0, 0.01, -0.084];
+    tail: [0, 1, 2, 3, 4].map((i) => (piece) => {
+      const colour = i === 4 ? DARK : i === 2 ? GINGER : WHITE;
+      piece.add(part([0, 0, 0], i === 4 ? [ball([0, 0.011, -0.078], 0.027, DARK)] : [], [rope([[0, 0, 0], [0, 0.005, -0.037], [0, 0.01, -0.074]], 0.034 - i * 0.002, colour, 4)]));
+      return [0, 0.008, -0.068];
     }),
     leg(front, s) {
       const [a, c] = front ? MEASURES.fore : MEASURES.hind;
       const coat = !front && s > 0 ? GINGER : WHITE;
       return {
-        upper: [rod([0, -a * 0.65, 0], 0.029, a * 0.7, coat, { top: 0.038 })],
-        thigh: [ball([0, -a * 0.28, 0], [front ? 0.046 : 0.06, a * 0.56, front ? 0.052 : 0.076], coat), ball([0, -a, 0], 0.03, coat)],
-        lower: [ball([0, -c * 0.48, 0], [0.029, c * 0.62, 0.031], WHITE)],
+        upper: [ball([0, -a * 0.4, 0], [front ? 0.046 : 0.056, a * 0.76, front ? 0.056 : 0.086], coat, taper, null, [12, 14])],
+        lower: [ball([0, -c * 0.47, 0], [0.027, c * 0.64, 0.029], WHITE)],
         foot: [ball([0, -0.015, 0.018], [0.039, 0.027, 0.052], WHITE)],
       };
     },
