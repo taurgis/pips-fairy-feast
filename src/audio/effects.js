@@ -85,6 +85,26 @@ const PLANS = {
   chatter: () => each([0, 0.08, 0.16, 0.24, 0.32, 0.4, 0.5, 0.58, 0.66], (at) => noise(at, 0.025, 2400, 0.3)),
   // A small foot on the path.
   tick: () => [tone(0, 0.05, 520, 380, 0.07, 'triangle'), noise(0, 0.02, 1400, 0.12)],
+  // Four who want to be musicians. `I-a`: up, and down for longer.
+  bray: () => [soft(0, 0.22, 420, 620, 0.08, 'sawtooth'), noise(0.2, 0.08, 500, 0.12), soft(0.28, 0.48, 300, 210, 0.09, 'sawtooth')],
+  woof: () => each([0, 0.27], (at) => [tone(at, 0.13, 330, 160, 0.12, 'sawtooth', 0.012), noise(at, 0.08, 700, 0.18)]).flat(),
+  miaow: () => [soft(0, 0.18, 520, 900, 0.07, 'triangle'), soft(0.15, 0.4, 890, 560, 0.07, 'triangle')],
+  // `Ku-ke-le-ku`, on the notes of G, in which this tale's tune stands.
+  crow: () => [soft(0, 0.1, 587, 590, 0.07, 'sawtooth'), soft(0.14, 0.09, 587, 600, 0.06, 'sawtooth'), soft(0.25, 0.09, 494, 500, 0.06, 'sawtooth'), soft(0.38, 0.7, 784, 740, 0.08, 'sawtooth')],
+  // The same from a cock who has no breath left.
+  wheeze: () => [soft(0, 0.5, 520, 380, 0.04, 'sawtooth'), whoosh(0, 0.6, 1800, 700, 0.07, 0.9)],
+  howl: () => [soft(0, 0.6, 294, 494, 0.07), soft(0.55, 1, 494, 470, 0.08), soft(1.5, 0.6, 470, 330, 0.05)],
+  // Four strings of a lute, and a drum.
+  ...Object.fromEntries(['lute', 'lute2', 'lute3', 'lute4'].map((name, i) => {
+    const f = [196, 247, 294, 392][i];
+    return [name, () => [tone(0, 0.7, f, f * 0.997, 0.11, 'triangle'), tone(0, 0.25, f * 2, f * 2, 0.04, 'triangle'), noise(0, 0.015, 2000, 0.1)]];
+  })),
+  drum: () => [tone(0, 0.28, 130, 74, 0.28), noise(0, 0.05, 900, 0.2)],
+  // A window gives way: nothing sharp, a few high bells that fall.
+  glass: () => [noise(0, 0.12, 2800, 0.25), ...[1568, 1318, 1175, 988].map((f, i) => tone(0.06 + i * 0.07, 0.16, f, f * 0.98, 0.035))],
+  bonk: () => [tone(0, 0.18, 360, 110, 0.22, 'triangle'), noise(0, 0.04, 800, 0.2)],
+  carve: () => [whoosh(0, 0.16, 1500, 2600, 0.09, 1.4), noise(0.12, 0.05, 900, 0.15)],
+  chime: () => [784, 988, 1175].map((f, i) => soft(i * 0.11, 0.5, f, f, 0.05)),
 };
 
 /** @type {Readonly<Record<string, import('pips-engine/audio/effects.js').Sound>>} */

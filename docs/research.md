@@ -20,3 +20,10 @@ Told in our own words from old texts without copyright: [Grimm](https://archive.
 - A grizzly walks on the whole sole, and at a walk a hind foot comes down and then the front foot of the same side, with more than half of each step on the ground: [a study of the gaits of grizzly bears](https://journals.biologists.com/jeb/article/218/19/3102/14189/). So our bears roll from side to side on all four, and a paw on the ground stays where it is.
 - A brown bear has a slow, lumbering walk, stands up on its hind legs, and goes by its nose more than by its eyes: [Animal Diversity Web](https://animaldiversity.org/accounts/Ursus_arctos). So ours sniff before they look, and stand up to see.
 - Sitting at a table, waddling on two legs and sleeping on one side under a blanket are the tale's own, not looked up.
+
+## How the four of Bremen move
+- A donkey walks as a horse does, on four beats: left hind, left front, right hind, right front: [Montana State University, equine locomotion](https://animalrangeextension.montana.edu/equine/locomotion.html). Ours does, and a hoof on the ground stays where it is while the body turns over it.
+- A cat sets each hind paw where the front paw of the same side was, so that its paws go in a narrow line: [Catster on direct registering](https://www.catster.com/guides/cats-direct-registering/). Ours walks with its feet close to the middle.
+- A dog that trots moves a front paw together with the hind paw of the other side. Ours trots when it hurries (general knowledge, not looked up again).
+- A walking bird holds its head still while the body moves on under it, then darts it forward, once a step: [head bobbing in quail](https://pmc.ncbi.nlm.nih.gov/articles/PMC3987125/). The cock does that, and looks about in little quick turns between.
+- The crow is on the notes of the tale's key. The spoken words beside it are the voice's.

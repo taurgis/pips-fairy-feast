@@ -10,11 +10,11 @@ import { chimney, doorstep, footing, shaped } from './roofs.js';
 /**
  * A house as the wood takes it. `panes`: its windows, `[centre, [width, height]]`; `tag`: where its name
  * hangs; `door`: where its door meets the ground, `[x, z]`; `reach`: how near a finger counts; `smoke`: a chimney that smokes; `zz`: where the z's come when
- * it is tapped asleep.
+ * it is tapped asleep; `says`: sounds heard one after another when Pip sets off for it.
  *
  * @typedef {{ inked: any[], plain: any[], panes: [number[], number[]][], tag: number[], reach: number, door: number[],
  *   lantern?: number[],
- *   smoke?: number[] | null, zz?: number[] | null }} House
+ *   smoke?: number[] | null, zz?: number[] | null, says?: string[] | null }} House
  */
 
 /** A door with a frame and a knob, in the front wall at `z`. */

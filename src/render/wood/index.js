@@ -282,6 +282,7 @@ export function createWood(theatre, { sound }) {
         return;
       }
       going = id;
+      houses[id].says?.forEach((name, i) => window.setTimeout(() => sound(name), 450 * i));
       pip.setPose(null);
       posing = 0;
       legs.go(way, facing(id), PACE);
