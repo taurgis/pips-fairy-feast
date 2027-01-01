@@ -11,7 +11,7 @@ Before each sentence stands who says it: `v` the teller, `hans`, `griet`, `heks`
 - `griet` “Wij gaan bessen zoeken”, `v` zei Grietje. `v` En Pip ging mee.
 - `v` Hans liet witte steentjes vallen op het pad.
 - (Lay the pebbles. A number for each.)
-- `v` Een, twee, drie, vier, vijf, zes.
+- `v` Eén, twee, drie, vier, vijf, zes.
 - `v` Toen de maan scheen, blonken ze allemaal. Zo vonden ze de weg naar huis.
 
 ## Page 2

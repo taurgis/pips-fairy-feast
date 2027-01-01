@@ -149,7 +149,7 @@ const CAKE = {
     home_5: 'zei Grietje.',
     home_6: 'En Pip ging mee.',
     home_7: 'Hans liet witte steentjes vallen op het pad.',
-    home_8: 'Een,',
+    home_8: 'Eén,',
     home_9: 'twee,',
     home_10: 'drie,',
     home_11: 'vier,',
