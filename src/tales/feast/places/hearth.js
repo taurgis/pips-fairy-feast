@@ -192,6 +192,7 @@ export function hearthRoom(lamp) {
     group: g,
     painted,
     load: painted.load,
+    stool: seat,
     /**
      * @param {number} night
      * @param {{ day?: boolean, stool?: readonly number[] }} [how] `day`: the next morning; `stool`: where one stands
@@ -199,6 +200,7 @@ export function hearthRoom(lamp) {
     reset(night = 0.18, { day = false, stool: at } = {}) {
       win.day.visible = day;
       seat.visible = Boolean(at);
+      seat.rotation.set(0, 0, 0);
       if (at) seat.position.set(at[0], 0, at[1]);
       painted.light(night, 0.75);
       lamp.position.set(HEARTH.x, 1.1, -0.7);

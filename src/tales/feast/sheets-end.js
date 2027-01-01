@@ -66,12 +66,19 @@ export function endSheets(S) {
       go.tall.put(TRY.tall[0], TRY.tall[1], 1.4);
       go.cinders.put(-2.15, 0.75, 1);
       go.prince.put(-1.8, -0.45, 1.1);
-      go.pip.put(2.9, -0.8, -1.2);
+      go.pip.put(3.3, -0.8, -1.2);
       cast.carries(['lantern']);
       items.slipper.visible = true;
       items.slipper.position.set(toes[0], toes[1], toes[2]);
       items.slipper.rotation.y = Math.PI / 2;
       box(0.3, 0.9, 5.4, 3.2, [0.4, 0.9, 3.8, 4]);
+      const seat = places.hearth.stool;
+      /** The stool goes out from under the small one as she goes over, and stands again as she gets up. */
+      const topple = (down) => {
+        cast.arc(seat.position, { x: STOOL[0] - 0.1, y: down ? 0.27 : 0, z: STOOL[1] + (down ? 0.75 : 0) }, 0.45, 0.2, (k) => {
+          seat.rotation.x = (down ? k : 1 - k) * (Math.PI / 2);
+        });
+      };
       /** The slipper goes to `x`, and back. */
       const tug = (x) => cast.arc(items.slipper.position, { x, y: toes[1], z: toes[2] }, 0.35, 0.04);
       later(L(0, 0), () => {
@@ -100,6 +107,7 @@ export function endSheets(S) {
           who.lying = 1;
         }
         small.sit = false;
+        topple(true);
         later(L(2, 0.5), () => sound('clink'));
       });
       later(L(3, -0.5), () => {
@@ -108,6 +116,7 @@ export function endSheets(S) {
           who.want = {};
         }
         small.sit = true;
+        topple(false);
       });
       later(L(3, 0.3), () => {
         go.cinders.go([[TRY.cinders[0], TRY.cinders[1]]], 0.35, 1.3);

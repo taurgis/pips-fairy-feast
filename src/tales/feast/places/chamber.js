@@ -45,8 +45,9 @@ function vanity() {
   }
   inked.push(rod([x + 0.2, top + 0.06, z - 0.1], 0.08, 0.05, GOLD, { sides: 12 }), rod([x + 0.2, top + 0.2, z - 0.1], 0.028, 0.28, GOLD, { sides: 8 }), rod([x + 0.2, top + 0.42, z - 0.1], 0.03, 0.16, '#fdf6e3', { sides: 8 }));
   plain.push(ball([x + 0.2, top + 0.55, z - 0.1], [0.035, 0.065, 0.03], '#ffc23d'));
-  plain.push(rope([[x - 0.12, top + 0.05, z + 0.2], [x + 0.05, top + 0.07, z + 0.34], [x + 0.14, top - 0.06, z + 0.37], [x + 0.1, top - 0.26, z + 0.4]], 0.022, '#7fd0c4', 12));
-  for (let i = 0; i < 12; i += 1) plain.push(ball([x - 0.24 + rnd(-0.18, 0.18), top + 0.07, z + rnd(-0.1, 0.2)], 0.028, i % 2 ? '#fdf8ee' : '#f3ecf6', null, null, [8, 6]));
+  // The ribbon and the beads lie at the far end, where they are behind Pip and never at the tip of his nose.
+  plain.push(rope([[x - 0.68, top + 0.05, z + 0.2], [x - 0.54, top + 0.07, z + 0.34], [x - 0.47, top - 0.06, z + 0.37], [x - 0.5, top - 0.26, z + 0.4]], 0.022, '#7fd0c4', 12));
+  for (let i = 0; i < 12; i += 1) plain.push(ball([x - 0.5 + rnd(-0.16, 0.16), top + 0.07, z + rnd(-0.1, 0.2)], 0.028, i % 2 ? '#fdf8ee' : '#f3ecf6', null, null, [8, 6]));
   return { inked, plain };
 }
 
