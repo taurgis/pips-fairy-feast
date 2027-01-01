@@ -1,0 +1,130 @@
+/**
+ * @file The tree they sleep under: a branch for the cat, a bare top twig for the cock, an owl to the left, the
+ * moon to the right with its face, and far off behind a little light in a house.
+ */
+
+import { Group } from 'three';
+import { createLand } from '../../../render/land/land.js';
+import { owl as makeOwl } from '../../../render/figures/owl.js';
+import { ball, flat, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { reseed } from '../../../render/scenery.js';
+import { leafy } from './leaves.js';
+
+export const TREE = Object.freeze({ x: -0.2, z: -1.3 });
+/** Where the cat lies on her branch, and where the cock stands on his twig. */
+export const BRANCH = Object.freeze([1.35, 1.38, -0.72]);
+export const TWIG = Object.freeze([0, 3.05, -1.05]);
+/** What the cock sees to the left, to the right and far behind. */
+export const OWL = Object.freeze([-2.35, 2.25, -1.25]);
+export const MOON = Object.freeze([3.4, 3.55, -6]);
+export const LIGHT = Object.freeze([-6.2, 1, -9]);
+const BARK = '#7a5234';
+
+function tree() {
+  const g = new Group();
+  const [tx, tz] = [TREE.x, TREE.z];
+  const [bx, by, bz] = BRANCH;
+  const [wx, wy, wz] = TWIG;
+  const bark = [
+    rod([tx, 1.15, tz], 0.34, 2.35, BARK, { top: 0.21, sides: 14 }),
+    ...[-1, 1].map((s) => rod([tx + s * 0.32, 0.12, tz + 0.06], 0.13, 0.5, BARK, { top: 0.08, rot: [0, 0, s * 1.05] })),
+    // The cat's branch, flat on top where she lies.
+    rope([[tx + 0.15, 0.95, tz], [0.75, 1.15, -0.95], [bx - 0.2, by - 0.13, bz], [bx + 0.55, by - 0.08, bz + 0.05]], (t) => 0.15 - 0.075 * t, BARK, 16),
+    // The owl's.
+    rope([[tx - 0.15, 1.6, tz], [-1.4, 2.05, -1.25], [OWL[0] - 0.4, OWL[1] - 0.06, OWL[2]]], (t) => 0.13 - 0.07 * t, BARK, 12),
+    // Up into the top, and the bare twig that he stands on.
+    rope([[tx, 2.2, tz], [tx + 0.12, 2.65, -1.2], [wx, wy - 0.07, wz]], (t) => 0.16 - 0.1 * t, BARK, 12),
+    rope([[wx - 0.32, wy - 0.09, wz], [wx, wy - 0.045, wz], [wx + 0.34, wy - 0.06, wz + 0.02]], 0.045, BARK, 8),
+    ball([tx - 0.05, 1.2, tz + 0.3], [0.1, 0.15, 0.05], '#4f3320'),
+  ];
+  g.add(solid(bark));
+  // Dark leaves in clumps, round the trunk and under the cock: he stands free above them.
+  const clumps = [
+    [-1.15, 2.75, -1.6, 0.72], [-0.35, 2.45, -1.75, 0.8], [0.55, 2.6, -1.65, 0.75], [1.25, 2.3, -1.55, 0.62], [-1.75, 2.9, -1.7, 0.45],
+    [2.0, 1.95, -1.4, 0.42], [-0.85, 2.15, -1.65, 0.55], [0.15, 2.05, -1.8, 0.6],
+  ];
+  g.add(leafy(clumps, ['#3f6f52', '#4d7f57', '#356349', '#5c8a52'], ['#6fa366', '#80b06a', '#5a9162', '#c9a23a'], 170, 0.68));
+  return g;
+}
+
+/** The moon: a round face that opens its eyes when somebody looks at it. */
+function moon() {
+  const g = new Group();
+  g.add(solid([], [
+    ball([0, 0, 0], [0.62, 0.62, 0.12], '#fff1b8', null, null, [28, 20]),
+    ...[[-0.3, 0.28, 0.11], [0.34, -0.18, 0.08], [0.02, 0.4, 0.06]].map(([x, y, r]) => flat([x, y, 0.11], [r, r, 0.01], '#f0dc94')),
+    ...[-1, 1].map((s) => flat([s * 0.3, -0.06, 0.11], [0.1, 0.06, 0.012], '#f7b9a0')),
+  ]));
+  const arc = (x, y, dy) => rope([[x - 0.09, y, 0.13], [x, y + dy, 0.14], [x + 0.09, y, 0.13]], 0.018, '#7a6a3c', 8);
+  const shut = solid([], [arc(-0.18, 0.08, -0.06), arc(0.18, 0.08, -0.06), arc(0, -0.18, -0.07)]);
+  const open = solid([], [
+    ...[-1, 1].flatMap((s) => [flat([s * 0.18, 0.09, 0.12], [0.06, 0.08, 0.012], '#4a3f2a'), flat([s * 0.18 + 0.02, 0.12, 0.135], [0.02, 0.02, 0.008], '#ffffff')]),
+    rope([[-0.14, -0.15, 0.13], [0, -0.24, 0.14], [0.14, -0.15, 0.13]], 0.02, '#7a6a3c', 8),
+  ]);
+  g.add(shut, open);
+  g.position.set(MOON[0], MOON[1], MOON[2]);
+  open.visible = false;
+  return {
+    object: g,
+    look(on) {
+      open.visible = on;
+      shut.visible = !on;
+    },
+  };
+}
+
+/** A house so far off that only its window tells. */
+function far() {
+  const g = new Group();
+  g.add(solid([], [
+    block([0, 0, 0], [0.9, 0.62, 0.05], '#243354', 0.02),
+    ball([0, 0.3, 0], [0.62, 0.42, 0.03], '#1b2844', (v, u) => { if (u.y < 0) v.y = 0; else v.x *= 1 - u.y * 0.85; }),
+  ]));
+  const window_ = solid([], [
+    block([0, -0.02, 0.05], [0.3, 0.26, 0.02], '#ffd66e', 0.01),
+    block([0, -0.02, 0.07], [0.025, 0.26, 0.01], '#a8743a', 0.002),
+    block([0, -0.02, 0.07], [0.3, 0.025, 0.01], '#a8743a', 0.002),
+  ]);
+  g.add(window_);
+  g.position.set(LIGHT[0], LIGHT[1], LIGHT[2]);
+  return { object: g, window: window_ };
+}
+
+export function treePlace() {
+  reseed(887);
+  const g = new Group();
+  const land = createLand({
+    far: 'deep',
+    path: [[-9, 2.3], [-3, 1.7], [1, 2.1], [4, 1.6], [9, 2.2]],
+    wide: 0.6,
+    trees: [[-6.5, -2.6, 1.2, 'fir'], [-4.4, -4.6, 1.15, 'beech'], [5.4, -3.6, 1.2, 'fir2'], [7.4, -1.4, 1.1, 'oak'], [2.6, -6.6, 1.05, 'fir'], [-8, 0.2, 1, 'fir2']],
+    bushes: [[-3.6, -1.5, 0.9], [3.4, -2, 0.85], [-6, 1.4, 0.7]],
+    more: [[-2.4, 0.9, 1, 'toads'], [2.5, 0.8, 1, 'rocks'], [-4.4, 3.6, 1, 'verge'], [4.4, 3.6, 1, 'verge'], [0, 4.6, 1, 'verge']],
+    free: [[TREE.x, -0.5, 2.4, 1.7]],
+    shade: [[TREE.x, TREE.z + 0.4, 4.6]],
+  });
+  g.add(land.group);
+  const owl = makeOwl();
+  owl.object.position.set(OWL[0], OWL[1], OWL[2]);
+  owl.object.rotation.y = 0.35;
+  const sky = moon();
+  const house = far();
+  g.add(tree(), owl.object, sky.object, house.object);
+  return {
+    group: g,
+    land,
+    owl,
+    moon: sky,
+    house,
+    /** @param {'dawn'|'night'} light */
+    reset(light = 'night') {
+      land.light(light);
+      sky.look(false);
+      house.window.visible = true;
+    },
+    update(t, calm, dt) {
+      land.update(t, calm);
+      owl.update(dt, calm);
+    },
+  };
+}
