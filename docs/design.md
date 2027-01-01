@@ -41,7 +41,7 @@ Page by page: [`tales.md`](tales.md).
 
 About three to four and a half minutes of reading (460 to 630 words) and eight to eleven minutes with the games. Both are estimates.
 
-A page turns by itself about two seconds after the last word, and later when a game is still going on. Back, forward and reading again are always there. Leaving is always possible, and nothing is lost: the house opens at that page again, with a button to begin anew.
+A page turns by itself about two seconds after the last word, and later when a game is still going on. Back, forward and reading again are always there. A new page, or a new part of its words, rests the two arrows a moment, and longer while the finger goes on tapping (two seconds at most), so that a child who taps three times turns one page; the arrows are pale meanwhile. The buttons of the end and the button to begin anew wait the same way. Leaving is always possible, and nothing is lost: the house opens at that page again, with a button to begin anew.
 
 ## 4. Games in the story
 **What each game must be, and all of them one by one: [`games/`](games/README.md).** Fun, good to look at and clear to a child without reading: a wish of the owner in so many words.

@@ -8,7 +8,7 @@ import { BEARS_TALE } from '../../src/tales/bears/tale.js';
 import { CAKE_TALE } from '../../src/tales/cake/tale.js';
 import { PIGS_TALE } from '../../src/tales/pigs/tale.js';
 import { RED } from '../../src/tales/red/tale.js';
-import { key, openTale, PHONE, serveGame, stopClock, TABLET, untilTale } from './game.mjs';
+import { key, openTale, PHONE, rested, serveGame, stopClock, TABLET, untilTale } from './game.mjs';
 
 const game = serveGame();
 /** A story frame in seconds, and how many a game may wait: short of the 15 s after which it plays itself. */
@@ -52,6 +52,12 @@ async function tapThrough(page) {
   assert.fail('a finger alone did not finish the game in time');
 }
 
+/** A tap on the arrow, when it counts. The arrow beats when the page is read, and a test would wait for it to stand still. */
+async function turn(page) {
+  await rested(page, 'next');
+  await page.tap(key('next'), { force: true });
+}
+
 /** Plays to the end screen; `hand` says how a page is turned and a game is played. */
 async function toTheEnd(page, hand) {
   const seen = new Set();
@@ -74,8 +80,7 @@ for (const tale of TALES) {
       const { page, problems } = await opened(size, 'self', tale.id);
       const done = await toTheEnd(page, {
         play: tapThrough,
-        // The arrow beats when the page is read, and a test would wait for it to stand still.
-        turn: (p) => p.tap(key('next'), { force: true }),
+        turn,
       });
       assert.equal(done.pages, tale.pages.length);
       assert.ok(done.games >= tale.pages.filter((one) => one.act).length);
@@ -126,7 +131,7 @@ test('a house is only marked as read after the last page', async () => {
   assert.doesNotMatch(await page.getAttribute(key('house-red'), 'aria-label'), /al gelezen/);
   assert.deepEqual(await read(), []);
   await openTale(page);
-  await toTheEnd(page, { play: tapThrough, turn: (p) => p.tap(key('next'), { force: true }) });
+  await toTheEnd(page, { play: tapThrough, turn });
   assert.deepEqual(await read(), ['red']);
   assert.deepEqual(problems, []);
   await page.close();

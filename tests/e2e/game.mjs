@@ -50,3 +50,11 @@ export async function openTale(page, way = 'self', tale = 'red') {
   const screen = await untilTale(page);
   if (screen !== 'tale') throw new Error(`the tale did not open: ${screen}`);
 }
+
+/**
+ * Waits as a person does until a button that has just come counts (ui/book rests it). Polled by a timer:
+ * `stopClock` has taken the frames away.
+ */
+export const rested = (page, name) => page.waitForFunction(
+  (button) => !document.querySelector(`[data-key="${button}"]`).hasAttribute('data-settling'), name, { polling: 50 },
+);

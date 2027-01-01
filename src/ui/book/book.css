@@ -26,6 +26,9 @@ body[data-screen='story'] #scene, body[data-screen='end'] #scene { height: 51%; 
 #ui-root .back[disabled] { visibility: hidden; }
 #ui-root .next.ready { background: var(--book-red); color: #fff; animation: nudge 1.4s ease-in-out infinite; }
 @keyframes nudge { 50% { transform: translateX(5px); } }
+/* Resting after a page turn: pale for a moment, so that one sees why a tap does nothing. */
+#ui-root .turn { transition: opacity 0.2s; }
+#ui-root .turn[data-settling], #ui-root .anew[data-settling], #ui-root .end button[data-settling] { opacity: 0.45; }
 @media (min-width: 700px) {
   body[data-screen='story'] #scene, body[data-screen='end'] #scene { height: 62%; }
   .book-page { height: 38%; }
@@ -64,4 +67,4 @@ body[data-screen='story'] #scene, body[data-screen='end'] #scene { height: 51%; 
   .dots li { width: 4px; margin: 0 1px; }
   .dots li.now { width: 9px; }
 }
-@media (prefers-reduced-motion: reduce) { #ui-root .next.ready { animation: none; } .dots li, .book-text .row span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #ui-root .next.ready { animation: none; } .dots li, .book-text .row span, #ui-root .turn { transition: none; } }
