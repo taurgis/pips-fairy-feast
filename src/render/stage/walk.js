@@ -76,7 +76,7 @@ export function walker(actor, { fox = false, speed = 1.2, stands = false, turnin
       const long = curve.getLength();
       // Already there: only turn.
       // Who has to go half a pace and can, goes sideways or backward and does not turn round for it.
-      const aside = Boolean(actor.sidesteps && !actor.four && long < 0.55);
+      const aside = Boolean(actor.sidesteps && !actor.four && !actor.rush && long < 0.55);
       way = long > 0.01 ? { curve, long, done: 0, turn, s: aside ? Math.min(s, 0.6) : s, aside } : null;
       face = way ? null : turn;
     },

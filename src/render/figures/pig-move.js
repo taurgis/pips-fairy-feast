@@ -1,6 +1,6 @@
 /**
- * @file How a pig moves, after real ones: it walks with short quick steps, freezes and squeals when it is
- * frightened and runs off on all four with a bounding gallop, its tail straight and its ears flat; glad, it
+ * @file How a pig moves: it walks with short quick steps, freezes and squeals when it is frightened and runs
+ * off on its two trotters, as a pig in trousers does, leaning forward, its tail straight and its ears flat; glad, it
  * curls its tail and wags it; idle, its snout twitches and an ear flicks. It sleeps on its side with its
  * legs stretched out. Sources: docs/research.md. Every joint hangs on a spring, as with Pip.
  */
@@ -10,7 +10,7 @@ import { show } from './bake.js';
 import { PIG_GESTURES } from './pig-gestures.js';
 import { idling } from './pig-idle.js';
 import { showFace } from './pig-face.js';
-import { legs, legsFour, PIG } from './pig-legs.js';
+import { legs, PIG, STRIDE } from './pig-legs.js';
 import { steps } from './pig-steps.js';
 import { clamp, ease } from './shapes.js';
 
@@ -18,7 +18,7 @@ const { sin, cos, PI, max, min, atan2, hypot, sqrt, floor } = Math;
 
 /** Beats a second, damping (1 does not overshoot) and rest. */
 const SPRINGS = {
-  four: [1.9, 0.85],
+  rush: [2.6, 0.9],
   lie: [1.2, 1],
   sit: [2, 0.9],
   /** Fallen on its bottom, trotters in the air: how far it has tipped back. */
@@ -86,7 +86,7 @@ export function movePig(b) {
   let hop = 0;
   let rise = 0;
   let goal = null;
-  /** How far was walked, where the gallop is in its stride, and how much of a walk it is. */
+  /** How far was walked, where the run is in its stride, and how much of a walk it is. */
   let far = 0;
   let paced = 0;
   let phase = 0;
@@ -102,8 +102,8 @@ export function movePig(b) {
     emptyHands: false,
     /** It puts its trotters where it likes, so half a pace goes without turning round (walk.js). */
     sidesteps: true,
-    /** How it stands: on all four (frightened or running), lying on its side, or sitting on a seat. */
-    four: false,
+    /** How it goes: in a rush (frightened or running), lying on its side, or sitting on a seat. */
+    rush: false,
     asleep: false,
     sit: false,
     seat: 0.3,
@@ -170,9 +170,9 @@ export function movePig(b) {
       const h = min(dt, 0.05);
       for (let i = 0; i < Math.ceil(h / STEP); i++) step(min(STEP, h - i * STEP));
       jump(dt);
-      // On two trotters each stays put until it steps; in every other way of standing they go with the pig.
+      // Walking, each trotter stays put until it steps; in every other way of going they go with the pig.
       const flat = Math.abs(b.group.rotation.x) + Math.abs(b.group.rotation.z) < 0.01;
-      feet = ground.update(dt, flat && b.group.position.y < 0.05 && at.four < 0.5 && at.lie < 0.3 && at.sit < 0.3 && hop <= 0, at.hipX);
+      feet = ground.update(dt, flat && b.group.position.y < 0.05 && at.rush < 0.5 && at.lie < 0.3 && at.sit < 0.3 && hop <= 0, at.hipX);
       voice = level;
       level *= Math.exp(-dt * 9);
       blink -= dt;
@@ -204,7 +204,7 @@ export function movePig(b) {
   function ask(dt) {
     const live = self.calm ? 0 : 1;
     for (const n of NAMES) want[n] = SPRINGS[n][2] ?? 0;
-    want.four = self.four ? 1 : 0;
+    want.rush = self.rush ? 1 : 0;
     want.lie = self.asleep ? 1 : 0;
     want.sit = self.sit ? 1 : 0;
     if (self.asleep) {
@@ -227,7 +227,7 @@ export function movePig(b) {
     }
     Object.assign(want, self.want);
     // Its arms are free for a habit of its own when nothing else asks them.
-    if (!want.lie && live && !self.four) waits.update(want, dt, !act && talk <= 0 && !b.items.stick && !b.items.trowel && gait < 0.1);
+    if (!want.lie && live && !self.rush) waits.update(want, dt, !act && talk <= 0 && !b.items.stick && !b.items.trowel && gait < 0.1);
     look();
     if (crouch > 0) {
       want.hipY -= 0.07;
@@ -252,7 +252,7 @@ export function movePig(b) {
       want.upRx = max(want.upRx, -0.15);
     }
     // Running, the tail stands out behind and the ears blow back.
-    if (self.four && gait > 0.3) {
+    if (self.rush && gait > 0.3) {
       want.curl -= 0.97;
       want.earL += 0.55;
       want.earR += 0.55;
@@ -280,9 +280,9 @@ export function movePig(b) {
   function moved(dt) {
     const d = far - paced;
     paced = far;
-    // The gallop goes on as far as it got, never back to another place in its stride. Short steps are many,
+    // The run goes on as far as it got, never back to another place in its stride. Short steps are many,
     // so that a trotter on the ground does not slide while it gets going.
-    if (Math.abs(d) < 0.5) phase += d / s0 / (0.34 + clamp(at.four, 0, 1) * 0.9) / max(0.45, gait);
+    if (Math.abs(d) < 0.5) phase += d / s0 / (0.34 + clamp(at.rush, 0, 1) * (STRIDE - 0.34)) / max(0.45, gait);
     const turn = b.group.rotation.y;
     if (dt > 0) {
       const spin = atan2(sin(turn - turned), cos(turn - turned)) / dt;
@@ -303,46 +303,37 @@ export function movePig(b) {
   function pose() {
     const live = self.calm ? 0 : 1;
     const breathe = sin(t * (self.asleep ? 1.6 : 2.6)) * live;
-    const four = clamp(at.four, 0, 1);
+    const rush = clamp(at.rush, 0, 1);
     const lie = clamp(at.lie, 0, 1);
     const sit = clamp(at.sit, 0, 1);
-    const up = 1 - four;
     const walking = gait;
     const scale = s0;
-    // Upright it bobs with each step and waddles over the foot that stays; the arms swing against the feet.
+    // It bobs with each step and waddles over the foot that stays; the arms swing against the feet.
     const lifted = max(0, ...feet.map((f) => f.y)) / 0.06;
     const waddle = feet.length ? (feet[1].y - feet[0].y) / 0.06 : 0;
-    const bounce = lifted * up * live;
-    const swung = feet.length ? clamp((feet[1].z - feet[0].z) * 2.6, -0.5, 0.5) * live : 0;
-    // All four off the ground, around the start of each stride; and the back rocks a little with it.
-    const flight = max(0, cos(phase * PI * 2)) * walking * four * live;
-    // Going down on all four, or getting up, it goes through its knees.
-    const dip = sin(PI * four) * 0.05;
-    const rock = sin(phase * PI * 2) * walking * four * live;
-    const hipStand = PIG.hip + at.hipY + 0.012 * bounce - 0.02;
-    const hipFour = 0.38 + at.hipY * 0.3 + 0.09 * flight;
+    const bounce = lifted * (1 - rush) * live;
+    // Running, it sinks onto the trotter that lands and flies up between two steps.
+    const run = rush * walking * live;
+    const step2 = frac(phase * 2);
+    const flight = step2 > 0.6 ? sin((PI * (step2 - 0.6)) / 0.4) : 0;
+    const load = step2 > 0.6 ? 0 : sin((PI * step2) / 0.6);
+    const hipStand = PIG.hip + at.hipY + 0.012 * bounce - 0.02 - 0.025 * rush + run * (0.08 * flight - 0.025 * load);
     const hipLie = 0.27;
-    let hipY = hipStand * up + hipFour * four - dip;
-    hipY += (hipLie - hipY) * lie;
+    let hipY = hipStand + (hipLie - hipStand) * lie;
     hipY += (self.seat / scale - hipY) * sit;
-    const pitch = at.pitch * up + (1.5 + at.pitch * 0.25 - rock * 0.1) * ease((four - 0.15) / 0.85);
-    const roll = at.roll + waddle * 0.06 * up * live;
+    // In a rush it leans into it.
+    const pitch = at.pitch + rush * (0.08 + 0.36 * walking);
+    const roll = at.roll + waddle * 0.06 * (1 - rush) * live;
 
-    b.body.position.set(at.hipX * up + lie * 0.24, hipY + hop, 0);
+    b.body.position.set(at.hipX + lie * 0.24, hipY + hop, 0);
     b.body.rotation.set(-at.tip, 0, lie * 1.45);
     const tall = 1 + at.tall;
     const thin = 1 / sqrt(max(0.5, tall));
     b.torso.scale.set(thin * (1 + breathe * 0.02), tall * (1 + breathe * 0.022), thin * (1 + breathe * 0.035));
-    b.torso.rotation.set(pitch, 0, roll * up, 'YXZ');
-    // On all four the back is flat and the belly no rounder than a running pig's.
-    // It reaches out long as the front trotters go forward.
-    const stretch = -cos(phase * PI * 2) * walking * four * live;
-    b.trunk.scale.set(1, 1 + four * 0.08 + stretch * 0.09, 1 - four * 0.18);
-    if (b.tail.length) b.tail[0].position.z = b.tailAt * (1 - four * 0.18);
-    b.head.position.set(PIG.head[0], PIG.head[1] + four * 0.18 + stretch * 0.05, PIG.head[2] + four * 0.01);
-    b.head.scale.setScalar(1 - four * 0.13);
-    // The head stays level when the body leans or goes down on all four.
-    b.head.rotation.set(at.headP - pitch * 0.9 + 0.06 * bounce * up + (self.asleep ? breathe * 0.02 : 0), at.headY, at.headR - roll * 0.5, 'YXZ');
+    b.torso.rotation.set(pitch, run * sin(phase * PI * 2) * 0.12, roll, 'YXZ');
+    b.head.position.set(PIG.head[0], PIG.head[1], PIG.head[2]);
+    // The head stays level when the body leans.
+    b.head.rotation.set(at.headP - pitch * 0.9 + 0.06 * bounce + (self.asleep ? breathe * 0.02 : 0), at.headY, at.headR - roll * 0.5, 'YXZ');
 
     const wiggle = sin(t * 17) * clamp(at.snout, 0, 1) * live;
     b.snout.rotation.set(wiggle * 0.1, wiggle * 0.12, 0);
@@ -351,45 +342,51 @@ export function movePig(b) {
       const s = i ? -1 : 1;
       const k = i ? at.earR : at.earL;
       // Back and flat when it is afraid, forward when it listens. They flap with each step.
-      e.rotation.set(-k * 0.95 - bounce * 0.16, 0, s * (k * 0.35 + bounce * 0.16));
+      const flap = bounce * 0.16 + run * flight * 0.25;
+      e.rotation.set(-k * 0.95 - flap, 0, s * (k * 0.35 + flap));
     });
     const wag = sin(t * 14) * clamp(at.wag, 0, 1) * live;
     b.tail.forEach((piece, i) => {
       const curl = at.curl;
       // Curled it winds round on itself; straight it hangs out behind, a little down.
-      piece.rotation.set(curl * 1.12 + (i ? 0 : -0.35 - pitch * 0.35 * four), curl * 0.3 + (i ? 0 : wag * 0.8), 0);
+      piece.rotation.set(curl * 1.12 + (i ? 0 : -0.35 - pitch * 0.35 * rush), curl * 0.3 + (i ? 0 : wag * 0.8), 0);
       if (!i) piece.rotation.x += (1 - clamp(curl, 0, 1)) * -0.25;
     });
-    legs(b, { four, lie, sit, phase, came: paced / s0, walking, hipY, hop, stamp: at.stamp, live, feet, kick: at.kick * live, trail: at.trail, t });
-    arms(up, lie, swung);
-    legsFour(b, { four, phase, came: paced / s0, walking, hipY, hop, pitch, reach: at.reach });
+    const ahead = legs(b, { rush, lie, sit, phase, came: paced / s0, walking, hipY, hop, stamp: at.stamp, live, feet, kick: at.kick * live, trail: at.trail, t });
+    const walked = feet.length ? clamp((feet[1].z - feet[0].z) * 2.6, -0.5, 0.5) * live : 0;
+    arms(rush, lie, walked * (1 - rush) + clamp((ahead[1] - ahead[0]) * 3.6, -0.9, 0.9) * live);
     showFace(b, at, blink);
-    held(four, lie);
-    b.spot.scale.set(0.36 * (1 + four * 0.2 + lie * 0.5) * (1 - min(0.4, hop)), 0.34 * (1 + four * 0.5) * (1 - min(0.4, hop)), 1);
-    b.spot.position.z = four * 0.18;
+    held(lie);
+    b.spot.scale.set(0.36 * (1 + lie * 0.5) * (1 - min(0.4, hop + run * flight * 0.15)), 0.34 * (1 - min(0.4, hop)), 1);
     // High up on a branch no shadow floats under it.
     if (b.group.position.y > 0.3) b.spot.scale.setScalar(0.0001);
     b.spot.position.x = -lie * 0.08;
   }
 
-  /** The arms upright; on all four they go over into front legs (pig-legs.js). */
-  function arms(up, lie, swung) {
-    b.arms.forEach(({ upper, fore, s }) => {
+  /** The arms; in a rush they are bent and pump, save one that has something to hold. */
+  function arms(rush, lie, swung) {
+    b.arms.forEach(({ upper, fore, paw, s }) => {
       const a = s > 0 ? 'L' : 'R';
-      const swing = s * swung;
-      upper.rotation.set(-at[`up${a}x`] - swing * up - lie * 1.25, 0, s * at[`up${a}z`] * (1 - lie), 'XZY');
-      fore.rotation.set(-max(0.02, at[`el${a}`]) * (1 - lie * 0.7), 0, 0);
+      const pump = s < 0 && (b.items.stick || b.items.trowel) ? 0 : rush;
+      const swing = s * swung * (s < 0 && (b.items.stick || b.items.trowel) ? 1 - rush : 1);
+      // A stretched arm keeps its trotter the shape it was.
+      upper.scale.y = 1 + at.reach;
+      paw.scale.y = 1 / (1 + at.reach);
+      const out = at[`up${a}z`];
+      upper.rotation.set(-at[`up${a}x`] * (1 - pump * 0.7) - swing - lie * 1.25, 0, s * (out + (0.34 - out) * pump) * (1 - lie), 'XZY');
+      const bent = max(0.02, at[`el${a}`]);
+      fore.rotation.set(-(bent + (1.3 - bent) * pump) * (1 - lie * 0.7), 0, 0);
     });
   }
 
   /** What it carries stays upright in the trotter, whatever the arm does; lying down it lets go. */
-  function held(four, lie) {
+  function held(lie) {
     for (const item of [b.items.stick, b.items.trowel]) {
       if (!item) continue;
       const arm = b.arms[1];
       const out = item === b.items.trowel ? 1.2 : 0.25;
       item.rotation.set(-arm.upper.rotation.x - arm.fore.rotation.x - b.torso.rotation.x + 0.2, 0, out);
-      show(item, !self.emptyHands && lie < 0.4 && four < 0.4);
+      show(item, !self.emptyHands && lie < 0.4);
     }
     if (b.items.straw) show(b.items.straw, lie < 0.4);
   }

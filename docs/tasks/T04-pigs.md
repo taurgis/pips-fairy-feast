@@ -18,7 +18,7 @@
 ## What is needed
 | | |
 | --- | --- |
-| **Figures** | Mother pig (page 1 only, she waves), and a pig in three sizes and trousers of three colours, with something in its shape too: a straw in the mouth, a stick, a trowel. It stands and works upright as in the sketch, and runs on four legs when it is startled |
+| **Figures** | Mother pig (page 1 only, she waves), and a pig in three sizes and trousers of three colours, with something in its shape too: a straw in the mouth, a stick, a trowel. It stands and works upright as in the sketch, and runs on its two trotters when it is startled, leaning forward, ears back |
 | **The wolf** | hungry and sly, on tiptoe at the door. He huffs: he rears, chest and belly fill, his cheeks go round, his ears go back; he holds it a moment; then he throws himself forward and the breath comes out of his mouth, seen as lines and leaves. Later wet through, with a drooping ear, and he sneezes with his whole body |
 | **Places** | The clearing with the heaps, the three houses, a field of turnips before sunrise, an apple tree on a hill, the fair with a carousel, the hill with its road down, the brick roof with its chimney, inside with the hearth and the pot, the same room at night |
 | **Sound** | Wind that swells and bursts, straw that flies, wood that falls, stones, steps on the roof, a splash, the sneeze, a nose like a trumpet; three plops, the tune of the carousel that follows its speed, the rolling barrel |

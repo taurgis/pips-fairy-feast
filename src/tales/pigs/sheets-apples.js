@@ -143,7 +143,7 @@ export function orchardSheets(S) {
         p2.do('nod');
       });
       later(L(7, -0.2), () => p2.do('laugh'));
-      // After the game: down from the branches, the highest first, and off home on all fours, one after the other.
+      // After the game: down from the branches, the highest first, and off home at a run, one after the other.
       const down = L(9, -0.6);
       climbDown('p3', down, [-0.7, 0, 0.85, -1.57]);
       climbDown('p1', down + 0.5, [-2.4, 0, 0.3, -1.57]);
