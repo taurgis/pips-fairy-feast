@@ -4,6 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { LATEST_MS } from 'pips-engine/ui/play/settle.js';
 import { BAND_TALE } from '../../src/tales/band/tale.js';
 import { BEARS_TALE } from '../../src/tales/bears/tale.js';
 import { CAKE_TALE } from '../../src/tales/cake/tale.js';
@@ -132,6 +133,9 @@ test('a house is only marked as read after the last page', async () => {
   assert.doesNotMatch(await page.getAttribute(key('house-red'), 'aria-label'), /al gelezen/);
   assert.deepEqual(await read(), []);
   await openTale(page);
+  // The same arrow was rested a moment ago, and that timer of the engine frees it early: a tap then does not
+  // count, and a test that taps on keeps it resting. From LATEST_MS on a tap counts, however the taps came.
+  await page.waitForTimeout(LATEST_MS);
   await toTheEnd(page, { play: tapThrough, turn });
   assert.deepEqual(await read(), ['red']);
   assert.deepEqual(problems, []);
