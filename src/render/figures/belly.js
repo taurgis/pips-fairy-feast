@@ -33,7 +33,8 @@ const FINE = [34, 24];
 /** Where the corners of each stone show through: how far up the belly, and how far to the side. */
 const STONES = [[-0.08, -0.13, 0.8], [0.07, 0.13, 0.95], [0.12, -0.04, 1.1]];
 const LUMPS = STONES.map((_, i) => `lump${i}`);
-const names = ['belly', 'gap', 'mouth', ...LUMPS, ...Array.from({ length: STITCHES }, (_, i) => `stitch${i}`)];
+// No part here may carry the name of a bone of the fox ('mouth'): the later bone would take its place.
+const names = ['belly', 'gap', 'pouch', ...LUMPS, ...Array.from({ length: STITCHES }, (_, i) => `stitch${i}`)];
 /** Fur that sticks out round the edge of the tummy, as tufts. */
 const tufts = () => Array.from({ length: sparing() ? 0 : 18 }, (_, i) => {
   const a = (i / 18) * Math.PI * 2;
@@ -54,7 +55,7 @@ const made = (all) => ({
         ...tufts(),
       ],
       // Open like a bag: a dark way in with a soft rim, as of cloth.
-      mouth: [
+      pouch: [
         ball(skin(0, -0.004), [0.13, 0.15, 0.025], '#4d5468', null, LEAN),
         loop(skin(0, 0.004), 0.14, 0.028, '#eef0ee', { rot: [LEAN[0], 0, 0] }),
       ],
@@ -73,7 +74,7 @@ const made = (all) => ({
 
 export const BELLY = made(names);
 /** For the wolf in the wood, whose tummy never opens: triangles that would not be seen. */
-export const PLAIN_BELLY = made(names.filter((name) => name !== 'mouth' && !LUMPS.includes(name)));
+export const PLAIN_BELLY = made(names.filter((name) => name !== 'pouch' && !LUMPS.includes(name)));
 
 /** A bone that is left out has no size. */
 const GONE = 0.00001;
@@ -93,7 +94,7 @@ export function tummy(bones) {
   let swayBy = 0;
   const paint = () => {
     bones.gap.scale.setScalar(open && !sewn && !gaping ? 1 : GONE);
-    bones.mouth?.scale.setScalar(gaping ? 1 : GONE);
+    bones.pouch?.scale.setScalar(gaping ? 1 : GONE);
     LUMPS.forEach((name, i) => bones[name]?.scale.setScalar(i < stones ? 1 : GONE));
     for (let i = 0; i < STITCHES; i++) bones[`stitch${i}`].scale.setScalar(i < sewn ? 1 : GONE);
   };

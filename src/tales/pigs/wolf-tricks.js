@@ -23,21 +23,13 @@ export const kerchief = (c, s = 1, rot = [-0.3, 0, 0.78]) => [
   ...[0, 1, 2, 3, 4].map((i) => ball([c[0] + Math.cos((i * 2 * Math.PI) / 5) * 0.05 * s, c[1] + Math.sin((i * 2 * Math.PI) / 5) * 0.05 * s, c[2] + 0.033], 0.032 * s, '#e2455a')),
 ];
 
-const AT = { blowing: [0, 0.435, 0.388], cheekL: [-0.11, 0.43, 0.31], cheekR: [0.11, 0.43, 0.31], tongue: [0.03, 0.39, 0.38], atNose: [0, 0.41, 0.45], atNeck: neck };
+const AT = { blowing: [0, 0.45, 0.405], tongue: [0.03, 0.433, 0.355], atNose: [0, 0.41, 0.45], atNeck: neck };
 /** Lean of his neck, and a quarter turn for a corner that points down. */
 const LEAN = 0.55;
-const PARENT = { blowing: 'head', cheekL: 'head', cheekR: 'head', tongue: 'head', atNose: 'head', atNeck: 'neck' };
-/** A cheek full of air: round, grey above and pale below, with a blush. `s` is -1 or 1. */
-const cheek = (name, s) => [
-  ball(twice(AT[name]), [0.21, 0.19, 0.19], '#97a3b3'),
-  ball(twice(AT[name], s * 0.025, -0.045, 0.025), [0.18, 0.145, 0.165], '#eef0ee'),
-  ball(twice(AT[name], s * 0.18, 0.03, 0.07), [0.045, 0.045, 0.045], '#f29bae'),
-];
+const PARENT = { blowing: 'head', tongue: 'head', atNose: 'head', atNeck: 'neck' };
 const SHAPES = {
   // A round mouth to blow with, under the nose.
   blowing: () => [ball(twice(AT.blowing, 0, 0, 0.006), [0.062, 0.058, 0.045], '#eef0ee'), ball(twice(AT.blowing, 0, -0.002, 0.04), [0.032, 0.032, 0.018], '#2b2230')],
-  cheekL: () => cheek('cheekL', -1),
-  cheekR: () => cheek('cheekR', 1),
   // Hanging out to one side when he is out of breath.
   tongue: () => [
     ball(twice(AT.tongue, 0, -0.012, 0.012), [0.042, 0.06, 0.024], '#e96d86', null, [0.3, 0, 0.25]),
@@ -103,7 +95,7 @@ export function wolfTricks(wolf) {
     color.needsUpdate = true;
   }
 
-  /** The cheeks and the chest grow in his own skin, so that nothing is stuck on. */
+  /** The cheeks and the chest grow in his own skin: balls stuck on a long snout look like something he holds. */
   function swell(cheeks, deep) {
     const key = `${cheeks.toFixed(2)} ${deep.toFixed(2)}`;
     if (key === swollen) return;
@@ -174,8 +166,6 @@ export function wolfTricks(wolf) {
     },
     reset() {
       this.tongue(false);
-      show('cheekL', 0);
-      show('cheekR', 0);
       puddle.visible = false;
       spread = 0;
       Object.assign(goal, { breath: 0, blow: 0, droop: 0, red: 0, wet: 0 });
@@ -221,10 +211,6 @@ export function wolfTricks(wolf) {
       wolf.turned.earR = ears * 0.8;
       swell(Math.min(1, now.breath * 1.3 + now.blow * 0.7), Math.max(now.breath, now.blow * 0.4));
       show('blowing', now.blow > 0.3 ? 1 : 0);
-      // Cheeks like two balls, more than his own fur can give.
-      const full = Math.min(1.15, now.breath * 1.15 + now.blow * 0.6);
-      show('cheekL', full);
-      show('cheekR', full);
       wolf.group.scale.y = wolf.group.scale.x * (1 - squash * 0.12 * live);
       // `wolf.update` has set the body anew, so this is added once for every picture.
       const body = wolf.skin.parent;

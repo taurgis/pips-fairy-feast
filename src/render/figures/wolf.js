@@ -119,6 +119,7 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
   const headBones = new Set(['head', 'mouth'].map((n) => NAMES.indexOf(n)));
   const capBone = NAMES.length;
   const scarfBone = NAMES.indexOf('scarf');
+  const mouthBone = NAMES.indexOf('mouth');
   const grey = new Color('#7f8c9d');
   const dark = new Color('#4b5768');
   const pale = new Color('#eef0ee');
@@ -126,6 +127,11 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
     const bone = skinIndex.getX(i);
     // What he wears keeps its own colours.
     if (bone >= capBone) continue;
+    // The fox's inside of a mouth would stick out of the long snout like something he holds: his is painted.
+    if (bone === mouthBone) {
+      position.setXYZ(i, 0, 0.72, 0.08);
+      continue;
+    }
     c.fromBufferAttribute(color, i);
     if (bone === scarfBone || Math.abs(c.r - scarf.r) + Math.abs(c.g - scarf.g) + Math.abs(c.b - scarf.b) < 0.02) {
       // The scarf disappears into his neck.

@@ -4,6 +4,7 @@
  * the house of straw once; at the house of stone as often as the child likes, with something else each time.
  */
 
+import { Euler, Quaternion } from 'three';
 import { STRAW } from './houses/straw.js';
 import { HOUSE } from './places/yard.js';
 import { LOOSE } from './spots.js';
@@ -15,6 +16,8 @@ const BLOW = 1.2;
 /** At the house of stone the game lasts about this long. */
 const ENOUGH = 15;
 const names = /** @type {(keyof typeof LOOSE)[]} */ (Object.keys(LOOSE));
+/** A sock along the top of a snout: its leg runs back from the nose, and its foot stands up. */
+const LAID = new Quaternion().setFromEuler(new Euler(Math.PI / 2, 0, Math.PI / 2, 'ZYX'));
 
 /** @param {import('./set.js').Stage} stage */
 export function blowAct({ theatre, cast, places, page, sound }) {
@@ -237,12 +240,14 @@ export function blowAct({ theatre, cast, places, page, sound }) {
         }
         if (time >= BLOW + (stone ? 0 : 0.4)) over();
       } else if (state === 'ready' && stone && count > 0 && since >= ENOUGH) finish();
-      // The sock stays where it landed: over his nose.
+      // The sock stays where it landed: on top of his nose, its toe in the air. Hung round the end of the
+      // snout it looked like something in his mouth.
       if (things.sock.visible && count >= 2 && time > 0.05) {
-        // Draped over the end of his snout, which is where he blows from.
-        wolf.bones.blowing.getWorldPosition(things.sock.position).y += 0.1;
-        things.sock.scale.setScalar(1.2);
-        things.sock.rotation.set(0, wolf.group.rotation.y - Math.PI / 2, 0);
+        const { head } = wolf.bones;
+        head.updateWorldMatrix(true, false);
+        head.localToWorld(things.sock.position.set(0, 0.05, 0.56));
+        things.sock.scale.setScalar(1.1);
+        head.getWorldQuaternion(things.sock.quaternion).multiply(LAID);
       }
       if (things.cap.visible && count === 3 && state !== 'blowing') {
         const head = wolf.bones.head.getWorldPosition(things.cap.position);

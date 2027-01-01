@@ -54,7 +54,7 @@ function hat(cap) {
   return group;
 }
 
-/** A long sock with red and white rings: it curls round whatever it meets. */
+/** A long sock with red and white rings. */
 function sock() {
   const group = new Group();
   group.add(solid([
