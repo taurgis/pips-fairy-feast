@@ -38,9 +38,9 @@ export function houseSheets(S) {
         for (const who of children) who.do('gasp');
         white.sing(1, true);
       });
-      later(L(1, 0.2), () => box(0, 1.9, 6.2, 4, [-0.2, 2, 4.8, 5]));
+      later(L(1, 0.2), () => box(0.4, 1.9, 6.4, 4, [0.5, 2, 5.8, 5.2]));
       later(L(2, -0.2), () => {
-        box(1, 1.45, 5.4, 3.4, [1.4, 1.5, 4.2, 4.2]);
+        box(0.55, 1.5, 6.2, 3.6, [0.55, 1.6, 6, 5]);
         hans.do('eat');
         sound('munch');
       });
@@ -69,7 +69,7 @@ export function houseSheets(S) {
         pip.setPose('oops');
         sound('creak');
         white.fly([4.5, 4.8, -3], 1.4);
-        box(-0.2, 1.5, 6.4, 3.8, [-0.3, 1.6, 4.9, 4.8]);
+        box(0.3, 1.5, 6.6, 3.8, [0.45, 1.65, 6.1, 5.2]);
       });
       later(L(8, -0.2), () => {
         for (const who of children) {
@@ -130,7 +130,7 @@ export function houseSheets(S) {
         go.hans.put(PEN.x, PEN.z, 0.3, PEN.y);
         go.gretel.put(CAGE.x + 1.75, 0.35, -0.75);
         go.pip.put(CAGE.x + 2.85, 0.95, -0.9);
-        go.witch.put(CAGE.x + 0.7, 0.75, -2.5);
+        go.witch.put(CAGE.x + 0.7, 0.75, -1.4);
         gretel.look([PEN.x, 1.1, PEN.z]);
         pip.setPose('oops');
         later(L(5, 0.5), () => {
@@ -139,7 +139,7 @@ export function houseSheets(S) {
         });
       });
       later(L(6, -0.2), () => {
-        go.witch.go([[CAGE.x + 0.45, 0.45]], -1.85, 0.6);
+        go.witch.go([[CAGE.x + 0.45, 0.45]], -1.4, 0.6);
         witch.look([PEN.x, 1.1, PEN.z]);
         witch.do('point');
         pip.setPose(null);

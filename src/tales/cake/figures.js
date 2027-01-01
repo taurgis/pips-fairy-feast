@@ -189,14 +189,17 @@ export function father() {
   });
 }
 
-/** A white petticoat that closes her skirt from below: whoever looks under it sees only frills. */
-function petticoat(skirt, white) {
-  const ring = (y, wide, deep, n, r) =>
-    Array.from({ length: n }, (_, i) => {
-      const a = (i / n) * Math.PI * 2;
-      return ball([Math.sin(a) * wide, y, 0.02 + Math.cos(a) * deep], [r, r * 0.62, r], white, null, null, [8, 6]);
-    });
-  skirt.add(solid([ball([0, 0.03, 0.04], [0.37, 0.07, 0.37], white)], [...ring(0.01, 0.38, 0.34, 18, 0.075), ...ring(-0.035, 0.24, 0.22, 11, 0.082), ...ring(-0.05, 0.11, 0.1, 5, 0.09)]));
+/** A white petticoat that closes her skirt from below, in three frills: whoever looks under it sees only lace. */
+function petticoat(skirt, white, shade) {
+  /** A flat cushion whose edge waves `n` times. */
+  const frill = (y, wide, high, n, colour) =>
+    ball([0, y, 0.02], [wide, high, wide * 0.94], colour, (v, u) => {
+      const wave = Math.cos(Math.atan2(u.x, u.z) * n) * Math.max(0, 1 - Math.abs(u.y) * 1.3);
+      v.x *= 1 + 0.08 * wave;
+      v.z *= 1 + 0.08 * wave;
+      v.y += high * 0.35 * wave;
+    }, null, [72, 10]);
+  skirt.add(solid([frill(0.02, 0.37, 0.06, 13, white), frill(-0.03, 0.27, 0.055, 10, shade), frill(-0.065, 0.15, 0.05, 7, white)]));
 }
 
 /** Rings round a stocking, thigh and shin. */
@@ -279,7 +282,7 @@ export function witch({ soot = false } = {}) {
       head.position.z += 0.08;
       head.position.y -= 0.03;
       for (const leg of legs) leg.foot.add(witchShoe(tone('#3d2b4f'), tone('#f2c14e')));
-      petticoat(skirt, tone('#fbf6ee', 0.3));
+      petticoat(skirt, tone('#fbf6ee', 0.3), tone('#e4d9ca', 0.3));
       for (const leg of legs) stripes(leg, tone('#f4efe2', 0.5));
       const felt = tone('#5f458a');
       const hat = solid([

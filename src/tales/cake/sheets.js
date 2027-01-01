@@ -67,7 +67,7 @@ export function sheets(S) {
         items.moon.visible = true;
         items.moon.position.set(3.2, 1.6, -7);
         cast.arc(items.moon.position, { x: 2.2, y: 4.3, z: -7 }, 2.4, 0, null, true);
-        box(0.2, 1.35, 6.6, 4.4, [0.2, 1.35, 4.8, 5.8]);
+        box(0.2, 1.2, 6.8, 5, [0.2, 1.2, 4.9, 6.4]);
         for (const who of all) who.look([2.2, 4.3, -7]);
         stones.slice(0, 6).forEach((stone, i) => {
           later(L(13, 0.35 + i * 0.3), () => {
@@ -188,7 +188,7 @@ export function sheets(S) {
       const { white } = birds;
       white.group.visible = true;
       white.put([BOUGH[0], BOUGH[1], BOUGH[2]], -0.45);
-      box(0, 1.3, 6, 3.4, [0.05, 1.35, 5.1, 4.6]);
+      box(0, 1.3, 6, 3.4, [0.05, 1.35, 6, 5]);
       for (const who of all) who.look(BOUGH);
       pip.look(BOUGH);
       later(L(0, 0.8), () => hans.do('yawn'));
@@ -200,7 +200,7 @@ export function sheets(S) {
       });
       // After the game of the bells.
       later(L(2, -0.3), () => {
-        box(0, 1.3, 6, 3.4, [0.05, 1.35, 5.1, 4.6]);
+        box(0, 1.3, 6, 3.4, [0.05, 1.35, 6, 5]);
         wood.land.light('day');
         white.face(-0.2);
         hans.do('hush');

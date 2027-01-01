@@ -44,6 +44,8 @@ export function createCast(scene, { preset, sound, calm }) {
   /** Shoes and pockets go when somebody goes to bed, so that nothing pokes through the quilt. */
   function dressed(person, on) {
     for (const leg of person.legs) show(leg.foot, on);
+    // A wide skirt lies flat under the quilt.
+    if (person.skirt) person.skirt.scale.z = on ? 1 : 0.55;
     for (const pocket of [person.pocketLeft, person.pocketRight]) if (pocket) show(pocket, on);
   }
   const duck = makeDuck();
@@ -74,7 +76,7 @@ export function createCast(scene, { preset, sound, calm }) {
   /** Every loose thing, for a fresh page. */
   const loose = [...stones.map((one) => one.group), ...Object.values(items).flat()];
   for (const thing of loose) scene.add(thing);
-  for (const alike of [stones.map((one) => one.stone), items.crumbs, items.pearls]) herd(scene, alike);
+  for (const alike of [stones.map((one) => one.stone), items.crumbs, items.pearls, items.cakes]) herd(scene, alike);
 
   const go = Object.fromEntries(
     Object.entries(actors).map(([who, actor]) => [who, walker(actor, { fox: who === 'pip' || who === 'wolf', stands: who === 'wolf', speed: PACE[who] })]),

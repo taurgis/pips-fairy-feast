@@ -107,7 +107,7 @@ export function singAct({ theatre, cast, places, sound }) {
       return answered >= 0.2 + Math.min(4, played.length) * 0.3 + 3.2;
     },
     start() {
-      theatre.box(0.1, 1.25, 4.8, 3.2, [0.05, 1.3, 5, 4.8]);
+      theatre.box(0.1, 1.25, 4.8, 3.2, [0.05, 1.3, 6, 5]);
       lead();
     },
     /** @param {number} px @param {number} py @param {boolean} down */

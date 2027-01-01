@@ -6,6 +6,7 @@
 
 import { Group } from 'three';
 import { ball, loop, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { bake, show } from '../../../render/figures/bake.js';
 import { CAGE } from '../places/kitchen.js';
 import { clamp, spot, timers, shows } from './kit.js';
 
@@ -57,9 +58,14 @@ export function keyAct({ theatre, cast, places, sound }) {
   const turns = key();
   turns.scale.setScalar(1.2);
   const L = locks();
-  const all = new Group();
-  all.add(L.plate, L.chain, L.bolt, L.latch, L.bow, turns);
-  all.position.set(LOCK[0], LOCK[1], LOCK[2]);
+  const made = new Group();
+  made.add(L.plate, L.chain, L.bolt, L.latch, L.bow, turns);
+  made.position.set(LOCK[0], LOCK[1], LOCK[2]);
+  // One picture; the locks and the key are bones of it.
+  const baked = bake(made);
+  const all = baked.object;
+  const parts = [L.chain, L.bolt, L.latch, L.bow].map(baked.bone);
+  const big = baked.bone(turns);
   cast.scene.add(all);
   /** How far round the key is, and how far it shows. */
   let turned = 0;
@@ -76,7 +82,7 @@ export function keyAct({ theatre, cast, places, sound }) {
 
   /** One lock more gives way. */
   function opens(n) {
-    const part = [L.chain, L.bolt, L.latch, L.bow][n];
+    const part = parts[n];
     fx.spark(where(part), 8);
     pip.look(where(part));
     gretel.look(where(part));
@@ -85,7 +91,7 @@ export function keyAct({ theatre, cast, places, sound }) {
       cast.arc(part.position, { x: part.position.x - 0.15, y: -1, z: 0.05 }, 0.7, 0.1, (k) => {
         part.rotation.z = -k * 1.4;
         if (k >= 1) {
-          part.visible = false;
+          show(part, false);
           sound('clink');
         }
       });
@@ -221,7 +227,7 @@ export function keyAct({ theatre, cast, places, sound }) {
         const asks = !finger && auto <= 0 && !theatre.calm ? Math.max(0, Math.sin(time * 5)) * 0.16 * (time % 2 < 1.3 ? 1 : 0) : 0;
         shown += (turned + asks - shown) * Math.min(1, dt * 18);
       }
-      turns.rotation.z = -shown;
+      big.rotation.z = -shown;
     },
     stop() {
       clock.clear();

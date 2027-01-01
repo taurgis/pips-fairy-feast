@@ -108,7 +108,7 @@ export function pancakesAct({ theatre, cast, sound, shut }) {
       });
     } else {
       // Up, out of the picture, and nothing comes down for a while.
-      theatre.box(0.1, 2, 7, 4.2, [0.2, 2.2, 5.8, 5.8]);
+      theatre.box(0.1, 2, 7, 4.2, [-0.4, 2.2, 6.6, 6.2]);
       fly(cake, [1.4, 6.2, 0.4], 0.4, 4, 0.8, () => {
         cake.visible = false;
         for (const who of [hans, gretel]) who.look([1.4, 5, 0.4]);
@@ -169,7 +169,7 @@ export function pancakesAct({ theatre, cast, sound, shut }) {
       return after >= 2.3;
     },
     start() {
-      theatre.box(-0.4, 1.55, 6.4, 3.7, [0, 1.65, 6.2, 5]);
+      theatre.box(-0.4, 1.55, 6.4, 3.7, [-0.45, 1.65, 6.7, 5.6]);
       cast.drop(pan, PAN.slice());
       pan.rotation.set(0, Math.PI, 0);
       pan.scale.setScalar(SIZE);

@@ -4,6 +4,7 @@
  */
 
 import { Group } from 'three';
+import { bake } from '../../../render/figures/bake.js';
 import { ball, flat, placed, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { createRoom } from '../../../render/room/room.js';
 import { reseed, rnd } from '../../../render/scenery.js';
@@ -189,11 +190,10 @@ function chest() {
   g.add(lid);
   const pearls = [];
   for (let i = 0; i < 34; i += 1) pearls.push(ball([rnd(-0.36, 0.36), 0.52 + rnd(0, 0.07), rnd(-0.2, 0.2)], 0.066, ['#fdf8ee', '#f3ecf6', '#fdeee8'][i % 3], null, null, [10, 8]));
-  const heap = solid(pearls, pearls.length ? [flat([0.1, 0.62, 0.16], [0.02, 0.02, 0.01], '#ffffff')] : []);
-  g.add(heap);
+  g.add(solid(pearls, [flat([0.1, 0.62, 0.16], [0.02, 0.02, 0.01], '#ffffff')]));
   g.position.set(CHEST.x, CHEST.y, CHEST.z + 0.02);
   g.scale.setScalar(0.88);
-  return { object: g, lid, heap };
+  return { object: g, lid };
 }
 
 /** @param {import('three').PointLight} lamp */
@@ -229,19 +229,25 @@ export function kitchen(lamp) {
   const c = cage();
   const ch = chest();
   const cup = cupboard();
-  g.add(o.object, c.object, stove(), table(), cup.object, ch.object);
+  // The cupboard and the chest are one picture, with their doors and lid as bones of it.
+  const treasure = new Group();
+  treasure.add(cup.object, ch.object);
+  const furniture = bake(treasure);
+  const lid = furniture.bone(ch.lid);
+  const doors = cup.doors.map(furniture.bone);
+  g.add(o.object, c.object, stove(), table(), furniture.object);
   return {
     group: g,
     oven: o,
     cage: c,
-    chest: ch,
-    cupboard: cup,
+    chest: { lid },
+    cupboard: { doors },
     painted,
     reset() {
       o.door.rotation.y = -2.1;
       c.door.rotation.y = 0;
-      ch.lid.rotation.x = 0;
-      for (const door of cup.doors) door.rotation.y = 0;
+      lid.rotation.x = 0;
+      for (const door of doors) door.rotation.y = 0;
       painted.light(0.12, 0.5);
       lamp.position.set(-0.5, 2.4, 0.4);
     },

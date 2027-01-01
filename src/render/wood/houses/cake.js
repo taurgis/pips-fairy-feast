@@ -4,7 +4,7 @@
  * with a tray of cakes for everybody.
  */
 
-import { ball, plank as block, rod, rope } from '../../figures/shapes.js';
+import { ball, plank as block, rod, rope, sparing } from '../../figures/shapes.js';
 import { reseed } from '../../scenery.js';
 import { door, frame } from './parts.js';
 import { onRoof, shaped, shingles } from './roofs.js';
@@ -109,8 +109,8 @@ export function cake(look) {
       inked.push(...shaped([ball(onRoof(1.35, 1.5, x, k, 0.17), [0.09, 0.07, 0.09], SWEETS[(i + row * 2) % 4], null, null, [9, 7])], 2.44, 1.35));
     }
   }
-  // Drops of sugar on the wall, and two lollipops by the door.
-  for (const [x, y] of [[0.08, 1], [0.1, 0.45], [0.82, 0.4], [-0.74, 0.35]]) inked.push(ball([x, y, 0.76], [0.06, 0.06, 0.03], SWEETS[Math.round(y * 10) % 4], null, null, [8, 6]));
+  // Drops of sugar on the wall, which the lightest quality has no faces to spare for, and two lollipops by the door.
+  for (const [x, y] of sparing() ? [] : [[0.08, 1], [0.1, 0.45], [0.82, 0.4], [-0.74, 0.35]]) inked.push(ball([x, y, 0.76], [0.06, 0.06, 0.03], SWEETS[Math.round(y * 10) % 4], null, null, [8, 6]));
   // After the tale she stands where the second lollipop was.
   for (const [x, z, y, tone] of after ? [[-1.2, 1, 0.78, '#e2455a']] : [[-1.2, 1, 0.78, '#e2455a'], [0.95, 1.06, 0.62, '#7fd0c4']]) {
     inked.push(rod([x, y / 2, z], 0.025, y, '#fff6f2', { sides: 6 }), rod([x, y + 0.12, z], 0.17, 0.06, tone, { axis: 'z', sides: 14 }), rod([x, y + 0.12, z + 0.02], 0.1, 0.06, '#ffffff', { axis: 'z', sides: 12 }), rod([x, y + 0.12, z + 0.035], 0.05, 0.06, tone, { axis: 'z', sides: 9 }));

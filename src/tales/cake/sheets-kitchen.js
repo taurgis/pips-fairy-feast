@@ -41,7 +41,7 @@ export function kitchenSheets(S) {
       go.gretel.put(0.9, -0.35, -0.3);
       go.pip.put(-1.75, 1.2, 0.9);
       go.witch.put(2.35, 0.35, -0.65);
-      box(-0.45, 1.35, 6.8, 3.4, [-0.15, 1.45, 6.1, 5]);
+      box(-0.45, 1.35, 6.8, 3.4, [-0.5, 1.45, 6.7, 5.6]);
       cast.drop(items.pan, [STOVE_PAN[0], STOVE_PAN[1], STOVE_PAN[2]]);
       items.pan.rotation.y = Math.PI;
       cast.drop(items.plate, [PLATE[0], PLATE[1], PLATE[2]]);
@@ -84,7 +84,7 @@ export function kitchenSheets(S) {
       go.witch.put(-1.35, 0.45, -1.4);
       go.gretel.put(-0.3, 1.3, -0.95);
       go.pip.put(0.9, 1.75, -1);
-      box(-1.7, 1.25, 5, 3.1, [-2.05, 1.3, 3.8, 4.4]);
+      box(-1.5, 1.25, 5.4, 3.2, [-1.7, 1.35, 4.8, 5]);
       witch.look([PEN.x, 1, PEN.z]);
       later(L(0, -0.1), () => {
         witch.do('point');
@@ -135,7 +135,7 @@ export function kitchenSheets(S) {
       go.witch.put(1.2, 0.75, 0.55);
       go.gretel.put(0.05, 0.6, 0.9);
       go.pip.put(-1, 1.15, 0.9);
-      box(0.9, 1.35, 6.2, 3.4, [1.55, 1.4, 4, 4.4]);
+      box(1.35, 1.35, 6.2, 3.4, [0.85, 1.4, 5.3, 5]);
       later(L(0, 0.4), () => {
         witch.do('big');
         sound('stomp');
@@ -204,8 +204,8 @@ export function kitchenSheets(S) {
       });
       later(L(1, -0.2), () => {
         const treasure = [CHEST.x, CHEST.y + 0.5, CHEST.z + 0.25];
-        box(-0.7, 1.2, 4, 2.7, [-0.7, 1.3, 3.2, 3.9]);
-        go.hans.go([[-1.85, 0.25]], 0.55, 1);
+        box(-0.5, 1.2, 4.4, 2.8, [-0.3, 1.35, 4.3, 4.6]);
+        go.hans.go([[-1.45, 0.45]], 0.55, 1);
         go.gretel.go([[0.45, 0.15]], -0.6, 1);
         go.pip.go([[1.25, 1]], -2.3, 1.2);
         for (const who of [hans, gretel, pip]) who.look(treasure);
@@ -224,7 +224,7 @@ export function kitchenSheets(S) {
         cast.fx.spark([CHEST.x, CHEST.y + 0.55, CHEST.z + 0.25], 6);
       });
       later(L(5, -0.4), () => {
-        gretel.look([-1.85, 0.6, 0.25]);
+        gretel.look([-1.45, 0.6, 0.45]);
         items.pearls.forEach((pearl, i) => later(L(5, -0.2 + i * 0.16), () => {
           cast.drop(pearl, [CHEST.x + ((i % 5) - 2) * 0.08, CHEST.y + 0.52, CHEST.z + 0.2]);
           const p = hans.group.position;

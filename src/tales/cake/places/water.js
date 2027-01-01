@@ -22,6 +22,8 @@ export function water() {
     bushes: [[-4.4, -3.4, 0.8], [4.2, -3.3, 0.85], [-6, 2.2, 0.8], [6.2, 2.1, 0.75]],
     more: [[-4.1, FAR - 0.1, 1, 'reeds'], [3.4, FAR - 0.1, 1.1, 'reeds'], [-4.6, NEAR + 0.15, 1, 'reeds'], [4.9, NEAR + 0.2, 0.9, 'reeds'], [3.2, 2.3, 1, 'daisy'], [-3, 2.6, 1, 'blues'], [0.6, -3.3, 1, 'pinks'], [-4.4, 3.8, 1, 'verge'], [4.8, 3.8, 1, 'verge']],
     free: [[0, (NEAR + FAR) / 2, 14, (NEAR - FAR) / 2 + 0.2]],
+    // No blades stand in the water.
+    mown: [[0, (NEAR + FAR) / 2, 14, (NEAR - FAR) / 2 + 0.12]],
   });
   g.add(land.group);
   const river = new Mesh(new PlaneGeometry(40, NEAR - FAR, 1, 1), new MeshBasicMaterial({ color: '#6fc3d9', toneMapped: false }));

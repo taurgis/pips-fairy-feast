@@ -146,7 +146,7 @@ export function duckAct({ theatre, cast, sound }) {
       return after >= 2.8;
     },
     start() {
-      theatre.box(-0.1, 0.45, 7, 4.6, [-0.25, 0.9, 5.8, 4.2]);
+      theatre.box(-0.3, 0.7, 7, 4.4, [-0.6, 1.1, 6.4, 4.4]);
       boards();
     },
     /** @param {number} px @param {number} py @param {boolean} down */
@@ -201,7 +201,7 @@ export function duckAct({ theatre, cast, sound }) {
       if (target && (state === 'away' || state === 'back')) {
         swims(dt);
         const p = duck.group.position;
-        if (state === 'away' && p.z <= ACROSS && p.x > 0.4) lands();
+        if (state === 'away' && p.z <= ACROSS && p.x > 0) lands();
         else if (state === 'back' && Math.hypot(p.x - target[0], p.z - target[2]) < 0.15) {
           duck.speed = 0;
           target = null;

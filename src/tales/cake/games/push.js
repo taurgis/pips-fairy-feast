@@ -101,8 +101,10 @@ export function pushAct({ theatre, cast, places, sound, shut }) {
     const up = clamp((t - 0.25) / 0.4);
     cast.posed(up > 0 && t < 3.05 ? () => witch.legs.forEach((leg, i) => {
       const s = i ? 1 : -1;
-      leg.thigh.rotation.x += (-0.7 + s * kick * 0.85 - leg.thigh.rotation.x) * up;
-      leg.shin.rotation.x += (0.55 - s * kick * 0.5 - leg.shin.rotation.x) * up;
+      // Wide apart, so that both striped legs are seen kicking out of the frills.
+      leg.thigh.rotation.x += (0.6 + s * kick * 0.6 - leg.thigh.rotation.x) * up;
+      leg.thigh.rotation.z = -s * (0.85 + kick * 0.15) * up;
+      leg.shin.rotation.x += (0.9 - s * kick * 0.6 - leg.shin.rotation.x) * up;
     }) : null);
   }
 
@@ -177,6 +179,7 @@ export function pushAct({ theatre, cast, places, sound, shut }) {
       witch.want = {};
       gretel.want = {};
       cast.posed(null);
+      for (const leg of witch.legs) leg.thigh.rotation.z = 0;
     },
   };
 }

@@ -11,10 +11,11 @@ import { HOUSE, LARGE } from './places/cake-house.js';
 
 /** Where the duck waits, and where everybody stands before and after the crossing. */
 export const CROSS = Object.freeze({
-  bank: [-2.2, NEAR - 0.35],
-  there: [2.1, FAR + 0.5],
-  wait: { gretel: [-2.65, NEAR + 0.35], hans: [-3.3, NEAR + 1.35], pip: [-0.75, NEAR + 0.65] },
-  landed: { gretel: [2.05, FAR - 0.7], hans: [3.5, FAR - 0.45], pip: [0.75, FAR - 0.8] },
+  bank: [-1.25, NEAR - 0.35],
+  there: [1.05, FAR + 0.5],
+  // Whoever waits stands left of the way the duck swims, so nobody hides it.
+  wait: { gretel: [-1.65, NEAR + 0.3], hans: [-2.2, NEAR + 1], pip: [-3, NEAR] },
+  landed: { gretel: [1.25, FAR - 0.7], hans: [2.4, FAR - 0.45], pip: [0.05, FAR - 0.8] },
 });
 /** The pebbles as they are met on the way home: the last one laid comes first. */
 const HOMEWARD = Object.freeze([...TRAIL].reverse());
@@ -26,7 +27,9 @@ export function homeSheets(S) {
   /** Somebody gets into bed, under the quilt. */
   function toBed(who, i) {
     const person = cast.actors[who];
-    go[who].put(BEDS[i][0], BEDS[i][1] + 0.75, 0, BED_TOP - 0.05);
+    go[who].put(BEDS[i][0], BEDS[i][1] + 0.75, 0, BED_TOP - 0.13);
+    // The quilt rises over whoever is under it, so that no clothes come through.
+    places.cottage.beds[i].quilt.scale.y = 1.16;
     cast.abed(who);
     Object.assign(person, { lying: 1, asleep: true, sit: false, want: {} });
     person.spot.visible = false;
@@ -43,17 +46,17 @@ export function homeSheets(S) {
       duck.swimming = true;
       duck.group.position.set(CROSS.bank[0], LEVEL, CROSS.bank[1]);
       duck.group.rotation.y = 1.9;
-      box(-0.7, 0.9, 7.2, 3.6, [-1.4, 1, 4.8, 3.8]);
+      box(-0.6, 0.9, 6.8, 3.6, [-1.35, 1, 4.8, 4.2]);
       later(L(0, 0.6), () => {
         hans.look([2, 0, FAR]);
         gretel.look([2, 0, FAR]);
-        box(0, 0.9, 8.2, 4, [-0.4, 1, 5.8, 4.2]);
+        box(0, 0.9, 7.6, 4, [-0.45, 1, 6, 4.4]);
       });
       later(L(1, -0.2), () => {
         hans.look(null);
         gretel.look([CROSS.bank[0], 0.5, CROSS.bank[1]]);
         gretel.do('wave');
-        box(-1.5, 0.85, 5.6, 3, [-2.2, 0.9, 3.8, 4]);
+        box(-1.1, 0.85, 5.4, 3, [-1.85, 0.95, 4.4, 4.2]);
       });
       later(L(2, -0.1), () => {
         duck.look([CROSS.wait.gretel[0], 1, CROSS.wait.gretel[1]]);
@@ -69,15 +72,15 @@ export function homeSheets(S) {
       dim(0.12);
       const start = along(Math.min(LONG, HOMEWARD[0] + 0.9));
       go.hans.put(start[0], start[1], -1.9);
-      go.gretel.put(start[0] + 1.2, start[1] + 0.3, -1.9);
-      go.pip.put(start[0] + 2.45, start[1] + 0.5, -1.9);
+      go.gretel.put(start[0] + 1.05, start[1] + 0.25, -1.9);
+      go.pip.put(start[0] + 1.95, start[1] - 0.35, -1.9);
       stones.slice(0, 6).forEach((stone, i) => {
         const [x, z] = along(HOMEWARD[i]);
         stone.group.visible = true;
         stone.group.position.set(x, 0, z);
         stone.shine(0);
       });
-      box(1.1, 0.95, 5.6, 3.4, [1.2, 0.95, 4.2, 4.6]);
+      box(1.5, 0.95, 6, 3.5, [1.75, 0.95, 4.8, 5.2]);
       later(L(0, 0.5), () => {
         stones[0].shine(1);
         sound('tune5');
@@ -131,7 +134,7 @@ export function homeSheets(S) {
         cast.carries(['hanky']);
         cast.drop(items.porridge, [TABLE.x + 0.35, TABLE.top + 0.02, TABLE.z + 0.05]);
         sound('clink');
-        box(-0.6, 1.25, 4.8, 3, [-0.9, 1.3, 3.4, 4]);
+        box(-0.6, 1.5, 5, 3.3, [-0.2, 1.5, 4.8, 4.8]);
       });
       later(L(3, -0.1), () => {
         items.pearls.forEach((pearl, i) => {
@@ -179,7 +182,7 @@ export function homeSheets(S) {
       });
       // Home again: the pumpkin, and bed.
       later(L(10, -0.35), () => {
-        cut('cottage', [0, 1.35, 5.8, 3.8], [-0.1, 1.4, 4.2, 4.6]);
+        cut('cottage', [0, 1.55, 5.8, 3.9], [0.15, 1.5, 4.9, 4.8]);
         cottage.reset();
         go.soot.put(0, -30, 0);
         for (const who of ['soot', 'wolf']) cast.actors[who].group.visible = false;
