@@ -3,8 +3,10 @@
  * and sheets-end.js.
  */
 
+import { GOUD_SIZE } from '../../render/figures/goldilocks.js';
+import { ease } from '../../render/figures/shapes.js';
 import { BEARIES } from './cast.js';
-import { BEDS, DOORWAY, ROOM } from './places/home.js';
+import { BEDS, DOORWAY, ROOM, WINDOW } from './places/home.js';
 import { MOSS, UPPER } from './places/front.js';
 import { LANE } from './places/path.js';
 import { AT_TABLE, KITCHEN, KITCHEN_TALL, UPSTAIRS, UPSTAIRS_TALL } from './sheets.js';
@@ -15,6 +17,30 @@ const WALK_FROM = Object.freeze({ b1: -2.85, b2: 1.5, b3: -0.45 });
 /** Where the bears stand at the beds, and below the dream. */
 const AT_BEDS = Object.freeze({ b1: [-1.45, 0.45], b2: [-0.1, 0.5], b3: [1.2, 0.45] });
 const DREAMERS = Object.freeze({ b1: [-1.4, 0.55], b2: [0.25, 0.6], b3: [1.75, 0.55] });
+
+/**
+ * Hop, through the round window: head and arms first, her boots last, and a little smaller so that she fits.
+ * @param {ReturnType<typeof import('./cast.js').createCast>} cast
+ */
+function dive(cast) {
+  const goud = /** @type {any} */ (cast.actors.goud);
+  const [x, y, z] = WINDOW;
+  const { position, rotation, scale } = goud.group;
+  const turn = rotation.y;
+  goud.flying = true;
+  goud.spot.visible = false;
+  goud.look(null);
+  goud.want = { mouth: 0.5, upLx: 2.9, upRx: 2.9, headP: -0.5 };
+  cast.sound('boing');
+  // Up and over on to her tummy in the air, her head to the window, and then straight on through it. She goes
+  // along the line from who looks to the window, so that she is seen to go into its middle.
+  cast.arc(position, { x: x - 0.25, y: y + 0.08, z: -0.2 }, 0.55, cast.calm() ? 0 : 0.3, (k) => {
+    rotation.x = (-Math.PI / 2) * ease(k * 1.25);
+    rotation.y = turn + (Math.PI - turn) * ease(k * 1.25);
+    scale.setScalar(GOUD_SIZE * (1 - 0.18 * k));
+    if (k >= 1) cast.arc(position, { x, y, z: z - 1.5 }, 0.45, 0);
+  });
+}
 
 /** @param {import('./set.js').Toolbox} S */
 export function lateSheets(S) {
@@ -168,7 +194,8 @@ export function lateSheets(S) {
       });
       later(L(8, -0.2), () => {
         goud.asleep = false;
-        goud.do('gasp');
+        goud.want = { wide: 1.2, brow: 1, mouth: 0.6 };
+        goud.look([BEDS.b1.x, up + 1, 0.5]);
       });
       later(L(9, -0.2), () => {
         for (const who of BEARIES) bears[who].do('startle');
@@ -176,23 +203,30 @@ export function lateSheets(S) {
         goud.spot.visible = false;
         cast.seat(BEDS.b3.x + 0.1, -0.45, BEDS.b3.high, up, -0.4);
         home.covers.b3.hump.visible = false;
+        // Such a fright: eyes wide, mouth open, hands up, and for a moment she holds quite still.
+        goud.want = { wide: 1.3, brow: 1.2, mouth: 1, upLx: 1.6, upRx: 1.6, elL: 1.6, elR: 1.6, upLz: 1.4, upRz: 1.4, twL: 0.6, twR: 0.6 };
       });
-      // Hop out of bed, hop to the window, hop through it.
+      // A low hop out of bed, the window swings open, and she dives through it.
       later(L(10, -0.1), () => {
         cast.rise();
-        goud.spot.visible = true;
-        cast.arc(goud.group.position, { x: 3.0, y: up, z: -0.35 }, 0.55, 0.7);
+        goud.want = { wide: 1, brow: 1, mouth: 0.6, upLx: 0.8, upRx: 0.8, upLz: 0.4, upRz: 0.4 };
+        cast.arc(goud.group.position, { x: 2.35, y: up, z: 0.4 }, 0.6, 0.55);
         sound('boing');
       });
-      later(L(11, -0.2), () => {
+      later(L(11, -0.5), () => {
         home.window(true);
-        go.goud.face(2.6);
-        cast.arc(goud.group.position, { x: 3.75, y: up + 0.95, z: -1.5 }, 0.5, 0.5);
-        sound('boing');
-        for (const who of BEARIES) bears[who].look([3.75, up + 1, -1.5]);
+        goud.spot.visible = true;
+        go.goud.face(2.5);
+        sound('creak');
+        for (const who of BEARIES) bears[who].look([WINDOW[0], WINDOW[1], WINDOW[2]]);
       });
-      later(L(11, 0.45), () => {
+      later(L(11, 0.05), () => dive(cast));
+      later(L(11, 1.15), () => {
         goud.group.visible = false;
+        goud.flying = false;
+        goud.want = {};
+        goud.group.rotation.set(0, 0, 0);
+        goud.group.scale.setScalar(GOUD_SIZE);
         cut('front', [0.9, 1.9, 6.4, 4.2], [0.9, 1.9, 4.4, 4.4]);
         front.upper(true);
         front.chair(true);
@@ -201,12 +235,12 @@ export function lateSheets(S) {
         cast.sit('pip');
         pip.look([UPPER[0], UPPER[1], UPPER[2]]);
       });
-      later(L(11, 0.8), () => {
+      later(L(11, 1.45), () => {
         go.goud.put(UPPER[0], UPPER[2] + 0.1, 0.3, UPPER[1] - 0.4);
         goud.spot.visible = false;
         cast.arc(goud.group.position, { x: MOSS[0], y: 0.16, z: MOSS[1] }, 0.75, 0.6);
       });
-      later(L(11, 1.55), () => {
+      later(L(11, 2.2), () => {
         // Soft moss: she lands with a puff and bounces up again.
         cast.fx.dust(MOSS[0], MOSS[1], 1.3, 0.1);
         sound('puff');

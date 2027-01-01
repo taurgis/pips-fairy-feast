@@ -112,9 +112,12 @@ const stitches = () => Array.from({ length: 22 }, (_, i) => {
   return flat([x, y, z], [0.026, 0.026, 0.012], ['#fff6e4', '#8fb6ee', '#fff6e4', '#8cc06a'][i % 4], [0, a, 0]);
 });
 
+/** How tall she is, against a grown-up. */
+export const GOUD_SIZE = 0.74;
+
 export const goldilocks = () =>
   person({
-    height: 0.74,
+    height: GOUD_SIZE,
     headSize: 0.88,
     dress: ROSE,
     shawl: CREAM,

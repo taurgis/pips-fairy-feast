@@ -265,7 +265,6 @@ export function sheets(S) {
 
     // three beds | too high | too low | just right | the blanket to her nose | asleep
     bed() {
-      cast.lie('b3', false);
       goud.group.visible = false;
       goud.group.rotation.set(0, 0, 0);
       goud.spot.visible = true;

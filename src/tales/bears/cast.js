@@ -6,7 +6,7 @@
 import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
 import { bear, BEARS } from '../../render/figures/bear.js';
-import { goldilocks } from '../../render/figures/goldilocks.js';
+import { goldilocks, GOUD_SIZE } from '../../render/figures/goldilocks.js';
 import { ease, setDetail, shadow } from '../../render/figures/shapes.js';
 import { createWolf } from '../../render/figures/wolf.js';
 import { walker } from '../../render/stage/walk.js';
@@ -164,16 +164,23 @@ export function createCast(scene, { preset, sound, calm }) {
     back.rotation.set(-1.45, 0, 0.25);
   }
 
-  /** Goldilocks in a bed: on her side, her head on the pillow. @param {'b1'|'b2'|'b3'} which */
+  /**
+   * Goldilocks in a bed: on her side, her knees drawn up and her head on the pillow. She is as long as the
+   * bed, so she lies from the headboard down: her curls stay clear of it. @param {'b1'|'b2'|'b3'} which
+   */
   function lie(which, asleep = true) {
     const { x, high, long } = BEDS[which];
     const g = actors.goud;
     g.group.visible = true;
-    g.group.position.set(x + long * 0.43, ROOM.up + high + 0.13, -0.6);
+    g.sit = true;
+    g.curl = 1;
+    g.group.position.set(x - long / 2 + 1.61, ROOM.up + high + 0.13, -0.6);
     g.group.rotation.set(0, 0, Math.PI / 2);
     g.asleep = asleep;
     g.spot.visible = false;
     go.goud.me.x = g.group.position.x;
+    // Found asleep on a new page: curled up at once.
+    if (asleep) g.settle();
   }
 
   /** She lets herself down on to the pillow, from where she sits. @param {'b1'|'b2'|'b3'} which */
@@ -185,8 +192,11 @@ export function createCast(scene, { preset, sound, calm }) {
     const to = g.position.clone();
     g.position.copy(from);
     g.rotation.z = 0;
+    actors.goud.curl = 0;
     arc(g.position, to, 0.6, 0.12, (k) => {
+      g.position.x = from.x + (to.x - from.x) * k * (2 - k);
       g.rotation.z = (Math.PI / 2) * k;
+      actors.goud.curl = k;
     });
   }
 
@@ -233,6 +243,7 @@ export function createCast(scene, { preset, sound, calm }) {
       const near = !calm() && Math.hypot(from[0] - x, from[1] - y, from[2] - z) < 1.6;
       seated = { y, high, up, turn, from: near ? from : null, t: 0 };
       g.sit = true;
+      g.curl = 0;
     },
     /** She gets up where she is. */
     rise() {
@@ -286,8 +297,9 @@ export function createCast(scene, { preset, sound, calm }) {
         actor.group.rotation.set(0, 0, 0);
         if (who === 'pip' || who === 'wolf') continue;
         const p = /** @type {any} */ (actor);
-        Object.assign(p, { asleep: false, sit: false, want: {} });
+        Object.assign(p, { asleep: false, sit: false, curl: 0, flying: false, want: {} });
         if (who !== 'goud') Object.assign(p, { four: false, seat: 0.3, holds: false });
+        else actor.group.scale.setScalar(GOUD_SIZE);
         p.stop();
         p.spot.visible = true;
         p.settle();
@@ -331,7 +343,7 @@ export function createCast(scene, { preset, sound, calm }) {
       }
       for (const [who, w] of Object.entries(go)) {
         // Who sits or lies is put there, not walked.
-        if (!actors[who].group.visible || (who === 'goud' && (seated || Math.abs(actors.goud.group.rotation.z) > 0.5))) continue;
+        if (!actors[who].group.visible || (who === 'goud' && (seated || actors.goud.flying || Math.abs(actors.goud.group.rotation.z) > 0.5))) continue;
         w.update(dt, calm());
       }
       for (const actor of Object.values(actors)) if (actor.group.visible) actor.update(dt);
@@ -346,7 +358,7 @@ export function createCast(scene, { preset, sound, calm }) {
           const k = ease(Math.min(1, seated.t / 0.3));
           const { x, z } = go.goud.me;
           const to = [x, g.group.position.y, z, seated.turn, 0];
-          const at = to.map((v, n) => seated.from[n] + (v - seated.from[n]) * k);
+          const at = to.map((v, n) => seated.from[n] + (v - seated.from[n]) * (n === 0 && seated.from[4] > 1 ? k ** 1.5 : k)); // Sitting up, she comes up first.
           g.group.position.set(at[0], at[1], at[2]);
           g.group.rotation.set(0, at[3], at[4]);
           if (k >= 1) seated.from = null;
