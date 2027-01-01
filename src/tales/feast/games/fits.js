@@ -40,6 +40,9 @@ export function fitsAct({ theatre, cast, sound }) {
         });
       }
       clock.later(0.9, () => {
+        // She beams, and the prince forgets to shut his mouth.
+        cinders.want = { glee: 1, brow: 0.6 };
+        prince.want = { mouth: 0.8, wide: 0.5, brow: 0.8 };
         cinders.do('big');
         prince.do('gasp');
         tall.do('gasp');

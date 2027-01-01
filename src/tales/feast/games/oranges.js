@@ -8,12 +8,12 @@ import { SEATS, TABLE } from '../places/hall.js';
 import { sit } from '../seats.js';
 import { finger } from './finger.js';
 
-/** Where the dish stands, and who gets an orange: the chairs but hers. */
-const DISH = Object.freeze([0, TABLE.y, TABLE.z + 0.3]);
+/** Where the dish stands, between her and a sister so that it hides no face, and who gets an orange: the chairs but hers. */
+const DISH = Object.freeze([0.52, TABLE.y, TABLE.z + 0.34]);
 const CHAIRS = [0, 1, 2, 4, 5, 6];
 const WHO = ['hatter', 'baker', 'tall', 'small', 'king', 'prince'];
 const LADIES = ['tall', 'small'];
-const HEAP = [[0, 0.23, 0], [0.2, 0.2, 0.05], [-0.2, 0.2, 0.05], [0.08, 0.2, -0.17], [-0.12, 0.2, -0.16], [0.1, 0.2, 0.19], [-0.1, 0.2, 0.19], [0, 0.36, 0], [0.13, 0.34, -0.05], [-0.13, 0.34, -0.03], [0.02, 0.34, 0.12], [0, 0.34, -0.14], [0.03, 0.48, 0], [-0.08, 0.46, 0.02]];
+const HEAP = [[0, 0.23, 0], [0.2, 0.2, 0.05], [-0.2, 0.2, 0.05], [0.08, 0.2, -0.17], [-0.12, 0.2, -0.16], [0.1, 0.2, 0.19], [-0.1, 0.2, 0.19], [0, 0.36, 0], [0.13, 0.34, -0.05], [-0.13, 0.34, -0.03], [0.02, 0.34, 0.12], [0, 0.34, -0.14], [0.03, 0.44, 0], [-0.08, 0.42, 0.02]];
 
 /** @param {import('../set.js').Stage} stage */
 export function orangesAct({ theatre, cast, sound }) {
@@ -114,7 +114,9 @@ export function orangesAct({ theatre, cast, sound }) {
       // She is on her chair between her sisters, and the prince has stepped aside.
       theatre.cut();
       sit(cast, 'belle', 3);
-      cast.go.prince.put(2.65, 1.1, -0.7);
+      // He and Pip stand wholly in the picture on a tablet, or wholly out of it on a phone.
+      cast.go.prince.put(2.2, 1.1, -0.7);
+      cast.go.pip.put(-2.2, 1.25, 1.4);
       theatre.box(0, 1.15, 6, 3.4, [0, 1.15, 5.4, 5]);
       // Seen more from above: a new shot, and the oranges are seen on the table.
       theatre.slant(0.4);
@@ -154,7 +156,7 @@ export function orangesAct({ theatre, cast, sound }) {
     coach() {
       const seat = free()[0];
       if (seat === undefined || hand.held || busy > 0) return null;
-      const from = spot(theatre, [DISH[0], DISH[1] + 0.3, DISH[2]], 0.55);
+      const from = spot(theatre, [DISH[0], DISH[1] + 0.1, DISH[2]], 0.5);
       const to = spot(theatre, holder(seat), 0.4);
       return { kind: 'drag', at: [from], to: { x: to.x, y: to.y } };
     },

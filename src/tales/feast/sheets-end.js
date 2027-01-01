@@ -4,18 +4,20 @@
  */
 
 import { CURTAIN } from './places/curtain.js';
-import { DOOR, SEATS, TABLE } from './places/hall.js';
+import { DOOR, END_SEAT, SEATS, TABLE } from './places/hall.js';
 import { PIP_AT } from './places/night.js';
-import { seatAll, sit } from './seats.js';
+import { seatAll, sit, WEDDING } from './seats.js';
 
-/** Where the sisters try the slipper in the kitchen, and where she does. */
-export const TRY = Object.freeze({ tall: [0.55, 0.15], small: [1.7, 0.35], cinders: [-0.55, 0.45] });
+/** Where the tall sister tugs in the kitchen, and where Cinderella tries it. */
+export const TRY = Object.freeze({ tall: [0.4, 0.3], cinders: [-0.55, 0.45] });
+/** The stool the small one sits on. */
+const STOOL = Object.freeze([1.6, 0.3]);
 /** The plates on the table, one before every chair. */
 export const PLATE_AT = Object.freeze(SEATS.map(([x]) => Object.freeze([x, TABLE.y, TABLE.z - 0.02])));
 
 /** @param {import('./set.js').Toolbox} S */
 export function endSheets(S) {
-  const { cinders, tall, small, prince, wolf, pip, go, cast, items, places, later, box, L, long, sound, dim } = S;
+  const { cinders, tall, small, prince, wolf, pip, go, cast, items, places, later, box, L, long, sound, dim, slant } = S;
 
   const sisters = () => /** @type {const} */ ([tall, small]);
   const sorry = (who) => Object.assign(who, { cross: false, want: { brow: 0.4, worry: 1, headX: 0.25 } });
@@ -40,11 +42,11 @@ export function endSheets(S) {
       cast.hold('prince', items.slipper, [0, 0, 0.1]);
       go.pip.put(-5.8, 1.1, 1.4);
       cast.carries(['lantern']);
-      box(-1.4, 1.2, 7.4, 4, [-2.4, 1.1, 4.4, 4.8]);
+      box(-1.4, 1.2, 7.4, 4, [-2.4, 1.6, 4.4, 4.8]);
       later(L(0, 0.2), () => {
         go.prince.go([[-3.6, 1.2]], 0.7, 0.9);
         go.pip.go([[-4.8, 1.5]], 1.2, 1);
-        box(0, 1.1, 7.2, 3.9, [0, 1, 5.4, 5.4]);
+        box(0, 1.1, 7.2, 3.9, [0, 1.55, 5.4, 5.4]);
       });
       later(L(1, -0.1), () => {
         prince.do('give');
@@ -55,37 +57,62 @@ export function endSheets(S) {
 
     // one pushed | the other pulled | it did not fit | may I try? | she asked | you? | they laughed | it fitted | the other one
     fits() {
-      go.tall.put(TRY.tall[0], TRY.tall[1], -0.25);
-      go.small.put(TRY.small[0], TRY.small[1], -1);
-      go.cinders.put(-2.2, -0.3, 0.8);
-      go.prince.put(-1.65, 0.9, 1.1);
-      go.pip.put(2.55, 0.85, -1.1);
+      places.hearth.reset(0, { day: true, stool: STOOL });
+      // The slipper hangs on the small one's toes; the tall one has it by the heel.
+      const toes = [STOOL[0] - 0.42, 0.1, STOOL[1]];
+      go.small.put(STOOL[0], STOOL[1], -1.4);
+      small.sit = true;
+      small.settle();
+      go.tall.put(TRY.tall[0], TRY.tall[1], 1.4);
+      go.cinders.put(-2.15, 0.75, 1);
+      go.prince.put(-1.8, -0.45, 1.1);
+      go.pip.put(2.9, -0.8, -1.2);
       cast.carries(['lantern']);
       items.slipper.visible = true;
-      items.slipper.position.set(TRY.tall[0] + 0.14, 0.02, TRY.tall[1] + 0.5);
+      items.slipper.position.set(toes[0], toes[1], toes[2]);
       items.slipper.rotation.y = Math.PI / 2;
-      box(0.2, 0.9, 5.4, 3.2, [0.3, 0.9, 3.6, 4]);
+      box(0.3, 0.9, 5.4, 3.2, [0.4, 0.9, 3.8, 4]);
+      /** The slipper goes to `x`, and back. */
+      const tug = (x) => cast.arc(items.slipper.position, { x, y: toes[1], z: toes[2] }, 0.35, 0.04);
       later(L(0, 0), () => {
-        small.do('squat');
-        tall.want = { brow: -0.5, worry: 0.6, lids: 0.6 };
+        tall.do('give');
+        go.tall.go([[TRY.tall[0] + 0.25, TRY.tall[1]]], 1.4, 0.5);
+        small.want = { brow: 0.5, worry: 0.6, lids: 0.5 };
+        tall.want = { brow: -0.4, lids: 0.5 };
+        tug(toes[0] + 0.08);
         sound('creak');
       });
       later(L(1, 0), () => {
-        small.do('take');
-        cast.arc(items.slipper.position, { x: TRY.tall[0] + 0.14, y: 0.02, z: TRY.tall[1] + 0.62 }, 0.3, 0.06);
+        tall.do('take');
+        go.tall.go([[TRY.tall[0] - 0.15, TRY.tall[1]]], 1.4, 0.7);
+        tug(toes[0] - 0.22);
         sound('creak');
       });
+      // Off it comes, and over they go, both of them backward.
       later(L(2, 0), () => {
         sound('boing');
         cast.arc(items.slipper.position, { x: TRY.cinders[0] + 0.3, y: 0.02, z: TRY.cinders[1] + 0.55 }, 0.9, 1.1, (k) => {
-          items.slipper.rotation.y = k * Math.PI * 4;
+          items.slipper.rotation.y = Math.PI / 2 + k * Math.PI * 4;
         });
-        small.do('gasp');
-        tall.do('shake');
+        for (const who of [tall, small]) {
+          who.stop();
+          who.want = { wide: 0.8, brow: 1, mouth: 0.7 };
+          who.lying = 1;
+        }
+        small.sit = false;
+        later(L(2, 0.5), () => sound('clink'));
       });
-      later(L(3, -0.4), () => {
-        go.cinders.go([[TRY.cinders[0], TRY.cinders[1]]], 0.35, 1);
-        box(-0.1, 0.85, 4.6, 2.9, [-0.3, 0.8, 3.2, 3.6]);
+      later(L(3, -0.5), () => {
+        for (const who of [tall, small]) {
+          who.lying = 0;
+          who.want = {};
+        }
+        small.sit = true;
+      });
+      later(L(3, 0.3), () => {
+        go.cinders.go([[TRY.cinders[0], TRY.cinders[1]]], 0.35, 1.3);
+        go.tall.go([[0.5, -0.65]], 0.15, 1);
+        box(0, 0.85, 4.6, 2.9, [-0.2, 0.8, 3.4, 3.6]);
       });
       later(L(5, 0), () => {
         tall.do('laugh');
@@ -96,6 +123,7 @@ export function endSheets(S) {
         cinders.look([TRY.cinders[0], 0, TRY.cinders[1] + 0.8]);
       });
       later(L(8, 0.6), () => {
+        cinders.want = {};
         cinders.do('search');
         later(L(8, 1.6), () => {
           items.other.visible = true;
@@ -112,7 +140,7 @@ export function endSheets(S) {
     // the wedding | the whole wood | cake and porridge | Pip laid them | one for you | and one | and one for me
     table() {
       wedding();
-      seatAll(cast);
+      seatAll(cast, { row: WEDDING });
       sit(cast, 'belle', 3);
       go.pip.put(-2.3, 1.7, 1.4);
       cast.carries(['spoons']);
@@ -151,40 +179,59 @@ export function endSheets(S) {
     // may I? | there is room! | cried everybody
     door() {
       wedding();
-      for (let i = 0; i < items.spoons.length - 2; i += 1) {
+      for (let i = 0; i < PLATE_AT.length; i += 1) {
         const [x, y, z] = PLATE_AT[i];
         items.spoons[i].visible = true;
         items.spoons[i].position.set(x + 0.23, y + 0.005, z);
+        // The small sister's is the one that is as big as she is.
+        items.spoons[i].scale.setScalar(i === PLATE_AT.length - 1 ? 3.3 : 1.5);
       }
-      seatAll(cast, { row: ['hatter', 'baker', null, 'belle', 'prince', 'king', 'fairy'] });
+      seatAll(cast, { row: WEDDING });
       sit(cast, 'belle', 3);
-      go.tall.put(DOOR.x - 0.6, DOOR.z + 1.4, -1);
-      go.small.put(DOOR.x - 1.9, DOOR.z + 1.9, -1);
-      go.pip.put(-0.45, 2.9, 1.1);
+      const chairs = { tall: SEATS[0], small: SEATS[6] };
+      const looking = ['belle', 'prince', 'king', 'baker', 'hatter'];
+      const door = [DOOR.x, 1, DOOR.z];
+      go.tall.put(DOOR.x - 0.45, DOOR.z + 1.15, -0.8);
+      go.small.put(DOOR.x + 0.55, DOOR.z + 1.55, -1);
+      // Out of everybody's way, and small.
+      go.pip.put(-4.35, 0.5, 1.2);
       for (const who of sisters()) sorry(who);
-      box(1.4, 1.35, 6.4, 3.6, [3.2, 1.2, 3.6, 4.4]);
-      later(L(3, -0.3), () => {
-        box(0.4, 1.3, 7, 3.8, [0.8, 1.2, 5.6, 5.4]);
+      box(2.4, 1.3, 6.4, 3.6, [4.1, 1.3, 3.4, 4.4]);
+      // She has not said it yet, and the tall one has the longer way: round the whole table.
+      later(L(2, 0.1), () => {
         cast.actors.belle.do('nod');
+        box(0.5, 1.3, 10.2, 4.6, [1, 1.2, 6.8, 6.6]);
+        tall.want = {};
+        go.tall.go([[4.4, -0.9], [4.1, 0.3], [2.8, 0.6], [-1.6, 0.6], [-3.4, -0.1], [-3.45, -1.5], chairs.tall], 0.25, 2.9);
       });
-      later(L(5, -0.1), () => {
-        for (const who of sisters()) {
-          who.want = {};
-          who.do('wave');
-        }
-        go.tall.go([[3.7, 0.2], [3.5, 0.6]], -0.3, 1.4);
-        go.small.go([[2.4, -0.2], [1.2, 0.75]], -0.1, 1.4);
+      later(L(3, 0), () => {
+        small.want = {};
+        small.do('wave');
+        go.small.go([[3.9, -1.95], [3.3, -1.85], chairs.small], -0.2, 1.5);
+      });
+      later(L(5, 0), () => {
+        small.sit = true;
+      });
+      later(L(6, -0.15), () => {
+        tall.sit = true;
       });
       later(L(6, 0), () => {
         sound('knock');
-        for (const who of ['belle', 'prince', 'king', 'baker', 'fairy']) cast.actors[who].look([DOOR.x, 1, DOOR.z]);
-        pip.look([DOOR.x, 1, DOOR.z]);
-        box(2, 1.3, 6, 3.6, [3.2, 1.3, 3.8, 4.4]);
+        places.hall.knock();
+        for (const who of looking) cast.actors[who].look(door);
+        tall.look(door);
+        small.look(door);
+        pip.look(door);
+        box(3.6, 1.3, 5, 3.2, [4.5, 1.35, 2.8, 4.2]);
       });
-      later(L(7, -0.3), () => {
+      later(L(6, 1.1), () => {
+        places.hall.open();
         sound('door');
-        go.wolf.put(DOOR.x + 0.6, DOOR.z, -1.2);
-        go.wolf.go([[DOOR.x - 0.5, DOOR.z + 0.9]], -0.7, 0.9);
+      });
+      // Out of the dark, alone, combed and with his bow.
+      later(L(7, -0.2), () => {
+        go.wolf.put(DOOR.x, DOOR.z - 0.9, 0);
+        go.wolf.go([[DOOR.x, DOOR.z + 0.6]], -0.25, 0.9);
         items.bows[0].visible = true;
         cast.posed(() => {
           const at = wolf.group.position;
@@ -196,41 +243,62 @@ export function endSheets(S) {
       later(L(8, -0.2), () => wolf.setPose('think'));
       later(L(9, -0.2), () => {
         wolf.setPose(null);
-        for (const who of ['belle', 'prince', 'king', 'baker', 'fairy']) {
-          cast.actors[who].look(null);
-          cast.actors[who].do?.('nod');
-        }
+        for (const who of [...looking, 'tall', 'small']) cast.actors[who].do?.('nod');
         cast.choir.cheer();
         sound('yay');
+        box(2, 1.3, 7.4, 4, [3.4, 1.3, 4, 5.2]);
       });
-      later(L(10, 0.4), () => {
-        box(0.6, 1.3, 7, 3.8, [1.4, 1.2, 5, 5.2]);
-        go.wolf.go([[2.35, 0.45]], -0.3, 1.1);
+      later(L(9, 0.4), () => {
+        for (const who of [...looking, 'tall', 'small']) cast.actors[who].look(null);
+        pip.look(null);
+        go.wolf.go([[4.4, -1.8], [4.35, -0.8], [4.05, -0.35]], -1.5, 1.4);
       });
-      later(L(10, 2.2), () => {
-        wolf.setPose('cheer');
-        for (let i = 0; i < 20; i += 1) cast.fx.petals.emit({ at: [-3 + i * 0.32, 3.4, 0.3], speed: [0, -0.2, 0], long: 3.4, gravity: 0.25, sway: 0.7 });
+      // Up on the chair that was waiting for him.
+      later(L(10, 1), () => {
+        go.wolf.leap(END_SEAT[0], END_SEAT[1], 0.36, -1.15, 0.4, 0.6);
+        go.wolf.hold('stand');
+      });
+      later(L(10, 2.4), () => {
+        box(0.7, 1.4, 9.8, 4.6, [3.4, 1.3, 4, 5.2]);
+        pip.setPose('cheer');
+        cast.choir.cheer();
+        for (let i = 0; i < 20; i += 1) cast.fx.petals.emit({ at: [-3 + i * 0.4, 3.4, 0.3], speed: [0, -0.2, 0], long: 3.4, gravity: 0.25, sway: 0.7 });
       });
     },
 
     // danced and ate | the lights go out | the wolf slept | Pip curled up | sleep well …
     sleep() {
-      go.wolf.put(PIP_AT[0] - 1.85, PIP_AT[2] - 0.35, 0.9);
+      go.wolf.put(PIP_AT[0] - 2.3, PIP_AT[2] - 0.35, 0.9);
       // He sits, so that he can lie down: a walker that stands would hold him up.
       go.wolf.hold('stand');
       go.pip.put(PIP_AT[0], PIP_AT[2], -0.6);
       box(0, 0.8, 10.4, 6, [0, 0.9, 7.6, 7.4]);
+      // Up to the sky, where the stars have come to look; and down again.
+      later(L(0, 1.8), () => {
+        slant(0.08);
+        box(0, 3.3, 10.4, 6, [0, 3.3, 7.6, 7.4]);
+      });
+      later(L(1, -0.3), () => {
+        slant(0.5);
+        box(0, 0.8, 10.4, 6, [0, 0.9, 7.6, 7.4]);
+      });
       later(L(1, 0.4), () => dim(0.25));
       later(L(2, -0.2), () => {
-        box(-0.4, 0.5, 4.4, 2.6, [-0.5, 0.5, 3.2, 3.6]);
+        box(-0.7, 0.5, 4.6, 2.7, [-0.9, 0.5, 4, 4.2]);
         wolf.setPose('tired');
         wolf.doze?.(true);
         later(L(2, 0.8), () => sound('snore'));
       });
       // A fox turns round once before lying down.
-      later(L(3, -0.3), () => go.pip.go([[PIP_AT[0] + 0.5, PIP_AT[2] + 0.2], [PIP_AT[0] + 0.15, PIP_AT[2] + 0.55], [PIP_AT[0] - 0.2, PIP_AT[2] + 0.25]], 0.5, 1.1));
+      // He ends with his left side to who looks: that is where his tail comes round over his nose.
+      later(L(3, -0.3), () => go.pip.go([[PIP_AT[0] + 0.6, PIP_AT[2] + 0.2], [PIP_AT[0] + 0.4, PIP_AT[2] + 0.55], [PIP_AT[0] + 0.05, PIP_AT[2] + 0.35]], -1.2, 1.1));
       later(L(3, long(3) + 0.2), () => pip.setPose('tired'));
       later(L(4, -0.3), () => box(0, 1.4, 10.4, 6.4, [0, 1.6, 7.6, 8.4]));
+      // Only the moon and the stars are awake.
+      later(L(6, -0.3), () => {
+        slant(0.08);
+        box(0, 2.7, 10.4, 6.4, [0, 2.8, 7.6, 8.4]);
+      });
     },
   };
 }

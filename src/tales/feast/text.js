@@ -7,7 +7,7 @@ const COUNT = {
   en: ['One,', 'two,', 'three,', 'four,', 'five,', 'six.'],
 };
 const HOURS = {
-  nl: ['een,', 'twee,', 'drie,', 'vier,', 'vijf,', 'zes,', 'zeven,', 'acht,', 'negen,', 'tien,', 'elf,', 'twaalf.'],
+  nl: ['Eén,', 'twee,', 'drie,', 'vier,', 'vijf,', 'zes,', 'zeven,', 'acht,', 'negen,', 'tien,', 'elf,', 'twaalf.'],
   en: ['one,', 'two,', 'three,', 'four,', 'five,', 'six,', 'seven,', 'eight,', 'nine,', 'ten,', 'eleven,', 'twelve.'],
 };
 

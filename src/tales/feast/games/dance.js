@@ -4,17 +4,17 @@
  */
 
 import { shows, spot, timers } from '../../../render/stage/kit.js';
-import { COUPLE } from '../sheets-ball.js';
+import { BEAT, DANCING } from '../waltz.js';
 import { finger } from './finger.js';
 
 const TAPS = 9;
 const MOVES = ['hop', 'twirl', 'big', 'jump', 'twirl', 'odd', 'hop', 'odd', 'end'];
 /** A waltz counts 176 to the minute. */
-const LONG = 60 / 176;
+const LONG = BEAT;
 
 /** @param {import('../set.js').Stage} stage */
 export function danceAct({ theatre, cast, sound, beat }) {
-  const { pip, belle, prince, king } = cast.actors;
+  const { pip } = cast.actors;
   const clock = timers();
   const hand = finger();
   let taps = 0;
@@ -25,6 +25,8 @@ export function danceAct({ theatre, cast, sound, beat }) {
   let floor = 0;
 
   const dancers = () => Object.entries(cast.actors).filter(([who, actor]) => who !== 'pip' && who !== 'wolf' && actor.group.visible);
+  /** Those without a partner: they hop and clap along. */
+  const others = () => dancers().filter(([who]) => !DANCING.includes(who));
 
   /** How long until the beat, and whether the tune keeps it. */
   function wait() {
@@ -34,22 +36,24 @@ export function danceAct({ theatre, cast, sound, beat }) {
   }
 
   function move(kind) {
-    for (const [who, actor] of dancers()) {
-      if (kind === 'hop') actor.hop?.(0.14);
-      else if (kind === 'jump') actor.do?.('jump');
+    // Every tap makes the waltz a little more.
+    cast.waltz.lively(0.2 + (taps / TAPS) * 0.8);
+    if (kind === 'twirl' || kind === 'end' || kind === 'jump') cast.waltz.whirl();
+    for (const [who, actor] of others()) {
+      if (kind === 'hop' || kind === 'jump') actor.hop?.(0.14);
       else if (kind === 'twirl' || kind === 'end') actor.do?.('twirl');
-      else if (kind === 'big') actor.do?.(who === 'belle' || who === 'prince' ? 'big' : 'laugh');
+      else if (kind === 'big' && who !== 'hatter') actor.do?.('laugh');
     }
     if (kind === 'odd') {
-      // The king takes the dog to dance, and Pip dances with his own tail.
-      const [x, z] = [king.group.position.x, king.group.position.z];
+      // The hatter takes the dog to dance, and Pip dances with his own tail.
+      const { hatter } = cast.actors;
+      const [x, z] = [hatter.group.position.x, hatter.group.position.z];
       const { hound } = cast;
       cast.seen(hound, true);
-      if (hound.at.z < -10) hound.place(x + 0.55, z + 0.4, -0.5);
+      if (hound.at.z < -10) hound.place(x - 0.55, z + 0.4, 0.5);
       hound.set({ up: 1, prance: 1 });
-      king.do('give');
+      hatter.do?.('give');
       cast.go.pip.go([[-2.4, 0.9], [-2.6, 0.4], [-3.1, 0.6], [-2.9, 0.7]], 1.2, 2.4);
-      for (const [who, actor] of dancers()) if (who !== 'king') actor.do?.('wave');
     } else {
       pip.hop(0.22);
       cast.hound.set({ prance: 0 });
@@ -75,7 +79,8 @@ export function danceAct({ theatre, cast, sound, beat }) {
     });
   }
 
-  const middle = () => [(COUPLE.belle[0] + COUPLE.prince[0]) / 2, 1, 0.3];
+  /** On the floor before them, so that the ring of the hint covers nobody's face. */
+  const middle = () => [0, 0.05, 2.1];
 
   return {
     get steps() {
@@ -85,10 +90,10 @@ export function danceAct({ theatre, cast, sound, beat }) {
       return after >= 2.2;
     },
     start() {
-      theatre.box(0, 1.25, 6.2, 3.6, [0, 1.2, 4.6, 5]);
-      theatre.slant(0.3);
-      belle.look([prince.group.position.x, 1.2, 0.3]);
-      prince.look([belle.group.position.x, 1.2, 0.3]);
+      theatre.box(0, 1.1, 6.2, 3.6, [0, 1.1, 4.6, 5]);
+      theatre.slant(0.36);
+      cast.waltz.start();
+      cast.waltz.lively(0.2);
     },
     touch(px, py, down) {
       if (after >= 0 || taps >= TAPS) return false;
@@ -126,8 +131,6 @@ export function danceAct({ theatre, cast, sound, beat }) {
     stop() {
       clock.clear();
       hand.up();
-      belle.look(null);
-      prince.look(null);
     },
   };
 }

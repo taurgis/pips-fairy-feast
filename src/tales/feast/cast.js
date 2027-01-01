@@ -24,6 +24,7 @@ import { herd } from '../../render/stage/herd.js';
 import { timers } from '../../render/stage/kit.js';
 import { leafShape, noteShape, pool } from '../../render/stage/particles.js';
 import { puffs, walker } from '../../render/stage/walk.js';
+import { createWaltz } from './waltz.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
 import { beasts } from './beasts.js';
 import { coach } from './coach.js';
@@ -177,12 +178,13 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
     nest: props.nest(),
     oranges: many(14, props.orange),
     dish: props.dish(),
+    broom: props.broom(),
     plates: many(8, () => props.plate()),
     glasses: many(5, props.glass),
     spoons: many(9, props.spoon),
-    bows: [props.bow('#e2455a'), props.bow('#7fb8ff')],
+    bows: [props.bow('#e2455a')],
   };
-  const loose = [items.slipper, items.other, items.cheese, ...items.crumbs, items.comb, items.candle, items.nest.group, ...items.oranges, items.dish, ...items.plates, ...items.glasses, ...items.spoons, ...items.bows];
+  const loose = [items.slipper, items.other, items.cheese, ...items.crumbs, items.comb, items.candle, items.nest.group, items.broom, ...items.oranges, items.dish, ...items.plates, ...items.glasses, ...items.spoons, ...items.bows];
   for (const thing of loose) scene.add(thing);
   for (const alike of [items.crumbs, items.oranges, items.plates, items.glasses, items.spoons]) herd(scene, alike);
 
@@ -191,6 +193,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
     notes: pool(scene, noteShape(), { colours: ['#b8404a', '#3f6fd6', '#3f8f5a'], n: 16, upright: true }),
     petals: pool(scene, leafShape(), { colours: ['#ff8ea3', '#ffd24d', '#7fc8ff', '#ffffff'], n: 60, spin: true, floor: true }),
     drops: pool(scene, new CircleGeometry(0.025, 7), { colours: ['#ff9b2e', '#ffc04d'], n: 30 }),
+    tears: pool(scene, new CircleGeometry(0.03, 8), { colours: ['#9fd8ff', '#c9ebff'], n: 8 }),
   };
   /** A burst of sparks at a point. @param {number[]} at @param {number} [n] @param {number} [far] */
   function spark(at, n = 6, far = 1) {
@@ -230,7 +233,10 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
     return [who === 'guest' ? guest : who];
   }
 
+  const waltz = createWaltz(go, actors);
+
   const self = {
+    waltz,
     scene,
     actors,
     go,
@@ -316,6 +322,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
       for (const one of [...mice, ...horses, hound]) {
         one.set({ sit: 0, sleep: 0, up: 0, lookX: 0, lookY: 0, prance: 0 });
         one.place(0, -20);
+        one.body.root.scale.setScalar(one.body.size);
         seen(one, false);
       }
       car.group.visible = false;
@@ -325,6 +332,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
       car.open(0);
       for (const w of Object.values(go)) w.hold(null);
       for (const spot of shades) spot.visible = true;
+      waltz.stop();
       choir.show(false);
       for (const part of casting) part.castShadow = true;
       for (const part of lines) part.visible = true;
@@ -356,19 +364,20 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
     sound,
     /** @param {number} dt */
     update(dt) {
+      waltz.update(dt, calm());
       for (const [who, w] of Object.entries(go)) if (actors[who].group.visible) w.update(dt, calm());
       for (const actor of Object.values(actors)) if (actor.group.visible) actor.update(dt);
       choir.update(dt, calm());
       for (const one of [...mice, ...horses, hound]) one.update(dt);
       // A flock of which nobody is seen is not drawn at all.
-      for (const flock of flocks) flock.object.visible = flock.all.some((one) => one.root.scale.x > 0.5);
+      for (const flock of flocks) flock.object.visible = flock.all.some((one) => one.root.scale.x > 0.01);
       // The wolf stands very still by himself: his ears go up now and then.
       idle += dt;
       if (idle > 1.6) {
         idle = 0;
         if (made.wolf.group.visible && !made.wolf.dozing) made.wolf.perk();
       }
-      posing?.();
+      posing?.(dt);
       for (const a of arcs) {
         a.t += dt;
         const k = a.up > 0 ? Math.min(1, a.t / a.long) : ease(a.t / a.long);

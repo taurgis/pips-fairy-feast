@@ -46,11 +46,12 @@ function leg(at, upper, lower, thick, colour, foot) {
 
 const eyes = (x, y, z, r) => [-1, 1].flatMap((s) => [flat([s * x, y, z], [r, r * 1.2, r], '#23282c'), flat([s * x + r * 0.3, y + r * 0.45, z + r * 0.8], [r * 0.34, r * 0.34, r * 0.25], '#ffffff')]);
 
-const MOUSE = { coats: ['#a99483', '#b7a493', '#9a8576', '#c2ab95', '#a08d80', '#b49a86'], pink: '#f0a8a0' };
+const MOUSE = { coats: ['#b9b4b4', '#cbc4bf', '#aeaaab', '#d6cbc0', '#bcb6b2', '#c8beb4'], pink: '#f0a8a0' };
 
 /** A mouse: hips at the back, the rest on them, so that it can sit up. */
 function mouse(coat) {
-  const belly = '#e9ddcd';
+  // Grey with a pale tummy, so that a mouse is seen on a floor of brown planks.
+  const belly = '#fbf4ea';
   const root = group();
   const hips = group(0, 0.105, -0.07);
   hips.add(solid([ball([0, 0.005, 0.07], [0.082, 0.082, 0.135], coat), ball([0, -0.03, 0.08], [0.062, 0.052, 0.11], belly)]));

@@ -116,6 +116,8 @@ export function slipperAct({ theatre, cast, places, sound }) {
   function reveal() {
     curtain.fall();
     sound('yay');
+    // Back and up: they stand higher than their feet.
+    theatre.box(0, 1.15, 5.8, 3.4, [0, 1.65, 6.2, 5]);
     // Back into the prince's hand.
     slipper.scale.set(1, 1, 1);
     slipper.rotation.z = 0;
@@ -157,7 +159,7 @@ export function slipperAct({ theatre, cast, places, sound }) {
       return after >= 3.6;
     },
     start() {
-      theatre.box(0, 0.75, 5.4, 2.8, [0, 0.8, 5.8, 4.2]);
+      theatre.box(0, 0.75, 5.4, 2.8, [0, 1.2, 5.8, 4.2]);
       cast.drop(slipper, [-2.4, 0.9, 1.2]);
       slipper.scale.setScalar(BIG);
       slipper.rotation.y = SIDE;

@@ -15,6 +15,7 @@ const paw = (fur, claw, size = 1) => ({
   toes: row(4, 0.22 * size, (x) => ball([x, 0.06, 0.13 * size], [0.042 * size, 0.045 * size, 0.06 * size], fur)),
   tips: row(4, 0.22 * size, (x) => ball([x, 0.075, 0.185 * size], [0.018 * size, 0.018 * size, 0.026 * size], claw)),
   leg: fur,
+  thick: 0.085 * size,
 });
 
 /** A bare foot with five toes. */
@@ -69,8 +70,10 @@ export function owners(actors) {
 /** A leg and a foot, toe toward +z. The toes are a bone of their own, so that they can spread. */
 export function foot(who) {
   const parts = FEET[who]();
+  const thick = parts.thick ?? 0.065;
   const g = new Group();
-  g.add(solid([...parts.foot, rod([0, 0.27, -0.06], 0.06, 0.34, parts.leg, { sides: 10 })]));
+  // The leg goes back and up from the ankle, so that it is behind the cloth above the hem.
+  g.add(solid([...parts.foot, ball([0, 0.08, -0.07], thick, parts.leg), rod([0, 0.2, -0.19], thick, 0.34, parts.leg, { rot: [-0.785, 0, 0], sides: 10 })]));
   const toes = new Group();
   toes.add(solid(parts.toes, parts.tips));
   g.add(toes);
