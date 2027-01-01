@@ -17,7 +17,7 @@ export const TALES = Object.freeze([
   { id: 'red', load: () => import('./red/index.js'), spoken: ['nl'] },
   { id: 'pigs', load: () => import('./pigs/index.js') },
   { id: 'bears', load: null },
-  { id: 'cake', load: null },
+  { id: 'cake', load: () => import('./cake/index.js'), spoken: ['nl'] },
   { id: 'band', load: null },
   { id: 'feast', load: null },
 ]);

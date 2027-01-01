@@ -55,7 +55,11 @@ export function createReader({ tale, sentences }, on) {
   let turnIn = 0;
 
   const sentenceTimes = () => times.lines;
-  const holdAt = () => restAfter(times, act.after + released);
+  /** Where the voice waits: after a sentence, or before the first one when the game comes first. */
+  const holdAt = () => {
+    const last = act.after + released;
+    return last < 0 ? Math.max(0, (sentenceTimes()[0]?.[0] ?? 0) - 0.05) : restAfter(times, last);
+  };
 
   /** @param {number} next */
   function light(next) {

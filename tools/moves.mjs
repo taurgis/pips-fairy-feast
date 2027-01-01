@@ -62,6 +62,7 @@ const measure = () => page.evaluate(() => {
   const angle = (u, v) => Math.acos(Math.min(1, Math.max(-1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2])));
   const before = {};
   let camera = null;
+  let place = null;
   let t = 0;
   let after = 0;
   const end = (who, was) => {
@@ -70,8 +71,11 @@ const measure = () => page.evaluate(() => {
   const look = () => {
     t += dt;
     const here = engine.camera.position.clone();
-    const cut = camera && here.distanceTo(camera) > 0.4;
+    // A cut: the camera is elsewhere at once, or another place is shown, which may look much the same from where it stands.
+    const shown = Object.values(story.set.places ?? {}).find((one) => one.group.visible);
+    const cut = camera && (here.distanceTo(camera) > 0.4 || shown !== place);
     camera = here;
+    place = shown;
     for (const [who, figure] of Object.entries(actors)) {
       const was = before[who];
       if (!figure?.group?.visible) {

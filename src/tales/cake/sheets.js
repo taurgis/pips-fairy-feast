@@ -1,0 +1,228 @@
+/**
+ * @file The direction of pages 1 to 4: the cottage and the pebbles, the crumbs, the night under the tree and
+ * the white bird. Cues are times in the story; those that come after a game wait for its sentences.
+ */
+
+import { BELLS, BOUGH, ROOF, TREE } from './places/wood.js';
+import { along } from './places/path.js';
+
+/** Where the two sit under the tree. */
+export const SLEEP = Object.freeze({ hans: [TREE.x - 0.62, TREE.z + 0.75], gretel: [TREE.x + 0.55, TREE.z + 0.78], pip: [TREE.x + 1.55, TREE.z + 1.25], y: -0.22 });
+
+/** @param {import('./set.js').Toolbox} S */
+export function sheets(S) {
+  const { hans, gretel, father, pip, go, cast, items, stones, birds, places, later, box, L, long, sound, dim } = S;
+  const all = [hans, gretel];
+
+  return {
+    // There was | two children | no bread | berries | said Gretel | Pip too | pebbles | one…six | the moon | home
+    home() {
+      const { path } = places;
+      path.reset('day');
+      go.father.put(-0.95, -1.45, 0.25);
+      // In the order they will walk: who goes furthest stands furthest along.
+      go.hans.put(-0.4, -0.3, -0.15);
+      go.gretel.put(-1.7, -0.35, 0.3);
+      go.pip.put(-2.85, 0.05, 0.5);
+      box(-1, 1.5, 6.6, 3.8, [-1.1, 1.5, 4.2, 4.5]);
+      later(L(0, 0.5), () => father.do('wave'));
+      later(L(1, 0.3), () => {
+        hans.do('wave');
+        gretel.hop(0.14);
+      });
+      later(L(2), () => {
+        cast.hold('hans', items.loaf);
+        hans.want = { upRx: 0.9, elR: 0.5, headP: 0.2 };
+        father.do('shake');
+        gretel.look([-1.3, 0.7, -0.4]);
+      });
+      later(L(3), () => {
+        hans.want = {};
+        items.loaf.visible = false;
+        gretel.look(null);
+        gretel.do('point');
+        box(-0.4, 1.55, 6.4, 4, [-0.6, 1.5, 4.1, 4.6]);
+      });
+      later(L(5), () => {
+        pip.hop(0.18);
+        sound('yip');
+      });
+      later(L(6, -0.1), () => {
+        const [x, z] = along(2.35);
+        // Father steps back, off the path.
+        go.father.go([[0.35, -1.75]], -0.3, 1.3);
+        go.hans.go([[x, z]], 0.5, 1.2);
+        go.gretel.go([along(1.1)], 0.7, 1.1);
+        go.pip.go([along(0.15)], 1, 1.4);
+        cast.hold('hans', stones[7].group, [0, -0.02, 0.09]);
+        hans.want = { upRx: 0.8, elR: 0.7 };
+      });
+      // After the sixth pebble: night, the moon, and they light up as they were laid.
+      later(L(13, -0.35), () => {
+        hans.want = {};
+        stones[7].group.visible = false;
+        path.land.light('night');
+        dim(0.42);
+        sound('soft');
+        items.moon.visible = true;
+        items.moon.position.set(3.2, 1.6, -7);
+        cast.arc(items.moon.position, { x: 2.2, y: 4.3, z: -7 }, 2.4, 0, null, true);
+        box(0.2, 1.7, 6.6, 4.4, [0.2, 1.7, 4.8, 5.6]);
+        for (const who of all) who.look([2.2, 4.3, -7]);
+        stones.slice(0, 6).forEach((stone, i) => {
+          later(L(13, 0.35 + i * 0.3), () => {
+            stone.shine(1);
+            sound(`tune${i}`);
+            cast.fx.spark([stone.group.position.x, 0.25, stone.group.position.z], 4);
+          });
+        });
+      });
+      later(L(14, -0.2), () => {
+        for (const who of all) who.look(null);
+        path.window(true);
+        // Home in the order they stand: nobody has to pass anybody.
+        go.pip.go([along(1.4), along(0.2)], -2.4, 1.5);
+        go.gretel.go([along(2.5), along(1.6)], -2.4, 1.3);
+        go.hans.go([along(3.85), along(2.9)], -2.4, 1.3);
+        box(-0.9, 1.3, 6.2, 3.8, [-1.1, 1.4, 4.4, 5]);
+      });
+    },
+
+    // next day | crumbs | birds hungry | peck | gone! | said Hans | give me your hand | said Gretel
+    crumbs() {
+      const { wood } = places;
+      wood.reset(['owl'], 'day');
+      go.hans.put(-2.6, 0.9, 1.45);
+      go.gretel.put(-3.75, 1.05, 1.45);
+      go.pip.put(-5.15, 1.25, 1.45);
+      box(-0.6, 1.1, 6.4, 3.2, [-0.8, 1.15, 4.3, 4]);
+      go.hans.go([[-0.9, 0.9], [0.6, 0.85]], 1, 0.7);
+      go.gretel.go([[-2, 1.05], [-0.55, 1.05]], 1.2, 0.7);
+      go.pip.go([[-3.35, 1.3], [-1.9, 1.4]], 1.4, 0.75);
+      items.crumbs.forEach((one, i) => {
+        later(L(0, 1.6 + i * 0.55), () => {
+          const p = hans.group.position;
+          cast.drop(one, [p.x - 0.2, 0.75, p.z + 0.25]);
+          cast.arc(one.position, { x: p.x - 0.45, y: 0, z: p.z + 0.35 + (i % 2) * 0.12 }, 0.45, 0.25);
+          if (i % 2 === 0) hans.do('give');
+        });
+      });
+      const eaters = [birds.one, birds.two, birds.three];
+      later(L(2, -0.4), () => {
+        eaters.forEach((bird, i) => {
+          bird.group.visible = true;
+          bird.put([-4 + i * 0.4, 3 + i * 0.3, -1.2], 1.2);
+          bird.fly([-2 + i * 0.75, 0, 1.5 + (i % 2) * 0.15], 1.1 + i * 0.2);
+        });
+        sound('yip');
+      });
+      later(L(3), () => {
+        eaters.forEach((bird, i) => {
+          bird.peck(3);
+          later(L(3, 0.2 + i * 0.35), () => sound('click'));
+        });
+        items.crumbs.forEach((one, i) => later(L(3, 0.25 + i * 0.22), () => {
+          one.visible = false;
+          if (i < 3) eaters[i].hop([eaters[i].group.position.x + 0.35, 0, eaters[i].group.position.z]);
+        }));
+      });
+      later(L(4, -0.2), () => {
+        hans.look([-1.4, 0, 1.3]);
+        gretel.look([-1.4, 0, 1.3]);
+        hans.do('gasp');
+        pip.setPose('oops');
+        eaters.forEach((bird, i) => bird.fly([3 + i, 3.4 + i * 0.3, -3], 1.6));
+        box(0, 1.15, 5.4, 3, [-0.1, 1.2, 3.8, 3.8]);
+      });
+      later(L(6, -0.3), () => {
+        hans.look(null);
+        gretel.look(null);
+        pip.setPose(null);
+        go.gretel.go([[-0.4, 0.99]], 0.35, 0.9);
+      });
+      later(L(6, 0.4), () => {
+        gretel.want = { upLz: 0.75, elL: 0.1 };
+        hans.want = { upRz: 0.75, elR: 0.1 };
+      });
+    },
+
+    // dark | we sleep here | said Gretel | under this tree | blanket for Hans | for Gretel | Pip's tail
+    tree() {
+      const { wood } = places;
+      wood.reset(['owl'], 'dawn');
+      go.hans.put(-3.2, 1.2, 1.3);
+      go.gretel.put(-2.05, 1.2, 1.3);
+      go.pip.put(-4.35, 1.5, 1.3);
+      box(-0.3, 1.45, 6, 3.7, [-0.1, 1.5, 4.2, 4.6]);
+      go.hans.go([[-2, 0.9], SLEEP.hans], 0.15, 1.2);
+      go.gretel.go([[-0.8, 1.1], SLEEP.gretel], -0.15, 1.2);
+      go.pip.go([[-1, 1.7], SLEEP.pip], -0.5, 1.4);
+      later(L(0, 1), () => {
+        wood.land.light('night');
+        dim(0.4);
+      });
+      later(L(1), () => gretel.do('point'));
+      later(L(3, -0.2), () => {
+        for (const [who, at] of [['hans', SLEEP.hans], ['gretel', SLEEP.gretel]]) {
+          const person = cast.actors[who];
+          // Down on to the ground bit by bit: nobody is put there in one picture.
+          go[who].face(who === 'hans' ? 0.15 : -0.15);
+          cast.arc(go[who].me, { x: at[0], y: SLEEP.y, z: at[1] }, 0.6, 0);
+          person.sit = true;
+          person.want = { upLx: 0.5, upRx: 0.5, elL: 1.5, elR: 1.5 };
+        }
+      });
+    },
+
+    // morning, a white bird | so beautiful | we must go | whispered | flew and waited | again | to a roof
+    bird() {
+      const { wood } = places;
+      wood.reset(['bough', 'bells', 'owl'], 'dawn');
+      go.hans.put(-2.2, 0.35, 0.75);
+      go.gretel.put(-1.05, 0.05, 0.6);
+      go.pip.put(2.3, 1.5, -0.9);
+      const { white } = birds;
+      white.group.visible = true;
+      white.put([BOUGH[0], BOUGH[1], BOUGH[2]], -0.45);
+      box(0, 1.3, 6, 3.4, [0.1, 1.35, 4.4, 4.2]);
+      for (const who of all) who.look(BOUGH);
+      pip.look(BOUGH);
+      later(L(0, 0.8), () => hans.do('yawn'));
+      later(L(1), () => {
+        white.sing(2.2, true);
+        sound('tune2');
+        later(L(1, 0.45), () => sound('tune3'));
+        later(L(1, 0.9), () => sound('tune5'));
+      });
+      // After the game of the bells.
+      later(L(2, -0.3), () => {
+        wood.land.light('day');
+        white.face(-0.2);
+        hans.do('hush');
+      });
+      const flights = [[L(4, -0.1), [2.6, 2.1, -1.6]], [L(5, -0.1), [3.4, 2.4, -2.8]], [L(6, -0.2), [ROOF[0] - 0.2, ROOF[1] + 0.4, ROOF[2] + 0.4]]];
+      flights.forEach(([when, to], i) => {
+        later(when, () => {
+          wood.house.group.visible = true;
+          white.fly(to, i === 2 ? 1.6 : 1.1);
+          sound(`tune${3 + i}`);
+          for (const who of all) who.look(to);
+          pip.look(to);
+          if (i === 0) {
+            box(0.9, 1.5, 6.4, 3.8, [1.2, 1.6, 4.6, 4.6]);
+            go.hans.go([[-0.5, 0.5]], 1.9, 0.6);
+            go.gretel.go([[0.6, 0.2]], 1.9, 0.6);
+          }
+          if (i === 1) {
+            go.hans.go([[0.9, 0.3]], 2.2, 0.8);
+            go.gretel.go([[2.05, 0.05]], 2.2, 0.8);
+            go.pip.go([[3.1, 0.85]], 2.3, 1.1);
+          }
+          if (i === 2) box(2.6, 1.7, 6.6, 4, [3, 1.9, 4.6, 4.8]);
+        });
+      });
+      later(L(6, long(6) + 0.2), () => wood.ring(2));
+      return BELLS;
+    },
+  };
+}

@@ -1,0 +1,220 @@
+/**
+ * @file The direction of pages 7 to 10, in her kitchen: the pancakes, the little bone, the push into the
+ * cold oven and the key of the cage. The oven is cold and dark on every page; no fire burns anywhere.
+ */
+
+import { CAGE, CHEST, OVEN, TABLE } from './places/kitchen.js';
+import { PEN } from './sheets-house.js';
+
+/** Where the old woman bends into her oven, and where her shoe stays behind. */
+export const AT_OVEN = Object.freeze({ x: OVEN.x + 0.05, z: OVEN.z + 1.55 });
+export const SHOE = Object.freeze([OVEN.x + 0.45, 0.02, OVEN.z + 0.95]);
+
+/** Where the pan stands on the stove. */
+const STOVE_PAN = Object.freeze([0.95, 1.1, -1.75]);
+/** The plate on the table, for Hansel. */
+export const PLATE = Object.freeze([TABLE.x - 0.6, TABLE.top + 0.05, TABLE.z + 0.15]);
+
+/** @param {import('./set.js').Toolbox} S */
+export function kitchenSheets(S) {
+  const { hans, gretel, witch, pip, go, cast, items, places, later, box, L, long, sound, swing, shut } = S;
+  const { kitchen } = places;
+
+  /** Everybody where the morning finds them: Hans in the cage, the door to. */
+  function morning() {
+    kitchen.reset();
+    go.hans.put(PEN.x, PEN.z, 0.35, PEN.y);
+  }
+  /** Her voice as from a tin can, and the oven door that rattles with it. */
+  const rattles = (when) => later(when, () => {
+    sound('clink');
+    shut.rattle();
+  });
+
+  return {
+    // had to cook | pancakes for Hans | and Gretel? | a crust | one for Hans | one more | on the hat | who did
+    // that | she called | the wind | said Gretel
+    cook() {
+      morning();
+      go.gretel.put(0.9, -0.35, -0.3);
+      go.pip.put(-1.75, 1.2, 0.9);
+      go.witch.put(2.35, 0.35, -0.65);
+      box(-0.45, 1.35, 6.8, 3.4, [-0.5, 1.45, 5.2, 4.6]);
+      cast.drop(items.pan, [STOVE_PAN[0], STOVE_PAN[1], STOVE_PAN[2]]);
+      items.pan.rotation.y = Math.PI;
+      cast.drop(items.plate, [PLATE[0], PLATE[1], PLATE[2]]);
+      later(L(0, 0.3), () => gretel.do('cut'));
+      later(L(1, -0.1), () => {
+        hans.do('eat');
+        sound('munch');
+        hans.look([STOVE_PAN[0], 1.1, STOVE_PAN[2]]);
+      });
+      later(L(2, -0.1), () => {
+        hans.look(null);
+        gretel.look([0.2, 2, 3]);
+      });
+      later(L(3, -0.2), () => {
+        cast.hold('gretel', items.crust, [0, -0.02, 0.08]);
+        gretel.want = { upRx: 1, elR: 0.7, headP: 0.35 };
+        pip.look([0.75, 0.9, -1]);
+      });
+      // After the third pancake.
+      later(L(7, -0.3), () => {
+        witch.look(null);
+        witch.want = { upRx: 2.2, elR: 1.4 };
+        sound('yelp');
+      });
+      later(L(8, 0.2), () => {
+        witch.want = {};
+        witch.do('search');
+      });
+      later(L(9, -0.3), () => {
+        gretel.look([0, 3, 1]);
+        gretel.do('shake');
+        pip.setPose('think');
+      });
+    },
+
+    // your finger | said the witch | poor glasses | Hans was clever | a little bone | bah | said she |
+    // far too thin | every day
+    bone() {
+      morning();
+      go.witch.put(-1.58, 0.65, -1.95);
+      go.gretel.put(-0.3, 1.3, -0.95);
+      go.pip.put(0.9, 1.75, -1);
+      box(-1.7, 1.25, 5, 3.1, [-2.2, 1.3, 3.4, 4]);
+      witch.look([PEN.x, 1, PEN.z]);
+      later(L(0, -0.1), () => {
+        witch.do('point');
+        witch.want = { pitch: 0.2 };
+      });
+      later(L(2, -0.1), () => {
+        witch.want = { pitch: 0.28, upRx: 2.1, elR: 1.9 };
+        sound('click');
+      });
+      later(L(3, -0.1), () => {
+        witch.want = { pitch: 0.3, upLx: 0.9, elL: 0.5 };
+        hans.do('laugh');
+      });
+      later(L(4, -0.1), () => {
+        items.bone.visible = true;
+        cast.hold('hans', items.bone, [0.04, -0.02, 0.1]);
+        hans.want = { upRx: 0.85, elR: 0.6 };
+        gretel.do('hush');
+      });
+      // After the game: cross, and off she stamps, into the door of her own oven.
+      later(L(5, -0.3), () => {
+        witch.want = {};
+        witch.do('shake');
+      });
+      later(L(7, -0.1), () => witch.do('big'));
+      later(L(8, -0.2), () => {
+        witch.look(null);
+        box(-0.2, 1.25, 7, 3.4, [0.2, 1.3, 4.8, 4.6]);
+        go.witch.go([[-0.4, 0.3], [1.15, 0.35]], 1.45, 1.35);
+        sound('stomp');
+        later(L(8, 0.45), () => sound('stomp'));
+        later(L(8, 0.9), () => sound('stomp'));
+      });
+      later(L(8, long(8) + 0.35), () => {
+        sound('thud');
+        shut.clang();
+        witch.stop();
+        witch.do('gasp');
+        go.witch.go([[0.85, 0.4]], 1.3, 0.6);
+        hans.do('laugh');
+      });
+    },
+
+    // waited enough | is the oven warm | I don't know how | said Gretel | show me | silly child | like this |
+    // deep into the oven | one push | click | cold | stuck | who opens | she called | the wind
+    oven() {
+      morning();
+      go.witch.put(1.2, 0.75, 0.55);
+      go.gretel.put(0.05, 0.6, 0.9);
+      go.pip.put(-1, 1.15, 0.9);
+      box(0.9, 1.35, 6.2, 3.4, [1.55, 1.4, 4, 4.4]);
+      later(L(0, 0.4), () => {
+        witch.do('big');
+        sound('stomp');
+      });
+      later(L(1, -0.1), () => witch.do('point'));
+      later(L(2, -0.1), () => gretel.do('shake'));
+      later(L(4, -0.1), () => gretel.do('give'));
+      later(L(5, -0.1), () => witch.do('shake'));
+      later(L(6, -0.1), () => go.witch.go([[2.5, 0.75], [AT_OVEN.x, AT_OVEN.z]], Math.PI, 0.95));
+      later(L(7, -0.2), () => {
+        go.witch.face(Math.PI);
+        witch.want = { pitch: 1.35, headP: -0.45, upLx: 1.5, upRx: 1.5, elL: 0.3, elR: 0.3 };
+        sound('creak');
+        // Her hat is wider than the mouth of the oven: off it comes.
+        later(L(7, 0.45), () => {
+          const hat = cast.hatOff();
+          cast.arc(hat.position, { x: OVEN.x + 0.95, y: 0.04, z: AT_OVEN.z + 0.3 }, 0.8, 0.5, (k) => {
+            hat.rotation.x = -0.14 * (1 - k);
+            hat.rotation.z = k * 0.12 + Math.sin(k * 9) * 0.1 * (1 - k);
+          });
+          later(L(7, 1.3), () => sound('soft'));
+        });
+      });
+      // After the push.
+      later(L(10, 0.1), () => gretel.do('nod'));
+      rattles(L(11, 0.3));
+      rattles(L(12, 0.1));
+      later(L(14, -0.3), () => {
+        gretel.do('big');
+        go.gretel.face(0.2);
+        pip.setPose('cheer');
+        later(L(14, 1), () => pip.setPose(null));
+      });
+    },
+
+    // opened the cage, Hans danced out | a chest of pearls | it came along | prettier than pebbles | said
+    // Hans | pockets full
+    key() {
+      morning();
+      shut.door();
+      cast.drop(items.shoe, [SHOE[0], SHOE[1], SHOE[2]]);
+      items.shoe.rotation.y = 0.5;
+      go.hans.put(PEN.x, PEN.z, 0.2, PEN.y);
+      go.gretel.put(CAGE.x + 1.5, 0.45, -0.7);
+      go.pip.put(CAGE.x + 2.9, 0.95, -0.85);
+      box(-2.15, 1.3, 4.6, 3, [-2.35, 1.35, 3.3, 3.9]);
+      gretel.look([PEN.x, 1.1, PEN.z]);
+      later(L(0, -0.2), () => {
+        go.hans.go([[PEN.x + 0.6, 0.15], [CAGE.x + 0.45, 0.6]], 0.3, 1.2);
+        go.gretel.go([[CAGE.x + 1.75, 0.6]], -0.8, 0.7);
+        gretel.look(null);
+      });
+      later(L(0, 1.7), () => {
+        hans.do('twirl');
+        go.hans.spin(1.2, 2);
+        sound('yay');
+      });
+      later(L(1, -0.2), () => {
+        box(-1.5, 1.2, 5.2, 3.2, [-1.5, 1.3, 3.6, 4.2]);
+        hans.look([CHEST.x, 0.7, CHEST.z]);
+        gretel.look([CHEST.x, 0.7, CHEST.z]);
+        sound('creak');
+        swing(kitchen.chest.lid.rotation, -1.5, 0.9, 'x');
+        later(L(1, 0.8), () => cast.fx.spark([CHEST.x, 0.85, CHEST.z + 0.2], 8));
+      });
+      later(L(2, -0.1), () => gretel.do('nod'));
+      later(L(3, -0.2), () => {
+        go.hans.go([[CHEST.x - 0.75, -0.9]], 2.6, 1);
+        hans.do('big');
+      });
+      later(L(5, -0.4), () => {
+        go.hans.face(0.2);
+        items.pearls.forEach((pearl, i) => later(L(5, -0.2 + i * 0.16), () => {
+          cast.drop(pearl, [CHEST.x + ((i % 5) - 2) * 0.1, 0.75, CHEST.z + 0.15]);
+          const p = hans.group.position;
+          cast.arc(pearl.position, { x: p.x + (i % 2 ? 0.14 : -0.14), y: 0.55, z: p.z + 0.2 }, 0.6, 0.5, (k) => {
+            if (k >= 1) pearl.visible = false;
+          });
+          if (i % 3 === 0) sound(`tune${i % 8}`);
+        }));
+      });
+    },
+  };
+}

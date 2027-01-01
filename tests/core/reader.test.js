@@ -21,6 +21,7 @@ const TALE = {
     { place: 'bos', lines: [['v', 'a'], ['v', 'b']] },
     { place: 'bos', lines: [['v', 'a'], ['v', 'b'], ['v', 'c'], ['v', 'd'], ['v', 'e']], act: { after: 0, run: 'flowers', says: 3 } },
     { place: 'kamer', lines: [['v', 'a']] },
+    { place: 'kamer', lines: [['v', 'a'], ['v', 'b']], act: { after: -1, run: 'key' } },
   ],
 };
 
@@ -202,4 +203,14 @@ test('who reads alone is waited for: the story does not run past the words that 
   // The next words are shown: it goes on where it was.
   tick(30);
   assert.equal(s.reader.read, true);
+});
+
+test('a game can come before the first sentence', () => {
+  const s = setup();
+  s.open(3);
+  s.run(2);
+  assert.deepEqual(s.seen, ['hold', 'act key']);
+  s.reader.acted({ steps: 0, done: true });
+  s.run(3.6);
+  assert.deepEqual(s.seen.slice(2), ['go', 'line 0', 'line 1', 'read']);
 });

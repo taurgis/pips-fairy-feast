@@ -9,7 +9,8 @@ import { ball, block, clamp, rod, rope, solid } from '../../../render/figures/sh
 import { createLand } from '../../../render/land/land.js';
 import { beams } from '../../../render/pictures.js';
 import { red as grandmothers } from '../../../render/wood/houses/red.js';
-import { owl as makeOwl, squirrel as makeSquirrel } from '../critters.js';
+import { owl as makeOwl } from '../../../render/figures/owl.js';
+import { squirrel as makeSquirrel } from '../critters.js';
 import { reseed, still } from './parts.js';
 
 const BARK = '#7a5236';

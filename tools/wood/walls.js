@@ -181,10 +181,12 @@ export function lime() {
   // The lime lies over it, with a worn edge and a few holes.
   const coat = sheet(size, size);
   const low = (x) => size - METRE * (0.66 + 0.05 * Math.sin((x / size) * Math.PI * 6) + 0.035 * Math.sin((x / size) * Math.PI * 14 + 1));
+  // A little past both sides: an edge at the side of the picture would let the bricks show through at
+  // every seam.
   coat.beginPath();
-  coat.moveTo(0, 0);
-  coat.lineTo(size, 0);
-  for (let x = size; x >= 0; x -= 6) coat.lineTo(x, low(x) + rnd(-3, 3));
+  coat.moveTo(-12, 0);
+  coat.lineTo(size + 12, 0);
+  for (let x = size + 12; x >= -12; x -= 6) coat.lineTo(x, low(x) + rnd(-3, 3));
   coat.closePath();
   coat.fillStyle = LIME[2];
   coat.fill();

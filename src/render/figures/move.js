@@ -46,7 +46,7 @@ const STEP = 1 / 120;
 const FRONT = 0.88;
 
 export function move(b) {
-  const { quick = 1, stride = 0.6, stoop = 0 } = b.manner;
+  const { quick = 1, stride = 0.6, stoop = 0, out = 0 } = b.manner;
   const s0 = b.height;
   const at = {};
   const speed = {};
@@ -198,7 +198,7 @@ export function move(b) {
     blink -= dt;
     const live = self.calm ? 0 : 1;
     const W = want;
-    for (const n of NAMES) W[n] = SPRINGS[n][2] ?? 0;
+    for (const n of NAMES) W[n] = (SPRINGS[n][2] ?? 0) + (n === 'upLz' || n === 'upRz' ? out : 0); // arms clear of wide clothes
     W.pitch += stoop;
     W.headP -= stoop * 0.8;
     // Life: weight from one leg to the other, and now and then a look elsewhere.

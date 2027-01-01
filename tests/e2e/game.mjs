@@ -36,6 +36,10 @@ export const untilTale = (page, most = 30) => page.evaluate(async (frames) => {
 export async function openTale(page, way = 'self', tale = 'red') {
   if (await page.isVisible('[data-key="go"]')) await page.click('[data-key="go"]');
   await page.evaluate((chosen) => /** @type {any} */ (window).__pip.state.change({ way: chosen }), way);
+  // The names hang where their houses are only once the wood was drawn.
+  await page.evaluate(() => {
+    for (let i = 0; i < 30; i += 1) /** @type {any} */ (window).__pip.screens.update(1 / 30);
+  });
   await page.click(`[data-key="house-${tale}"]`);
   const screen = await untilTale(page);
   if (screen !== 'tale') throw new Error(`the tale did not open: ${screen}`);

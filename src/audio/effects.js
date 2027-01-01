@@ -60,6 +60,20 @@ const PLANS = {
   sneeze: () => [soft(0, 0.2, 330, 440, 0.05), soft(0.42, 0.24, 390, 580, 0.06), whoosh(1.05, 0.35, 3000, 600, 0.26, 0.7)],
   // A barrel organ, note by note: the game plays them as fast as the merry-go-round turns.
   ...Object.fromEntries([659, 784, 784, 880, 784, 659, 587, 523].map((f, i) => [`tune${i}`, () => [soft(0, 0.24, f, f, 0.06, 'triangle'), tone(0, 0.2, f * 2, f * 2, 0.018)]])),
+  quack: () => [tone(0, 0.14, 460, 330, 0.09, 'sawtooth', 0.01), tone(0.17, 0.16, 440, 300, 0.08, 'sawtooth', 0.01)],
+  // A small bird: two quick high notes.
+  chirp: () => [soft(0, 0.08, 1900, 2500, 0.04), soft(0.12, 0.1, 2200, 1800, 0.035)],
+  trill: () => Array.from({ length: 9 }, (_, i) => soft(i * 0.07, 0.07, i % 2 ? 1320 : 1568, i % 2 ? 1330 : 1575, 0.04, 'triangle')),
+  // Five bells of one chord, low to high, and a deeper one.
+  ...Object.fromEntries([523, 659, 784, 1046, 1318].map((f, i) => [`bell${i}`, () => [soft(0, 0.7, f, f, 0.07), tone(0, 0.35, f * 3, f * 3, 0.012)]])),
+  deep: () => [soft(0, 0.8, 392, 392, 0.08), tone(0, 0.35, 1176, 1176, 0.012)],
+  // Six ticks of pebbles, each a step higher.
+  ...Object.fromEntries([587, 659, 740, 831, 932, 1046].map((f, i) => [`tick${i}`, () => [noise(0, 0.03, 2600, 0.28), tone(0.01, 0.16, f, f, 0.08, 'triangle')]])),
+  // A pancake lands, a biscuit snaps, a shutter crunches, a toffee lets go.
+  flap: () => [noise(0, 0.09, 500, 0.4), tone(0, 0.08, 190, 120, 0.12)],
+  snap: () => [noise(0, 0.05, 2200, 0.45), tone(0, 0.08, 520, 260, 0.1, 'triangle')],
+  crunch: () => each([0, 0.05, 0.11, 0.17], (at) => noise(at, 0.06, 1100 + at * 4000, 0.32)),
+  toffee: () => [soft(0, 0.35, 280, 620, 0.06, 'sawtooth'), tone(0.36, 0.14, 700, 240, 0.12)],
   trumpet: () => [soft(0, 0.3, 233, 250, 0.11, 'sawtooth'), soft(0.34, 0.55, 310, 294, 0.11, 'sawtooth')],
 };
 

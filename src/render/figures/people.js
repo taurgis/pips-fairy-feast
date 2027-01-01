@@ -49,6 +49,7 @@ export function person({
   hood,
   bun,
   braids,
+  bow = '#19b8d0',
   glasses,
   shoes = '#6b3f2a',
   gown = false,
@@ -57,6 +58,7 @@ export function person({
   socks,
   short,
   wear,
+  also,
   cap,
 }) {
   const skin = glow(skinHex);
@@ -177,7 +179,7 @@ export function person({
       const b = placed(
         solid([
           ...[0, 1, 2].map((i) => ball([s * i * 0.01, -0.04 - i * 0.12, 0], [0.075 - i * 0.008, 0.08, 0.07], hair)),
-          ball([s * 0.026, -0.36, 0], [0.06, 0.035, 0.055], '#19b8d0'),
+          ball([s * 0.026, -0.36, 0], [0.06, 0.035, 0.055], bow),
           ball([s * 0.03, -0.43, 0], [0.05, 0.07, 0.045], hair),
         ]),
         s * 0.33,
@@ -203,18 +205,7 @@ export function person({
         loop([s * 0.145, 0.385, front(0.145, 0.385) + 0.035], 0.105, 0.012, '#8c6a3f', { rot: [0, s * 0.3, 0] }),
       );
   if (glasses)
-    plain.push(
-      rope(
-        [
-          [-0.045, 0.395, 0.41],
-          [0, 0.41, 0.415],
-          [0.045, 0.395, 0.41],
-        ],
-        0.011,
-        '#8c6a3f',
-        4,
-      ),
-    );
+    plain.push(rope([[-0.045, 0.395, 0.41], [0, 0.41, 0.415], [0.045, 0.395, 0.41]], 0.011, '#8c6a3f', 4));
   head.add(solid([...inked, ...(wear?.head ?? [])], plain));
   /** A hood of its own, so that it can slide over her eyes, and come off. Round its own middle. */
   let hooded = null;
@@ -329,12 +320,14 @@ export function person({
   const spot = shadow(0.5, 0.42);
   group.add(spot);
   group.scale.setScalar(height);
+  // What a tale hangs on goes on before the baking, so that it costs no drawing of its own.
+  const extra = also?.({ torso, skirt, head, arms, legs, eyes }) ?? {};
   // Everything that moves becomes one skinned mesh and one ink line.
   const tree = bake(body);
   group.remove(body);
   group.add(tree.object);
   const b = tree.bone;
-  return move({
+  const figure = move({
     group,
     body: b(body),
     torso: b(torso),
@@ -356,6 +349,7 @@ export function person({
     height,
     manner,
   });
+  return Object.assign(figure, Object.fromEntries(Object.entries(extra).map(([name, part]) => [name, b(part)])));
 }
 
 
