@@ -5,7 +5,7 @@
 
 import { CanvasTexture, Sprite, SpriteMaterial, SRGBColorSpace } from 'three';
 import { shows, spot, timers } from '../../../render/stage/kit.js';
-import { ROPE, stepAt } from '../places/stairs.js';
+import { LEFT, ROPE, stepAt } from '../places/stairs.js';
 import { finger } from './finger.js';
 
 const TWELVE = 12;
@@ -59,6 +59,8 @@ export function countAct({ theatre, cast, places, sound }) {
   let n = 0;
   let after = -1;
   let grow = 0;
+  /** How far the horse by the door has shrunk, from 0. */
+  let small = -1;
   const feet = { x: stepAt(0)[0], y: stepAt(0)[1], z: stepAt(0)[2] };
 
   const grip = () => [ROPE.x, ROPE.top - 2.1, ROPE.z];
@@ -77,8 +79,17 @@ export function countAct({ theatre, cast, places, sound }) {
     pip.look(grip());
     // Something changes back with every stroke.
     cast.spark([x, y + 1, z + 0.2], 9);
-    if (n === 6) sound('squeak');
-    if (n === 9) {
+    if (n === 4) {
+      room.wheel(true);
+      cast.spark([LEFT[0], 0.5, LEFT[2]], 14);
+      sound('boing');
+    }
+    if (n === 7) {
+      small = 0;
+      cast.spark([horses[0].at.x, 0.6, horses[0].at.z], 12);
+      sound('squeak');
+    }
+    if (n === 10) {
       const head = horses[0];
       cast.spark([head.at.x, 0.4, head.at.z], 10);
       cast.seen(head, false);
@@ -106,14 +117,16 @@ export function countAct({ theatre, cast, places, sound }) {
       return after >= 1.4;
     },
     start() {
-      theatre.box(-0.2, 2.15, 6.6, 4.6, [-0.2, 2.35, 5.6, 6.6]);
-      card.sprite.position.set(-1.5, 3.55, 0.4);
+      theatre.box(0.1, 2.15, 6.8, 4.6, [0.35, 2.35, 6.4, 6.6]);
+      // Above her head on every step, and clear of the rope.
+      card.sprite.position.set(0.15, 3.9, 0.4);
       card.sprite.scale.setScalar(1.2);
       card.sprite.visible = false;
       theatre.scene.add(card.sprite);
-      // A horse waits by the door, its nose in it.
+      // A horse waits by the door, its nose in it, and a wheel of the coach leans on the wall.
       horses[0].place(3.9, -1.3, -1.4);
       cast.seen(horses[0], true);
+      room.wheel();
     },
     touch(px, py, down) {
       if (n >= TWELVE) return false;
@@ -150,6 +163,11 @@ export function countAct({ theatre, cast, places, sound }) {
     update(dt) {
       clock.update(dt);
       if (after >= 0) after += dt;
+      if (small >= 0 && small < 1) {
+        small = Math.min(1, small + dt * 1.4);
+        const { root, size } = horses[0].body;
+        root.scale.setScalar(size * (1 - 0.5 * small));
+      }
       grow = Math.max(0, grow - dt * 2.5);
       card.sprite.scale.setScalar(1.2 + Math.sin(grow * Math.PI) * 0.35);
     },

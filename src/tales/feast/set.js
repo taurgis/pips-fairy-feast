@@ -34,6 +34,7 @@ const SKY = '#bfe6ee';
 const GAMES = { hair: hairAct, crumbs: crumbsAct, circles: circlesAct, drive: driveAct, oranges: orangesAct, dance: danceAct, count: countAct, slipper: slipperAct, fits: fitsAct, spoons: spoonsAct, lights: lightsAct };
 /** How far the camera looks down in each place. */
 const SLANT = { hearth: 0.22, chamber: 0.2, hall: 0.22, stairs: 0.12, road: 0.2, curtain: 0.18, night: 0.5 };
+const NIGHT_SKY = '#1b2746';
 /** Later than this after a page opens, somebody who has to walk has gone. */
 const ARRIVE = 1.07;
 /** Who answers a tap, and how high and wide they are. */
@@ -88,6 +89,7 @@ function toolbox(stage, times, more) {
     long: (n) => (times.lines[n]?.[1] ?? L(n, 2)) - L(n),
     later: theatre.later,
     box: theatre.box,
+    slant: theatre.slant,
     ...more,
   };
 }
@@ -161,7 +163,8 @@ export function createSet(theatre, sound, kept = { read: [], face: [] }) {
     gloom = 0;
     dark = 0;
     goes(PAGES[page].place);
-    background.set(SKY);
+    // Above the wood at night there is no light sky.
+    background.set(PAGES[page].place === 'night' ? NIGHT_SKY : SKY);
     theatre.background(background);
   }
 

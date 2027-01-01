@@ -59,7 +59,7 @@ function house(id, at, look) {
 export function road(lamp, looks = {}, preset = 'high') {
   reseed(87);
   const land = createLand({
-    far: 'deep', path: [[-9, ROAD_Z + 0.2], [-2, ROAD_Z], [6, ROAD_Z + 0.15], [14, ROAD_Z - 0.05], [20, ROAD_Z], [26, ROAD_Z - 0.3]], wide: 0.8,
+    far: 'deep', path: [[-9, ROAD_Z + 0.2], [-2, ROAD_Z], [6, ROAD_Z + 0.15], [14, ROAD_Z - 0.05], [20, ROAD_Z], [26, ROAD_Z - 0.3], [31, ROAD_Z - 0.1], [37, ROAD_Z]], wide: 0.8,
     trees, bushes, more, grass: 110, side: 42,
   });
   const g = new Group();

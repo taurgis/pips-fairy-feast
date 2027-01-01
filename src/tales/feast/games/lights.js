@@ -8,7 +8,7 @@ import { shows, spot, timers } from '../../../render/stage/kit.js';
 const SOUNDS = ['snore', 'soft', 'snore', 'hoot', 'soft', 'snore', 'soft'];
 
 /** @param {import('../set.js').Stage} stage */
-export function lightsAct({ theatre, cast, places, sound }) {
+export function lightsAct({ theatre, cast, places, sound, dim }) {
   const { pip, wolf } = cast.actors;
   const wood = places.night;
   const clock = timers();
@@ -31,6 +31,7 @@ export function lightsAct({ theatre, cast, places, sound }) {
     wood.out(id);
     sound(SOUNDS[out % SOUNDS.length]);
     out += 1;
+    dim(0.25 + out * 0.07);
     cast.spark(wood.at(id), 5, 0.4);
     if (out === 2 && !winked) {
       winked = true;

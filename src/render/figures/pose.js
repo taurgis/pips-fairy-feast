@@ -84,7 +84,12 @@ export function pose(b, self, { at, t, hop, cape, swing, load, sz, blink, s0, fe
   const floor = clamp(at.flop, 0, 1);
   b.body.position.set(at.hipX, hipY * (1 - lying) * (1 - floor) + 0.16 * floor + hop, -hipY * lying);
   // A long skirt folds up over her lap when she sits, so that her shoes do not come through it.
-  if (self.trails) b.skirt.scale.set(1 - self.seated * 0.25, 1 - self.seated * 0.3, 1 - self.seated * 0.25);
+  if (self.trails) {
+    const out = 1 - self.seated * 0.25 + at.flare * 0.14;
+    b.skirt.scale.set(out, 1 - self.seated * 0.3 - at.flare * 0.05, out);
+    // Held up by the hem, so that what she stands on is seen.
+    b.skirt.position.y = (b.skirt.userData.y ??= b.skirt.position.y) + at.hem * 0.14;
+  }
   // Flat on her back: over about her heels, and her chin down so that her face is still seen.
   b.body.rotation.x = -1.5 * lying;
   const tall = 1 + at.tall;
@@ -92,7 +97,8 @@ export function pose(b, self, { at, t, hop, cape, swing, load, sz, blink, s0, fe
   b.torso.scale.set(thin * (1 + breathe * 0.007), tall * (1 + breathe * 0.011), thin * (1 + breathe * 0.012));
   b.torso.rotation.set(at.pitch, at.twist, at.roll);
   b.skirt.rotation.set(
-    -at.pitch * 0.2 - clamp(sz * 0.05, -0.12, 0.12) * live,
+    // Held up, the front comes higher than the back.
+    -at.pitch * 0.2 - clamp(sz * 0.05, -0.12, 0.12) * live - at.hem * 0.24,
     -at.twist * 0.6,
     -at.roll * 0.5 + cape.z * 0.4,
   );
@@ -124,7 +130,8 @@ export function pose(b, self, { at, t, hop, cape, swing, load, sz, blink, s0, fe
   }
   b.brows.forEach((br, i) => {
     br.position.y = 0.5 + at.brow * 0.035 + at.wide * 0.03;
-    br.rotation.z = (i ? 1 : -1) * -at.worry * 0.4;
+    // Inner ends up is worried or sad; who is cross has them the other way, down to the nose.
+    br.rotation.z = (i ? 1 : -1) * at.worry * (self.cross ? -0.4 : 0.4);
   });
   const open = clamp(at.mouth, 0, 1.3);
   const talking = open > 0.2;

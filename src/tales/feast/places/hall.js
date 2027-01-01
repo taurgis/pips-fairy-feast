@@ -14,8 +14,10 @@ const RED = '#b8404a';
 export const TABLE = Object.freeze({ y: 0.74, z: -1.05, wide: 5.9 });
 /** Where the chairs behind the table stand, from left to right; few enough for a phone held upright. */
 export const SEATS = Object.freeze([-2.88, -1.9, -1.04, 0, 1.04, 1.9, 2.88].map((x) => Object.freeze([x, -1.77])));
-/** Where the door stands open for the wolf, at the side. */
-export const DOOR = Object.freeze({ x: 4.6, z: -2.4 });
+/** The door in the back wall, at the right: where the wolf knocks. */
+export const DOOR = Object.freeze({ x: 4.7, z: BACK, wide: 1.1 });
+/** One more seat at the right end of the table: there is always room. */
+export const END_SEAT = Object.freeze([3.5, -0.6]);
 
 /** A tall window with a round top: night sky and stars in a frame of stone, on a wall at `z`. */
 export function windows(x, wall = BACK) {
@@ -103,6 +105,33 @@ export const chair = (x, z, colour = '#8a5a32') => [
   ...[-0.2, 0.2].flatMap((dx) => [-0.18, 0.18].map((dz) => rod([x + dx, 0.15, z + dz], 0.032, 0.3, colour, { sides: 6 }))),
 ];
 
+/** A broad stool with a red cushion and no back, so that a tail has room. */
+const stool = (x, z) => [
+  rod([x, 0.3, z], 0.4, 0.09, '#8a5a32', { sides: 16 }),
+  ball([x, 0.35, z], [0.37, 0.05, 0.37], RED, null, null, [14, 6]),
+  ...[-1, 1].flatMap((a) => [-1, 1].map((b) => rod([x + a * 0.23, 0.14, z + b * 0.23], 0.04, 0.28, '#8a5a32', { sides: 6 }))),
+];
+
+/** Cake and porridge along the front of the table. */
+function food() {
+  const { y } = TABLE;
+  const z = TABLE.z + 0.26;
+  const cake = (x) => [
+    rod([x, y + 0.02, z], 0.2, 0.025, GOLD, { sides: 14 }),
+    rod([x, y + 0.1, z], 0.15, 0.14, '#e8b96a', { sides: 14 }),
+    rod([x, y + 0.18, z], 0.16, 0.035, '#fff6ee', { sides: 14 }),
+    ...[0, 1, 2, 3, 4].map((i) => ball([x + Math.sin(i * 1.26) * 0.11, y + 0.21, z + Math.cos(i * 1.26) * 0.11], 0.028, '#d8434f', null, null, [6, 5])),
+  ];
+  const pap = (x) => [
+    ball([x, y + 0.07, z], [0.17, 0.11, 0.17], '#5f7fb8', (v, u) => {
+      if (u.y > 0) v.y *= 0.2;
+    }, null, [12, 8]),
+    ball([x, y + 0.085, z], [0.145, 0.035, 0.145], '#fbf0cf', null, null, [12, 6]),
+    flat([x - 0.03, y + 0.122, z], [0.05, 0.008, 0.04], '#c98a3a'),
+  ];
+  return [...pap(-2.4), ...cake(-0.52), ...pap(0.52), ...cake(1.47), ...pap(2.4)];
+}
+
 /** Flowers and leaves in garlands, for the wedding. */
 function garlands() {
   const plain = [];
@@ -116,6 +145,36 @@ function garlands() {
     }
   }
   return plain;
+}
+
+/** The stone round the door and the evening behind it, which are part of the wall. */
+function doorway() {
+  const { x, wide } = DOOR;
+  const inked = [
+    ...[-1, 1].map((s) => block([x + s * (wide / 2 + 0.08), 1.1, BACK + 0.1], [0.16, 2.2, 0.22], '#d5c6e6', 0.04)),
+    loop([x, 2.15, BACK + 0.12], wide / 2 + 0.08, 0.09, '#d5c6e6', { arc: Math.PI, seg: [5, 12] }),
+  ];
+  const plain = [
+    block([x, 1.08, BACK + 0.06], [wide, 2.16, 0.02], '#2f2a5c', 0.01),
+    ball([x, 2.15, BACK + 0.04], [wide / 2, wide / 2, 0.02], '#2f2a5c', null, null, [12, 8]),
+    ...[[-0.25, 2.2], [0.2, 1.9], [0.05, 2.45]].map(([a, y]) => flat([x + a, y, BACK + 0.085], [0.025, 0.025, 0.008], '#fff2b8')),
+  ];
+  return { inked, plain };
+}
+
+/** The leaf of the door, hung at its right side, so that it swings into the hall. */
+function leaf() {
+  const { wide } = DOOR;
+  const plain = [
+    block([-wide / 2, 1.08, 0], [wide, 2.16, 0.07], '#9a6536', 0.02),
+    ball([-wide / 2, 2.15, 0], [wide / 2, wide / 2, 0.03], '#9a6536', null, null, [12, 8]),
+    ...[-0.25, 0.25].map((a) => block([-wide / 2 + a, 1.2, 0.04], [0.03, 2.1, 0.01], '#7a4c28', 0.003)),
+    ...[0.5, 1.75].map((y) => block([-wide / 2, y, 0.045], [wide * 0.92, 0.08, 0.012], '#4d4a55', 0.004)),
+    ball([-wide * 0.84, 1.05, 0.07], 0.05, GOLD, null, null, [8, 6]),
+  ];
+  const g = solid([], plain);
+  g.position.set(DOOR.x + wide / 2, 0, BACK + 0.2);
+  return g;
 }
 
 /** @param {import('three').PointLight} lamp */
@@ -136,7 +195,10 @@ export function hall(lamp) {
     inked.push(...h.inked);
     plain.push(...h.plain);
   }
-  for (const x of [-5, 5]) inked.push(...column(x));
+  for (const x of [-5, 6.5]) inked.push(...column(x));
+  const way = doorway();
+  inked.push(...way.inked);
+  plain.push(...way.plain);
   for (const x of [-2.4, 2.4]) {
     const c = chandelier(x, 3.65, -1.6);
     inked.push(...c.inked);
@@ -146,22 +208,44 @@ export function hall(lamp) {
   const table = longTable();
   const furniture = [...table.inked];
   for (const [x, z] of SEATS) furniture.push(...chair(x, z));
+  furniture.push(...stool(...END_SEAT));
   const set = solid(furniture, table.plain);
   g.add(set);
-  const wedding = solid([], garlands());
+  const wedding = solid([], [...garlands(), ...food()]);
   wedding.visible = false;
   g.add(wedding);
+  const door = leaf();
+  g.add(door);
+  let open = false;
+  let swung = 0;
+  let knocked = 99;
   return {
     group: g,
+    /** Klop, klop, klop: the door shakes under it. */
+    knock() {
+      knocked = 0;
+    },
+    open() {
+      open = true;
+    },
     /** The table and the chairs. */
     table: set,
     /** @param {{ wedding?: boolean, table?: boolean }} [how] */
     reset({ wedding: on = false, table: laid = true } = {}) {
       wedding.visible = on;
       set.visible = laid;
+      open = false;
+      swung = 0;
+      knocked = 99;
+      door.rotation.y = 0;
       lamp.position.set(0, 3, 0.4);
     },
     load: () => Promise.resolve(true),
-    update() {},
+    update(dt, calm) {
+      if (open) swung = Math.min(1, swung + dt * (calm ? 3 : 0.9));
+      knocked += dt;
+      const shake = knocked < 1.2 && !calm ? Math.sin(knocked * 38) * 0.035 * Math.max(0, Math.sin(knocked * 8)) : 0;
+      door.rotation.y = shake + 1.9 * swung * swung * (3 - 2 * swung);
+    },
   };
 }

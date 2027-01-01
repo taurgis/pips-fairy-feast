@@ -3,7 +3,7 @@
  * the other until only the moon and the stars are left.
  */
 
-import { Color, Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
+import { AdditiveBlending, CircleGeometry, Color, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, SphereGeometry } from 'three';
 import { createLand } from '../../../render/land/land.js';
 import { ball, flat, setDetail, solid } from '../../../render/figures/shapes.js';
 import { HOUSES } from '../../../render/wood/houses/index.js';
@@ -33,6 +33,25 @@ function light(pane, x, z, s) {
   halo.scale.set(w * s * 1.15, h * s * 1.15, 0.1);
   group.add(glass, halo);
   return { group, material, halo };
+}
+
+/** What each light throws on the grass before it: soft in the middle, nothing at the rim, and gone with it. */
+function pools(spots) {
+  const geometry = new CircleGeometry(1, 24);
+  const n = geometry.attributes.position.count;
+  geometry.setAttribute('color', new Float32BufferAttribute(Array.from({ length: n * 3 }, (_, i) => (i < 3 ? 1 : 0)), 3));
+  geometry.rotateX(-Math.PI / 2);
+  const mesh = new InstancedMesh(geometry, new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false }), spots.length);
+  const one = new Object3D();
+  spots.forEach(([x, z, r], i) => {
+    one.position.set(x, 0.03, z);
+    one.scale.set(r * 1.3, 1, r);
+    one.updateMatrix();
+    mesh.setMatrixAt(i, one.matrix);
+    mesh.setColorAt(i, new Color('#000000'));
+  });
+  mesh.frustumCulled = false;
+  return mesh;
 }
 
 /** Pip's pumpkin lantern, with the face the child cut, and its glow. */
@@ -87,7 +106,7 @@ export function night(lamp, kept = {}, preset = 'high') {
   const moon = solid([], [ball([0, 0, 0], [0.55, 0.55, 0.12], '#fff6cf', null, null, [24, 18]), flat([-0.15, 0.12, 0.12], [0.1, 0.09, 0.02], '#ece1b0'), flat([0.17, -0.1, 0.12], [0.07, 0.07, 0.02], '#ece1b0')]);
   moon.position.set(3.4, 5, -8);
   g.add(moon);
-  const stars = solid([], Array.from({ length: 30 }, () => flat([rnd(-9, 9), rnd(3.6, 7), -9], [0.04, 0.04, 0.01], '#fff8d8')));
+  const stars = solid([], Array.from({ length: 30 }, () => flat([rnd(-9, 9), rnd(3.6, 7), -9], [0.065, 0.065, 0.01], '#fff8d8')));
   g.add(stars);
   g.add(solid(inked, plain));
   const out = {};
@@ -106,6 +125,15 @@ export function night(lamp, kept = {}, preset = 'high') {
   g.add(snores);
   out.pip = { zz: null, k: 1, on: true };
   const ids = [...Object.keys(lights), 'pip'];
+  const grass = pools(ids.map((id) => {
+    if (id === 'pip') return [LANTERN[0], LANTERN[2] + 0.1, 0.7];
+    const [x, z, s] = LIGHT_AT[id];
+    return [x, z + 1.2 * s, 1.3 * s];
+  }));
+  g.add(grass);
+  const warm = new Color();
+  /** The land's own colours by night: every light that goes out takes some of their brightness. */
+  let tints = [];
   let t = 0;
   return {
     group: g,
@@ -121,6 +149,11 @@ export function night(lamp, kept = {}, preset = 'high') {
     isOut: (id) => !out[id]?.on,
     reset() {
       land.light('night');
+      tints = [];
+      land.group.traverse((one) => {
+        const tint = /** @type {any} */ (one).material?.uniforms?.tint;
+        if (tint) tints.push([tint, tint.value.clone()]);
+      });
       moon.visible = stars.visible = true;
       for (const id of ids) {
         Object.assign(out[id], { k: 1, on: true });
@@ -131,6 +164,11 @@ export function night(lamp, kept = {}, preset = 'high') {
     update(dt, calm) {
       t += dt;
       land.update(t, calm);
+      const gone = ids.reduce((total, id) => total + 1 - out[id].k, 0) / ids.length;
+      // Darker, and at the end only the moon's blue is left.
+      for (const [tint, base] of tints) tint.value.copy(base).multiply(warm.setRGB(1 - 0.6 * gone, 1 - 0.52 * gone, 1 - 0.3 * gone));
+      ids.forEach((id, i) => grass.setColorAt(i, warm.set('#ffb648').multiplyScalar(out[id].k * 0.3)));
+      grass.instanceColor.needsUpdate = true;
       for (const [id, one] of Object.entries(out)) {
         if (!one.on) one.k = Math.max(0, one.k - dt * (calm ? 3 : 0.8));
         const breathe = calm ? 1 : 0.88 + Math.sin(t * 1.5 + (LIGHT_AT[id]?.[0] ?? 0)) * 0.12;

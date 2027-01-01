@@ -69,6 +69,13 @@ export const orange = () => group(
   [rod([0, 0.197, 0], 0.01, 0.025, '#5a8a3c', { sides: 5 }), ball([0.035, 0.2, 0.005], [0.04, 0.008, 0.02], '#6fae4f', null, [0, 0.4, 0.3]), flat([-0.045, 0.14, 0.078], [0.018, 0.024, 0.008], '#ffd08a')],
 );
 
+/** A broom, standing on its bristles at the front and its stick back to her hands. */
+export const broom = () => group([
+  rod([0, 0.5, 0.41], 0.032, 0.86, '#c9925a', { rot: [-0.62, 0, 0], sides: 8 }),
+  rod([0, 0.13, 0.68], 0.17, 0.25, '#d9a441', { top: 0.06, rot: [-0.62, 0, 0], sides: 10 }),
+  loop([0, 0.2, 0.63], 0.085, 0.022, '#a8553f', { rot: [Math.PI / 2 - 0.62, 0, 0] }),
+]);
+
 /** A wide dish of silver on a foot. */
 export const dish = () => group([
   rod([0, 0.03, 0], 0.17, 0.06, '#cfd9e6', { top: 0.07, sides: 18 }),

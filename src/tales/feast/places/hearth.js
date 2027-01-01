@@ -12,7 +12,7 @@ const BACK = -2.5;
 /** Where things stand: `[x, z]`. */
 export const HEARTH = Object.freeze({ x: -2.1, z: -2.05, seat: [-1.9, -0.9] });
 const TABLE = Object.freeze({ x: 1.6, z: -0.5, top: 0.82 });
-const BUCKET = Object.freeze([-0.5, -0.4]);
+const BUCKET = Object.freeze([-0.55, -1.55]);
 
 const BRICKS = ['#b8644a', '#a8553f', '#c9764f', '#97483a'];
 const WOOD = '#8a5a32';
@@ -89,6 +89,19 @@ function embers() {
   return { object: g, list };
 }
 
+/** The same view the next morning: a blue sky with a sun and clouds over the castle. */
+function morning(x, y) {
+  return solid([], [
+    block([x, y, BACK + 0.14], [1.1, 1.24, 0.02], '#9fd6f5', 0.01),
+    flat([x + 0.28, y + 0.32, BACK + 0.16], [0.15, 0.15, 0.015], '#ffd23f'),
+    ...[[-0.3, 0.3], [-0.16, 0.34], [-0.04, 0.29], [0.24, -0.04], [0.36, -0.06]].map(([a, b]) => flat([x + a, y + b, BACK + 0.162], [0.11, 0.07, 0.012], '#ffffff')),
+    block([x - 0.22, y - 0.42, BACK + 0.16], [0.34, 0.36, 0.01], '#a99ac9', 0.01),
+    rod([x - 0.34, y - 0.16, BACK + 0.16], 0.07, 0.2, '#b8404a', { top: 0.002, sides: 6 }),
+    rod([x - 0.1, y - 0.18, BACK + 0.16], 0.07, 0.18, '#b8404a', { top: 0.002, sides: 6 }),
+    block([x, y - 0.56, BACK + 0.17], [1.1, 0.14, 0.01], '#6fae55', 0.01),
+  ]);
+}
+
 /** A window with a cross frame on the evening sky, a moon in it. */
 function window_(x, y) {
   const inked = [block([x, y, BACK + 0.08], [1.3, 1.44, 0.1], WOOD, 0.08), block([x, y - 0.8, BACK + 0.2], [1.5, 0.1, 0.28], WOOD, 0.03)];
@@ -103,8 +116,22 @@ function window_(x, y) {
     rod([x - 0.1, y - 0.18, BACK + 0.16], 0.07, 0.18, '#332f55', { top: 0.002, sides: 6 }),
     block([x, y - 0.6, BACK + 0.17], [1.1, 0.06, 0.01], '#2d3a4d', 0.01),
   ];
-  const bars = [block([x, y, BACK + 0.19], [0.05, 1.24, 0.03], WOOD, 0.01), block([x, y, BACK + 0.19], [1.1, 0.05, 0.03], WOOD, 0.01)];
-  return { inked: [...inked, ...bars], plain: sky };
+  const bars = [block([x, y, BACK + 0.225], [0.05, 1.24, 0.03], WOOD, 0.01), block([x, y, BACK + 0.225], [1.1, 0.05, 0.03], WOOD, 0.01)];
+  // The evening is part of the room; the morning hangs just before it, so that it costs nothing until it shows.
+  const day = morning(x, y);
+  day.position.z = 0.035;
+  return { inked: [...inked, ...bars], sky, day };
+}
+
+/** A stool to try a slipper on. */
+function stool() {
+  // Without an ink line, which is a drawing of its own.
+  const g = solid([], [
+    rod([0, 0.3, 0], 0.27, 0.08, '#a8703f', { sides: 14 }),
+    ...[0, 1, 2].map((i) => rod([Math.sin(i * 2.1) * 0.17, 0.14, Math.cos(i * 2.1) * 0.17], 0.035, 0.28, WOOD, { sides: 6 })),
+  ]);
+  g.visible = false;
+  return g;
 }
 
 /** The broom in the corner, the bucket with suds and a brush, and a table with a cloth. */
@@ -122,9 +149,9 @@ function odds() {
   inked.push(block([TABLE.x, top - 0.05, TABLE.z], [1.7, 0.1, 0.9], '#a8703f', 0.04));
   for (const x of [-0.72, 0.72]) for (const z of [-0.32, 0.32]) inked.push(block([TABLE.x + x, (top - 0.1) / 2, TABLE.z + z], [0.11, top - 0.1, 0.11], WOOD, 0.03));
   const onTable = [
-    ball([TABLE.x - 0.45, top + 0.1, TABLE.z - 0.15], [0.17, 0.11, 0.14], '#d9a05a'),
-    rod([TABLE.x + 0.5, top + 0.14, TABLE.z - 0.1], 0.08, 0.28, '#7fa8c9', { top: 0.06 }),
-    rod([TABLE.x + 0.15, top + 0.02, TABLE.z + 0.1], 0.18, 0.04, '#f4efe2', { sides: 16 }),
+    ball([TABLE.x - 0.65, top + 0.1, TABLE.z - 0.15], [0.17, 0.11, 0.14], '#d9a05a'),
+    rod([TABLE.x - 0.1, top + 0.14, TABLE.z - 0.1], 0.08, 0.28, '#7fa8c9', { top: 0.06 }),
+    rod([TABLE.x - 0.35, top + 0.02, TABLE.z + 0.15], 0.18, 0.04, '#f4efe2', { sides: 16 }),
   ];
   return { inked: [...inked, ...onTable], plain: suds };
 }
@@ -147,7 +174,9 @@ export function hearthRoom(lamp) {
   const beams = [block([0, 4.4, BACK + 0.12], [20, 0.28, 0.24], WOOD, 0.05), block([0, 0.08, BACK + 0.06], [20, 0.16, 0.08], '#8d5630', 0.02)];
   const win = window_(1.9, 2.15);
   const rest = odds();
-  g.add(solid([...beams, ...win.inked, ...rest.inked], [...win.plain, ...rest.plain]));
+  g.add(solid([...beams, ...win.inked, ...rest.inked], [...win.sky, ...rest.plain]), win.day);
+  const seat = stool();
+  g.add(seat);
   const glow = embers();
   g.add(hearth(), glow.object);
   let t = 0;
@@ -155,8 +184,14 @@ export function hearthRoom(lamp) {
     group: g,
     painted,
     load: painted.load,
-    /** @param {number} night */
-    reset(night = 0.18) {
+    /**
+     * @param {number} night
+     * @param {{ day?: boolean, stool?: readonly number[] }} [how] `day`: the next morning; `stool`: where one stands
+     */
+    reset(night = 0.18, { day = false, stool: at } = {}) {
+      win.day.visible = day;
+      seat.visible = Boolean(at);
+      if (at) seat.position.set(at[0], 0, at[1]);
       painted.light(night, 0.75);
       lamp.position.set(HEARTH.x, 1.1, -0.7);
     },

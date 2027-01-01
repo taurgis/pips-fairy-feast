@@ -60,7 +60,7 @@ export function driveAct({ theatre, cast, places, sound, clip }) {
       return after >= 2.2;
     },
     start() {
-      theatre.slant(0.22);
+      theatre.slant(0.34);
       this.frame();
     },
     /** The camera goes along with the coach. */
@@ -118,7 +118,8 @@ export function driveAct({ theatre, cast, places, sound, clip }) {
         if (Math.abs(horse.at.x - at) > 0.35) team(cast, i, x);
         horse.face(Math.PI / 2);
       }
-      for (const [id, at] of Object.entries(HOUSE_AT)) if (!road.lit(id) && x + 2 >= at) look(id);
+      // Well before it gets there, so that who looks out is seen before the coach is in front of the door.
+      for (const [id, at] of Object.entries(HOUSE_AT)) if (!road.lit(id) && x + 3.4 >= at) look(id);
       if (after < 0 && x >= TO - 0.05) {
         after = 0;
         sound('tune5');

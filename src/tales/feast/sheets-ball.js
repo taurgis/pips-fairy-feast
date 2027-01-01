@@ -12,12 +12,29 @@ export const COUPLE = Object.freeze({ belle: [-0.62, 0.8], prince: [0.66, 0.8] }
 export function ballSheets(S) {
   const { belle, tall, small, prince, pip, go, cast, items, mice, places, later, box, L, sound, cut } = S;
 
+  /** One orange: up out of the dish into her hand, and from her hand into a sister's, who takes it. */
+  function theirs(when, seat, n) {
+    const one = items.oranges[n];
+    const side = seat < 3 ? -1 : 1;
+    const who = seat < 3 ? tall : small;
+    later(when, () => {
+      belle.look([side, 1.1, -1.5]);
+      belle.do('give');
+      cast.arc(one.position, { x: side * 0.24, y: 0.98, z: -1.42 }, 0.3, 0.25);
+    });
+    later(when + 0.65, () => {
+      who.do('take');
+      cast.arc(one.position, { x: side * 0.8, y: 0.96, z: -1.4 }, 0.5, 0.18);
+      sound('pop');
+    });
+  }
+
   return {
     // she came in | violins stopped | nobody knew | not even the sisters | sat, oranges | thank you | said they
     hall() {
       seatAll(cast, { skip: 3 });
       go.prince.put(1.5, -0.1, -0.6);
-      go.pip.put(-2.7, 1.2, 1.4);
+      go.pip.put(-1.9, 1.35, 1.4);
       go.belle.put(5.4, 1.5, -1.7);
       box(0.4, 1.35, 6.8, 3.9, [1.4, 1.35, 4.4, 5]);
       later(L(0, -0.2), () => {
@@ -39,12 +56,13 @@ export function ballSheets(S) {
         tall.do('shake');
         later(L(3, 0.6), () => small.do('shake'));
       });
-      // After the oranges she sits down between her sisters.
+      // Between her sisters she takes an orange from the dish for each, and gives it with her own hand.
       later(L(4, -0.2), () => {
         for (const who of [tall, small, prince, pip]) who.look?.(null);
         sit(cast, 'belle', 3);
-        belle.do('give');
-        box(0, 1.25, 5.4, 3.2, [0, 1.25, 3.2, 3.8]);
+        box(0, 1.2, 6.6, 3.5, [0, 1.2, 2.9, 3.6]);
+        theirs(L(4, 0.9), 2, 7);
+        theirs(L(4, 2.5), 4, 6);
       });
       later(L(5, -0.1), () => {
         tall.do('nod');
@@ -68,10 +86,15 @@ export function ballSheets(S) {
         go.prince.go([[COUPLE.prince[0], COUPLE.prince[1]]], -0.9, 1);
         later(L(0, 0.6), () => prince.do('give'));
       });
+      // One, two, three: they hold each other and are off, and the others with them.
+      later(L(2, -0.1), () => {
+        cast.waltz.start();
+        cast.waltz.lively(0.5);
+      });
       later(L(4, -0.2), () => {
         box(0, 1.5, 7.4, 4.2, [0, 1.4, 4.8, 5.6]);
-        prince.do('twirl');
-        belle.do('twirl');
+        cast.waltz.lively(1);
+        cast.waltz.whirl();
       });
       later(L(5, 0), () => {
         box(0, 2.1, 5, 3.4, [0, 2.1, 3.4, 4.2]);
@@ -84,11 +107,12 @@ export function ballSheets(S) {
       const [x, y, z] = stepAt(0);
       go.belle.put(x, z, 1.3, y);
       go.prince.put(-4.1, -1.2, 1.4, stepAt(0)[1]);
-      go.pip.put(2.75, 1.25, -1.4);
+      // To the left, out of her way.
+      go.pip.put(-1.9, 1.3, 1.2);
       places.stairs.update(0, false);
-      box(-0.4, 2.2, 7, 4.6, [-0.3, 2.4, 5.6, 6.6]);
+      box(0, 2.2, 7.2, 4.6, [0.35, 2.4, 6.4, 6.6]);
       later(L(0, 0.35), () => {
-        places.stairs.strike();
+        places.stairs.strike(false);
         sound('dong');
         belle.do('gasp');
         belle.look([1.9, 3.4, -2.7]);
@@ -98,15 +122,24 @@ export function ballSheets(S) {
         belle.look(null);
         belle.do('gasp');
       });
+      // Her skirt in both hands, out of the door, and one slipper stays on the lowest step.
+      const [bx, by, bz] = stepAt(11);
       later(L(15, -0.3), () => {
-        const [bx, by, bz] = stepAt(6);
         items.slipper.visible = true;
-        items.slipper.position.set(bx, by + 0.035, bz + 0.25);
+        items.slipper.position.set(bx, by + 0.035, bz + 0.3);
         items.slipper.rotation.y = 0.7;
-        cast.spark([bx, by + 0.2, bz + 0.25], 10);
-        go.belle.go([[3.2, -0.3], [4.2, -2.6]], 3.14, 2.6);
+        belle.do('lift');
+        go.belle.go([[3.1, -0.4], [4.2, -2.5]], 3.14, 2.9);
         sound('tune4');
-        box(0.6, 1.4, 6, 3.6, [0.2, 1.3, 4.2, 5.2]);
+        box(2.4, 1.4, 5.4, 3.4, [2.6, 1.3, 4, 5]);
+      });
+      later(L(15, 1.5), () => {
+        belle.group.visible = false;
+        box(bx, by + 0.35, 2.2, 1.6, [bx, by + 0.4, 1.8, 2.4]);
+      });
+      later(L(15, 2.2), () => {
+        cast.spark([bx, by + 0.12, bz + 0.3], 12);
+        sound('tune5');
       });
       // Outside: the coach is a pumpkin, and the horses are mice.
       later(L(16, -0.3), () => {

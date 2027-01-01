@@ -55,6 +55,22 @@ export const GESTURES = {
       W.hipX += -0.02 * up;
     },
   },
+  /** The skirt up in both hands, to run. */
+  lift: {
+    long: 3.2,
+    move(W, t) {
+      const k = during(t, 0.05, 0.3, 2.7, 3.1);
+      W.upLx += 0.45 * k;
+      W.upRx += 0.45 * k;
+      W.upLz += 0.5 * k;
+      W.upRz += 0.5 * k;
+      W.elL += 0.6 * k;
+      W.elR += 0.6 * k;
+      W.pitch += 0.14 * k;
+      W.brow += 0.4 * k;
+      W.hem = k;
+    },
+  },
   /** A turn to show the cape. The turning itself is the stage’s. */
   twirl: {
     long: 1.7,
@@ -224,6 +240,40 @@ export const GESTURES = {
       W.headY += 0.5 * sin((t - 0.3) * 2.6) * k;
       W.pitch += 0.09 * k;
       W.worry += 0.4 * k;
+    },
+  },
+  /** Both hands on the stick, and to and fro with it. */
+  sweep: {
+    long: 2.8,
+    move(W, t) {
+      const k = during(t, 0, 0.35, 2.4, 2.8);
+      const to = sin(t * 5.4);
+      W.upLx += (0.95 + 0.12 * to) * k;
+      W.upRx += (0.65 + 0.2 * to) * k;
+      W.elL += 0.4 * k;
+      W.elR += 0.7 * k;
+      W.upLz += -0.12 * k;
+      W.upRz += -0.12 * k;
+      W.twist += 0.28 * to * k;
+      W.pitch += 0.17 * k;
+      W.headP += 0.16 * k;
+    },
+  },
+  /** A hand at her eyes, her head down, and her shoulders going with each sob. */
+  weep: {
+    long: 3.4,
+    move(W, t) {
+      const k = during(t, 0, 0.4, 2.8, 3.4);
+      const sob = Math.abs(sin(t * 7)) * k;
+      W.upRx += 1.75 * k;
+      W.upRz += -0.12 * k;
+      W.elR += 1.75 * k;
+      W.mouth += 0.3 * k;
+      W.headP += 0.24 * k;
+      W.headR += 0.06 * sin(t * 3.5) * k;
+      W.pitch += 0.08 * k + 0.035 * sob;
+      W.worry += 0.6 * k;
+      W.lids += 0.8 * k;
     },
   },
   /** Down on her heels, to be as small as a child: the knees take the hips down. */

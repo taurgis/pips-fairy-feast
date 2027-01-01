@@ -15,6 +15,8 @@ const { sin, cos, PI, abs, max, min, atan2, hypot, sqrt, floor } = Math;
 /** Beats a second, damping (1 does not overshoot) and rest. */
 const SPRINGS = {
   hipX: [2.4, 0.7],
+  // A long skirt: how far it is held up, and how far it flies out in a turn.
+  hem: [2.6, 0.8], flare: [2.2, 0.8],
   hipY: [4.4, 0.5],
   pitch: [2.9, 0.6],
   roll: [2.6, 0.55],
@@ -31,14 +33,12 @@ const SPRINGS = {
   upRz: [2.9, 0.5, 0.16],
   elR: [3.4, 0.5, 0.28],
   twR: [3, 0.7],
-  brow: [6, 0.7],
-  worry: [5, 0.8],
+  brow: [6, 0.7], worry: [5, 0.8],
   wide: [7, 0.55],
   glee: [8, 1],
   lids: [12, 1],
   mouth: [11, 0.75],
-  gazeX: [13, 1],
-  gazeY: [13, 1],
+  gazeX: [13, 1], gazeY: [13, 1],
   lift: [4.5, 0.75], flop: [4.5, 0.8], // one foot up behind; and down on the seat of his trousers
 };
 const NAMES = Object.keys(SPRINGS);

@@ -14,7 +14,9 @@ export const STEPS = 12;
 const [TOP, RUN] = [2.4, 0.34];
 /** Where the middle of step `i` is (0 the top, STEPS the floor at the bottom). @returns {[number, number, number]} */
 export const stepAt = (i) => [-3.2 + i * 0.45, TOP * (1 - i / STEPS), -1.35 + i * RUN * 0.45];
-export const ROPE = Object.freeze({ x: -0.15, top: 4.4, z: 0.9 });
+export const ROPE = Object.freeze({ x: 3.2, top: 4.4, z: 0.9 });
+/** Where a wheel of the coach leans against the wall, and is a pumpkin again. */
+export const LEFT = Object.freeze([3, 0.46, -2.5]);
 const FACE = Object.freeze([1.9, 3.4, -2.72]);
 const WALL = -2.95;
 const DOORWAY = 4.2;
@@ -134,6 +136,21 @@ function bellRope() {
   return { g, bell };
 }
 
+/** A wheel of gold that leans against the wall, and the pumpkin it was. */
+function leftBehind() {
+  const [x, y, z] = LEFT;
+  const wheel = solid([
+    loop([x, y, z], 0.4, 0.055, GOLD, { seg: [6, 24] }),
+    ball([x, y, z], 0.09, '#e07a2c', null, null, [8, 6]),
+    ...[0, 1, 2, 3].map((i) => rod([x, y, z], 0.025, 0.78, GOLD, { axis: 'x', rot: [0, 0, (i * Math.PI) / 4], sides: 6 })),
+  ]);
+  const gourd = solid(
+    [-1, 0, 1].map((s) => ball([x + s * 0.17, 0.27, z], [0.2, 0.27, 0.24], s ? '#e8862c' : '#f29a38', null, null, [12, 10])),
+    [rod([x, 0.57, z], 0.045, 0.14, '#5f8a3a', { top: 0.03, sides: 6 }), ball([x + 0.14, 0.56, z + 0.05], [0.12, 0.03, 0.07], '#7cae4a', null, null, [8, 6])],
+  );
+  return { wheel, gourd };
+}
+
 /** @param {import('three').PointLight} lamp */
 export function stairs(lamp) {
   reseed(39);
@@ -151,7 +168,8 @@ export function stairs(lamp) {
   const furniture = bake(holder);
   const pull = furniture.bone(r.g);
   const bell = furniture.bone(r.bell);
-  g.add(m.object, furniture.object);
+  const left = leftBehind();
+  g.add(m.object, furniture.object, left.wheel, left.gourd);
   // A ring of light that shows the stroke.
   const ring = new Mesh(new CircleGeometry(1.18, 40), new MeshBasicMaterial({ color: '#fff2b0', transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
   ring.position.set(FACE[0], FACE[1], FACE[2] - 0.02);
@@ -163,9 +181,17 @@ export function stairs(lamp) {
     group: g,
     clockFace: FACE,
     rope: pull,
-    /** One more stroke: the bell swings, the hands move on, the clock looks startled. */
-    strike() {
-      strikes += 1;
+    /** The wheel of the coach is there, or it is a pumpkin again. */
+    wheel(pumpkin = false) {
+      left.wheel.visible = !pumpkin;
+      left.gourd.visible = pumpkin;
+    },
+    /**
+     * One more stroke: the bell swings, the hands move on, the clock looks startled.
+     * @param {boolean} [counted] no: the first clang, before the twelve
+     */
+    strike(counted = true) {
+      if (counted) strikes += 1;
       struck = 0;
       return strikes;
     },
@@ -173,6 +199,8 @@ export function stairs(lamp) {
       return strikes;
     },
     reset() {
+      left.wheel.visible = false;
+      left.gourd.visible = false;
       strikes = 0;
       struck = 9;
       lamp.position.set(0.5, 3, 0.5);

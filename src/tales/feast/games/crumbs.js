@@ -134,8 +134,8 @@ export function crumbsAct({ theatre, cast, sound }) {
       return came === 6 && after >= 3.4;
     },
     start() {
-      theatre.box(0.7, 0.7, 4.6, 2.8, [0.7, 0.8, 3.7, 4.2]);
-      theatre.slant(0.36);
+      theatre.box(0.7, 0.55, 4, 2.4, [0.45, 0.65, 4.2, 4.2]);
+      theatre.slant(0.46);
       mice[0].set({ lookX: 0 });
     },
     touch(px, py, down) {
