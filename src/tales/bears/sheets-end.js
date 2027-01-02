@@ -145,8 +145,8 @@ export function lastSheets(S) {
       // Half round the pot, in front of the table and the chairs, so that everybody is seen.
       go.b1.put(-1.82, 0.88, 0.6);
       go.b2.put(-0.62, -0.05, 0.4);
-      go.goud.put(0.55, 0.3, -0.5);
-      go.b3.put(1.14, 0.78, -0.9);
+      go.goud.put(0.45, 0.26, -0.5);
+      go.b3.put(1.19, 0.82, -0.9);
       go.pip.put(2.26, 0.7, -1.15);
       cast.sit('pip');
       box(0.1, 1.15, 5.6, 2.9, [0.1, 1.15, 5.3, 3.1]);
