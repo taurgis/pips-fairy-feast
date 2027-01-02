@@ -53,6 +53,8 @@ export function createCast(scene, { preset, sound, calm }) {
   const veil = createVeil(scene);
   const things = {
     bowls: { b1: bowl('b1'), b2: bowl('b2'), b3: bowl('b3') },
+    // For the two who are asked to stay for porridge.
+    cups: { goud: bowl('b3'), pip: bowl('b3') },
     chairs: { b1: chair('b1'), b2: chair('b2'), b3: chair('b3') },
     spoon: spoon(),
     hammer: hammer(),
@@ -71,7 +73,7 @@ export function createCast(scene, { preset, sound, calm }) {
     dream: dreamCloud(),
     blob: blob(),
   };
-  const loose = [...Object.values(things.bowls), ...Object.values(things.chairs), ...['spoon', 'hammer', 'nail', 'screw', 'pot', 'ladle', 'slipper', 'moth', 'patch', 'moss', 'icicle', 'cheeks', 'moustache', 'bird', 'dream', 'blob'].map((name) => things[name])];
+  const loose = [...Object.values(things.bowls), ...Object.values(things.cups), ...Object.values(things.chairs), ...['spoon', 'hammer', 'nail', 'screw', 'pot', 'ladle', 'slipper', 'moth', 'patch', 'moss', 'icicle', 'cheeks', 'moustache', 'bird', 'dream', 'blob'].map((name) => things[name])];
   for (const thing of loose) scene.add(thing);
 
   const sitting = new Set();

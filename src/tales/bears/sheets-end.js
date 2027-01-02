@@ -130,6 +130,10 @@ export function lastSheets(S) {
       home.attic(false);
       cast.set(0);
       cast.seats();
+      // Everybody stands before the chairs of the large ones.
+      things.chairs.b1.visible = false;
+      things.chairs.b2.visible = false;
+      for (const who of BEARIES) things.bowls[who].visible = false;
       things.chairs.b3.userData.seat.add(things.patch);
       things.patch.visible = true;
       things.patch.position.set(0, 0.045, 0);
@@ -138,8 +142,8 @@ export function lastSheets(S) {
       things.ladle.visible = true;
       things.ladle.position.set(POT[0], 0.5, POT[2]);
       // Half round the pot, in front of the table and the chairs, so that everybody is seen.
-      go.b1.put(-2.17, 0.95, 1.1);
-      go.b2.put(-0.9, 0.2, 0.55);
+      go.b1.put(-1.82, 0.88, 0.6);
+      go.b2.put(-0.62, -0.05, 0.4);
       go.goud.put(0.55, 0.3, -0.5);
       go.b3.put(1.14, 0.78, -0.9);
       go.pip.put(2.26, 0.7, -1.15);
