@@ -60,7 +60,7 @@ export function skeleton(body, torso, legs, arms, head) {
   };
   const skirt = (x, y, z) => {
     const k = 0.94 * ramp(0.34, -0.02, y);
-    const left = ramp(-0.13, 0.13, x);
+    const left = ramp(-0.2, 0.2, x);
     const ahead = ramp(-0.75, 0.55, z / (Math.hypot(x, z) || 1));
     const low = ramp(-0.1, -0.34, y);
     const out = k > 0.5 ? [[pelvis, 1 - k]] : trunk(x, y).map(([node, w]) => [node, w * (1 - k)]);

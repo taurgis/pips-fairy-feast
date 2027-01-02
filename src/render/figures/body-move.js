@@ -93,10 +93,12 @@ export function flesh(b) {
         l.knee.scale.setScalar(1 + 0.08 * min(2, p.legs[i].shin.rotation.x));
       });
       const back = clamp(sz * 0.07, -0.16, 0.16) * live;
+      // One cloth hangs over both legs, so each half goes along a little with the other.
+      const both = (p.legs[0].thigh.rotation.x + p.legs[1].thigh.rotation.x) / 2;
       b.drapes.forEach((d, i) => {
         const o = cloth[i];
         const { thigh, shin } = p.legs[i];
-        const hip = thigh.rotation.x;
+        const hip = thigh.rotation.x + (both - thigh.rotation.x) * 0.35 * (1 - self.seated);
         const knee = shin.rotation.x;
         const lean = at.pitch * 0.3;
         // In a step there is room for the knee inside the skirt, and it only gives; who sits has it over her lap.
@@ -105,8 +107,8 @@ export function flesh(b) {
         const ahead = pull(o.upper, hip * 0.55 * room + back - lean - at.hem * 0.5, 2, 0.45, dt);
         d.upper.rotation.x = min(ahead, hip * 0.82 * room - lean * 0.5);
         // Below the knee it hangs straight down again from there.
-        const fall = pull(o.lower, -d.upper.rotation.x * (0.75 + 0.25 * self.seated) + back, 1.8, 0.4, dt);
-        d.lower.rotation.x = clamp(fall, -0.3, 1.5);
+        const fall = pull(o.lower, -d.upper.rotation.x * (0.75 + 0.25 * self.seated) + back, 1.8, 0.62, dt);
+        d.lower.rotation.x = clamp(fall, -0.06, 1.5);
         // Behind, a leg that goes back pushes it out.
         const heel = hip + knee * 0.55;
         d.back.rotation.x = max(pull(o.back, max(0, heel) * 0.6 + back - lean, 2, 0.45, dt), heel * 0.75 * room - 0.08) * (1 - self.seated * 0.8);
