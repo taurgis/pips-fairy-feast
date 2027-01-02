@@ -147,6 +147,12 @@ export function createSet(theatre, sound, kept = { read: [], face: [] }) {
     place.reset?.();
   }
 
+  /** Above the wood at night there is no light sky. */
+  function sky(name) {
+    background.set(name === 'night' ? NIGHT_SKY : SKY);
+    theatre.background(background);
+  }
+
   /**
    * In the middle of a page, on to another place: the camera is there at once. The direction puts everybody
    * where they are now.
@@ -158,6 +164,7 @@ export function createSet(theatre, sound, kept = { read: [], face: [] }) {
     cast.coach.group.visible = false;
     for (const fx of Object.values(cast.fx)) fx.clear();
     goes(name);
+    sky(name);
     theatre.box(to[0], to[1], to[2], to[3], tall);
     theatre.arrive();
   }
@@ -171,9 +178,7 @@ export function createSet(theatre, sound, kept = { read: [], face: [] }) {
     gloom = 0;
     dark = 0;
     goes(PAGES[page].place);
-    // Above the wood at night there is no light sky.
-    background.set(PAGES[page].place === 'night' ? NIGHT_SKY : SKY);
-    theatre.background(background);
+    sky(PAGES[page].place);
   }
 
   /** What answers a tap, when no game wants it. */

@@ -226,6 +226,12 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
       for (const part of casting) part.castShadow = false;
       for (const part of lines) part.visible = false;
     },
+    /** The wedding is over: the guests are gone from their steps. */
+    scatter() {
+      choir.show(false);
+      for (const part of casting) part.castShadow = true;
+      for (const part of lines) part.visible = true;
+    },
     mice,
     horses,
     hound,
@@ -326,9 +332,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
       for (const w of Object.values(go)) w.hold(null);
       for (const spot of shades) spot.visible = true;
       waltz.stop();
-      choir.show(false);
-      for (const part of casting) part.castShadow = true;
-      for (const part of lines) part.visible = true;
+      this.scatter();
       for (const fox of [pip, wolf]) {
         fox.setPose(null);
         fox.look(null);

@@ -73,16 +73,21 @@ export function createWaltz(go, actors) {
   /** How much of the way to their places the dancers have gone. */
   let near = 0;
   const from = {};
+  /** Where each pair dances. */
+  let spots = PAIRS.map((pair) => [pair.x, pair.z]);
 
   return {
     get on() {
       return on;
     },
-    start() {
+    /** @param {number[][]} [at] a place for each pair, when the floor is another than the ball's */
+    start(at) {
       if (on) return;
+      spots = at ?? PAIRS.map((pair) => [pair.x, pair.z]);
       on = true;
       t = 0;
-      near = 0;
+      // Who is given a floor of their own stands on it already, and holds from the first step.
+      near = at ? 1 : 0;
       for (const name of DANCING) {
         const { x, z } = go[name].me;
         from[name] = [x, z];
@@ -117,8 +122,8 @@ export function createWaltz(go, actors) {
       const sway = calm ? 0 : sin((t / (BEAT * 3)) * PI);
       PAIRS.forEach((pair, i) => {
         const wide = calm ? 0 : pair.way * (0.3 + level * 0.7);
-        const cx = pair.x + sin(turn * 0.31 + i * 2.1) * wide;
-        const cz = pair.z + sin(turn * 0.47 + i) * wide * 0.4;
+        const cx = spots[i][0] + sin(turn * 0.31 + i * 2.1) * wide;
+        const cz = spots[i][1] + sin(turn * 0.47 + i) * wide * 0.4;
         const a = turn + i * 1.3;
         [pair.lead, pair.follow].forEach((name, side) => {
           const s = side ? -1 : 1;
