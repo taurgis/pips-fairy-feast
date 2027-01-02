@@ -69,6 +69,17 @@ export const orange = () => group(
   [rod([0, 0.197, 0], 0.01, 0.025, '#5a8a3c', { sides: 5 }), ball([0.035, 0.2, 0.005], [0.04, 0.008, 0.02], '#6fae4f', null, [0, 0.4, 0.3]), flat([-0.045, 0.14, 0.078], [0.018, 0.024, 0.008], '#ffd08a')],
 );
 
+/** A small violin, lying along x with its neck to the right. */
+export const fiddle = () => group(
+  [
+    ball([0, 0, 0], [0.1, 0.075, 0.028], '#a8552a'), ball([0.12, 0, 0], [0.075, 0.058, 0.026], '#a8552a'),
+    rod([0.25, 0, 0], 0.014, 0.2, '#4a2f20', { axis: 'x', sides: 6 }), ball([0.36, 0, 0], [0.028, 0.03, 0.022], '#6b3a22'),
+  ],
+  [rod([0.14, 0, 0.032], 0.003, 0.4, '#f2e6c8', { axis: 'x', sides: 4 })],
+);
+/** The bow of the violin, standing along y. */
+export const fiddleBow = () => group([rod([0, 0, 0], 0.009, 0.46, '#6b3a22', { sides: 5 }), ball([0, -0.23, 0], 0.022, '#3a3148')], [rod([0.018, 0, 0], 0.003, 0.42, '#f2e6c8', { sides: 4 })]);
+
 /** A broom, standing on its bristles at the front and its stick back to her hands. */
 export const broom = () => group([
   rod([0, 0.5, 0.41], 0.032, 0.86, '#c9925a', { rot: [-0.62, 0, 0], sides: 8 }),

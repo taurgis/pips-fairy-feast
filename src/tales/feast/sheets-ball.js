@@ -3,6 +3,8 @@
 import { stepAt } from './places/stairs.js';
 import { ROAD_Z } from './places/road.js';
 import { seatAll, sit } from './seats.js';
+import { ballroom } from './ballroom.js';
+import { DOOR } from './places/hall.js';
 
 /** Where the dancers stand: she and the prince in the middle, the others round them. */
 const AROUND = Object.freeze([[-2.3, -0.9], [2.3, -0.9], [-1.9, -2.1], [1.9, -2.1], [-0.65, -2.4], [0.65, -2.4], [-3.1, -2], [3.1, -2]]);
@@ -10,7 +12,8 @@ export const COUPLE = Object.freeze({ belle: [-0.62, 0.8], prince: [0.66, 0.8] }
 
 /** @param {import('./set.js').Toolbox} S */
 export function ballSheets(S) {
-  const { belle, tall, small, prince, pip, go, cast, items, mice, places, later, box, L, sound, cut } = S;
+  const { belle, tall, small, prince, pip, go, cast, items, mice, places, later, box, snap, L, sound, cut } = S;
+  const { play, lower, serve, plateAt } = ballroom(S);
 
   /** One orange: up out of the dish into her hand, and from her hand into a sister's, who takes it. */
   function theirs(when, seat, n) {
@@ -27,44 +30,65 @@ export function ballSheets(S) {
       cast.arc(one.position, { x: side * 0.8, y: 0.96, z: -1.4 }, 0.5, 0.18);
       sound('pop');
     });
+    // And lays it before her.
+    later(when + 1.5, () => {
+      const [x, y, z] = plateAt(seat);
+      cast.arc(one.position, { x, y, z }, 0.4, 0.1);
+    });
   }
 
   return {
     // she came in | violins stopped | nobody knew | not even the sisters | sat, oranges | thank you | said they
     hall() {
       seatAll(cast, { skip: 3 });
-      go.prince.put(1.5, -0.1, -0.6);
-      go.pip.put(-1.9, 1.35, 1.4);
-      go.belle.put(5.4, 1.5, -1.7);
-      box(0.4, 1.35, 6.8, 3.9, [1.4, 1.35, 4.4, 5]);
-      later(L(0, -0.2), () => {
-        go.belle.go([[2.4, 1.05], [0.1, 0.9]], 0, 0.85);
-        box(0, 1.35, 6.4, 3.7, [0, 1.35, 5, 5.2]);
-        for (const who of [tall, small, prince, pip]) who.look?.([0.1, 1, 0.5]);
+      go.prince.put(2.85, -0.15, -0.9);
+      go.pip.put(-3.3, 0.9, 1.4);
+      // Behind the door, which is shut.
+      go.belle.put(DOOR.x, DOOR.z + 0.4, 0);
+      belle.group.visible = false;
+      box(1.2, 1.4, 6.8, 3.9, [2.4, 1.5, 4.4, 5]);
+      play();
+      later(L(0, -0.5), () => places.hall.open());
+      // The door is half open: there she is, and comes in past the table.
+      later(L(0, 0.5), () => {
+        belle.group.visible = true;
+        go.belle.go([[4.35, -2], [4.2, 0.2], [2.7, 1.05], [0.1, 0.9]], 0, 1.5);
+        box(0.4, 1.35, 6.8, 3.9, [3, 1.35, 4.4, 5]);
+        for (const who of [tall, small, prince, pip]) who.look?.([3.5, 1, 0]);
       });
-      // The violins: their notes float, and then stop in the air.
-      later(L(0, 0.2), () => {
-        for (let i = 0; i < 6; i += 1) cast.fx.notes.emit({ at: [-2.6 + i * 0.3, 2.2, -1.6], speed: [0.2, 0.35, 0], long: 1.4 + i * 0.1, sway: 0.5 });
-        sound('tune3');
-      });
-      later(L(1, 0.4), () => {
-        cast.fx.notes.clear();
+      // Even the violins stop.
+      later(L(1, 0.2), () => {
+        lower();
         prince.do('gasp');
       });
+      later(L(1, 0.9), () => {
+        box(0, 1.35, 6.4, 3.7, [0, 1.35, 5, 5.2]);
+        for (const who of [tall, small, prince, pip]) who.look?.([0.1, 1, 0.5]);
+        go.prince.go([[1.9, 0.15]], -1.3, 0.9);
+      });
       later(L(2, 0), () => cast.actors.king.do('shake'));
+      later(L(2, 0.8), () => prince.do('nod'));
       later(L(3, 0), () => {
         tall.do('shake');
         later(L(3, 0.6), () => small.do('shake'));
       });
-      // Between her sisters she takes an orange from the dish for each, and gives it with her own hand.
-      later(L(4, -0.2), () => {
+      // While we look at the baker with his dish, she has sat down between her sisters.
+      later(L(4, -0.3), () => {
         for (const who of [tall, small, prince, pip]) who.look?.(null);
+        snap([-2, 1.05, 1.5, 1.3]);
+        go.prince.put(3.35, 0.25, -0.9);
+        go.pip.put(-3.7, 0.4, 1.4);
         sit(cast, 'belle', 3);
-        box(0, 1.2, 6.6, 3.5, [0, 1.2, 2.9, 3.6]);
-        theirs(L(4, 0.9), 2, 7);
-        theirs(L(4, 2.5), 4, 6);
+        serve();
+      });
+      // Between her sisters she takes an orange from the dish for each, and gives it with her own hand.
+      later(L(4, 1.1), () => {
+        snap([0, 1.15, 6, 3.4], [0, 1.15, 2.9, 3.6]);
+        theirs(L(4, 1.6), 2, 7);
+        theirs(L(4, 3), 4, 6);
       });
       later(L(5, -0.1), () => {
+        box(0, 1.15, 6, 3.4, [0, 1.15, 5.4, 5]);
         tall.do('nod');
         small.do('nod');
       });
@@ -80,7 +104,7 @@ export function ballSheets(S) {
         const [x, z] = AROUND[i];
         go[who].put(x, z, -x * 0.25);
       });
-      go.pip.put(-2.9, 0.7, 1.2);
+      go.pip.put(-2.1, 1.5, 1.2);
       box(0, 1.3, 6.4, 3.7, [0, 1.2, 4.2, 4.8]);
       later(L(0, -0.4), () => {
         go.prince.go([[COUPLE.prince[0], COUPLE.prince[1]]], -0.9, 1);
@@ -96,8 +120,10 @@ export function ballSheets(S) {
         cast.waltz.lively(1);
         cast.waltz.whirl();
       });
+      // All evening: above them the hands run on, and they do not look up.
+      later(L(4, 0.4), () => places.hall.late());
       later(L(5, 0), () => {
-        box(0, 2.1, 5, 3.4, [0, 2.1, 3.4, 4.2]);
+        box(0, 1.65, 6.2, 3.9, [0, 1.65, 3.8, 4.8]);
         for (let i = 0; i < 10; i += 1) cast.fx.petals.emit({ at: [-2 + i * 0.45, 3.2, 0], speed: [0, -0.2, 0], long: 3, gravity: 0.3, sway: 0.6 });
       });
     },
