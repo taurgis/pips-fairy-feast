@@ -11,7 +11,7 @@ import { dog } from '../../render/figures/farm/dog.js';
 import { donkey } from '../../render/figures/farm/donkey.js';
 import { rooster } from '../../render/figures/farm/rooster.js';
 import { faceCuts, pumpkin } from '../../render/figures/pumpkin.js';
-import { ball, ease, shadow, solid } from '../../render/figures/shapes.js';
+import { ball, ease, rope, shadow, solid } from '../../render/figures/shapes.js';
 import { createWolf } from '../../render/figures/wolf.js';
 import { FAR_CLOTH } from '../../render/figures/wolf-cloth.js';
 import { leafShape, noteShape, pool } from '../../render/stage/particles.js';
@@ -19,7 +19,7 @@ import { puffs, walker } from '../../render/stage/walk.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
 import { big, small, thin } from './robbers.js';
 import { spoons } from '../../render/figures/spoons.js';
-import { chick, drum, fist, gleam, lost, lute, match, rings, SHADOWS, shadowOf, sock, straw, stump } from './things.js';
+import { drum, fist, flock, gleam, lost, lute, match, rings, SHADOWS, shadowOf, sock, straw, stump } from './things.js';
 
 const PACE = { pip: 1.8, wolf: 1.3, donkey: 0.75, dog: 1.25, cat: 0.9, cock: 0.75, big: 0.9, thin: 1.15, small: 1.2 };
 /** Who goes on four legs of his own comes round in little steps, not on the spot. */
@@ -68,8 +68,10 @@ export function createCast(scene, { preset, sound, calm }) {
     match: match(),
     spoons: spoons(),
     ...lost(),
-    birds: ['#e0684a', '#f2c13d', '#5aa0c9', '#8fae3e'].map(chick),
+    flock: flock(['#e0684a', '#f2c13d', '#5aa0c9', '#8fae3e']),
     flower: solid([], [
+      // A short stalk to hold it by.
+      rope([[0, 0, -0.02], [-0.07, -0.045, -0.025], [-0.13, -0.055, -0.02]], 0.014, '#5a8f3c', 6),
       ...[0, 1, 2, 3, 4].map((i) => ball([Math.sin(i * 1.26) * 0.08, Math.cos(i * 1.26) * 0.08, 0], [0.062, 0.062, 0.025], '#f06a8a')),
       ball([0, 0, 0.025], 0.045, '#ffd24d'),
     ]),
@@ -77,7 +79,7 @@ export function createCast(scene, { preset, sound, calm }) {
     shadows: SHADOWS.map(shadowOf),
     gleam: gleam(),
   };
-  const loose = [items.lute.object, items.drum.object, items.stump, items.lantern, ...items.straws, items.fist, ...items.grips, items.sock, items.match.object, items.spoons, items.sack, items.scrap, ...items.birds.map((b) => b.object), items.flower, ...items.shadows, items.gleam];
+  const loose = [items.lute.object, items.drum.object, items.stump, items.lantern, ...items.straws, items.fist, ...items.grips, items.sock, items.match.object, items.spoons, items.sack, items.scrap, items.flock.object, items.flower, ...items.shadows, items.gleam];
   for (const thing of [...loose, items.rings.object]) scene.add(thing);
 
   // Cotton wool in Pip's ears, for when the band practises.
@@ -114,7 +116,7 @@ export function createCast(scene, { preset, sound, calm }) {
     },
     /** A note rises. @param {number[]} at @param {string} [colour] */
     note(at, colour = '#fff6cf') {
-      notes.emit({ at, speed: [rand(-0.3, 0.3), rand(0.55, 0.85), 0.05], size: 1.6, long: 1.4, colour });
+      notes.emit({ at, speed: [rand(-0.3, 0.3), rand(0.55, 0.85), 0.05], size: 1.05, long: 1.4, colour });
     },
     /** Bows of sound open at a mouth, to its side: 1 to the right, -1 to the left, 0 to both. @param {number[]} at @param {number} [much] */
     wave(at, much = 0.7, side = 0) {

@@ -120,7 +120,9 @@ export function louderAct({ theatre, cast, places, sound }) {
           beat[i] = 0.9 - loud * 0.3;
           sound(CALLS[who]);
           fx.wave(mouth(i), 0.35 + loud * 0.35, -1);
-          fx.note(mouth(i), NOTE_COLOURS[i]);
+          // Beside the head and a little behind it, never over the face that sings.
+          const [x, y, z] = mouth(i);
+          fx.note([x - 0.35, y + 0.35, z - 0.25], NOTE_COLOURS[i]);
         }
       });
       indoors();

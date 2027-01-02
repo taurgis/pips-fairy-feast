@@ -204,7 +204,8 @@ export function sheetsNight(S) {
       later(L(4), () => {
         cast.drop(items.spoons, [-0.75, 1.8, 0.65]);
         cast.arc(items.spoons.position, { x: -0.95, y: 0, z: 0.75 }, 0.6, 0.3);
-        pip.setPose('cheer');
+        pip.hop(0.14);
+        pip.poke(1);
         box(-1, 1, 3.6, 2.4, [-0.95, 1.1, 3.1, 3.1]);
       });
       later(L(5), () => {
@@ -235,10 +236,10 @@ export function sheetsNight(S) {
         cast.actors.wolf.turned.headX = -0.75;
         cast.actors.wolf.gape(true);
         sound('howl');
-        fx.note([HILL[0] - 0.5, HILL[1] + 1.4, HILL[2] + 0.4]);
+        fx.note([HILL[0] - 1.15, HILL[1] + 1.65, HILL[2] + 0.4]);
       });
-      later(L(8, 2.7), () => fx.note([HILL[0] - 0.9, HILL[1] + 1.6, HILL[2] + 0.4]));
-      later(L(8, 3.5), () => fx.note([HILL[0] - 0.6, HILL[1] + 1.8, HILL[2] + 0.4]));
+      later(L(8, 2.7), () => fx.note([HILL[0] - 1.45, HILL[1] + 1.9, HILL[2] + 0.4]));
+      later(L(8, 3.5), () => fx.note([HILL[0] - 1.1, HILL[1] + 2.15, HILL[2] + 0.4]));
       later(L(9, 0.9), () => {
         cast.actors.wolf.turned.headX = 0;
         cast.actors.wolf.gape(false);

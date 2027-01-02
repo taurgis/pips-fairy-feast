@@ -24,6 +24,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Shared: yes (people.js), or mended for the hunter alone in props.js.
 
 ### R3. The inside of his mouth comes out through the top of his snout
+Mended in d1a7ddd.
+
 **FIG** · rank 1 · Page 9, 31.35–31.40 s, when the big mouth of "wat heb je een grote mond" shuts. Tablet (calm shows him from the front there).
 
 - See it: `npm run film -- red 9 --full 31.4`
@@ -74,6 +76,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/red/games/cake.js hands out all pieces; src/tales/red/cast.js:203–206 hides the plate when it is empty. Nothing in sheets-end.js hangs on `L(10)` but the camera.
 
 ### R9. "Something is moving": nothing moves
+Mended in d1a7ddd (the bumps and the rocking head). The hunter cut by the edge and his pointing are in the tale's own package.
+
 **FIG** · rank 1 · Page 10, 10.4–12.6 s, "Er beweegt iets". Tablet, phone, calm.
 
 - See it: `npm run film -- red 10 --from 10.4 --to 12.6 --every 0.2 --cols 4 --rows 3 --cell 440`
@@ -91,6 +95,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: sheets-end.js:299 `here.night(1)` at the start. Move it to `L(2)`; room.js `night()` shows sky, moon and stars as one picture, so the stars need their own switch.
 
 ### R11. Red asks where the path is, and it lies right before her
+Mended in e8272af.
+
 **RED-A** · rank 1 · Page 8, 0–12 s, "Maar waar is het pad?" at 6 s. Tablet, phone, calm.
 
 - See it: `npm run film -- red 8 --full 6.5`
@@ -109,6 +115,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 ## Looks unfinished
 
 ### R13. Three big stones, and his tummy stays slim
+Mended in d1a7ddd for the tummy: fuller with each stone, round stones in the fur, a flat opening. Red bringing the stones and the camera are in the tale's own package.
+
 **FIG** · rank 2 · Page 11, 8–20 s, "Toen wilde de wolf opstaan. Maar plof!" Tablet, phone, calm.
 
 - See it: `npm run film -- red 11 --full 2,19`
@@ -134,6 +142,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: sheets-end.js:323 `circle(1.48, 0.5, 0.28)` beside the chair at [2.9, -0.68]. Move the middle about 0.7 to the left and forward, and his sleeping place along with it.
 
 ### R16. Mother's head pushes into Red's face
+Mended in e8272af.
+
 **RED-A** · rank 2 · Page 2, 2.4–9.4 s. Tablet, phone, calm.
 
 - See it: `npm run film -- red 2 --full 2.9,8`
@@ -151,6 +161,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Shared: yes.
 
 ### R18. "How odd," says Pip, and turns his back on it
+Mended in e8272af.
+
 **RED-A** · rank 2 · Page 8, 23–27.5 s, "En de deur was open. Dat is gek, zei Pip". Tablet, phone, calm.
 
 - See it: `npm run film -- red 8 --full 24.5`
@@ -159,6 +171,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: sheets-wood.js:101 `go.pip.face(1.7)` at `L(8,-0.2)`: wrong side. Owl and squirrel: height of the first two branches and the last box.
 
 ### R19. The butterfly on your finger sits on nothing
+Mended in e8272af.
+
 **RED-A** · rank 2 · Page 7, 17.5–23.5 s, the game. Tablet, phone, calm.
 
 - See it: `npm run film -- red 7 --from 14 --to 23.9 --every 0.9 --cols 4 --rows 3 --cell 450`
@@ -243,6 +257,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Taste: partly. See "Choices" in [`pictures.md`](pictures.md).
 
 ### R29. A row of grey rivets on his flank
+Mended in d1a7ddd.
+
 **FIG** · rank 2 · Page 5, 12–18 s, and pages 6, 9 and 10 whenever his full tummy is seen from the side. Tablet, phone, calm.
 
 - See it: `npm run film -- red 5 --full 14.95`
@@ -277,6 +293,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Taste: yes: it was done on purpose, for the close frames. See "Choices" in [`pictures.md`](pictures.md).
 
 ### R33. Butterflies sit as masks over their eyes
+Mended in e8272af.
+
 **RED-A** · rank 2 · Page 1, 2–8 s (Pip); page 7, 6–16 s (Red) and 22–23.5 s (Pip). Worst in calm: there it stands still on her face for nine seconds.
 
 - See it: `npm run film -- red 7 --calm --from 6 --to 15 --every 1 --cols 4 --rows 3 --cell 510`
@@ -287,6 +305,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 ## Small
 
 ### R34. His nose comes out at the wrong side of the tree
+Mended in e8272af.
+
 **RED-A** · rank 3 · Page 3, 1.8–2.7 s. Tablet, phone.
 
 - See it: `npm run film -- red 3 --from 1.5 --to 3 --every 0.3 --cols 3 --rows 2 --cell 420`
@@ -304,6 +324,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Shared: yes (people.js)
 
 ### R36. She leaves the path without leaving it, and a flower stands before the basket
+Mended in e8272af.
+
 **RED-A** · rank 3 · Page 4, 7–14 s, "Roodkapje stapte van het pad". Tablet, phone, calm.
 
 - See it: `npm run film -- red 4 --play none --full 9`
@@ -312,6 +334,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/red/games/flowers.js:13 and `RED_AT` [-1.75, 1.05] lie on the path; the foreground flowers are in places/wood.js.
 
 ### R37. A cloud lies on the path in the first picture
+Mended in e8272af.
+
 **RED-A** · rank 3 · Page 1, 0–0.5 s. Tablet, phone.
 
 - See it: `npm run film -- red 1 --size phone --from 0 --to 2 --every 0.5 --cols 4 --rows 1 --cell 510`

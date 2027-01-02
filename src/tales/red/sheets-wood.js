@@ -35,7 +35,7 @@ export function deepWood(S) {
       later(L(1, 1.9), () => take());
       later(L(1, long(1) - 0.2), () => {
         go.red.go([[-0.95, 0.75]], 0.4, 1.3);
-        go.pip.go([[0.2, 1.55], [1.15, 1.1]], -0.6, 1.9);
+        go.pip.go([[0.15, 1.72], [1.15, 1.1]], -0.6, 1.9);
         things.flutter.show(true);
         sound('soft');
       });
@@ -78,7 +78,7 @@ export function deepWood(S) {
       red.want.elL = 0.4;
       places.thicket.branches.reset();
       later(0.05, () => {
-        go.red.go([[-3.2, 1.75], [-1.85, 1.65]], 0.55, 1.5);
+        go.red.go([[-3.0, 1.75], [-1.45, 1.65]], 0.55, 1.5);
         go.pip.go([[-4.0, 2.7], [-2.3, 2.62], [-0.4, 2.1], [2.0, 1.35]], -0.5, 2.3);
       });
       later(L(1, 0.4), () => {
@@ -96,10 +96,12 @@ export function deepWood(S) {
         red.look([2.2, 1.6, -4]);
       });
       later(L(7, 0), () => red.do('point', { lift: 1.45, out: 0.1 }));
+      // He looks at the open door, half turned to us, and points at it.
       later(L(8, -0.2), () => {
-        box(0.1, 1.6, 6, 3.9, [0, 1.65, 5.6, 4.2]);
-        go.pip.face(1.7);
-        pip.setPose('think');
+        box(0.1, 1.8, 6, 4.3, [0, 1.85, 5.6, 4.4]);
+        go.pip.face(-1.15);
+        pip.look([0.2, 0.9, -4]);
+        pip.setPose('point');
       });
       later(L(9, 0.4), () => {
         pip.look(seen(red));

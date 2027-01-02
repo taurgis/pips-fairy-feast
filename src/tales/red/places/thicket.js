@@ -5,7 +5,7 @@
 
 import { Group } from 'three';
 import { bake } from '../../../render/figures/bake.js';
-import { ball, block, clamp, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { ball, block, clamp, ease, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { createLand } from '../../../render/land/land.js';
 import { beams } from '../../../render/pictures.js';
 import { red as grandmothers } from '../../../render/wood/houses/red.js';
@@ -23,8 +23,15 @@ const BRANCHES = [
 ];
 /** Where somebody can sit behind a branch. */
 // The second sits high on a bough of the right tree, well above the roof of the house behind.
-export const HIDING = [[-2.4, 2.1, -0.75], [0.3, 3.15, -0.9], [2.35, 1.55, -0.6]];
+export const HIDING = [[-2.75, 2.15, -0.75], [0.3, 2.9, -0.9], [2.35, 1.55, -0.6]];
 const HOUSE = { at: [0.3, 0, -6.8], big: 1.35 };
+/** The bushes and ferns that hide the path and the house: one half goes left, the other right. */
+const SCREEN = [
+  [[-0.7, -3.3, 3.6, 'bush'], [-2.1, -1.5, 1.35, 'bush2'], [-1.05, -1.9, 2.1, 'bush'], [-0.3, -1.6, 1.75, 'bush2'], [-1.2, -0.95, 1.25, 'fern'], [-0.2, -0.85, 1.05, 'fern']],
+  [[1.35, -3.2, 3.5, 'bush2'], [0.6, -1.85, 2.05, 'bush2'], [1.55, -1.6, 1.6, 'bush'], [2.3, -1.4, 1.2, 'bush2'], [0.65, -0.9, 1.1, 'fern'], [1.5, -0.95, 1.2, 'fern']],
+];
+/** Seconds the screen takes to open and the path to show. */
+const OPENS = 1.2;
 
 /** A leaf as a flat drop, about its own foot. */
 const leaf = (x, y, z, turn, i) => ball([x, y, z], [0.3, 0.15, 0.04], GREENS[i % GREENS.length], (v, u) => {
@@ -88,7 +95,12 @@ export function thicket() {
     free: [[0, 1.4, 3, 1], [0.1, -5.6, 2.6, 1.6]],
     shade: [[0.3, -6.4, 4.4]],
   });
-  g.add(land.group);
+  // The sand of the path shows only when the way is open: it is kept apart, and drawn in from where she stands.
+  const trail = /** @type {import('three').Mesh} */ (land.group.children.find((one) => one.renderOrder === -3));
+  const way = new Group();
+  way.add(trail);
+  const halves = SCREEN.map((list) => land.clump(/** @type {any} */ (list)));
+  g.add(land.group, way);
   g.add(house());
   // A limb behind each branch, for who sits there.
   const limbs = HIDING.map(([x, y, z], i) => {
@@ -123,6 +135,15 @@ export function thicket() {
   /** How far each branch is pushed, 0 to 1, how fast it moves, and whether a finger or the story holds it. */
   const state = BRANCHES.map(() => ({ at: 0, speed: 0, to: 0, held: false, rustle: 0 }));
   let parted = false;
+  /** How far the way has opened, 0 to 1. */
+  let open = 0;
+  const show = () => {
+    const k = ease(open);
+    halves.forEach((half, i) => half.position.set((i ? 2.5 : -2.5) * k, -0.5 * k, 0));
+    way.visible = open > 0;
+    trail.geometry.setDrawRange(0, Math.floor((trail.geometry.index.count / 6) * Math.min(1, open * 1.3)) * 6);
+  };
+  show();
   let light = 0;
   let time = 0;
   return {
@@ -163,7 +184,8 @@ export function thicket() {
       /** Back as they were. */
       reset() {
         parted = false;
-        light = 0;
+        [light, open] = [0, 0];
+        show();
         for (const one of state) Object.assign(one, { at: 0, speed: 0, to: 0, held: false, rustle: 0 });
         owl.object.visible = false;
         squirrel.object.visible = false;
@@ -173,6 +195,10 @@ export function thicket() {
     update(t, calm, dt = 0.016) {
       time += dt;
       land.update(t, calm);
+      if (parted && open < 1) {
+        open = calm ? 1 : Math.min(1, open + dt / OPENS);
+        show();
+      }
       if (owl.object.visible) owl.update(dt, calm);
       if (squirrel.object.visible) squirrel.update(dt, calm);
       light += ((parted ? 1 : 0) - light) * (1 - Math.exp(-dt * 1.6));

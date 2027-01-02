@@ -145,14 +145,39 @@ export function chick(colour) {
     ball([0.155, 0.065, 0], [0.04, 0.018, 0.022], '#f2a23a'),
     ball([0.11, 0.09, 0.052], 0.012, '#1d1a24'),
     ball([-0.13, 0.02, 0], [0.07, 0.025, 0.04], colour),
-    // Their nest goes with them.
-    loop([0, -0.13, 0], 0.085, 0.03, '#8a6a3c', { rot: [Math.PI / 2, 0, 0] }), ball([0, -0.14, 0], [0.08, 0.03, 0.08], '#a9854c'),
+    // Its legs, which hold the rim of the nest.
+    ...[-1, 1].map((s) => rod([0.01, -0.105, s * 0.04], 0.011, 0.07, '#f2a23a', { sides: 6 })),
   ]));
   // Both wings are one thing to draw, raised from the back: turned upside down and back, they beat.
   const wings = solid([], [-1, 1].map((s) => ball([0, 0.035, s * 0.1], [0.06, 0.016, 0.09], '#4a5866', null, [-s * 0.45, 0, 0])));
   wings.position.set(-0.01, 0.02, 0);
   g.add(wings);
   return { object: g, wings };
+}
+
+/** Where each bird sits on the rim, and which way it looks. */
+const PERCHES = [[-0.22, 0.04, -0.5], [-0.07, -0.08, -1.2], [0.08, 0.09, -2], [0.22, -0.03, -2.6]];
+
+/** The birds and the nest they live in, which they take with them. */
+export function flock(colours) {
+  const g = new Group();
+  g.add(solid([
+    // A bowl of twigs, hollow on top.
+    ball([0, 0, 0], [0.29, 0.14, 0.17], '#8a6a3c', (v, u) => { if (u.y > 0) v.y *= 0.2; }),
+    loop([0, 0.015, 0], 0.23, 0.04, '#a9854c', { rot: [Math.PI / 2, 0, 0], seg: [6, 22] }),
+  ], [-1, 0, 1].flatMap((s) => [
+    rope([[s * 0.16 - 0.08, -0.06, 0.13], [s * 0.16 + 0.1, 0.02, 0.17]], 0.012, '#6d5230', 3),
+    rope([[s * 0.16 + 0.07, -0.08, 0.12], [s * 0.16 - 0.06, 0.04, 0.15]], 0.01, '#b99b6d', 3),
+  ])));
+  const birds = colours.map((colour, i) => {
+    const bird = chick(colour);
+    const [x, z, turn] = PERCHES[i];
+    bird.object.position.set(x, 0.13, z);
+    bird.object.rotation.y = turn;
+    g.add(bird.object);
+    return { ...bird, turn };
+  });
+  return { object: g, birds };
 }
 
 /** Bows of sound, all in one draw: what is loud is seen as well, and hides nobody. Each grows, and grows dim. */

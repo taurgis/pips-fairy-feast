@@ -93,7 +93,8 @@ export function shadowsAct({ theatre, cast, places, sound, dim, kept }) {
       places.inside.light(0.35, 0.6);
       dim(0.2);
       sound('chime');
-      pip.setPose('cheer');
+      pip.hop(0.14);
+      pip.poke(1);
       for (const who of ['cat', 'dog', 'donkey']) /** @type {any} */ (actors[who]).do('joy');
     });
   }

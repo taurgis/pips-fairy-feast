@@ -2,8 +2,9 @@
 
 import { Group, Mesh, MeshBasicMaterial } from 'three';
 import { butterflies } from 'pips-engine/world/life/butterflies.js';
+import { cloudShape } from '../../../render/cloud.js';
 import { bake } from '../../../render/figures/bake.js';
-import { ball, block, placed, solid } from '../../../render/figures/shapes.js';
+import { block, placed } from '../../../render/figures/shapes.js';
 import { createLand } from '../../../render/land/land.js';
 import { cottage, flowerBox, frame } from '../../../render/wood/houses/parts.js';
 import { ivy, thatch, timber } from '../../../render/wood/houses/roofs.js';
@@ -12,14 +13,6 @@ import { flower, reseed, still } from './parts.js';
 /** Where the cottage stands, and how much larger than the ones in the wood it is. */
 const AT = [-2.6, 0, -3.5];
 const BIG = 1.45;
-/** Puffs of smoke, each a few round clumps, as a painter would draw a cloud. */
-const CLUMPS = [
-  [0, 0, 1],
-  [0.2, 0.06, 0.75],
-  [-0.18, 0.05, 0.7],
-  [0.04, 0.17, 0.8],
-];
-
 export function house() {
   reseed(5);
   const g = new Group();
@@ -70,17 +63,25 @@ export function house() {
     return f;
   });
   const smoke = new Group();
-  const cloud = new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.7, depthWrite: false });
+  const cloud = new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.8, depthWrite: false });
   const chimney = made.chimney.map((v, i) => v * BIG + AT[i]);
+  const shape = cloudShape(0.17);
   const puffs = [0, 1, 2].map((i) => {
-    const puff = solid([], CLUMPS.map(([cx, cy, r]) => ball([cx, cy, 0], 0.16 * r, '#ffffff')));
-    puff.traverse((o) => {
-      if (o instanceof Mesh) o.material = cloud;
-    });
+    const puff = new Mesh(shape, cloud);
     puff.userData.o = i / 3;
     smoke.add(puff);
     return puff;
   });
+  /** Each puff on its way up from the chimney, growing and thinning out. */
+  const rise = (t, calm) => {
+    puffs.forEach((m) => {
+      const k = calm ? m.userData.o + 0.15 : (t * 0.1 + m.userData.o) % 1;
+      m.position.set(chimney[0] + k * 0.7 + Math.sin(k * 6) * 0.1, chimney[1] + k * 1.6, chimney[2]);
+      m.scale.setScalar(Math.max(0.001, Math.sin(Math.min(1, 0.15 + k * 0.85) * Math.PI) * (0.6 + k)));
+    });
+  };
+  // In place before the first picture, or it lies on the path there.
+  rise(0, true);
   g.add(smoke);
   const tree = bake(meadow);
   g.add(tree.object);
@@ -104,11 +105,7 @@ export function house() {
     group: g,
     flowers,
     update(t, calm) {
-      puffs.forEach((m) => {
-        const k = calm ? m.userData.o + 0.15 : (t * 0.1 + m.userData.o) % 1;
-        m.position.set(chimney[0] + k * 0.7 + Math.sin(k * 6) * 0.1, chimney[1] + k * 1.6, chimney[2]);
-        m.scale.setScalar(Math.max(0.001, Math.sin(Math.min(1, 0.15 + k * 0.85) * Math.PI) * (0.6 + k)));
-      });
+      rise(t, calm);
       fly.update(t, calm);
       land.update(t, calm);
       flowers.forEach((f, i) => {

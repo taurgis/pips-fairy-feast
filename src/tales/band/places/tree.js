@@ -18,7 +18,7 @@ export const TWIG = Object.freeze([0, 3.05, -1.05]);
 export const OWL = Object.freeze([-2.35, 2.25, -1.25]);
 export const MOON = Object.freeze([3.4, 4.25, -6]);
 /** Under the owl's bough, and before the far fir: nothing stands between it and the child. */
-export const LIGHT = Object.freeze([-2.2, 0.45, -6.5]);
+export const LIGHT = Object.freeze([-2.5, 0.4, -6.5]);
 const BARK = '#7a5234';
 
 function tree() {
@@ -78,7 +78,7 @@ function moon() {
   };
 }
 
-/** A house so far off that only its window tells. */
+/** A house so far off that only its window tells. It is not there until somebody has seen its light. */
 function far() {
   const g = new Group();
   g.add(solid([], [
@@ -99,6 +99,7 @@ function far() {
   window_.add(halo, ...rays);
   g.add(window_);
   g.position.set(LIGHT[0], LIGHT[1], LIGHT[2]);
+  g.scale.setScalar(0.85);
   return { object: g, window: window_, halo, rays };
 }
 
@@ -116,7 +117,7 @@ export function treePlace() {
       [TREE.x - 0.05, TREE.z - 0.5, 0.78, 'canopy', 1.5], [TREE.x - 1.05, TREE.z - 0.55, 0.46, 'canopy', 1.75], [TREE.x + 1.05, TREE.z - 0.55, 0.5, 'canopy', 1.6],
       // And a little in front of the trunk, so that its top is lost in leaves.
       [TREE.x, TREE.z + 0.36, 0.34, 'canopy', 1.9],
-      [-2.4, 0.9, 1, 'toads'], [2.5, 0.8, 1, 'rocks'], [-4.4, 3.6, 1, 'verge'], [4.4, 3.6, 1, 'verge'], [0, 4.6, 1, 'verge'],
+      [-2.4, 0.9, 1, 'toads'], [3.8, 0.2, 1, 'rocks'], [-4.4, 3.6, 1, 'verge'], [4.4, 3.6, 1, 'verge'], [0, 4.6, 1, 'verge'],
     ],
     free: [[TREE.x, -0.5, 2.4, 1.7]],
     shade: [[TREE.x, TREE.z + 0.4, 4.6]],
@@ -132,9 +133,19 @@ export function treePlace() {
   /** How much he weighs on the top bough, and how far it has given. */
   let weight = 0;
   let bent = 0;
-  /** How far the evening has fallen, or -1; and whether the little light is found. */
+  /** How far the evening has fallen, or -1; whether the little light twinkles, and how far it has come up. */
   let dusk = -1;
   let found = false;
+  let seen = false;
+  let lit = 0;
+  /** The window comes first, small, then its glow, then the twinkle. */
+  const step = (from) => Math.min(1, Math.max(0, (lit - from) / 0.35));
+  function reveal() {
+    house.object.visible = lit > 0;
+    house.window.scale.setScalar(0.25 + 0.75 * step(0));
+    house.halo.visible = lit > 0.3;
+    for (const ray of house.rays) ray.visible = lit > 0.65;
+  }
   return {
     group: g,
     land,
@@ -150,9 +161,16 @@ export function treePlace() {
     dusk() {
       dusk = 0;
     },
-    /** The light far off begins to twinkle. */
+    /** The light far off begins to twinkle; the first time, it comes up out of the dark wood. */
     sparkle(on) {
       found = on;
+      if (on) seen = true;
+    },
+    /** The light is there from the first picture: they have seen it already. */
+    shine() {
+      seen = true;
+      lit = 1;
+      reveal();
     },
     /** @param {'dawn'|'night'} light */
     reset(light = 'night') {
@@ -160,7 +178,9 @@ export function treePlace() {
       dusk = -1;
       found = false;
       sky.look(false);
-      house.window.visible = true;
+      seen = false;
+      lit = 0;
+      reveal();
       weight = 0;
       bent = 0;
     },
@@ -171,8 +191,12 @@ export function treePlace() {
       }
       land.update(t, calm);
       owl.update(dt, calm);
+      if (seen && lit < 1) {
+        lit = Math.min(1, lit + dt / 1.2);
+        reveal();
+      }
       const beat = calm ? 0 : Math.sin(t * (found ? 11 : 2.2));
-      house.halo.scale.setScalar(found ? 0.55 + beat * 0.08 : 0.4 + beat * 0.04);
+      house.halo.scale.setScalar((found ? 0.55 + beat * 0.08 : 0.4 + beat * 0.04) * step(0.3));
       // A twinkle: short and now and then, often when it is found.
       const flash = calm ? 0.5 : Math.max(0, Math.sin(t * (found ? 7 : 2.6))) ** 6;
       for (const ray of house.rays) ray.scale.set((found ? 0.55 : 0.3) + flash * 0.55, 0.035, 1);
