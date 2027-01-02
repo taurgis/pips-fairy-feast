@@ -3,8 +3,9 @@
  * the white bird. Cues are times in the story; those that come after a game wait for its sentences.
  */
 
+import { bite } from '../../render/figures/bite.js';
 import { BELLS, BOUGH, ROOF, TREE } from './places/wood.js';
-import { along, TRAIL } from './places/path.js';
+import { along, behind, TRAIL } from './places/path.js';
 
 /** Where the two sit under the tree. */
 export const SLEEP = Object.freeze({ hans: [TREE.x - 0.62, TREE.z + 0.75], gretel: [TREE.x + 0.55, TREE.z + 0.78], pip: [TREE.x + 1.55, TREE.z + 1.25], y: -0.22 });
@@ -25,7 +26,7 @@ export function sheets(S) {
       go.gretel.put(-1.7, -0.35, 0.3);
       go.pip.put(-2.85, 0.05, 0.5);
       cast.carries(['porridge']);
-      box(-1, 1.5, 6.6, 3.8, [-1.1, 1.5, 4.2, 4.5]);
+      box(-1.1, 1.8, 6.9, 4.4, [-1.2, 1.8, 4.4, 5]);
       later(L(0, 0.5), () => father.do('wave'));
       later(L(1, 0.3), () => {
         hans.do('wave');
@@ -42,29 +43,56 @@ export function sheets(S) {
         items.loaf.visible = false;
         gretel.look(null);
         gretel.do('point');
-        box(-0.4, 1.55, 6.4, 4, [-0.6, 1.5, 4.1, 4.6]);
+        box(-0.5, 1.8, 6.7, 4.4, [-0.7, 1.75, 4.4, 5]);
       });
       later(L(5), () => {
         pip.hop(0.18);
         sound('yip');
       });
-      // The pan would be in the way in the wood: father keeps it, and it stands on the table on page 13.
-      later(L(5, 0.6), () => go.pip.go([[-2.25, -1]], 1.9, 1.6));
-      later(L(5, 1.9), () => {
+      // The pan would be in the way in the wood: father keeps it, and it stands on the table on page 13. The
+      // children step aside, and Pip brings it to him by the handle, in his mouth.
+      later(L(5, -0.6), () => {
+        go.gretel.go([[0.08, -0.15]], 0.1, 1.3);
+        go.hans.go([[1.08, -0.1]], -0.2, 1.3);
+        go.pip.go([[-2.35, -0.1]], 1.45, 1.5);
         cast.carries([]);
-        cast.hold('father', items.porridge, [0, -0.12, 0.1]);
+        const pan = items.porridge;
+        // Held in his jaws by the end of the handle, the pot in front.
+        bite(cast.actors.pip, pan, 0.16, 0.32);
+        pan.scale.setScalar(1 / 1.12);
+        pan.rotation.y = Math.PI;
+        pan.visible = true;
+      });
+      // Once the children are out of his way.
+      later(L(5, 0.3), () => go.father.go([[-0.9, -0.4]], -1.4, 1.2));
+      later(L(5, 1.7), () => {
+        father.look([-1.5, 0.6, -0.1]);
+        father.want = { pitch: 0.4, headP: 0.2, upLx: 1, elL: 0.35 };
+      });
+      later(L(5, 2.3), () => {
+        const pan = items.porridge;
+        cast.hold('father', pan, [0, -0.35, -0.02]);
+        pan.rotation.set(1.05, Math.PI, 0, 'XYZ');
+        pan.scale.setScalar(1);
         sound('clink');
+        later(L(5, 2.6), () => {
+          father.look(null);
+          father.want = { upLx: 0.15, elL: 0.95 };
+        });
       });
       // Out of Gretel's way before she sets off.
       later(L(5, 3.4), () => go.pip.go([[-2.85, -0.4]], 1, 1.4));
       later(L(6, -0.1), () => {
-        const [x, z] = along(TRAIL[0] + 0.25);
+        const [x, z] = behind(TRAIL[0] + 0.25);
         // Father steps back, off the path.
-        go.father.go([[0.35, -1.75]], -0.3, 1.3);
-        go.hans.go([[x, z]], 0.5, 1.2);
-        go.gretel.go([along(TRAIL[0] - 1.1)], 0.7, 1.1);
-        cast.hold('hans', stones[7].group, [0, -0.02, 0.09]);
-        hans.want = { upRx: 0.8, elR: 0.7 };
+        go.father.go([[-0.95, -1.25], [0.35, -1.75]], -0.3, 1.5);
+        // Gretel first: Hansel would walk through her.
+        later(L(6, 0.4), () => go.gretel.go([behind(TRAIL[0] - 1.1)], 0.7, 1.1));
+        later(L(6, 1), () => {
+          go.hans.go([[x, z]], 0.5, 1.2);
+          cast.hold('hans', stones[7].group, [0, -0.02, 0.09]);
+          hans.want = { upRx: 0.8, elR: 0.7 };
+        });
       });
       // After the sixth pebble: night, the moon, and they light up as they were laid.
       later(L(13, -0.35), () => {
@@ -74,10 +102,11 @@ export function sheets(S) {
         dim(0.42);
         sound('soft');
         items.moon.visible = true;
-        items.moon.position.set(3.2, 1.6, -7);
-        cast.arc(items.moon.position, { x: 2.2, y: 4.3, z: -7 }, 2.4, 0, null, true);
-        box(0.2, 1.2, 6.8, 5, [0.2, 1.2, 4.9, 6.4]);
-        for (const who of all) who.look([2.2, 4.3, -7]);
+        items.moon.position.set(2, 2.4, -7);
+        cast.arc(items.moon.position, { x: 0.9, y: 3.75, z: -7 }, 2.4, 0, null, true);
+        // High enough for the whole moon, above the crowns.
+        box(0.2, 1.75, 6.8, 5.8, [0.2, 1.7, 4.9, 6.4]);
+        for (const who of all) who.look([0.9, 3.75, -7]);
         stones.slice(0, 6).forEach((stone, i) => {
           later(L(13, 0.35 + i * 0.3), () => {
             stone.shine(1);
@@ -89,6 +118,13 @@ export function sheets(S) {
       later(L(14, -0.2), () => {
         for (const who of all) who.look(null);
         path.window(true);
+        // Their father waits beside his door, and waves when they come.
+        go.father.go([[-0.45, -1.5]], 0.35, 1.2);
+        later(L(14, 1.6), () => {
+          father.look([0.3, 0.8, -0.2]);
+          father.do('wave');
+        });
+        later(L(14, 3.4), () => father.do('wave'));
         // Home in the order they stand: nobody has to pass anybody.
         go.pip.go([along(2.8), along(1.4), along(0.2)], -2.4, 1.6);
         // Pip goes first: they follow when he has turned round.
@@ -96,7 +132,7 @@ export function sheets(S) {
           go.gretel.go([along(4.4), along(3), along(1.6)], -2.4, 1.35);
           go.hans.go([along(5.6), along(4.2), along(2.9)], -2.4, 1.35);
         });
-        box(-0.9, 1.3, 6.2, 3.8, [-1.1, 1.4, 4.4, 5]);
+        box(-0.5, 2, 6.6, 5.4, [-0.8, 1.8, 4.6, 6]);
       });
     },
 
@@ -108,7 +144,7 @@ export function sheets(S) {
       go.gretel.put(-3.75, 1.05, 1.45);
       go.pip.put(-5.15, 1.25, 1.45);
       box(-0.6, 1.1, 6.4, 3.2, [-0.8, 1.15, 4.3, 4]);
-      go.hans.go([[-0.9, 0.9], [0.6, 0.85]], 1, 0.7);
+      go.hans.go([[-0.9, 0.9], [0.95, 0.85]], 1, 0.7);
       go.gretel.go([[-2, 1.05], [-0.55, 1.05]], 1.2, 0.7);
       go.pip.go([[-3.35, 1.3], [-1.9, 1.4]], 1.4, 0.75);
       items.crumbs.forEach((one, i) => {
@@ -147,14 +183,24 @@ export function sheets(S) {
         box(0, 1.15, 5.4, 3, [-0.1, 1.2, 3.8, 3.8]);
       });
       later(L(6, -0.3), () => {
-        hans.look(null);
-        gretel.look(null);
         pip.setPose(null);
-        go.gretel.go([[-0.45, 1.01]], 0.35, 0.9);
+        // Near enough for their hands to meet, both turned a little to one another.
+        go.gretel.go([[-0.36, 0.85]], 0.2, 0.9);
+        go.hans.face(-0.2);
+        hans.look([-0.36, 0.8, 2]);
+        gretel.look([0.6, 0.85, 2]);
       });
-      later(L(6, 0.4), () => {
-        gretel.want = { upLz: 0.75, elL: 0.1 };
-        hans.want = { upRz: 0.75, elR: 0.1 };
+      // In two steps: arms that swing out at once reach further than where they stop.
+      [0.6, 1].forEach((part, i) => later(L(6, 1.1 + i * 0.4), () => {
+        gretel.want = { upLz: 0.55 * part, elL: 0.06 };
+        hans.want = { upRz: 0.6 * part, elR: 0.06 };
+      }));
+      // Off together, slowly, hand in hand.
+      later(L(7, 0.9), () => {
+        go.hans.go([[0.95, 1.3]], 0, 0.35);
+        go.gretel.go([[-0.36, 1.3]], 0, 0.35);
+        hans.look([-0.36, 0.8, 2.45]);
+        gretel.look([0.6, 0.85, 2.45]);
       });
     },
 
@@ -214,7 +260,8 @@ export function sheets(S) {
         white.face(-0.2);
         hans.do('hush');
       });
-      const flights = [[L(4, -0.1), [2.6, 2.1, -1.6]], [L(5, -0.1), [3.4, 2.4, -2.8]], [L(6, -0.2), [ROOF[0] - 0.2, ROOF[1] + 0.4, ROOF[2] + 0.4]]];
+      // The last one ends on the ridge of the far roof.
+      const flights = [[L(4, -0.1), [2.6, 2.1, -1.6]], [L(5, -0.1), [3.4, 2.4, -2.8]], [L(6, -0.2), [ROOF[0] + 0.1, ROOF[1] + 0.03, ROOF[2]]]];
       flights.forEach(([when, to], i) => {
         later(when, () => {
           if (i === 0) wood.curtain.forEach((half, n) => cast.arc(half.position, { x: half.position.x + (n ? 2.1 : -2.1), y: 0, z: half.position.z }, 1.5, 0, undefined, true));
@@ -232,7 +279,11 @@ export function sheets(S) {
             go.gretel.go([[2.05, 0.05]], 2.2, 0.8);
             go.pip.go([[3.1, 0.85]], 2.3, 1.1);
           }
-          if (i === 2) box(2.6, 1.7, 6.6, 4, [3, 1.9, 4.6, 4.8]);
+          if (i === 2) {
+            box(2.6, 1.7, 6.6, 4, [3, 1.9, 4.6, 4.8]);
+            // Landed, it looks back at them.
+            later(when + 1.7, () => white.face(-0.5));
+          }
         });
       });
       later(L(6, long(6) + 0.2), () => wood.ring(2));

@@ -14,7 +14,7 @@ export const CROSS = Object.freeze({
   bank: [-1.25, NEAR - 0.35],
   there: [1.05, FAR + 0.5],
   // Whoever waits stands left of the way the duck swims, so nobody hides it.
-  wait: { gretel: [-1.55, NEAR + 0.25], hans: [-2.5, NEAR + 0.6], pip: [-3.35, NEAR + 1.3] },
+  wait: { gretel: [-1.55, NEAR + 0.25], hans: [-2.5, NEAR + 0.6], pip: [-3.45, NEAR + 1.3] },
   landed: { gretel: [1.25, FAR - 0.7], hans: [2.4, FAR - 0.45], pip: [0.05, FAR - 0.8] },
 });
 /** The pebbles as they are met on the way home: the last one laid comes first. */

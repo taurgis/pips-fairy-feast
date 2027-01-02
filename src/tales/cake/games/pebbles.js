@@ -5,13 +5,15 @@
  */
 
 import { bite } from '../../../render/figures/bite.js';
-import { along, TRAIL } from '../places/path.js';
+import { along, behind, TRAIL } from '../places/path.js';
 import { atGround, spot, TAP, timers, shows } from '../../../render/stage/kit.js';
 
 /** How far apart the pebbles are, more or less. */
 const APART = 0.85;
 const COUNT = TRAIL.length;
-const BESIDE = Object.freeze([-2.6, -0.5]);
+const BESIDE = Object.freeze([-2.85, 0.1]);
+/** In front and left of the row, where he hides none of it. */
+const ASIDE = Object.freeze([-1.65, 1.8]);
 
 /** @param {import('../set.js').Stage} stage */
 export function pebblesAct({ theatre, cast, sound }) {
@@ -35,12 +37,12 @@ export function pebblesAct({ theatre, cast, sound }) {
 
   function walks() {
     const s = next();
-    // Round the bend with the path, and not across it into each other.
-    const to = (far) => [along(far - APART / 2), along(far)];
+    // Round the bend with the path, and not across it into each other; behind the row, never in front of it.
+    const to = (far) => [behind(far - APART / 2), behind(far)];
     go.hans.go(to(s + 0.25), 0.35, 1.3);
     go.gretel.go(to(s - 1.2), 0.55, 1.15);
     // At first there is no room behind them: he waits beside the path.
-    if (!aside) go.pip.go(s - 2.75 > 0.3 ? to(s - 2.75) : [BESIDE], 0.8, 1.5);
+    if (!aside) go.pip.go(s - 2.75 > 0.6 ? to(s - 2.75) : [BESIDE], 0.8, 1.5);
   }
 
   /** Pip trots back, takes the second one up and brings it to Hansel. */
@@ -55,9 +57,7 @@ export function pebblesAct({ theatre, cast, sound }) {
       // The stone lies 0.06 over where it stands on the ground.
       bite(pip, stone.group, 0.145, 0.04);
       sound('pop');
-      const s = next();
-      const [x, z] = along(s);
-      go.pip.go([[x - 1.8, z + 0.4]], 1.4, 2.2);
+      go.pip.go([ASIDE], 1.4, 2.2);
     });
     clock.later(2.1, () => {
       pip.hop(0.2);
@@ -66,6 +66,7 @@ export function pebblesAct({ theatre, cast, sound }) {
     });
     clock.later(3, () => {
       cast.scene.attach(stone.group);
+      stone.group.scale.setScalar(1);
       cast.arc(stone.group.position, home, 0.6, 0.7, (k) => {
         if (k < 1) return;
         stone.group.rotation.set(0, 0, 0);
@@ -137,7 +138,7 @@ export function pebblesAct({ theatre, cast, sound }) {
       return after >= 1.1 && !fetched;
     },
     start() {
-      theatre.box(0.4, 0.85, 6.6, 4.6, [0.35, 0.9, 4.6, 6]);
+      theatre.box(0.4, 0.85, 6.6, 4.6, [0.45, 0.9, 4.6, 6]);
       cast.hold('hans', stones[7].group, [0, -0.02, 0.09]);
       hans.want = { upRx: 0.95, elR: 0.75 };
       walks();
