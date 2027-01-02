@@ -194,9 +194,9 @@ export function rollAct({ theatre, cast, places, sound, cut }) {
           sound('plank');
           cast.dust(hx, stop, 1.4);
         }
-      } else {
+      } else if (arrived < 0.7) {
         arrived += dt;
-        // It rocks back from the door and lies still.
+        // It rocks back from the door and lies still. From then on the direction may move it.
         const [, hz] = DOOR.out;
         barrel.position.z = hz + 0.45 + Math.sin(Math.min(1, arrived / 0.7) * Math.PI) * 0.3;
         barrel.position.y = middle(1);

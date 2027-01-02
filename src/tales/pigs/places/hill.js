@@ -4,7 +4,7 @@
  */
 
 import { Group } from 'three';
-import { ball, block, flat, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { ball, block, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { hen } from '../blow-things.js';
 import { createLand } from '../../../render/land/land.js';
 import { flutterers } from './land.js';
