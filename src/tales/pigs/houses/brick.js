@@ -199,18 +199,19 @@ function courses(chimney) {
   return { base, stub, upper, top };
 }
 
-/** The chimney, on the slope at `x`. */
-export const CHIMNEY = Object.freeze({ x: 0.85, y: 3.05, z: -0.15 });
+/** The chimney, on the side of the hearth inside, its mouth well above the ridge. */
+export const CHIMNEY = Object.freeze({ x: -0.85, y: 3.16, z: -0.15 });
 
 /** @param {{ staged?: boolean }} [how] staged: it can also stand half built, and be finished before the child's eyes */
 export function brickHouse({ staged = false } = {}) {
   const { d } = BRICK;
+  const { x: at, y: top, z } = CHIMNEY;
   const chimney = [
-    block([CHIMNEY.x, 2.55, CHIMNEY.z], [0.36, 0.9, 0.36], '#b9553f', 0.03),
-    block([CHIMNEY.x, 3.02, CHIMNEY.z], [0.46, 0.1, 0.46], '#8c4a61', 0.02),
-    flat([CHIMNEY.x, 3.075, CHIMNEY.z], [0.13, 0.01, 0.13], DARK),
+    block([at, (top + 2.1) / 2 - 0.05, z], [0.4, top - 2.2, 0.4], '#b9553f', 0.03),
+    block([at, top - 0.08, z], [0.52, 0.12, 0.52], '#8c4a61', 0.02),
+    flat([at, top - 0.015, z], [0.15, 0.01, 0.15], DARK),
   ];
-  for (let y = 2.35; y < 2.95; y += 0.18) chimney.push(board_([CHIMNEY.x, y, CHIMNEY.z + 0.19], [0.3, 0.03, 0.012], MORTAR));
+  for (let y = 2.4; y < top - 0.18; y += 0.18) chimney.push(board_([at, y, z + 0.21], [0.33, 0.03, 0.012], MORTAR));
   const group = new Group();
   const parts = staged ? courses(chimney) : null;
   if (parts) group.add(...Object.values(parts));
@@ -259,8 +260,8 @@ export function brickHouse({ staged = false } = {}) {
     show(wet, there);
     pressed.forEach((g, i) => show(g, there && i < n));
   };
-  // As every later page knows the house: with Pip's print beside the door.
-  paws(1);
+  // As every later page knows the house: with the three prints the child pressed beside the door.
+  paws(3);
 
   /** How far the walls have gone up since they were asked for, and the roof has come down: 0 to 1. */
   let rise = 1;

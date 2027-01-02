@@ -14,7 +14,7 @@ const ON_ROOF = 1.1;
 const JERKS = 4;
 /** Where the hips are, behind the front of the chimney, and how long a leg hangs. */
 export const HIP = Object.freeze([ROOM.hearth, 1.05, -0.86]);
-const HANG = 0.5;
+const HANG = 0.55;
 /** Where the third pig looks up the chimney, and where he goes when he has had enough. */
 const PEEK = [-0.98, -0.56];
 const ASIDE = [-0.76, -0.5];
@@ -100,9 +100,16 @@ export function potAct({ theatre, cast, sound }) {
     }
     feet.scale.set(1.35, long, 1.35);
     const beat = time * (calm ? 2.5 : 7);
+    // Never out past the stones of the hearth.
+    const within = (a) => Math.max(-0.22, Math.min(0.22, a));
     // One foot feels about while the other rests on the find.
-    right.rotation.set(fore + (aim ? 0 : Math.sin(beat) * kick), 0, side + (aim ? 0 : Math.sin(beat * 0.5) * 0.15));
-    left.rotation.set(Math.sin(beat + 2.2) * kick - 0.1, 0, -0.1 + Math.sin(beat * 0.6 + 1) * 0.12);
+    right.rotation.set(within(fore) + (aim ? 0 : Math.sin(beat) * kick), 0, within(side) + (aim ? 0 : Math.sin(beat * 0.5) * 0.08));
+    left.rotation.set(Math.sin(beat + 2.2) * kick - 0.1, 0, -0.08 + Math.sin(beat * 0.6 + 1) * 0.06);
+    // Pulled up and curling: bent at the joint, the soles turned to us, most of all with nothing to stand on.
+    const [knee, other] = feet.userData.knees;
+    const drawn = aim ? -0.15 : -0.45;
+    other.rotation.x = drawn + Math.sin(beat + 1) * 0.35 * (calm ? 0.4 : 1);
+    knee.rotation.x = drawn + Math.sin(beat + 3.4) * 0.35 * (calm ? 0.4 : 1);
     if (dt > 0 && time % 1.7 < dt) sound('scrape');
   }
 

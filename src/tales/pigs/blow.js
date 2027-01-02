@@ -20,6 +20,8 @@ const ENOUGH = 15;
 const names = /** @type {(keyof typeof LOOSE)[]} */ (Object.keys(LOOSE));
 /** A sock as a nightcap: open end down, leaning back, its foot hanging behind. */
 const CAPPED = new Quaternion().setFromEuler(new Euler(0, 0, Math.PI + 0.45));
+/** The cap sits a little askew. */
+const ASKEW = new Quaternion().setFromEuler(new Euler(-0.08, 0, 0.18));
 /** Where the sock comes flying from, and how long it is in the air. */
 const LINE = new Vector3(-3.4, 1.8, 1);
 const FLIGHT = 0.7;
@@ -62,6 +64,14 @@ export function blowAct({ theatre, cast, places, page, sound }) {
     }
   }
 
+  /** On his head between the ears, turning with it. */
+  function capOn() {
+    const { head, nightcap } = wolf.bones;
+    head.updateWorldMatrix(true, false);
+    head.localToWorld(things.cap.position.copy(nightcap.position));
+    head.getWorldQuaternion(things.cap.quaternion).multiply(ASKEW);
+  }
+
   /** The sock sails to the hen's head, wherever she is by then, and stays on it. */
   function sock(dt) {
     if (sockWay < 0) return;
@@ -87,6 +97,7 @@ export function blowAct({ theatre, cast, places, page, sound }) {
       const thing = things[name];
       const [x, y, z] = LOOSE[name];
       cast.arc(thing.position, { x, y, z }, 0.8 + i * 0.15, 0.6 + i * 0.2, (k) => {
+        thing.rotation.x = 0;
         thing.rotation.z = Math.sin(k * Math.PI) * (i + 2);
         thing.rotation.y = name === 'hen' ? Math.PI : k * Math.PI * 2;
       });
@@ -107,8 +118,9 @@ export function blowAct({ theatre, cast, places, page, sound }) {
     // Each time something else: the third the hat of the third pig, the fourth he blows himself backwards.
     if (count === 3) {
       things.cap.position.set(HOUSE[0], 2.2, HOUSE[1] + 0.5);
-      const head = wolf.bones.head.getWorldPosition(things.hen.position.clone());
-      cast.arc(things.cap.position, { x: head.x, y: head.y + 0.55, z: head.z }, 0.9, 0.9, (k) => {
+      const head = wolf.bones.nightcap.getWorldPosition(things.hen.position.clone());
+      cast.arc(things.cap.position, head, 0.9, 0.9, (k) => {
+        things.cap.rotation.x = 0;
         things.cap.rotation.z = (1 - k) * 7;
       });
     }
@@ -273,10 +285,7 @@ export function blowAct({ theatre, cast, places, page, sound }) {
         if (time >= BLOW + (stone ? 0 : 0.4)) over();
       } else if (state === 'ready' && stone && count > 0 && since >= ENOUGH) finish();
       sock(dt);
-      if (things.cap.visible && count === 3 && state !== 'blowing') {
-        const head = wolf.bones.head.getWorldPosition(things.cap.position);
-        head.y += 0.55;
-      }
+      if (things.cap.visible && count === 3 && state !== 'blowing') capOn();
       door(dt);
     },
     stop() {

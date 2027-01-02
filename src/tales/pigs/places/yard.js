@@ -3,7 +3,8 @@
  * visit the straw of the first house still lies about.
  */
 
-import { Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
+import { Group, Mesh, MeshBasicMaterial } from 'three';
+import { cloudShape } from '../../../render/cloud.js';
 import { rod, shadow } from '../../../render/figures/shapes.js';
 import { brickHouse, CHIMNEY } from '../houses/brick.js';
 import { strawHouse } from '../houses/straw.js';
@@ -19,19 +20,24 @@ export const HOUSE = Object.freeze([-1.15, -0.85]);
 /** On the sills of the stone house: left, right and in the gable. */
 const SILLS = Object.freeze([[HOUSE[0] - 0.9, 0.5, HOUSE[1] + 0.76], [HOUSE[0] + 0.9, 0.5, HOUSE[1] + 0.76], [HOUSE[0] + 0.05, 1.65, HOUSE[1] + 0.76]]);
 
-/** Smoke that rises from the chimney of the stone house. */
+/** Soft puffs that come out of the mouth of the chimney, grow, lean with the wind and thin out to nothing. */
 function smoke(at) {
-  const material = new MeshBasicMaterial({ color: '#f4f1ea', transparent: true, opacity: 0.75 });
-  const puffs = [0, 1, 2].map(() => new Mesh(new SphereGeometry(0.14, 10, 8), material));
+  const shape = cloudShape(0.15);
+  const puffs = [0, 1, 2, 3].map(() => new Mesh(shape, new MeshBasicMaterial({ color: '#f4f1ea', vertexColors: true, transparent: true, depthWrite: false })));
+  // After the far wood, or the painted trees are drawn over them.
+  puffs.forEach((p) => (p.renderOrder = 2));
   const group = new Group();
   group.add(...puffs);
   return {
     object: group,
     update(t, calm) {
       puffs.forEach((p, i) => {
-        const k = calm ? (i + 0.5) / 3 : (t * 0.22 + i / 3) % 1;
-        p.position.set(at[0] + k * 0.4, at[1] + 0.1 + k * 1.1, at[2]);
-        p.scale.setScalar(0.5 + Math.sin(k * Math.PI) * 0.8);
+        const k = calm ? (i + 0.5) / puffs.length : (t * 0.16 + i / puffs.length) % 1;
+        // Far over on the wind: higher it would leave the picture, and nobody would see it.
+        p.position.set(at[0] + k * 1.2, at[1] + 0.03 + k * 0.1 - k * k * 0.12, at[2]);
+        p.scale.setScalar(0.4 + k * 1.1);
+        p.rotation.z = k * 1.4 + i * 2;
+        p.material.opacity = 0.85 * Math.min(1, k * 6) * (1 - k);
       });
     },
   };
