@@ -224,6 +224,8 @@ Mended in 686dcc7.
 ### M23. There is no light in the pumpkin
 **FIG** · rank 2 · page 6 (17 s to the end, sentence 6 "en een lichtje erin"), page 7 (0 to 17 s), page 11.
 
+Mended in 3c88e15.
+
 - See it: `npm run film -- band 6 --full 21`
 - Wrong: Eyes and mouth are flat pale yellow shapes stuck on the skin. No depth, no glow, no light on the stump or the grass. docs/games/band.md asks for light on the grass.
 - Should be: The cuts show a thick orange rim and a deep yellow inside, brighter below; a soft warm glow before the face and a yellow patch on stump and grass, flickering softly (still in calm).
