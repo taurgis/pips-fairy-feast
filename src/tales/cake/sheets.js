@@ -24,7 +24,7 @@ export function sheets(S) {
       go.hans.put(-0.4, -0.3, -0.15);
       go.gretel.put(-1.7, -0.35, 0.3);
       go.pip.put(-2.85, 0.05, 0.5);
-      cast.carries(['hanky', 'porridge']);
+      cast.carries(['porridge']);
       box(-1, 1.5, 6.6, 3.8, [-1.1, 1.5, 4.2, 4.5]);
       later(L(0, 0.5), () => father.do('wave'));
       later(L(1, 0.3), () => {
@@ -51,7 +51,7 @@ export function sheets(S) {
       // The pan would be in the way in the wood: father keeps it, and it stands on the table on page 13.
       later(L(5, 0.6), () => go.pip.go([[-2.25, -1]], 1.9, 1.6));
       later(L(5, 1.9), () => {
-        cast.carries(['hanky']);
+        cast.carries([]);
         cast.hold('father', items.porridge, [0, -0.12, 0.1]);
         sound('clink');
       });

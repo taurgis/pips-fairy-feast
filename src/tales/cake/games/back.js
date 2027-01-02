@@ -1,7 +1,7 @@
 /**
  * @file Back along the pebbles: a row of lights through the grass, the nearest the brightest. The three hop
  * to the stone that is touched; it rings, a tone lower each time, and Hansel picks it up. His pockets are
- * full, so for each pebble that goes in a pearl pops out, and Pip catches it in grandmother's handkerchief.
+ * full, so for each pebble that goes in a pearl pops out, and Pip catches it in a cloth.
  */
 
 import { spot, TAP, timers, shows } from '../../../render/stage/kit.js';
@@ -24,7 +24,7 @@ export function backAct({ theatre, cast, sound }) {
 
   const at = (i) => [stones[i].group.position.x, 0.08, stones[i].group.position.z];
 
-  /** A pearl pops out of his pocket and lands in Pip's handkerchief. */
+  /** A pearl pops out of his pocket and lands in Pip's cloth. */
   function pearl() {
     const one = items.pearls[caught % items.pearls.length];
     const p = hans.group.position;
@@ -143,13 +143,13 @@ export function backAct({ theatre, cast, sound }) {
       if (after >= 1.2 && cloth.visible) {
         cloth.visible = false;
         for (const one of items.pearls) one.visible = false;
-        cast.carries(['hanky']);
+        cast.carries([]);
         sound('pop');
       }
       // The nearest shines the most, and breathes.
       for (let i = got; i < COUNT; i += 1) stones[i].shine(i === got ? 1.1 + Math.sin(time * 4) * 0.35 : 0.45);
       if (walking && !go.hans.going) arrived();
-      // The handkerchief goes along in front of Pip's paws.
+      // The cloth goes along in front of Pip's paws.
       const p = pip.group.position;
       cloth.position.x += (p.x - 0.55 - cloth.position.x) * Math.min(1, dt * 6);
       cloth.position.z += (p.z + 0.25 - cloth.position.z) * Math.min(1, dt * 6);

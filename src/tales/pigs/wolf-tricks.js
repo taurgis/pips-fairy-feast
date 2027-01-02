@@ -7,7 +7,8 @@
 import { Color, Vector3 } from 'three';
 import { restJoints } from 'pips-engine/fox/rig.js';
 import { NAMES } from 'pips-engine/fox/shape.js';
-import { ball, block, loop, merge } from '../../render/figures/shapes.js';
+import { ball, merge } from '../../render/figures/shapes.js';
+import { kerchief, knotted } from '../../render/figures/wolf-cloth.js';
 import { puddle as pool } from './water.js';
 
 const GONE = 0.00001;
@@ -15,17 +16,7 @@ const { neck } = restJoints();
 /** The shapes are built at twice the figure's numbers. */
 const twice = (p, dx = 0, dy = 0, dz = 0) => [p[0] * 2 + dx, p[1] * 2 + dy, p[2] * 2 + dz];
 
-/** A white handkerchief with a red hem and a flower, `s` large, at `c`, turned by `rot`. */
-export const kerchief = (c, s = 1, rot = [-0.3, 0, 0.78]) => [
-  block(c, [0.3 * s, 0.3 * s, 0.03], '#e2455a', 0.02, rot),
-  block([c[0], c[1], c[2] + 0.014], [0.24 * s, 0.24 * s, 0.026], '#fffdf4', 0.02, rot),
-  ball([c[0], c[1], c[2] + 0.04], 0.034 * s, '#ffd24d'),
-  ...[0, 1, 2, 3, 4].map((i) => ball([c[0] + Math.cos((i * 2 * Math.PI) / 5) * 0.05 * s, c[1] + Math.sin((i * 2 * Math.PI) / 5) * 0.05 * s, c[2] + 0.033], 0.032 * s, '#e2455a')),
-];
-
 const AT = { blowing: [0, 0.447, 0.424], tongue: [0.042, 0.43, 0.34], atNose: [0, 0.41, 0.45], atNeck: neck };
-/** Lean of his neck, and a quarter turn for a corner that points down. */
-const LEAN = 0.55;
 /** The bones of his body, which a deep breath pushes apart. */
 const TORSO = new Set(['pelvis', 'mid', 'chest', 'neck'].map((name) => NAMES.indexOf(name)));
 /** The line through the middle of him, and where his hind and his fore paws stand: he rears and bows over those. */
@@ -47,8 +38,7 @@ const SHAPES = {
     }, [0.12, 0.8, 0.36]),
   ],
   atNose: () => kerchief(twice(AT.atNose, 0, -0.05, 0.02), 0.95, [0.2, 0, 0.6]),
-  // Knotted round his neck: a band, and the corner on his chest.
-  atNeck: () => [loop([0, 0.76, 0.09], 0.175, 0.03, '#e2455a', { rot: [Math.PI / 2 + LEAN, 0, 0], seg: [6, 24] }), ...kerchief([0, 0.64, 0.245], 0.66, [0.3, 0, Math.PI / 4])],
+  atNeck: knotted,
 };
 const KEYS = Object.keys(SHAPES);
 /** `blowing` is only the place where his breath leaves him: anything stuck on there looks like a thing he holds. */

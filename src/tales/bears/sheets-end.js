@@ -149,7 +149,7 @@ export function lastSheets(S) {
         b1.do('point');
       });
       later(L(3, -0.1), () => {
-        cast.carries(['hanky', 'porridge']);
+        cast.carries(['porridge']);
         sound('pop');
         pip.hop(0.2);
         cast.fx.stars([2.2, 1.1, 0.7], 10);

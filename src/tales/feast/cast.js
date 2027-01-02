@@ -20,6 +20,7 @@ import { pig, PIGS } from '../../render/figures/pig.js';
 import { ease, setDetail, shadow } from '../../render/figures/shapes.js';
 import { actorInk } from 'pips-engine/look/materials.js';
 import { createWolf } from '../../render/figures/wolf.js';
+import { CLOTH, tie } from '../../render/figures/wolf-cloth.js';
 import { herd } from '../../render/stage/herd.js';
 import { timers } from '../../render/stage/kit.js';
 import { leafShape, noteShape, pool } from '../../render/stage/particles.js';
@@ -82,7 +83,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
   const lighter = preset === 'high' ? 'balanced' : 'saver';
   const pip = createPip({ preset: lighter, steady: true, travel: TRAVEL, extras: CARRIED });
   pip.group.scale.setScalar(1.12);
-  const wolf = createWolf({ preset: lighter, capped: false });
+  const wolf = createWolf({ preset: lighter, more: CLOTH });
   const shades = [pip, wolf].map((fox) => {
     const spot = shadow(0.42, 0.5);
     fox.group.add(spot);
@@ -342,6 +343,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
         fox.look(null);
       }
       carry(pip.bones, []);
+      tie(wolf, true);
     },
     setCalm(value) {
       pip.setCalm(value);
