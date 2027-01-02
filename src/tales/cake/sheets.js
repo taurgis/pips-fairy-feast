@@ -12,7 +12,10 @@ import { along, behind, TRAIL } from './places/path.js';
 const LOAF = 1.3;
 
 /** Where the two sit under the tree. */
-export const SLEEP = Object.freeze({ hans: [TREE.x - 0.62, TREE.z + 0.75], gretel: [TREE.x + 0.55, TREE.z + 0.78], pip: [TREE.x + 1.55, TREE.z + 1.25], y: -0.22 });
+export const SLEEP = Object.freeze({ hans: [TREE.x - 0.62, TREE.z + 0.75], gretel: [TREE.x + 0.55, TREE.z + 0.78], pip: [TREE.x + 1.55, TREE.z + 1.25], y: 0 });
+
+/** Down on the grass against the trunk, legs stretched out and hands in the lap. */
+export const SITS = Object.freeze({ flop: 1, upLx: 0.3, upRx: 0.3, elL: 0.85, elR: 0.85, twL: 0.5, twR: 0.5 });
 
 /** @param {import('./set.js').Toolbox} S */
 export function sheets(S) {
@@ -246,8 +249,8 @@ export function sheets(S) {
       go.gretel.put(-2.05, 1.2, 1.3);
       go.pip.put(-4.75, 1.6, 1.3);
       box(-0.3, 1.45, 6, 3.7, [-0.1, 1.5, 4.2, 4.6]);
-      go.hans.go([[-2, 0.9], SLEEP.hans], 0.15, 1.2);
-      go.gretel.go([[-0.8, 1.1], SLEEP.gretel], -0.15, 1.2);
+      go.hans.go([[-2, 0.9], SLEEP.hans], 0.5, 1.2);
+      go.gretel.go([[-0.8, 1.1], SLEEP.gretel], -0.5, 1.2);
       go.pip.go([[-1, 1.7], SLEEP.pip], -0.5, 1.4);
       later(L(0, 1), () => {
         wood.land.drift('night');
@@ -258,10 +261,10 @@ export function sheets(S) {
         for (const [who, at] of [['hans', SLEEP.hans], ['gretel', SLEEP.gretel]]) {
           const person = cast.actors[who];
           // Down on to the ground bit by bit: nobody is put there in one picture.
-          go[who].face(who === 'hans' ? 0.15 : -0.15);
+          // Turned a little to one another, so that the legs are seen from the side.
+          go[who].face(who === 'hans' ? 0.5 : -0.5);
           cast.arc(go[who].me, { x: at[0], y: SLEEP.y, z: at[1] }, 0.6, 0);
-          person.sit = true;
-          person.want = { upLx: 0.5, upRx: 0.5, elL: 1.5, elR: 1.5 };
+          person.want = { ...SITS };
         }
       });
     },
