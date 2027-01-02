@@ -31,6 +31,9 @@ export const sparing = () => fine < FINE.balanced;
 export const finely = (seg) => (fine >= FINE.balanced ? seg : undefined);
 const faces_ = (n, least) => Math.max(least - fewer, Math.round(n * fine));
 
+/** `n` faces for what is made by hand, fewer on the lighter qualities, and never under `least`. */
+export const faces = faces_;
+
 /** How many faces round a ball, by its size. */
 const BIG = [22, 15];
 const MID = [14, 10];
@@ -112,6 +115,9 @@ export function solid(inked, plain = []) {
   if (plain.length) group.add(new Mesh(merge(plain), plainMaterial));
   return group;
 }
+
+/** What lies on something that has a line already: the lightest quality draws it without a line of its own. */
+export const laid = (shapes, plain = []) => (sparing() ? solid([], [...shapes, ...plain]) : solid(shapes, plain));
 
 export function placed(object, x, y, z) {
   object.position.set(x, y, z);

@@ -9,6 +9,9 @@ Looked up on 2026-12-30. It is what studies of digital picture books say; none o
 | [Son, Butcher and Liang](https://www.journals.uchicago.edu/doi/10.1086/707009) (only the summary was read) point the same way: touching that belongs to the story | The same |
 | On questions during reading the studies disagree. In [one with 117 children](https://academic.oup.com/chidev/article/93/2/e149/8255019) questions with an answer to them did help | Few questions, and only where Pip wonders about it himself |
 
+## How people and animals are built and move
+Looked up on 2027-01-02, with a trial, what it costs and the packages to build it: [`research/figures.md`](research/figures.md).
+
 ## Sources of the tales
 Told in our own words from old texts without copyright: [Grimm](https://archive.vcu.edu/germanstories/grimm/grimm_menu.html) (Little Red Riding Hood, Hansel and Gretel, the Bremen town musicians), [Jacobs](https://gutenberg.org/cache/epub/7439/pg7439-images.html) (the three little pigs), [Southey, 1837](https://surlalunefairytales.com/oldsite/goldilocks/history.html) (the three bears), [Perrault, 1697](https://en.wikipedia.org/wiki/Cinderella) (Cinderella). Modern translations and retellings do have copyright: do not take sentences from them.
 
