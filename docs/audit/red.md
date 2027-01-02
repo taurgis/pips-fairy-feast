@@ -152,6 +152,8 @@ Mended in e8272af.
 - Likely cause: src/tales/red/sheets.js:58 `basket`: the places of `go.mother` and `go.red` are too close for her bow. Move her 0.4 to the left.
 
 ### R17. The basket flies up before her face with every gesture
+Mended in 66fa52b.
+
 **FIG** · rank 2 · Page 2, 2.8–3.3 s; page 3, 4–5 s; page 4, 14.7–16.2 s (on phone it is out of sight for a second); page 7, 19.5–20.5 and 24.5–26 s; page 8, 11–12 s. Tablet, phone, calm.
 
 - See it: `npm run film -- red 4 --from 10.2 --to 17.2 --every 0.5 --cols 5 --rows 3 --cell 380`
@@ -315,6 +317,8 @@ Mended in e8272af.
 - Likely cause: sheets.js:119 `wood`: behind the tree he looks to the left and his snout is longer than the trunk is wide. Turn his head to the right, or stand him further right.
 
 ### R35. Hair through the hat, and arms that sink into the dress
+Mended in 66fa52b.
+
 **FIG** · rank 3 · The hunter on pages 10–12; Red on nearly every page, grandmother on page 12, mother on page 2. Tablet, phone, calm.
 
 - See it: `npm run film -- red 12 --full 2.6,33`
