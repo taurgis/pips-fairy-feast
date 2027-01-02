@@ -139,6 +139,7 @@ Mended in 8fb7123.
 ### F14. "They danced and they ate" shows two sitting still
 **FEAST-D** · rank 2 · p13 sleep, 0 to 2.5 s, sentence 1. All sizes.
 
+Mended in 561b5c1.
 - See it: `npm run film -- feast 13 --from 1 --to 2 --every 2 --cols 1 --rows 1 --cell 1200`
 - Wrong: Where is the feast? A page ago twenty guests sat at the table. Now there is nobody, and the two who are left do nothing.
 - Should be: Two seconds of feast first (the hall, all dancing, the wolf with a partner), then outside to the stars. Cheaper: start outside with lit castle windows, moving shadows in them and notes drifting out, Pip and the wolf coming down the path from there.
