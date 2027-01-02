@@ -113,7 +113,7 @@ export function outside(S) {
       later(L(5), () => mother.do('laugh'));
       later(L(6, -0.2), () => {
         pip.setPose(null);
-        go.pip.go([[1.74, 1.05]], -0.95, 1.2);
+        go.pip.go([[1.84, 1.05]], -0.95, 1.2);
       });
       later(L(6, 0.6), () => {
         pip.look([0.95, 0.55, 0.65]);
@@ -124,7 +124,7 @@ export function outside(S) {
     // The wood was green | a wolf from behind a tree | Good day | To grandmother | said | three big oaks
     wood: () => {
       go.red.put(-5.4, 0.8, 1.5);
-      go.pip.put(-6.95, 1, 1.5);
+      go.pip.put(-7.05, 1, 1.5);
       go.wolf.put(3.15, -2.9, 0.75);
       box(0, 1.6, 6.5, 3.9, [-0.15, 1.55, 5.6, 3.9]);
       held(red);

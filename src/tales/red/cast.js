@@ -7,7 +7,7 @@ import { Mesh, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
 import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
 import { show } from '../../render/figures/bake.js';
-import { grandmother, mother, redHood } from '../../render/figures/people.js';
+import { grandmother, mother, redHood } from '../../render/figures/cast.js';
 import { ease, shadow } from '../../render/figures/shapes.js';
 import { JAW } from '../../render/figures/jaw.js';
 import { createWolf } from '../../render/figures/wolf.js';
@@ -20,7 +20,8 @@ import { fourQuestions } from './four.js';
 import { picked } from './picked.js';
 import { bees, hungHood, knife, slipper, stones, tallFlowers } from './game-props.js';
 import { rugBump } from './rug-bump.js';
-import { bottle, capShapes, fallingCap, hanky, hunter as makeHunter, jug, needle, posy, scissors, thread } from './props.js';
+import { hunter as makeHunter } from './hunter.js';
+import { bottle, capShapes, fallingCap, hanky, jug, needle, posy, scissors, thread } from './props.js';
 import { scentTrail } from './scent-trail.js';
 
 /** How the quilt lies over who is in the bed: each bump x, z, how wide, how long, how high. */

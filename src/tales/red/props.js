@@ -1,6 +1,6 @@
 /**
- * @file The things of the last pages: the hunter, grandmother's nightcap, and what hands hold. Nothing sharp is
- * near anybody: the scissors cut a seam, as in cloth.
+ * @file The things of the last pages: grandmother's nightcap and what hands hold. Nothing sharp is near anybody:
+ * the scissors cut a seam, as in cloth.
  */
 
 import {
@@ -9,8 +9,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bake } from '../../render/figures/bake.js';
-import { person } from '../../render/figures/people.js';
-import { ball, block, loop, placed, rod, solid } from '../../render/figures/shapes.js';
+import { ball, loop, placed, rod, solid } from '../../render/figures/shapes.js';
 import { unlined } from './cake-props.js';
 import { juice } from './places/parts.js';
 
@@ -33,40 +32,6 @@ export const jug = () =>
     ],
     [],
   ));
-
-const COAT = '#4f7a3a';
-const HAT = '#3b5a30';
-const BEARD = '#8a5a34';
-
-/** The hunter: built like the others, with a short coat, a hat with a feather and a friendly beard. */
-export const hunter = () =>
-  person({
-    height: 1.34,
-    dress: COAT,
-    short: true,
-    socks: '#8a6a4a',
-    shoes: '#5a3b28',
-    hair: BEARD,
-    wear: {
-      head: [
-        // Beard and moustache, round a mouth that stays free.
-        ball([0, 0.04, 0.2], [0.27, 0.2, 0.17], BEARD),
-        ball([0.09, 0.235, 0.36], [0.11, 0.045, 0.05], BEARD, null, [0, 0, -0.3]),
-        ball([-0.09, 0.235, 0.36], [0.11, 0.045, 0.05], BEARD, null, [0, 0, 0.3]),
-        // Wide and deep enough to go over his hair.
-        ball([0, 0.74, 0], [0.41, 0.24, 0.39], HAT),
-        rod([0, 0.64, 0], 0.54, 0.05, HAT),
-        loop([0, 0.7, 0], 0.4, 0.035, '#d9a550', { rot: [Math.PI / 2, 0, 0] }),
-        ball([0.36, 0.92, -0.05], [0.05, 0.17, 0.03], '#e07b2c', null, [0, 0, -0.55]),
-      ],
-      torso: [
-        rod([0, 0.36, 0], 0.34, 0.07, '#5a3b28'),
-        block([0, 0.36, 0.34], [0.1, 0.09, 0.03], '#d9a550', 0.02),
-        ball([0, 0.63, 0.02], [0.3, 0.13, 0.27], '#44692f'),
-      ],
-    },
-    manner: { quick: 0.95, stride: 0.6 },
-  });
 
 /** Grandmother's nightcap, as the wolf wears it, to set on her own head or to whirl down. */
 export const capShapes = () => [

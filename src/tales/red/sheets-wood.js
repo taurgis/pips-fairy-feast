@@ -15,7 +15,7 @@ export function deepWood(S) {
     // knew nothing | picking | Butterflies! | sit still | whispered | they come to you | on her hood | on his nose | tickles
     butterflies: () => {
       go.red.put(-2.3, 0.25, 0.6);
-      go.pip.put(-3.05, 1.2, 1.2);
+      go.pip.put(-3.15, 1.25, 1.2);
       box(-0.2, 1.55, 6.2, 3.8, [-0.85, 1.55, 5.6, 3.8]);
       held(red);
       basket.flower(0);
@@ -68,7 +68,7 @@ export function deepWood(S) {
     // full of flowers | thought of grandmother | Where is the path? | owl | squirrel | path | house | open | That is odd | said Pip
     branches: () => {
       go.red.put(-4.6, 1.8, 1.6);
-      go.pip.put(-5.85, 2.3, 1.6);
+      go.pip.put(-5.85, 2.4, 1.6);
       box(0.1, 2.05, 7, 4.3, [0.1, 2.1, 6, 4.6]);
       held(red);
       basket.flower(0);
@@ -84,7 +84,7 @@ export function deepWood(S) {
       places.thicket.branches.reset();
       later(0.05, () => {
         go.red.go([[-3.0, 1.75], [-1.45, 1.65]], 0.55, 1.5);
-        go.pip.go([[-4.0, 2.85], [-2.3, 2.85], [-0.4, 2.3], [2.0, 1.35]], -0.5, 2.3);
+        go.pip.go([[-4.0, 2.97], [-2.3, 2.97], [-0.4, 2.4], [2.0, 1.35]], -0.5, 2.3);
       });
       later(L(1, 0.4), () => {
         red.look([2, 3.2, 3]);

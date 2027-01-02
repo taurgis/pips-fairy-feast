@@ -51,7 +51,7 @@ export function supper(S) {
       go.red.put(-0.4, 1.1, -1.4);
       go.pip.put(0.75, 1.65, -1.7);
       // His own place, clear of grandmother when she has come round with the cake.
-      go.hunter.put(3.72, 0.48, -0.9);
+      go.hunter.put(3.82, 0.48, -0.9);
       here.chair.visible = true;
       box(-1.3, 1.75, 6, 3.9, [-1.5, 1.8, 4.8, 4]);
       stand(BASKET, -0.4);
@@ -146,7 +146,7 @@ export function supper(S) {
       later(L(9, -0.1), () => {
         grandma.look(null);
         grandma.sit = false;
-        go.grandma.go([[2.3, -0.1], [2.55, 0.95]], -0.9, 1.1);
+        go.grandma.go([[2.3, -0.1], [2.45, 0.95]], -0.9, 1.1);
       });
       // The cake that was in the basket all along, on her plate.
       later(L(9, 0.7), () => {
