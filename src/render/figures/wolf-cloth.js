@@ -22,7 +22,7 @@ export const kerchief = (c, s = 1, rot = [-0.3, 0, 0.78]) => [
 /** Knotted round his neck: a band, and the corner on his chest. */
 export const knotted = () => [loop([0, 0.76, 0.09], 0.175, 0.03, '#e2455a', { rot: [Math.PI / 2 + LEAN, 0, 0], seg: [6, 24] }), ...kerchief([0, 0.64, 0.245], 0.66, [0.3, 0, Math.PI / 4])];
 
-/** The same with the fewest faces: the wood on the lightest quality has hardly any to spare. */
+/** The same with the fewest faces: the wood on the lightest quality and the musicians have hardly any to spare. */
 const sparse = () => {
   const turn = [0.3, 0, Math.PI / 4];
   return [
@@ -39,6 +39,9 @@ export const CLOTH = {
   parts: () => [/** @type {[string, any]} */ (['cloth', merge(sparing() ? sparse() : knotted())])],
   move() {},
 };
+
+/** The same for where he is only seen from far. */
+export const FAR_CLOTH = { ...CLOTH, parts: () => [/** @type {[string, any]} */ (['cloth', merge(sparse())])] };
 
 /** Takes it off, or ties it on again. @param {any} wolf made with `CLOTH` @param {boolean} on @param {number} [size] */
 export function tie(wolf, on, size = 1) {
