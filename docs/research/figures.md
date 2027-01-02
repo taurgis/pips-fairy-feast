@@ -2,7 +2,7 @@
 
 Asked for by the owner on 2027-01-02: better figures in the tales, better made and better moving, from research into how games build bodies and movement. This holds what was found, a trial of six people and a pig, what it costs, and the packages to build it everywhere.
 
-**State:** chosen by the owner on 2027-01-02, for everybody: people, pigs, bears and the other animals. K0, the shared files, is on a branch of its own. No tale uses the new people yet: Red gets them in K1, and K0 and K1 go to `develop` together. Pip is good as he is, eyes included: he is the bar, not a part of the work. The wolf keeps his body.
+**State:** chosen by the owner on 2027-01-02, for everybody: people, pigs, bears and the other animals. K0, the shared files, is on a branch of its own. The tale of the pigs has its new pigs (K3). No tale uses the new people yet: Red gets them in K1. Pip is good as he is, eyes included: he is the bar, not a part of the work. The wolf keeps his body.
 
 Look yourself: `npm run figures -- red new-red father new-father pig new-pig` puts old and new under each other, at rest and walking.
 
@@ -84,9 +84,9 @@ All in `src/render/figures/`.
 | `person.js` | `person()` with the same name, options and gestures as in `people.js`; more options. Puts the parts together |
 | `trunk.js`, `head.js` | what `person.js` puts on the trunk (neck, skirt or coat, belt, apron, cape) and on the head |
 | `cast.js` | Red, mother, grandmother, father, Hans, Belle |
-| `piglet.js` | `piglet()`, same options as `pig()` |
+| `piglet.js`, `piglet-frock.js` | `piglet()`, same options as `pig()`, and `mother`: a frock whose hem swings, an apron, sleeves and a kerchief |
 
-Changed, and used by the old figures too: `bake.js` (weights over more bones, `userData.follow`), `shapes.js` (`laid`), `move.js` (asks `gait.js`), `pose.js` (blink), `feet.js` (the leaping foot), `pig.js` (exports).
+Changed, and used by the old figures too: `bake.js` (weights over more bones, `userData.follow`), `shapes.js` (`laid`), `move.js` (asks `gait.js`), `pose.js` (blink), `feet.js` (the leaping foot), `pig.js` (exports). A pig walks after its temper (`pig-gaits.js`), so the old pigs of the wood and the feast do too; `pig.js` no longer makes mother.
 
 Rules learned on the way, for whoever builds the rest:
 - **Joints stay where they are.** The trunk is now about 0.2 wide to a side instead of 0.38. What a tale hangs on somebody (belt, collar, pocket, sash) is cut for the old trunk: cut it again with `trunkRings`, never scale it.
@@ -106,7 +106,8 @@ Triangles for one figure, old and new. Draw calls stay 3 each.
 | father | 14,960 → 14,468 | 9,440 → 8,930 | 4,680 → 5,256 | 34 → 56 |
 | Hans | 13,412 → 11,700 | 8,496 → 7,490 | 4,356 → 4,572 | 38 → 59 |
 | Belle | 22,090 → 19,676 | 13,498 → 12,105 | 7,292 → 7,115 | 41 → 59 |
-| pig | 12,464 → 12,754 | 7,672 → 7,734 | 4,180 → 4,820 | 47 → 61 |
+| pig | 12,464 → 12,754 | 7,672 → 7,462 | 4,156 → 4,820 | 47 → 61 |
+| pig's mother | 14,704 → 16,492 | 9,040 → 9,534 | 4,708 → 6,004 | 45 → 62 |
 
 The first three were bare before and now have hands, hair and cloth. Who was richly dressed gets cheaper. One figure takes 15 to 40 microseconds a picture, as before, and 11 to 40 ms to make (on the machine of the trial, not an iPad).
 
@@ -116,7 +117,7 @@ Room that is left. Limits: balanced 60 calls and 100,000 triangles, saver 40 and
 | --- | --- | --- |
 | The wood, saver | 39,733 | **Keep the old pigs there**, or take something out of the distance first |
 | Red, with the three new people | balanced 90,300; saver page 12: 40 calls, 35,400 | fits; no call to spare |
-| Pigs, balanced | page 11: 99,200; 10: 96,300; 5: 95,300 | new pigs add 60 each: measure |
+| Pigs, balanced | page 11: 98,900; 10: 98,400; 7: 93,800 | measured with the new pigs: they add about 1,800 a page. Hardly any room |
 | Bears, balanced | page 12: 86,700 | Goldilocks alone is 20,600: a new one should be about 10,000 |
 | Cake, balanced | page 7: 88,500 | fits |
 | Band, balanced | page 12: 97,900 | little room; page 3 was over its calls (66) before this work |
@@ -141,7 +142,7 @@ For one tale at a time, **after** that tale's own fixes from [`audit/pictures.md
 | **K0** | the trial's shared files, on a branch | nothing | `src/render/figures/`, `tools/figures*`, `docs/` |
 | **K1** | Red: the hunter, and where people stand | K0, RED-C | `tales/red/props.js`, `cast.js`, `sheets*.js` |
 | **K2** | Hansel and Gretel: Hans, Gretel, father, witch | K0, CAKE-C | `figures/cake-people.js`, `soot.js`, `tales/cake/cast.js` |
-| **K3** | the pigs and their mother | K0, PIG-C | `figures/piglet.js`, `pig.js`, `tales/pigs/cast.js` |
+| **K3** | the pigs and their mother (done) | K0, PIG-C | `figures/piglet*.js`, `pig*.js`, `tales/pigs/cast.js` |
 | **K4** | the three bears, Goldilocks | K0, BEAR-B | `figures/bear.js`, `goldilocks.js`, `tales/bears/cast.js` |
 | **K5** | Bremen: three robbers, donkey, dog, cat, cock | K0, BAND-C | `tales/band/robbers.js`, `figures/farm/` |
 | **K6** | the feast: everybody at court | K1 to K5, FEAST-D | `tales/feast/figures.js`, `court.js`, `dress.js`, `cast.js` |
@@ -165,7 +166,7 @@ Hans and father exist. Gretel: child, braids, headscarf; she was 19,500 triangle
 Done when the hands really hold pebbles, bread, the bone and the key, in a row of pictures of each.
 
 ### K3: the pigs
-`piglet()` in place of `pig()` in the tale, then the mother (`motherPig`), with straw, stick and trowel in the trotter. Each has a temper of its own, seen in the walk. The wood keeps the old pigs (section 4). Measure pages 5, 10 and 11 on balanced before and after.
+Done. `piglet()` stands in place of `pig()` in the tale, the mother too (`MOTHER` in `pig.js`). Each has a walk of its own: the first patters and bounces, the second swaggers, the third takes calm steps with its chin up, mother sways. The wood keeps the old pigs (section 4). Pages 5, 10 and 11 on balanced went from 89,300, 96,600 and 97,100 triangles to 91,100, 98,400 and 98,900; the calls did not change.
 
 ### K4: the bears and Goldilocks
 Limbs of the bears as `loft`, with shoulders and a belly that goes on into the leg. Head and fur stay: they are good. They walk on all four and on two legs, so look at both, and at going from one to the other. Goldilocks: child, curls as `strand`; she must get about half as many triangles. She sleeps, so look at her lying down.
