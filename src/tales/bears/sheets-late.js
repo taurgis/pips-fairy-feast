@@ -90,6 +90,8 @@ export function lateSheets(S) {
       for (const who of BEARIES) {
         go[who].put(WALK_FROM[who], LANE, 1.57);
         bears[who].four = true;
+        // The page opens on four paws, not on the way there.
+        bears[who].settle();
       }
       box(-0.35, 0.95, 7.2, 3, [-0.3, 1.7, 6.5, 3.3]);
       later(L(0, 0.2), () => {

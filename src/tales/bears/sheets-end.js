@@ -21,8 +21,10 @@ export function lastSheets(S) {
   return {
     // under a tree | had you asked | no | softly | that evening | sorry | said she | mend | Pip's hammer | tik tik tik | now it is right | said
     sorry() {
-      go.wolf.put(TREE[0] - 0.45, TREE[1] + 0.55, -1.25);
+      // The page opens with him sitting already.
       cast.sit('wolf');
+      go.wolf.put(TREE[0] - 0.45, TREE[1] + 0.55, -1.25);
+      for (let i = 0; i < 5; i++) wolf.update(0.1);
       go.goud.put(-4, LANE, 1.57);
       go.pip.put(-5, LANE + 0.45, 1.57);
       box(0.6, 1.15, 6.6, 3.2, [1, 1.15, 3.9, 3.4]);
