@@ -31,6 +31,7 @@ Pictures ten times a second do not show whether a movement is fluid. So it is me
 16. It stays within the budget of `architecture.md`, section 6. What stands still is one mesh.
 
 ## How it is checked, for every page
+- [ ] `npm run figures -- <who>` shows a figure without its tale: at rest from four sides, and a movement in steps (`--act`, `--calm`, `--quality`). For a new or changed figure, before anything else.
 - [ ] `npm run moves -- <tale>` finds nothing: no jumps, nobody slides, nobody is still for longer than two seconds. What stays has its reason in the report, such as somebody who sleeps, or who is carried by ground that moves.
 - [ ] `npm run moves -- <tale> <page> <second>` gives a row of pictures. Look at one for every walk that starts or stops, every turn, sitting down, getting up, jump, throw and carrying.
 - [ ] `npm run film -- <tale> <page> --from 12 --to 14 --every 0.1` gives such a row of the page as a child sees it, with the finger that plays, the camera and the sentence. Also with `--size phone` and `--calm`. Look at who holds what, and whether the picture does what the sentence says.

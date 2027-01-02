@@ -19,12 +19,12 @@ const PUT = 0.35;
 
 /**
  * `u` is how far the foot is through the air in a walk, or -1 while it stands; `went` whether it was lifted
- * in this stride. `step` is the same for a step on the spot.
- * @typedef {{ x: number, z: number, y: number, toe: number, step: number, u: number, went: boolean, fromX: number, fromZ: number, side: number }} Foot
+ * in this stride, and `lead` how far ahead of the body it will come down. `step` is the same for a step on the spot.
+ * @typedef {{ x: number, z: number, y: number, toe: number, step: number, u: number, went: boolean, lead: number, fromX: number, fromZ: number, side: number }} Foot
  */
 
 /** @param {number[]} sides where each leg hangs, left and right, in the figure's own measure @returns {Foot[]} */
-export const makeFeet = (sides) => sides.map((side) => ({ x: NaN, z: NaN, y: 0, toe: 0, step: 1, u: -1, went: false, fromX: 0, fromZ: 0, side }));
+export const makeFeet = (sides) => sides.map((side) => ({ x: NaN, z: NaN, y: 0, toe: 0, step: 1, u: -1, went: false, lead: NaN, fromX: 0, fromZ: 0, side }));
 
 /**
  * Moves the feet on by `dt`. Each comes out in the world: `x`, `z`, how far off the ground `y`, and `toe`.
@@ -64,7 +64,7 @@ export function step(feet, { at, turn, size, far, gait, stride, loose, was }, dt
     // It lifts when its turn comes, or sooner when it is left far behind, as at the start of a walk.
     const behind = hypot(foot.x - homeX, foot.z - homeZ) > reach * size * 1.25;
     if (walking && foot.u < 0 && !aloft && ((ph >= DOWN && !foot.went) || behind)) {
-      Object.assign(foot, { u: 0, went: true, step: 1, fromX: foot.x, fromZ: foot.z });
+      Object.assign(foot, { u: 0, went: true, step: 1, fromX: foot.x, fromZ: foot.z, lead: NaN });
       aloft = true;
     }
     if (foot.u >= 0) {
@@ -73,7 +73,10 @@ export function step(feet, { at, turn, size, far, gait, stride, loose, was }, dt
       const long = max(SWING, min(0.32, ((1 - DOWN) * stride * size) / max(speed, 1e-3)));
       foot.u = min(1, foot.u + dt / long);
       // Where it will come down: ahead of where the body will be by then.
-      const [landX, landZ] = place(foot.side, walking ? (speed * (1 - foot.u) * long) / size + reach * min(1, gait * 1.2) : 0);
+      // That goes over gently when the walk stops under a foot in the air, or the foot would leap back.
+      const lead = walking ? (speed * (1 - foot.u) * long) / size + reach * min(1, gait * 1.2) : 0;
+      foot.lead = Number.isNaN(foot.lead) ? lead : foot.lead + max(-dt * 1.6, min(dt * 6, lead - foot.lead));
+      const [landX, landZ] = place(foot.side, foot.lead);
       // Up first and then along: it leaves the ground and comes down on it without brushing over it.
       const along = ease(max(0, min(1, (foot.u - 0.14) / 0.72)));
       foot.x = foot.fromX + (landX - foot.fromX) * along;

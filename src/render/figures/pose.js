@@ -84,7 +84,7 @@ export function pose(b, self, { at, t, hop, cape, swing, load, sz, blink, s0, fe
   const floor = clamp(at.flop, 0, 1);
   b.body.position.set(at.hipX, hipY * (1 - lying) * (1 - floor) + 0.16 * floor + hop, -hipY * lying);
   // A long skirt folds up over her lap when she sits, so that her shoes do not come through it.
-  if (self.trails) {
+  if (self.trails && !b.soft) {
     const out = 1 - self.seated * 0.25 + at.flare * 0.14;
     b.skirt.scale.set(out, 1 - self.seated * 0.3 - at.flare * 0.05, out);
     // Held up by the hem, so that what she stands on is seen.
@@ -96,7 +96,7 @@ export function pose(b, self, { at, t, hop, cape, swing, load, sz, blink, s0, fe
   const thin = 1 / sqrt(max(0.5, tall));
   b.torso.scale.set(thin * (1 + breathe * 0.007), tall * (1 + breathe * 0.011), thin * (1 + breathe * 0.012));
   b.torso.rotation.set(at.pitch, at.twist, at.roll);
-  b.skirt.rotation.set(
+  if (!b.soft) b.skirt.rotation.set(
     // Held up, the front comes higher than the back.
     -at.pitch * 0.2 - clamp(sz * 0.05, -0.12, 0.12) * live - at.hem * 0.24,
     -at.twist * 0.6,
@@ -117,14 +117,17 @@ export function pose(b, self, { at, t, hop, cape, swing, load, sz, blink, s0, fe
   standing(b, self, { at, t, hop, live, hipY, s0, feet });
   b.spot.scale.set(0.5 * (1 - min(0.4, hop)), 0.42 * (1 - min(0.4, hop)), 1);
   // Face
-  const closed = at.lids > 0.6 || (blink < 0 && at.glee < 0.5);
+  // Down fast and up slowly: the lid is on its way for two pictures, shut for three, and then opens.
+  const lid = b.soft && blink < 0 && at.glee < 0.5 ? clamp(blink > -0.05 ? -blink / 0.05 : (blink + 0.24) / 0.12) : 0;
+  const closed = at.lids > 0.6 || (b.soft ? lid > 0.8 : blink < 0 && at.glee < 0.5);
   const glad = !closed && at.glee > 0.5;
   show(b.shut, closed);
   show(b.glee, glad);
   for (const e of b.eyes) {
     const w = 1 + at.wide * 0.32;
     if (closed || glad) show(e, false);
-    else e.scale.set(w, w * (1 - max(0, at.lids) * 0.6), 1);
+    else e.scale.set(w, w * (1 - max(0, at.lids) * 0.6) * (1 - lid * 0.8), 1);
+    if (b.soft) continue;
     e.position.x = (e.userData.x ??= e.position.x) + at.gazeX * 0.026;
     e.position.y = (e.userData.y ??= e.position.y) + at.gazeY * 0.02;
   }

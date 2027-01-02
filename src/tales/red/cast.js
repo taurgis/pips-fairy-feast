@@ -7,7 +7,7 @@ import { Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three';
 import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
 import { show } from '../../render/figures/bake.js';
-import { grandmother, mother, redHood } from '../../render/figures/people.js';
+import { grandmother, mother, redHood } from '../../render/figures/cast.js';
 import { ease, shadow } from '../../render/figures/shapes.js';
 import { JAW } from '../../render/figures/jaw.js';
 import { createWolf } from '../../render/figures/wolf.js';

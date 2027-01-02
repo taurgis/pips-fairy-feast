@@ -9,6 +9,7 @@ import { GESTURES } from './gestures.js';
 import { show } from './bake.js';
 import { stir } from './idle.js';
 import { makeFeet, step } from './feet.js';
+import { stride, stroll } from './gait.js';
 import { pose } from './pose.js';
 import { clamp } from './shapes.js';
 
@@ -48,7 +49,7 @@ const STEP = 1 / 120;
 const FRONT = 0.88;
 
 export function move(b) {
-  const { quick = 1, stride = 0.6, stoop = 0, out = 0, hang = 0 } = b.manner; // `hang`: out of a skirt, standing
+  const { quick = 1, stride: pace = 0.6, stoop = 0, out = 0, hang = 0 } = b.manner; // `hang`: out of a skirt, standing
   const s0 = b.height;
   const at = {};
   const speed = {};
@@ -66,7 +67,7 @@ export function move(b) {
   let voice = 0;
   let beat = 0;
   let side = 1;
-  let blink = 2;
+  let blink = b.soft ? 0.8 + Math.random() * 3 : 2;
   let act = null;
   let since = 0;
   let shift = 0;
@@ -167,6 +168,7 @@ export function move(b) {
       self.down = self.lying;
       for (const foot of feet) foot.x = NaN;
       for (const o of [...swing, cape, load]) o.x = o.z = o.vx = o.vz = 0;
+      b.soft?.settle();
       self.update(0);
     },
     update(dt) {
@@ -281,23 +283,12 @@ export function move(b) {
       W.upRx += 0.35;
     }
     // Walking: arms against the legs, hips over the leg that stands.
-    const f = far / (stride * self.longer * s0);
+    const f = far / (pace * self.longer * s0);
     const g = gait * (self.sit ? 0 : 1);
     if (g > 0) {
-      const sw = sin(2 * PI * f);
-      const full = self.held ? 0.35 : 1;
-      W.upLx += -sw * 0.55 * g * full;
-      W.upRx += sw * 0.55 * g;
-      W.elL += (0.25 + 0.25 * max(0, -sw)) * g * full;
-      W.elR += (0.25 + 0.25 * max(0, sw)) * g;
-      W.twist += sw * 0.13 * g;
-      W.headY += -sw * 0.1 * g;
-      W.roll += cos(2 * PI * f) * 0.045 * g;
-      W.headR += -cos(2 * PI * f) * 0.03 * g;
-      W.pitch += 0.07 * g;
-      // A little low while she walks, so that the feet fore and aft both reach the ground.
-      W.hipY += (-0.048 + abs(sin(2 * PI * f)) * 0.022) * g;
+      (b.soft ? stride : stroll)(W, f, g, Boolean(self.held));
     }
+    b.soft?.ask(W, self, { dt, g, sz, shift, live, turn: b.group.rotation.y });
     // A gesture goes over it all.
     if (act && perform(act, W, since, self)) act = null;
     for (const [n, x] of Object.entries(self.want)) W[n] = (W[n] ?? 0) + x;
@@ -373,16 +364,17 @@ export function move(b) {
     }
     was.copy(p);
     turned = ry;
-    if (blink < -0.13) blink = 1.6 + Math.random() * 3.2;
+    if (blink < (b.soft ? -0.24 : -0.13)) blink = 1.6 + Math.random() * 3.2;
   }
   /** Once a picture: the feet go by how far she got in all of it. @param {number} dt */
   function draw(dt) {
     const p = b.group.position;
     const loose = self.flying || self.seated > 0.5 || self.lying > 0.5 || self.down > 0.5 || hop > 0;
     const size = b.group.scale.y; // Drawn smaller or larger than she was made, her steps go with it.
-    step(feet, { at: p, turn: b.group.rotation.y, size, far, gait, stride: stride * self.longer, loose, was: stood }, dt);
+    step(feet, { at: p, turn: b.group.rotation.y, size, far, gait, stride: pace * self.longer, loose, was: stood }, dt);
     Object.assign(stood, { x: p.x, z: p.z });
     pose(b, self, { at, t, hop, cape, swing, load, sz, blink, s0: size, feet });
+    b.soft?.go(b, self, { at, dt, sz, sx, gait, f: far / (pace * self.longer * s0), cape, swing });
     if (!b.hood) return;
     show(b.hood, !self.bare);
     if (self.bare) return;

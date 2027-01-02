@@ -28,7 +28,7 @@ const R = [0.34, 0.31, 0.31];
 const face = (x, y) => SKULL[2] + Math.sqrt(Math.max(0, 1 - (x / R[0]) ** 2 - ((y - SKULL[1]) / R[1]) ** 2)) * R[2];
 
 /** An ear that stands out from the head, with its tip folded forward. */
-function ear(s, inner = true) {
+export function ear(s, inner = true) {
   const g = new Group();
   const shape = (v, u) => {
     const up = Math.max(0, u.y);
@@ -78,7 +78,7 @@ function trowel() {
   return g;
 }
 
-const ITEMS = { straw, stick, trowel };
+export const ITEMS = { straw, stick, trowel };
 
 /**
  * @typedef {Object} PigLook
