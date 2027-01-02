@@ -7,7 +7,7 @@ import { BEARIES } from './cast.js';
 import { DOOR } from './places/front.js';
 import { ROOM } from './places/home.js';
 import { LANE, TREE } from './places/path.js';
-import { MEND } from './mend.js';
+import { MEND, takeHammer, unmended } from './mend.js';
 import { POT } from './stir.js';
 import { SEAT } from './things.js';
 
@@ -84,25 +84,28 @@ export function lastSheets(S) {
         // Only the small one's chair: the others would stand in front of it.
         things.chairs.b1.visible = false;
         things.chairs.b2.visible = false;
-        const c = things.chairs.b3;
-        c.position.set(MEND[0], 0, MEND[1]);
-        go.goud.put(MEND[0] - 1, MEND[1] + 0.1, 1.2);
-        cast.seat(MEND[0] - 1, MEND[1] + 0.1, 0, 0, 1.2);
-        go.pip.put(MEND[0] + 1.55, MEND[1] + 0.25, -1.4);
+        unmended(things);
+        // She on the left, Pip with the hammer on the right, the small one behind his chair: every face is seen.
+        go.goud.put(MEND[0] - 0.8, MEND[1] + 0.2, 0.8);
+        cast.seat(MEND[0] - 0.8, MEND[1] + 0.2, 0, 0, 0.8);
+        go.pip.put(MEND[0] + 1.1, MEND[1] - 0.08, -1.4);
         cast.sit('pip');
-        // The small one stands beside his chair, in front of everybody.
-        go.b3.put(MEND[0] + 0.68, MEND[1] + 0.68, -1.9);
-        go.b1.put(-0.65, -0.8, 0.6);
-        go.b2.put(0.65, -0.85, 0.2);
+        go.b3.put(MEND[0] - 0.32, MEND[1] - 0.72, 0.15);
+        go.b1.put(-0.85, -0.85, 0.6);
+        go.b2.put(0.2, -1.05, 0.3);
         pip.look([MEND[0], 0.6, MEND[1]]);
         for (const who of BEARIES) bears[who].look([MEND[0], 0.4, MEND[1]]);
       });
+      // Pip had his hammer ready.
+      later(L(8, 0.3), () => takeHammer(cast));
       // After the game: the small one sits down, waits, and it holds.
       later(L(12, -1.4), () => {
         things.hammer.visible = false;
+        things.hammer.userData.held = false;
         cast.rise();
-        go.goud.put(MEND[0] - 1, MEND[1] + 0.15, 1.3);
-        go.b3.go([[MEND[0] + 0.25, MEND[1] + 0.45]], 0, 0.8);
+        go.goud.put(MEND[0] - 0.9, MEND[1] + 0.2, 0.9);
+        // Round his chair, not through it.
+        go.b3.go([[MEND[0] + 0.52, MEND[1] - 0.45], [MEND[0] + 0.5, MEND[1] + 0.42]], 0, 1.2);
         // The chair is turned a little, so that it is seen to be a chair with him on it.
         cast.arc(things.chairs.b3.rotation, { x: 0, y: 0.55, z: 0 }, 0.6, 0);
       });

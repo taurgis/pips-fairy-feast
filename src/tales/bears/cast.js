@@ -17,6 +17,7 @@ import { createFx } from './fx.js';
 import { bird, blob, cheeks, dreamCloud, icicle, moss } from './props.js';
 import { BEDS, BOWLS, CHAIRS, ROOM } from './places/home.js';
 import { bowl, chair, hammer, ladle, moth, moustache, nail, patch, pot, screw, slipper, spoon } from './things.js';
+import { inPaw } from './mend.js';
 import { createVeil } from './veil.js';
 
 export const BEARIES = Object.freeze(/** @type {const} */ (['b1', 'b2', 'b3']));
@@ -288,6 +289,9 @@ export function createCast(scene, { preset, sound, calm }) {
         thing.rotation.set(0, 0, 0);
         thing.scale.setScalar(1);
       }
+      // The nail was in the seat of the small chair.
+      scene.add(things.nail);
+      things.hammer.userData.held = false;
       carry(pip.bones, ['hammer']);
     },
     setCalm(value) {
@@ -318,6 +322,7 @@ export function createCast(scene, { preset, sound, calm }) {
         w.update(dt, calm());
       }
       for (const actor of Object.values(actors)) if (actor.group.visible) actor.update(dt);
+      if (things.hammer.userData.held) inPaw(pip, things);
       waits(dt);
       if (seated) {
         const g = actors.goud;
