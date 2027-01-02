@@ -132,7 +132,7 @@ Pip has the pumpkin lantern, the spoons and the musicians with him. Source: Perr
 | 10 | It does not fit the sisters. It fits her | Slide the slipper on |
 | 11 | The wedding, with the whole wood (partly new) | Lay a spoon at each place |
 | 12 | The sisters say sorry. The wolf knocks and asks |  |
-| 13 | House by house the wood falls asleep | Tap the lights out (new) |
+| 13 | They dance, and then house by house the wood falls asleep | Tap the lights out (new) |
 
 ![The castle, in the sketch](pictures/castle.jpg)
 
