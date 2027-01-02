@@ -2,7 +2,7 @@
 
 Asked for by the owner on 2027-01-02: better figures in the tales, better made and better moving, from research into how games build bodies and movement. This holds what was found, a trial of six people and a pig, what it costs, and the packages to build it everywhere.
 
-**State:** a trial, on a branch of its own. The owner saw now and new side by side and chooses. Until that choice nothing of this goes to `develop`. Pip is good as he is, eyes included: he is the bar, not a part of the work. The wolf keeps his body.
+**State:** chosen by the owner on 2027-01-02, for everybody: people, pigs, bears and the other animals. The trial is on a branch of its own until K0 lands it. Pip is good as he is, eyes included: he is the bar, not a part of the work. The wolf keeps his body.
 
 Look yourself: `npm run figures -- red new-red father new-father pig new-pig` puts old and new under each other, at rest and walking.
 
@@ -137,7 +137,7 @@ For one tale at a time, **after** that tale's own fixes from [`audit/pictures.md
 
 | | What | Waits for | Files |
 | --- | --- | --- | --- |
-| **K0** | the trial on `develop` | the owner's choice | `src/render/figures/`, `tools/figures*`, `docs/` |
+| **K0** | the trial on `develop` | Red's own fixes (RED-C) | `src/render/figures/`, `tools/figures*`, `docs/` |
 | **K1** | Red: the hunter, and where people stand | K0, RED-C | `tales/red/props.js`, `cast.js`, `sheets*.js` |
 | **K2** | Hansel and Gretel: Hans, Gretel, father, witch | K0, CAKE-C | `figures/cake-people.js`, `soot.js`, `tales/cake/cast.js` |
 | **K3** | the pigs and their mother | K0, PIG-C | `figures/piglet.js`, `pig.js`, `tales/pigs/cast.js` |
@@ -147,8 +147,6 @@ For one tale at a time, **after** that tale's own fixes from [`audit/pictures.md
 | **K7** | livelier: eyes, blinks, gestures | K6 | `figures/pose.js`, `move.js`, `body-move.js`, `gestures*` |
 | **K8** | take the old bodies out | K6 | `figures/people.js`, `clothes.js` |
 | **K9** | what belongs in pips-engine | a second game that wants it | pips-engine, by pull request |
-
-If the owner wants only the people: K3 is dropped, K4 keeps only Goldilocks and K5 only the robbers. If the owner wants none of it: take over only the change in `feet.js`, which mends a fault in the figures of now.
 
 ### K0: on `develop`
 1. Merge the newest `develop`. Put the trial in, with the three people of Red.
