@@ -326,10 +326,10 @@ export function sheets(S) {
       goud.spot.visible = true;
       const { up } = ROOM;
       go.goud.put(-4, 0.2, 1.57, up);
-      go.pip.put(3.85, 0.35, -1.3, up);
+      go.pip.put(3.35, 0.45, -1.3, up);
       cast.sit('pip');
       /** On a telephone the picture goes along with her, from bed to bed. */
-      const follow = (x) => box(...UPSTAIRS, [x, up + 1.05, 5.4, 3.4]);
+      const follow = (x) => box(0.05, up + 1.05, 7.7, 3, [x, up + 1.05, 5.4, 3.4]);
       follow(-1);
       const near = 0.05;
       later(0.2, () => go.goud.go([[BEDS.b1.x, 0.3]], 0, 1.3));
@@ -343,7 +343,7 @@ export function sheets(S) {
         goud.do('shake');
       });
       later(L(2, -0.9), () => {
-        follow(UPSTAIRS_TALL[0]);
+        follow(0);
         cast.rise();
         go.goud.go([[BEDS.b2.x - 0.3, near + 0.35], [BEDS.b2.x, -0.05]], 0, 1.7);
       });
@@ -356,7 +356,7 @@ export function sheets(S) {
         cast.fx.dust(BEDS.b2.x, 0, 0.7, up);
       });
       later(L(3, -0.9), () => {
-        follow(0.7);
+        follow(1.2);
         cast.rise();
         go.goud.go([[BEDS.b3.x - 0.5, 0.45], [BEDS.b3.x, 0.1]], 0, 1.7);
       });
@@ -369,10 +369,13 @@ export function sheets(S) {
       later(L(4, -0.5), () => {
         cast.rise();
         cast.lieDown('b3');
-        home.covers.b3.flatly.visible = false;
-        home.covers.b3.hump.visible = true;
         box(1.6, up + 0.85, 4.4, 2.3, [2.25, up + 0.85, 3.6, 2.4]);
         sound('straw');
+      });
+      // When she lies, the quilt comes up over her from the foot.
+      later(L(4, 0.15), () => {
+        if (cast.calm()) home.quilt('b3', 1);
+        else cast.arc({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, 0.8, 0.0001, (k) => home.quilt('b3', k));
       });
       later(L(5, -0.2), () => {
         goud.asleep = true;

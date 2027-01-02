@@ -299,6 +299,20 @@ export function home() {
         leaf.rotation.y = -k * 1.7;
       }
     },
+    /**
+     * The quilt drawn up over who lies in a bed.
+     * @param {'b1'|'b2'|'b3'} who @param {number} k 0 at the foot, 1 up to the chin
+     */
+    quilt(who, k) {
+      const { x, high, long } = BEDS[who];
+      const { hump, flatly } = covers[who];
+      const along = 0.22 + 0.78 * k * k * (3 - 2 * k);
+      const tall = 0.45 + 0.55 * k;
+      hump.visible = true;
+      flatly.visible = k < 1;
+      hump.scale.set(along, tall, 1);
+      hump.position.set((x + long / 2) * (1 - along), (high + 0.07) * (1 - tall), 0);
+    },
     /** Leaves the attic out while the story stays downstairs: less to draw. */
     attic(on) {
       attic.group.visible = on;
@@ -318,6 +332,7 @@ export function home() {
         c.hump.visible = false;
         c.flatly.visible = true;
         c.hump.scale.setScalar(1);
+        c.hump.position.set(0, 0, 0);
       }
     },
     update(t, calm, dt) {

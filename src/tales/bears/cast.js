@@ -23,6 +23,7 @@ export const BEARIES = Object.freeze(/** @type {const} */ (['b1', 'b2', 'b3']));
 /** How fast each walks: the large one slowly, the small one quickly. */
 const PACE = { pip: 1.7, wolf: 1.6, goud: 0.95, b1: 0.75, b2: 0.85, b3: 0.95 };
 const WOLF_SIZE = 1.45;
+const CURLED = Object.freeze({ upLz: 0.05, upRz: 0.05, upLx: 1.0, upRx: 1.0, elL: 1.3, elR: 1.3 });
 /** Three bears at once are the dearest thing on a page: each quality makes them a step coarser. */
 const BEAR_DETAIL = Object.freeze({ high: 'balanced', balanced: 'saver', saver: 'far' });
 
@@ -137,6 +138,8 @@ export function createCast(scene, { preset, sound, calm }) {
     g.curl = 1;
     g.group.position.set(x - long / 2 + 1.61, ROOM.up + high + 0.13, -0.6);
     g.group.rotation.set(0, 0, Math.PI / 2);
+    // Her arms before her and bent, so that no hand comes through the quilt.
+    g.want = { ...CURLED };
     g.asleep = asleep;
     g.spot.visible = false;
     go.goud.me.x = g.group.position.x;
