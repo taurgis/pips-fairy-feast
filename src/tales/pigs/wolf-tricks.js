@@ -71,7 +71,7 @@ export function wolfTricks(wolf) {
   let painted = '';
   let swollen = '';
   let sneeze = -1;
-  let shaken = 0;
+  let honk = -1;
   let panting = false;
   /** Holding the air before it goes, and seconds since it went. */
   let holding = false;
@@ -81,9 +81,11 @@ export function wolfTricks(wolf) {
   const show = (bone, k) => wolf.bones[bone].scale.setScalar(k > 0.02 ? k : GONE);
   // A puddle round him while he is wet: that one can see it without the colour of his fur. It lies on the
   // ground, not on him, so it does not tip when he does.
-  const puddle = pool(0.44, 4);
+  const puddle = pool(0.44, 4, true);
   puddle.visible = false;
   let spread = 0;
+  /** Whether it has its place, where he sat down. */
+  let laid = false;
 
   function paint() {
     const key = `${now.wet.toFixed(1)} ${now.red.toFixed(1)}`;
@@ -94,7 +96,7 @@ export function wolfTricks(wolf) {
       c.fromArray(dry, i * 3);
       if (now.red > 0 && (bone === headBone || bone === mouthBone) && c.b > 0.1) c.lerp(hot, now.red * 0.5);
       // Wet fur is darker and a little blue.
-      if (now.wet > 0) c.multiply(shade.setRGB(1 - 0.34 * now.wet, 1 - 0.27 * now.wet, 1 - 0.14 * now.wet));
+      if (now.wet > 0) c.multiply(shade.setRGB(1 - 0.44 * now.wet, 1 - 0.36 * now.wet, 1 - 0.22 * now.wet));
       color.setXYZ(i, c.r, c.g, c.b);
     }
     color.needsUpdate = true;
@@ -172,6 +174,7 @@ export function wolfTricks(wolf) {
       goal.droop = on ? 1 : 0;
       if (atOnce) Object.assign(now, goal);
       spread = atOnce && on ? 1 : 0;
+      laid = false;
     },
     /** 0 to 1: how red he is with effort. */
     red(k) {
@@ -181,9 +184,9 @@ export function wolfTricks(wolf) {
     sneeze() {
       sneeze = 0;
     },
-    /** A shake of the head while he blows his nose. */
+    /** He blows his nose: head back with his eyes shut, then all of it forward, and his ears flap. */
     honk() {
-      shaken = 0.9;
+      honk = 0;
     },
     /** A handkerchief held to his nose, or knotted round his neck. @param {'nose'|'neck'|null} where */
     kerchief(where) {
@@ -199,11 +202,12 @@ export function wolfTricks(wolf) {
       this.tongue(false);
       puddle.visible = false;
       spread = 0;
+      laid = false;
       Object.assign(goal, { breath: 0, blow: 0, droop: 0, red: 0, wet: 0 });
       Object.assign(now, goal);
       Object.assign(weight, { blow: 0, breath: 0 });
       sneeze = -1;
-      shaken = 0;
+      honk = -1;
       holding = false;
       held = 0;
       kick = 9;
@@ -241,19 +245,32 @@ export function wolfTricks(wolf) {
         squash = out;
         if (sneeze > 1.6) sneeze = -1;
       }
-      shaken = Math.max(0, shaken - dt);
+      // Wet through, his head hangs.
+      nod += now.droop * 0.2;
+      let shut = 0;
+      let flap = 0;
+      if (honk >= 0) {
+        honk += dt;
+        nod += honk < 0.4 ? -0.34 * soft(honk / 0.4) : honk < 0.55 ? -0.34 + 0.8 * soft((honk - 0.4) / 0.15) : 0.46 * (1 - soft((honk - 0.55) / 0.5));
+        shut = honk < 0.9 ? 1 : 0;
+        flap = honk > 0.4 && honk < 1.2 ? Math.sin((honk - 0.4) * 28) * 0.5 * (1.2 - honk) : 0;
+        if (honk > 1.2) honk = -1;
+      }
       const live = calm ? 0.3 : 1;
+      // A cold shiver now and then, while he is wet: head, ears and tail, so that his paws stay where they are.
+      const cold = !calm && now.wet > 0.5 && t % 2.6 < 0.45 ? Math.sin(t * 46) : 0;
       wolf.turned.headX = nod * live;
-      wolf.turned.headY = (Math.sin(t * 26) * 0.09 * Math.min(1, shaken) + Math.sin(t * 34) * 0.025 * held) * live;
+      wolf.turned.headY = Math.sin(t * 34) * 0.025 * held * live + cold * 0.05;
       wolf.turned.neck = (-0.13 * now.breath + 0.28 * now.blow) * live;
-      wolf.turned.squint = Math.max(held, Math.min(1, now.blow * 1.3) * 0.75);
+      wolf.turned.squint = Math.max(held, shut, Math.min(1, now.blow * 1.3) * 0.75);
       const ears = Math.max(now.breath * 0.55 + held * 0.45, now.blow);
-      wolf.turned.earL = ears * 0.8 + now.droop * 1.25;
-      wolf.turned.earR = ears * 0.8;
+      // Laid back, but not so far that they are gone into his head.
+      wolf.turned.earL = ears * 0.4 + now.droop * 1.25 + flap * live + cold * 0.12;
+      wolf.turned.earR = ears * 0.4 + now.droop * 0.8 + flap * live - cold * 0.12;
       // Panting: his mouth stays open, and mouth and tongue go with each breath.
       const puff = panting && !calm ? Math.sin(t * 13) : 0;
       wolf.turned.gape = panting ? 0.8 + 0.2 * puff : now.blow * 0.5;
-      wolf.turned.tail = now.blow * 0.75 * live;
+      wolf.turned.tail = now.blow * 0.75 * live - now.droop * 0.5 + cold * 0.08;
       wolf.bones.tongue.rotation.x = 0.14 * puff;
       swell(Math.min(1, now.breath * 1.2 + held * 0.2 + now.blow * 0.8), now.breath + 0.04 * held * Math.sin(t * 34) - 0.2 * now.blow);
       wolf.group.scale.y = wolf.group.scale.x * (1 - squash * 0.12 * live);
@@ -273,10 +290,14 @@ export function wolfTricks(wolf) {
       // It grows from where he comes down, as the water runs off him.
       const { position: at, scale, visible } = wolf.group;
       const down = visible && now.wet > 0.05 && at.y < 0.05;
+      // It stays where he sat down, also when he walks on.
+      if (down && !laid) {
+        puddle.position.set(at.x, 0, at.z);
+        puddle.rotation.y = wolf.group.rotation.y;
+      }
+      laid = down;
       spread = down ? Math.min(1, spread + dt * 0.9) : 0;
       puddle.visible = spread > 0.02;
-      puddle.position.set(at.x, 0, at.z);
-      puddle.rotation.y = wolf.group.rotation.y;
       const wide = (1 - (1 - spread) ** 2) * now.wet * scale.x;
       puddle.scale.set(wide, scale.x, wide * 0.75);
     },

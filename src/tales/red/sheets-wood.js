@@ -30,7 +30,7 @@ export function deepWood(S) {
       later(L(0, 1.6), () => take());
       later(L(1, 0.3), () => {
         take = pick(1, -1.2, -0.22);
-        go.pip.go([[-2.3, 0.95]], 1.4, 1);
+        go.pip.go([[-2.5, 1.2]], 1.4, 1);
       });
       later(L(1, 1.9), () => take());
       later(L(1, long(1) - 0.2), () => {
@@ -76,10 +76,15 @@ export function deepWood(S) {
       basket.flower(2);
       red.want.upLx = 0.3;
       red.want.elL = 0.4;
+      // Her arms full: the other one holds the rest of what she picked.
+      things.posy.visible = true;
+      red.want.upRx = 0.05;
+      red.want.elR = 0.35;
+      red.want.upRz = 0.6;
       places.thicket.branches.reset();
       later(0.05, () => {
         go.red.go([[-3.0, 1.75], [-1.45, 1.65]], 0.55, 1.5);
-        go.pip.go([[-4.0, 2.7], [-2.3, 2.62], [-0.4, 2.1], [2.0, 1.35]], -0.5, 2.3);
+        go.pip.go([[-4.0, 2.85], [-2.3, 2.85], [-0.4, 2.3], [2.0, 1.35]], -0.5, 2.3);
       });
       later(L(1, 0.4), () => {
         red.look([2, 3.2, 3]);

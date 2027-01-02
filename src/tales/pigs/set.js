@@ -21,6 +21,7 @@ import { yard } from './places/yard.js';
 import { potAct } from './pot.js';
 import { orchardSheets } from './sheets-apples.js';
 import { brickSheets } from './sheets-brick.js';
+import { chimneySheets } from './sheets-chimney.js';
 import { turnipSheets } from './sheets-turnips.js';
 import { sheets } from './sheets.js';
 import { PAGES } from './tale.js';
@@ -160,7 +161,7 @@ export function createSet(theatre, sound) {
   /** The direction of every page, by its name. */
   const direct = (times) => {
     const tools = toolbox(stage, times);
-    return { ...sheets(tools), ...turnipSheets(tools), ...orchardSheets(tools), ...fairSheets(tools), ...barrelSheets(tools), ...brickSheets(tools) };
+    return { ...sheets(tools), ...turnipSheets(tools), ...orchardSheets(tools), ...fairSheets(tools), ...barrelSheets(tools), ...brickSheets(tools), ...chimneySheets(tools) };
   };
 
   return {

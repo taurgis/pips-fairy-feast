@@ -367,7 +367,7 @@ Mended in 133c806.
 - Should be: Sad ears fall sideways and back, both alike, from a fixed root, with a soft bend, and leave the eye free.
 - Likely cause: src/render/figures/farm/donkey.js lines 46 to 51 (the ears swing by themselves, each up to 0.55 further) on top of the hanging head; not sure which part folds it so far.
 - Shared: yes (farm figure)
-- Mended in d62740a: the ears lie back and out, both alike, with a soft bend; carried on his back, the others have them out to the side only.
+- Mended in d62740a: the ears lie back and out, both alike; carried on his back, the others have them out to the side only. No soft bend: bent back, an ear went through the dog on page 6.
 
 ### M38. Smoke is a row of hard ovals
 

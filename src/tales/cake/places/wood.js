@@ -3,44 +3,59 @@
  * the white bird sits, a row of bell flowers, and far off a roof of cake among the trees.
  */
 
-import { Group } from 'three';
+import { Color, Group } from 'three';
+import { tube } from 'pips-engine/look/geo.js';
 import { createLand } from '../../../render/land/land.js';
 import { owl as makeOwl } from '../../../render/figures/owl.js';
 import { bake } from '../../../render/figures/bake.js';
-import { ball, flat, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { ball, flat, rod, rope, solid, sparing } from '../../../render/figures/shapes.js';
 import { reseed } from '../../../render/scenery.js';
 import { cakeHouse, LARGE } from './cake-house.js';
 
 /** Where the tree stands, where its bare branch and the bird's bough end, and where the bells grow. */
 export const TREE = Object.freeze({ x: -0.6, z: -1.3 });
 const PERCH = Object.freeze([1.25, 2.35, -1.05]);
-export const BOUGH = Object.freeze([1.6, 1.72, -0.2]);
-export const BELLS = Object.freeze([-1.5, -0.75, 0, 0.75, 1.5].map((x) => Object.freeze([x, 0, 1.45])));
+export const BOUGH = Object.freeze([1.6, 1.72, -0.45]);
+export const BELLS = Object.freeze([-1.5, -0.75, 0, 0.75, 1.5].map((x) => Object.freeze([x, 0, 1.2])));
 export const ROOF = Object.freeze([4.4, 2.3, -6]);
 export const BELL = ['#e2455a', '#ff9b3d', '#ffd24d', '#7fb8ff', '#b58be8'];
 const BARK = '#8a5f3c';
+
+/** A round trunk that widens into the ground, with furrows in its bark. */
+function bole() {
+  const bark = new Color(BARK);
+  return tube({
+    path: [[0, -0.05, 0], [0, 0.3, 0], [0.03, 1.1, 0], [-0.01, 1.95, -0.05], [0, 2.75, -0.1]],
+    steps: 22,
+    sides: sparing() ? 18 : 36,
+    radius: (t) => 0.31 - 0.11 * t + 0.3 * Math.max(0, 1 - t * 6) ** 2,
+    color: (t, a, out) => out.copy(bark).multiplyScalar((Math.sin(a * 6 + Math.sin(t * 13) * 1.4) > 0.55 ? 0.7 : 0.9) + 0.1 * Math.sin(a)),
+  });
+}
+
+/** Roots that run off into the grass: to the side, behind, and one to the front between the two children. */
+const roots = () => [0.2, 1.45, 2.75, -1.3, -2.5].map((a) => {
+  const out = (far, up) => [Math.cos(a) * far, up, Math.sin(a) * far];
+  return rope([out(0.24, 0.42), out(0.55, 0.08), out(0.9, -0.03)], (t) => 0.15 - 0.12 * t, BARK, 10);
+});
 
 function tree() {
   const g = new Group();
   const trunk = new Group();
   const bark = [
-    rod([0, 1.1, 0], 0.42, 2.3, BARK, { top: 0.3, sides: 14 }),
-    ...[-1, 1].map((s) => rod([s * 0.38, 0.14, 0.08], 0.16, 0.55, BARK, { top: 0.1, rot: [0, 0, s * 1.05] })),
-    rod([0.1, 0.14, 0.4], 0.14, 0.55, BARK, { top: 0.09, rot: [1.1, 0, 0] }),
+    bole(),
+    ...roots(),
     rope([[0.15, 1.75, 0], [0.8, 2.15, 0.12], [1.5, 2.3, 0.25], [2.1, 2.32, 0.28]], (t) => 0.17 - 0.1 * t, BARK, 16),
     rope([[1.3, 2.28, 0.22], [1.55, 2.55, 0.2], [1.62, 2.8, 0.2]], (t) => 0.06 - 0.035 * t, BARK, 8),
     rope([[-0.1, 1.9, 0], [-0.7, 2.6, 0], [-1.1, 3.2, -0.1]], (t) => 0.18 - 0.1 * t, BARK, 10),
-    // The top of the trunk goes up into the leaves, without an edge.
-    rod([0, 2.5, -0.08], 0.3, 0.6, BARK, { top: 0.12, sides: 14 }),
-    // A knot hole.
-    ball([-0.06, 1.15, 0.36], [0.11, 0.16, 0.05], '#5a3a24'),
   ];
   trunk.add(solid(bark));
   const crown = new Group();
   crown.position.set(0, 2.6, -0.2);
   // It is autumn: half the crown has turned.
   const tones = ['#5f9e46', '#c9a23a', '#4f8a3d', '#cf7c2e'];
-  const clumps = [[0, 0.9, 0, 1.05], [-1.15, 0.55, 0, 0.85], [1, 0.75, -0.2, 0.85], [-0.5, 1.55, -0.1, 0.75], [0.55, 1.6, -0.1, 0.7], [-1.75, 0.1, 0.1, 0.55], [-0.6, 0.2, 0.35, 0.65]];
+  // The last two close over the top of the trunk.
+  const clumps = [[0, 0.9, 0, 1.05], [-1.15, 0.55, 0, 0.85], [1, 0.75, -0.2, 0.85], [-0.5, 1.55, -0.1, 0.75], [0.55, 1.6, -0.1, 0.7], [-1.75, 0.1, 0.1, 0.55], [-0.6, 0.2, 0.35, 0.65], [0.15, 0.2, 0.25, 0.62], [0.45, 0.35, 0.05, 0.6]];
   crown.add(solid(clumps.map(([x, y, z, r], i) => ball([x, y, z], [r, r * 0.8, r * 0.75], tones[i % 4], (v, u) => {
     // A bumpy edge, as of many leaves.
     const bump = 1 + 0.1 * Math.sin(u.x * 11 + i) * Math.sin(u.y * 9) + 0.06 * Math.sin(u.z * 13);
@@ -52,13 +67,18 @@ function tree() {
   return { object: g, trunk, crown };
 }
 
-/** A branch with two leaves for the white bird. */
+/** A low branch of the great tree for the white bird, thinning into twigs and leaves. */
 function bough() {
   const [x, y, z] = BOUGH;
+  const leaf = (at, turn, tone) => ball(at, [0.16, 0.035, 0.09], tone, null, turn);
   return solid([
-    rope([[x + 1.9, y - 0.45, z - 0.6], [x + 0.9, y - 0.14, z - 0.2], [x, y - 0.06, z], [x - 0.5, y - 0.02, z + 0.05]], (t) => 0.11 - 0.08 * t, BARK, 16),
-    ball([x - 0.55, y + 0.03, z + 0.06], [0.16, 0.035, 0.09], '#72b052', null, [0, 0.4, 0.4]),
-    ball([x + 0.45, y + 0.02, z - 0.02], [0.17, 0.035, 0.1], '#86bf5a', null, [0.2, -0.5, -0.5]),
+    rope([[TREE.x + 0.15, y + 0.22, TREE.z], [TREE.x + 0.9, y + 0.02, z - 0.55], [x - 0.45, y - 0.07, z - 0.08], [x, y - 0.06, z], [x + 0.42, y + 0.03, z + 0.05]], (t) => 0.14 - 0.12 * t, BARK, 24),
+    rope([[x - 0.35, y - 0.07, z - 0.05], [x - 0.15, y + 0.16, z - 0.3], [x - 0.02, y + 0.26, z - 0.4]], (t) => 0.04 - 0.028 * t, BARK, 8),
+    rope([[x + 0.18, y - 0.03, z], [x + 0.4, y - 0.18, z + 0.1]], (t) => 0.03 - 0.02 * t, BARK, 6),
+    leaf([x + 0.52, y + 0.06, z + 0.06], [0.2, -0.3, 0.5], '#86bf5a'),
+    leaf([x + 0.46, y - 0.2, z + 0.12], [0.1, 0.5, -0.6], '#72b052'),
+    leaf([x + 0.05, y + 0.31, z - 0.42], [0, 0.2, 0.6], '#72b052'),
+    leaf([x - 0.2, y + 0.24, z - 0.36], [0.2, -0.4, -0.5], '#86bf5a'),
   ]);
 }
 
@@ -74,16 +94,22 @@ function bell(at, i) {
   ]));
   const head = new Group();
   head.position.set(0, 0.58, 0.16);
+  const deep = `#${new Color(colour).multiplyScalar(0.55).getHexString()}`;
   head.add(solid(
     [
-      ball([0, -0.1, 0], [0.16, 0.15, 0.16], colour, (v, u) => {
-        const flare = 1 + Math.max(0, -u.y) * 0.45;
+      // Narrow on top, flaring to a mouth with five points.
+      ball([0, -0.09, 0], [0.13, 0.13, 0.13], colour, (v, u) => {
+        const low = Math.max(0, -u.y);
+        const point = Math.max(0, Math.cos(Math.atan2(u.z, u.x) * 5 - 1.5)) * Math.max(0, -u.y - 0.25);
+        const flare = 1 + low * 0.7 + point * 0.75;
         v.x *= flare;
         v.z *= flare;
-        if (v.y < -0.08) v.y = -0.08 - (-0.08 - v.y) * 0.25;
-      }),
+        if (u.y < -0.5) v.y = -0.09 + (-u.y - 0.5) * 0.12 - point * 0.06;
+      }, null, [25, 14]),
+      rod([0, -0.19, 0], 0.014, 0.13, '#5a9a45'),
+      ball([0, -0.27, 0], 0.055, '#fff1b8'),
     ],
-    [ball([0, -0.22, 0.02], [0.04, 0.05, 0.04], '#fff1b8'), flat([-0.06, -0.05, 0.155], [0.03, 0.05, 0.008], '#ffffff')],
+    [flat([0, -0.135, 0], [0.13, 0.008, 0.13], deep), flat([-0.06, -0.05, 0.13], [0.025, 0.045, 0.008], '#ffffff')],
   ));
   stalk.add(head);
   g.add(stalk);
@@ -97,11 +123,14 @@ const AT = (s) => 3.95 + s * 0.65;
 /** Painted bushes before the far house, until the white bird shows the way: then they move aside. */
 function thicket(land) {
   return [-1, 1].map((s) => {
+    // A tenth apart, or the painted layers fight each other.
+    const deep = s > 0 ? 0.05 : 0;
     const half = land.clump([
-      [0, 0, 1.55, 'bush'],
-      [s * 0.75, 0.01, 1.1, 'bush2'],
-      [s * 0.4, 0.02, 1.35, 'bush2', 0.8],
-      [-s * 0.25, 0.03, 1.3, 'bush', 1.45],
+      [0, deep, 1.6, 'bush'],
+      [s * 0.75, deep + 0.1, 1.1, 'bush2'],
+      [s * 0.4, deep + 0.2, 1.35, 'bush2', 0.8],
+      [-s * 0.25, deep + 0.3, 1.3, 'bush', 1.45],
+      [-s * 0.45, deep + 0.4, 1, 'bush2', 1.9],
     ]);
     half.position.set(AT(s), 0, -4.4);
     return half;
@@ -187,7 +216,8 @@ export function wood() {
       oak.crown.rotation.z = -side * 0.09 * shake * Math.cos(shake * 9) + (calm ? 0 : Math.sin(t * 0.7) * 0.008);
       bells.forEach((one, i) => {
         swing[i] = Math.max(0, swing[i] - dt * 0.9);
-        one.head.rotation.x = Math.sin(time * 13) * 0.6 * swing[i];
+        // Tipped a little to us, so that one looks into it.
+        one.head.rotation.x = -0.6 + Math.sin(time * 13) * 0.6 * swing[i];
         one.stalk.rotation.z = Math.sin(time * 9 + i) * 0.1 * swing[i] + (calm ? 0 : Math.sin(t * 1.3 + i * 1.9) * 0.025);
       });
       if (owl.object.visible) owl.update(dt, calm);

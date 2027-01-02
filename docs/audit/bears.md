@@ -134,6 +134,7 @@ Mended in 545daf2.
 ### B15. Near plants and trees look like cut-out cardboard
 
 Mended in e6f7455: the near trees are the painted ones of the wood, and the flower clumps are loose tufts.
+The long grass in front, painted in one picture for every tale, has an uneven foot since 2f55c1e.
 **BEAR-A** · rank 2 · p8 walk, 8–13 s on tablet and 8–23 s on phone (flowers); p2, p8, p12 (trees).
 
 - See it: `npm run film -- bears 8 --from 9 --to 9 --crop 0.38,0,0.62,1`
@@ -187,6 +188,7 @@ Mended in 62efb87.
 - Wrong: The dream cloud, the whole point of the page, stands in the top right corner under the button: the wind boat (7 s) and the mouse (11 s) are half hidden.
 - Should be: On a tall screen the whole cloud is free of the button: the cloud lower and more to the middle, or the camera higher.
 - Likely cause: src/tales/bears/sheets-late.js:182 (tall box [0.75, 3, 4.4, 6.4]) and dream.js:15 CLOUD.
+- Mended: the button leaves after six seconds since d9148bc, which the filmed clock does not show; since 99787df it leaves in calm mode too.
 
 ### B22. Who speaks shows the back of the head
 **BEAR-B** · rank 2 · p11 upstairs: middle bear 6.8–8 s, small bear 9.2–15.5 s; p8: big bear 17.6–18.8 s. Tablet, phone, calm.
@@ -224,6 +226,7 @@ Mended in 941ae06.
 - Should be: After 15 s without a touch the first step is done, and every next one follows after 2–3 s, as long as nobody touches. A touch gives the game back to the child.
 - Likely cause: src/core/reader.js:10 ITSELF_AFTER = 15 and :122–126: idle starts at zero again after each step. Use a short wait for the steps after the first.
 - Shared: YES (src/core, every tale)
+- Mended in 8aa46e4 for every tale: after the first step of his own, Pip does the next after 2.5 s, until a finger touches the game.
 
 ## Small
 

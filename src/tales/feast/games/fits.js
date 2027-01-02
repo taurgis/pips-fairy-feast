@@ -3,12 +3,11 @@
  * her foot upwards.
  */
 
+import { Vector3 } from 'three';
+import { show } from '../../../render/figures/bake.js';
 import { clamp, shows, spot, timers } from '../../../render/stage/kit.js';
-import { TRY } from '../sheets-end.js';
 import { finger } from './finger.js';
 
-/** Her foot, where she sits. */
-const FOOT = Object.freeze([TRY.cinders[0] + 0.1, 0.02, TRY.cinders[1] + 0.4]);
 /** How near, in room units on the floor, the slipper goes on by itself. */
 const NEAR = 0.45;
 
@@ -21,14 +20,29 @@ export function fitsAct({ theatre, cast, sound }) {
   let on = false;
   let after = -1;
   let t = 0;
+  /** Where the slipper goes: on the floor under her foot. */
+  let FOOT = [0, 0.02, 0];
+
+  /** Her brown shoe comes off and lies beside her, and the foot is in glass. */
+  function worn() {
+    slipper.visible = false;
+    show(cinders.glassR, true);
+    const [shoe] = cast.items.shoes;
+    shoe.visible = true;
+    shoe.position.set(FOOT[0], 0, FOOT[2]);
+    shoe.rotation.y = -0.6;
+    cast.arc(shoe.position, { x: FOOT[0] - 0.42, y: 0, z: FOOT[2] + 0.12 }, 0.45, 0.3);
+  }
 
   function fit() {
     if (on) return;
     on = true;
     hand.up();
     cast.arc(slipper.position, { x: FOOT[0], y: FOOT[1], z: FOOT[2] }, 0.45, 0.12, (k) => {
-      slipper.rotation.y = Math.PI / 2 + (1 - k) * Math.PI;
+      // Toe first, the way her foot points.
+      slipper.rotation.y = cinders.group.rotation.y + (1 - k) * Math.PI * 2;
       if (k < 1) return;
+      worn();
       sound('click');
       after = 0;
       cast.spark([FOOT[0], 0.15, FOOT[2] + 0.1], 14, 1.2);
@@ -61,6 +75,8 @@ export function fitsAct({ theatre, cast, sound }) {
       return after >= 2.2;
     },
     start() {
+      const at = cinders.legs[1].foot.getWorldPosition(new Vector3());
+      FOOT = [at.x, 0.02, at.z];
       theatre.box(0.1, 0.9, 4.8, 2.8, [0, 0.9, 3.5, 3.8]);
       theatre.slant(0.32);
       slipper.visible = true;
@@ -85,8 +101,17 @@ export function fitsAct({ theatre, cast, sound }) {
       if (!held || on) return;
       const toe = spot(theatre, foot(), 0.6);
       const it = spot(theatre, [slipper.position.x, 0.1, slipper.position.z], 0.5);
-      // A tap on the slipper or on her foot is enough.
-      if (held.tap && (Math.hypot(held.lx - toe.x, held.ly - toe.y) < toe.r * 1.5 || Math.hypot(held.lx - it.x, held.ly - it.y) < it.r * 1.5)) fit();
+      if (held.tap) {
+        // A tap on the slipper or on her foot is enough.
+        if (Math.hypot(held.lx - toe.x, held.ly - toe.y) < toe.r * 1.5 || Math.hypot(held.lx - it.x, held.ly - it.y) < it.r * 1.5) fit();
+        return;
+      }
+      // Let go on the way, it drops softly to the floor and lies there.
+      cast.arc(slipper.position, { x: slipper.position.x, y: 0.02, z: FOOT[2] + 0.05 }, 0.4, 0, (k) => {
+        if (k < 1) return;
+        sound('clink');
+        cast.spark([slipper.position.x, 0.15, slipper.position.z], 5, 0.4);
+      });
     },
     step: fit,
     byItself: fit,

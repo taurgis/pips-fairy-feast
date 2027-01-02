@@ -16,13 +16,14 @@ function outline(r, seed) {
   return shape;
 }
 
-const flat = (colour) => new MeshBasicMaterial({ color: colour, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1 });
+const flat = (colour, opacity = 1) => new MeshBasicMaterial({ color: colour, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
 
 /**
  * Puddles on the floor, wider than they are deep. All of them in three draw calls, one for each colour.
  * @param {number[][]} list [x, z, r, seed] of each: where it lies, how large it is and its outline
+ * @param {boolean} [pale] water on grass: one sees the ground through it, and its edge is light
  */
-export function puddles(list) {
+export function puddles(list, pale = false) {
   const edges = [];
   const fills = [];
   const lights = [];
@@ -37,20 +38,20 @@ export function puddles(list) {
     lights.push(flatShape(outline(r * 0.2, seed * 3), x, z, [-r * 0.35, -r * 0.25]));
   }
   const group = new Group();
-  const layer = (shapes, colour, y) => {
-    const mesh = new Mesh(mergeGeometries(shapes), flat(colour));
+  const layer = (shapes, colour, y, opacity) => {
+    const mesh = new Mesh(mergeGeometries(shapes), flat(colour, opacity));
     mesh.position.y = y;
     group.add(mesh);
   };
-  layer(edges, WATER.edge, 0.012);
-  layer(fills, WATER.fill, 0.018);
-  layer(lights, WATER.light, 0.024);
+  layer(edges, pale ? WATER.light : WATER.edge, 0.012, pale ? 0.4 : 1);
+  layer(fills, WATER.fill, 0.018, pale ? 0.45 : 1);
+  layer(lights, WATER.light, 0.024, pale ? 0.75 : 1);
   return group;
 }
 
-/** One puddle of radius `r` round [0, 0]. @param {number} r @param {number} [seed] */
-export function puddle(r, seed = 1) {
-  return puddles([[0, 0, r, seed]]);
+/** One puddle of radius `r` round [0, 0]. @param {number} r @param {number} [seed] @param {boolean} [pale] */
+export function puddle(r, seed = 1, pale = false) {
+  return puddles([[0, 0, r, seed]], pale);
 }
 
 /** A drop, round in front and pointed behind: it goes along +x. */

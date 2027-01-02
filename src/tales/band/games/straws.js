@@ -2,8 +2,13 @@
  * @file Draw straws: three stick out of a fist that trembles, and each comes out along with the finger. The
  * first is long; the second does not stop, and out comes a sock; everybody looks at the last, and it is so
  * short that it is hardly seen. The other two push the small robber forward, very friendly.
+ *
+ * The thin one has the fist with the straws, and his own stays in it. Every arm comes up out of the leaves
+ * under its owner's chin. The two long straws stay up to the end, so that the little one's can be compared
+ * with them.
  */
 
+import { Vector3 } from 'three';
 import { clamp, shows, spot, timers } from '../../../render/stage/kit.js';
 import { HIDERS } from '../places/bush.js';
 
@@ -13,9 +18,12 @@ const FIST = Object.freeze([0.05, 1.12, -0.12]);
 const ACROSS = [-0.11, 0, 0.11];
 const OUT = 0.17;
 /** How much more of each comes out, in the order in which they are drawn: the last is hardly anything. */
-const LENGTHS = [0.4, 0.56, 0.01];
-/** Where each robber holds the straw he drew, above the bush and beside his face. */
-const HELD = [[-0.98, 1.16, -0.18], [-0.42, 1.08, -0.06], [0.86, 1.08, -0.2]];
+const LENGTHS = [0.4, 0.5, 0.06];
+/** Where each holds the straw he drew: the big one and the small one, in front of the chest. */
+const HELD = Object.freeze({ 0: [-1.08, 0.94, -0.2], 2: [1.2, 0.96, -0.2] });
+const GRIP = Object.freeze({ 0: 0, 2: 1 });
+/** The small one's arm, forward and bent, so that he holds his straw before his jacket. */
+const SHOWS = Object.freeze({ upLx: 1.35, elL: 1.45, headY: -0.25 });
 
 /** @param {import('../set.js').Stage} stage */
 export function strawsAct({ theatre, cast, sound }) {
@@ -40,10 +48,9 @@ export function strawsAct({ theatre, cast, sound }) {
     drawn.push(i);
     finger = null;
     sound(n === 2 ? 'squeak' : 'whoosh');
-    const [hx, hy, hz] = HELD[n];
-    cast.drop(items.grips[n], HELD[n].slice());
-    clock.later(0.35, () => cast.arc(straw.position, { x: hx, y: hy + 0.08, z: hz + 0.04 }, 0.5, 0.25));
     if (n === 1) {
+      // The thin one's own: it stands high in his fist, where the sock has left it.
+      cast.arc(straw.position, { x: straw.position.x, y: FIST[1] + 0.15, z: straw.position.z }, 0.3, 0.1);
       cast.drop(items.sock, [FIST[0] + ACROSS[i], FIST[1] + 0.3, FIST[2]]);
       clock.later(0.1, () => {
         // It drops low, past nobody's face.
@@ -51,35 +58,45 @@ export function strawsAct({ theatre, cast, sound }) {
         big.do('laugh');
         sound('giggle');
       });
+    } else {
+      const [hx, hy, hz] = HELD[n];
+      cast.drop(items.grips[GRIP[n]], HELD[n].slice());
+      clock.later(0.35, () => cast.arc(straw.position, { x: hx, y: hy + 0.08, z: hz + 0.05 }, 0.5, 0.25));
     }
     if (n === 2) end();
   }
 
+  /** Keeps a straw in the small one's hand, standing straight up however he holds his arm. */
+  function carries(straw) {
+    const at = new Vector3();
+    straw.scale.y = 0.3;
+    straw.rotation.set(0, 0, 0);
+    cast.posed(() => {
+      small.hand.updateWorldMatrix(true, false);
+      straw.parent?.worldToLocal(small.hand.getWorldPosition(at));
+      straw.position.set(at.x, at.y, at.z + 0.06);
+    });
+  }
+
   function end() {
     after = 0;
-    // The fist has done its work.
-    clock.later(0.7, () => {
-      items.fist.visible = false;
-    });
     clock.later(0.5, () => {
       for (const one of [big, thin]) one.look([HIDERS[2][0], 1.2, HIDERS[2][1]]);
       small.do('shake');
     });
-    clock.later(1.4, () => {
-      big.do('wave');
-      thin.do('wave');
+    clock.later(2.4, () => {
+      // The little one takes his along, upright in his own hand; the long ones stay where all can see them.
+      items.grips[GRIP[2]].visible = false;
+      carries(items.straws[drawn[2]]);
+      small.want = SHOWS;
+      big.do('laugh');
+      thin.do('laugh');
       // Up he gets, and round the end of the bush, not through it.
-      cast.go.small.go([[2.95, -0.85], [2.85, -0.05], [HIDERS[2][0] + 0.75, 0.2]], 0.25, 1.6);
+      cast.go.small.go([[2.95, -0.85], [2.85, -0.05], [HIDERS[2][0] + 0.75, 0.2]], -0.35, 1.6);
       small.sit = false;
       sound('soft');
-      // The two others let go; the little one takes his along, in his own hand.
-      drawn.forEach((place, n) => {
-        items.grips[n].visible = false;
-        if (n < 2) items.straws[place].visible = false;
-      });
-      cast.hold('small', items.straws[drawn[2]]);
     });
-    clock.later(3.4, () => small.do('gasp'));
+    clock.later(4.4, () => small.do('gasp'));
   }
 
   return {
@@ -87,7 +104,7 @@ export function strawsAct({ theatre, cast, sound }) {
       return 0;
     },
     get done() {
-      return after >= 4.2;
+      return after >= 5.2;
     },
     start() {
       theatre.box(0.2, 1.35, 5, 2.8, [0.45, 1.4, 5.4, 3.7]);
@@ -148,7 +165,7 @@ export function strawsAct({ theatre, cast, sound }) {
       if (after >= 0) after += dt;
       // From his crouch onto his feet as he goes.
       const me = cast.go.small.me;
-      if (after >= 1.4 && me.y < 0) me.y = Math.min(0, me.y + dt * 0.7);
+      if (after >= 2.4 && me.y < 0) me.y = Math.min(0, me.y + dt * 0.7);
       const shake = theatre.calm || after >= 0 ? 0 : Math.sin(time * 27) * 0.012;
       items.fist.position.x = FIST[0] + shake;
       items.straws.forEach((straw, i) => {

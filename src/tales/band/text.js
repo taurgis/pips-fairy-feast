@@ -4,6 +4,7 @@
  */
 
 import { registerMessages } from '../../i18n/index.js';
+import west from './text-west.js';
 
 const BAND = {
   en: {
@@ -244,4 +245,4 @@ const BAND = {
   },
 };
 
-registerMessages('band', BAND);
+registerMessages('band', { ...BAND, ...west });

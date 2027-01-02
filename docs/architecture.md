@@ -42,7 +42,7 @@ src/tales/<tale>/     all of one tale, and nothing else knows it:
   set.js, cast.js     the stage of this tale: who and what is there, and what a tap does
   sheets*.js          the direction: who walks where, at which sentence
   places/             its places; props.js and *-props.js its own things; its games in games/ or in files of their own
-  voice/nl.json       the time of each word and sentence, and how loud
+  voice/nl.json       the time of each word and sentence, and how loud (also en.json and fr.json)
   tale.css, index.js  what the app loads
 src/tales/index.js    the list: id, name, which house. The only file that names them all; loads a tale with import()
 src/render/stage/     camera, light, cues, walking, clouds of dust and other small flying things (particles), many of one

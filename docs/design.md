@@ -51,7 +51,7 @@ A page turns by itself about two seconds after the last word, and later when a g
 1. The story asks for it, and goes on because of what the child did.
 2. It takes about ten seconds, and there are seven to eleven in a tale.
 3. It cannot fail. A finger never has to aim: what is nearest takes the touch.
-4. There is no clock. Who does nothing is shown it by Pip after about six seconds, and after about fifteen he does it himself and the story goes on.
+4. There is no clock. Who does nothing is shown it by Pip after about six seconds, and after about fifteen he does it himself and the story goes on. What is left to do then follows every few seconds, until a finger touches the game again.
 5. In the evening way of reading they are off, and the story simply tells itself.
 6. Each can also be done with one large button, for a keyboard, a switch or a screen reader.
 
@@ -96,7 +96,7 @@ While the voice speaks, effects step back and the music goes on very softly. The
 ## 8. Look and languages
 - The soft toy world of the series: rounded shapes, a dark line round things, cream cards with a hard shadow, ink `#173f45`, the letters Bricolage Grotesque.
 - **Name:** `PIP’S` small over `FAIRY FEAST` large, cream letters with an ink edge and a yellow line, with one letter that is a thing of this game. **Icon:** Pip with one thing of this game on a flat ground of its own; taken are `#173f45`, `#8fd0c2`, `#353c82`, `#1d6f91`, `#c6e9fb`, `#ffc53d`, `#7a4b9d` and `#f5b5c4`. Chosen by the owner (T10): the A of FEAST is a house with a red roof, and the icon is Pip in Little Red Riding Hood's cape on green `#3f7d46`.
-- **Languages:** the sixteen of the engine, for the buttons and for the tales. The voice at first only in Dutch: in the other languages it is a book to read oneself, or together. "Read to me" is not offered there.
+- **Languages:** the sixteen of the engine, for the buttons and for the tales. The voice is there in Dutch, and since 2027-01-02 it is being added in English and French (the owner asked for it), one tale at a time. In the other languages it is a book to read oneself, or together, and "Read to me" is not offered there.
 - The names of the tales are those that children in that country know.
 - Calm motion: no hopping arrival, no dust, the camera never glides: it stands still and jumps only when the story leaves the picture. Everybody still does what the story says.
 

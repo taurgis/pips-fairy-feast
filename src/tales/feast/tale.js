@@ -22,7 +22,7 @@ export const PAGES = [
   sheet('fairy', [v, v, f, v, f, 'pip', v, f, v, f, ...many(6, v)], { place: 'hearth', act: { after: 9, run: 'crumbs', says: 6 } }),
   sheet('coach', [v, v, v, v, f, v, f], { place: 'road', act: { after: -1, run: 'circles' }, linger: 3 }),
   sheet('drive', [v, 'guest', v, v], { place: 'road', act: { after: 0, run: 'drive' } }),
-  sheet('hall', [v, v, v, v, v, t, v], { place: 'hall', act: { after: 3, run: 'oranges' } }),
+  sheet('hall', [v, v, v, v, v, t, v], { place: 'hall', act: { after: 4, run: 'oranges' } }),
   sheet('dance', ['prince', v, v, v, v, v], { place: 'hall', act: { after: 1, run: 'dance' } }),
   sheet('clock', [v, ...many(12, v), a, v, v, v, v], { place: 'stairs', act: { after: 0, run: 'count', says: 12 } }),
   sheet('shoe', [v, 'prince', 'guest', 'guest', 'guest'], { place: 'curtain', act: { after: 1, run: 'slipper', says: 3 } }),

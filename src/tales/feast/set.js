@@ -27,6 +27,7 @@ import { road } from './places/road.js';
 import { stairs } from './places/stairs.js';
 import { ballSheets } from './sheets-ball.js';
 import { endSheets } from './sheets-end.js';
+import { shoeSheets } from './sheets-shoe.js';
 import { sheets } from './sheets.js';
 import { PAGES } from './tale.js';
 
@@ -84,11 +85,18 @@ function toolbox(stage, times, more) {
     sound: stage.sound,
     dim: stage.dim,
     read: stage.read,
+    /** Whether the calm version is on. */
+    still: () => theatre.calm,
     L,
     /** How long sentence `n` takes. */
     long: (n) => (times.lines[n]?.[1] ?? L(n, 2)) - L(n),
     later: theatre.later,
     box: theatre.box,
+    /** Another picture at once, in the same place and with everybody where they are. */
+    snap: (to, tall) => {
+      theatre.box(to[0], to[1], to[2], to[3], tall);
+      theatre.arrive();
+    },
     slant: theatre.slant,
     ...more,
   };
@@ -134,6 +142,7 @@ export function createSet(theatre, sound, kept = { read: [], face: [] }) {
     place = places[name];
     for (const other of Object.values(places)) other.group.visible = other === place;
     lamp.intensity = 0;
+    lamp.color.set('#ffb65c');
     theatre.slant(SLANT[name]);
     place.reset?.();
   }
@@ -212,7 +221,7 @@ export function createSet(theatre, sound, kept = { read: [], face: [] }) {
   /** The direction of every page, by its name. */
   const direct = (times) => {
     const tools = toolbox(stage, times, { cut });
-    return { ...sheets(tools), ...ballSheets(tools), ...endSheets(tools) };
+    return { ...sheets(tools), ...ballSheets(tools), ...shoeSheets(tools), ...endSheets(tools) };
   };
 
   return {

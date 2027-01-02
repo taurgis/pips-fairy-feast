@@ -1,8 +1,9 @@
 /**
  * @file Past the houses: the finger drives the coach along, there and back. Where it has passed a light goes
- * on and somebody comes out to look, and wonders who that is.
+ * on and somebody comes to the window, and wonders who that is.
  */
 
+import { getLocale } from '../../../i18n/index.js';
 import { clamp, shows, spot, timers } from '../../../render/stage/kit.js';
 import { CASTLE_AT, FROM, HOUSE_AT, ROAD_Z, TO } from '../places/road.js';
 import { place, team } from '../team.js';
@@ -10,15 +11,12 @@ import { finger } from './finger.js';
 
 /** The horses can only go so fast. */
 const FASTEST = 5.5;
-/** Who looks out of each house: of a tale that was read, or if not, somebody else. */
-const LOOKERS = Object.freeze({ red: ['gran', 'wolf'], pigs: ['pig1', 'baker'], bears: ['babybear', 'hatter'], cake: ['gretel', null], band: ['rooster', null] });
 /** The question is not asked at every house, and in three heights. */
 const ASKS = Object.freeze({ red: 'wie-hoog', bears: 'wie-laag', cake: 'wie-gewoon' });
-const DOORSTEP = 0.15;
 
 /** @param {import('../set.js').Stage} stage */
 export function driveAct({ theatre, cast, places, sound, clip }) {
-  const { pip, wolf } = cast.actors;
+  const { pip } = cast.actors;
   const car = cast.coach;
   const road = places.road;
   const clock = timers();
@@ -29,23 +27,13 @@ export function driveAct({ theatre, cast, places, sound, clip }) {
   let after = -1;
   let passed = 0;
 
+  /** The light goes on, somebody comes up behind the window, and the question is asked. */
   function look(id) {
     road.light(id);
     passed += 1;
     sound('pop');
-    const who = LOOKERS[id].find((name) => name && cast.actors[name]);
-    const at = HOUSE_AT[id] + (id === 'band' ? -0.5 : 0.35);
     cast.spark([HOUSE_AT[id], 1.6, -0.6], 10);
-    if (who) {
-      const actor = cast.actors[who];
-      cast.go[who].put(at, DOORSTEP - 0.6, 0.2);
-      actor.look?.([x, 1, ROAD_Z]);
-      clock.later(0.3, () => {
-        actor.do?.('gasp');
-        if (who === 'wolf') actor.setPose('oops');
-      });
-    }
-    if (ASKS[id]) clock.later(0.6, () => clip(`voice/feast/nl/los/${ASKS[id]}.mp3`));
+    if (ASKS[id]) clock.later(0.6, () => clip(`voice/feast/${getLocale()}/los/${ASKS[id]}.mp3`));
     // The horses still squeak like mice.
     if (passed % 2 === 0) clock.later(0.9, () => sound('squeak'));
   }
@@ -110,6 +98,7 @@ export function driveAct({ theatre, cast, places, sound, clip }) {
       x = clamp(x + speed * dt, FROM, TO);
       car.group.position.x = x;
       car.roll(x - FROM);
+      road.watch(x);
       for (let i = 0; i < 6; i += 1) {
         const [at, z] = place(i, x);
         const horse = cast.horses[i];
@@ -124,9 +113,9 @@ export function driveAct({ theatre, cast, places, sound, clip }) {
         after = 0;
         sound('tune5');
         cast.spark([CASTLE_AT, 3.4, -1], 20, 2.4);
-        wolf.setPose(null);
       }
-      this.frame();
+      // Once it is done the camera is the story's again.
+      if (after < 2.2) this.frame();
     },
     stop() {
       clock.clear();

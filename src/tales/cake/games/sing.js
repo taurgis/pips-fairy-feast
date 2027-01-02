@@ -83,13 +83,13 @@ export function singAct({ theatre, cast, places, sound }) {
     });
     clock.later(end + 2, () => {
       pip.setPose(null);
-      white.fly([BOUGH[0] + 0.5, BOUGH[1] + 0.8, BOUGH[2] + 0.3], 0.7);
+      white.fly([BOUGH[0] + 0.5, BOUGH[1] + 0.5, BOUGH[2] + 0.3], 0.7);
       sound('soft');
     });
     clock.later(end + 2.8, () => {
       white.face(-1.9);
-      hans.look([BOUGH[0] + 0.5, BOUGH[1] + 0.8, BOUGH[2]]);
-      gretel.look([BOUGH[0] + 0.5, BOUGH[1] + 0.8, BOUGH[2]]);
+      hans.look([BOUGH[0] + 0.5, BOUGH[1] + 0.5, BOUGH[2]]);
+      gretel.look([BOUGH[0] + 0.5, BOUGH[1] + 0.5, BOUGH[2]]);
     });
   }
 

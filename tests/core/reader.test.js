@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { createReader, HELP_AFTER, ITSELF_AFTER, TURN_AFTER } from '../../src/core/reader.js';
+import { createReader, HELP_AFTER, ITSELF_AFTER, NEXT_AFTER, TURN_AFTER } from '../../src/core/reader.js';
 
 const DT = 0.05;
 /** A voice with sentences of a second and half a second of silence after each. */
@@ -120,6 +120,20 @@ test('a child who keeps waiting is shown again before Pip does it', () => {
   s.run(2 * HELP_AFTER + 1);
   assert.equal(s.seen.filter((e) => e === 'help').length, 2);
   assert.ok(!s.seen.includes('itself'));
+});
+
+test('who only watches sees the next things follow soon, until a touch', () => {
+  const s = setup();
+  s.open(1);
+  s.run(2);
+  s.run(ITSELF_AFTER + 1);
+  const done = () => s.seen.filter((e) => e === 'itself').length;
+  assert.equal(done(), 1);
+  s.run(NEXT_AFTER + 0.5);
+  assert.equal(done(), 2);
+  s.reader.touched();
+  s.run(NEXT_AFTER + 1);
+  assert.equal(done(), 2);
 });
 
 test('a touch on the game gives the child more time', () => {

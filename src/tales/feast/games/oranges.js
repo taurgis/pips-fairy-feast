@@ -5,15 +5,20 @@
 
 import { shows, spot, timers } from '../../../render/stage/kit.js';
 import { SEATS, TABLE } from '../places/hall.js';
-import { sit } from '../seats.js';
 import { finger } from './finger.js';
 
 /** Where the dish stands, between her and a sister so that it hides no face, and who gets an orange: the chairs but hers. */
-const DISH = Object.freeze([0.52, TABLE.y, TABLE.z + 0.34]);
+export const DISH = Object.freeze([0.52, TABLE.y, TABLE.z + 0.34]);
 const CHAIRS = [0, 1, 2, 4, 5, 6];
 const WHO = ['hatter', 'baker', 'tall', 'small', 'king', 'prince'];
 const LADIES = ['tall', 'small'];
-const HEAP = [[0, 0.23, 0], [0.2, 0.2, 0.05], [-0.2, 0.2, 0.05], [0.08, 0.2, -0.17], [-0.12, 0.2, -0.16], [0.1, 0.2, 0.19], [-0.1, 0.2, 0.19], [0, 0.36, 0], [0.13, 0.34, -0.05], [-0.13, 0.34, -0.03], [0.02, 0.34, 0.12], [0, 0.34, -0.14], [0.03, 0.44, 0], [-0.08, 0.42, 0.02]];
+/** The sisters had theirs from her own hand before the game. */
+const HAD = [2, 4];
+/** Where an orange lies before chair `seat`. @returns {[number, number, number]} */
+export const plateAt = (seat) => [SEATS[seat][0] - 0.16, TABLE.y, TABLE.z + 0.02];
+/** An orange turns about its middle, this far over where it stands. */
+const MIDDLE = 0.1;
+export const HEAP = [[0, 0.23, 0], [0.2, 0.2, 0.05], [-0.2, 0.2, 0.05], [0.08, 0.2, -0.17], [-0.12, 0.2, -0.16], [0.1, 0.2, 0.19], [-0.1, 0.2, 0.19], [0, 0.36, 0], [0.13, 0.34, -0.05], [-0.13, 0.34, -0.03], [0.02, 0.34, 0.12], [0, 0.34, -0.14], [0.03, 0.44, 0], [-0.08, 0.42, 0.02]];
 
 /** @param {import('../set.js').Stage} stage */
 export function orangesAct({ theatre, cast, sound }) {
@@ -22,25 +27,13 @@ export function orangesAct({ theatre, cast, sound }) {
   const clock = timers();
   const hand = finger();
   /** Which chairs have theirs. */
-  const has = new Set();
+  const has = new Set(HAD);
   let thrown = 0;
   let after = -1;
   let busy = 0;
 
-  const plateAt = (seat) => [SEATS[seat][0] - 0.16, TABLE.y, TABLE.z + 0.02];
   const holder = (seat) => [SEATS[seat][0], 1.2, SEATS[seat][1]];
   const free = () => CHAIRS.filter((seat) => !has.has(seat));
-
-  function laid() {
-    items.dish.visible = true;
-    items.dish.position.set(...DISH);
-    items.dish.scale.setScalar(0.8);
-    items.oranges.forEach((one, i) => {
-      one.visible = true;
-      one.position.set(DISH[0] + HEAP[i][0], DISH[1] + HEAP[i][1] - 0.04, DISH[2] + HEAP[i][2]);
-      one.rotation.set(0, i * 1.7, 0);
-    });
-  }
 
   /** @param {number} seat */
   function give(seat) {
@@ -63,8 +56,10 @@ export function orangesAct({ theatre, cast, sound }) {
       track.k = k;
       const bend = Math.sin(k * Math.PI);
       one.position.z += bend * 0.32;
-      one.position.y = TABLE.y + Math.max(0, (1 - k * 3)) * 0.2 + Math.abs(Math.sin(k * 14)) * 0.015 * (1 - k);
-      one.rotation.z = -way * k * 11;
+      const turn = -way * k * 11;
+      one.position.x += MIDDLE * Math.sin(turn);
+      one.position.y = TABLE.y + MIDDLE * (1 - Math.cos(turn)) + Math.max(0, (1 - k * 3)) * 0.2 + Math.abs(Math.sin(k * 14)) * 0.015 * (1 - k);
+      one.rotation.z = turn;
       const d = Math.abs(to[0] - from.x);
       if (k > 0.35 && at === 0 && d > 1.3) {
         at = 1;
@@ -80,7 +75,7 @@ export function orangesAct({ theatre, cast, sound }) {
     actor.do?.('take');
     clock.later(1.15, () => {
       sound('pop');
-      actor.do?.(LADIES.includes(who) ? 'cut' : 'eat');
+      actor.do?.('eat');
       actor.look?.(null);
       cast.spark([to[0], TABLE.y + 0.4, to[2]], 5, 0.5);
     });
@@ -104,18 +99,15 @@ export function orangesAct({ theatre, cast, sound }) {
 
   return {
     get steps() {
-      return has.size;
+      return thrown;
     },
     get done() {
       return after >= 2.6;
     },
     start() {
-      laid();
-      // She is on her chair between her sisters, and the prince has stepped aside.
-      sit(cast, 'belle', 3);
-      // He and Pip stand wholly in the picture on a tablet, or wholly out of it on a phone.
-      cast.go.prince.put(2.2, 1.1, -0.7);
-      cast.go.pip.put(-2.2, 1.25, 1.4);
+      // The prince and Pip stand clear of the table: in the picture on a tablet, out of it on a phone.
+      cast.go.prince.put(3.35, 0.25, -0.9);
+      cast.go.pip.put(-3.25, 0.7, 1.4);
       theatre.box(0, 1.15, 6, 3.4, [0, 1.15, 5.4, 5]);
       // Seen more from above: a new shot, and the oranges are seen on the table.
       theatre.slant(0.4);

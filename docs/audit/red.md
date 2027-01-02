@@ -7,6 +7,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 ## Seen at once
 
 ### R1. The wolf walks in before grandmother says "come in"
+Mended in 75b6543.
 **RED-B** · rank 1 · Page 5 (knock), 3.5–9.5 s, "Wie is daar?" to "Kom maar binnen, kindje". Tablet, phone, calm.
 
 - See it: `npm run film -- red 5 --from 4.2 --to 9.5 --every 0.9 --cols 3 --rows 2 --cell 500 --crop 0,0.1,1,0.9`
@@ -52,6 +53,7 @@ Mended in d1a7ddd.
 - Likely cause: sheets-end.js:73 (given at `L(6,0.2)`, hand hangs down), the `cut` at `L(7,-0.05)` from [-0.92,-0.7]; props.js `scissors` is only 0.22 long. Make it about three times as large and give him a place at the other side of the tummy.
 
 ### R6. The blanket goes up seven seconds too early, and is down again on page 9
+Mended in 75b6543.
 **RED-B** · rank 1 · Page 6, 7–8 s (during the sentence about the ears) and 13–15 s ("Toen trok hij de deken op tot aan zijn neus"); page 9 from 0 s. Tablet, phone, calm.
 
 - See it: `npm run film -- red 6 --full 8,13.5`
@@ -105,6 +107,7 @@ Mended in e8272af.
 - Likely cause: src/tales/red/sheets-wood.js `branches` (from :69) and its place: the third branch hangs over the house, not over the path. Lower and denser leaves in the middle, or let the path show only after branch three.
 
 ### R12. Her arms full of flowers: three in the basket, and gone at the bedside
+Mended in 75b6543 for pages 8 to 10. The flowers in the jug are still open.
 **RED-B** · rank 1 · Page 8, 0–3 s, "Haar armen waren vol bloemen"; page 9 from 0 s to the end of the tale. Tablet, phone, calm.
 
 - See it: `npm run film -- red 9 --full 7.8`
@@ -191,6 +194,7 @@ Mended in e8272af.
 - Likely cause: Main light from the left and the step of the toon shade (src/render/look.js:13–17, `shade.k`); perhaps the hood throws its own shadow (not sure). A lighter shade colour for skin would do.
 - Shared: yes.
 - Taste: partly. See "Choices" in [`pictures.md`](pictures.md).
+- Mended in dd8d775: the head's shade is worked out as if the face looked up a little; the owner saw before and after.
 
 ### R21. The cake comes out of nothing and the knife cuts by itself
 **RED-C** · rank 2 · Page 12, 21.5–25 s, "En ze sneed de koek in vier stukken". Tablet, phone, calm.
@@ -234,6 +238,7 @@ Mended in e8272af.
 - Likely cause: sheets-end.js:106 `hopOut('grandma', TUMMY, [-0.35, 0.7])`, while `dropped()` puts the basket at about (-0.45, 0.95). Put the basket on the rug further right, or her at [-0.2, 0.2] and the hunter further back left.
 
 ### R26. The wolf leaps through the lamp and eats standing on the little table
+Mended in 75b6543.
 **RED-B** · rank 2 · Page 5, 10–12.6 s. Tablet, phone, calm.
 
 - See it: `npm run film -- red 5 --from 9.6 --to 12.6 --every 0.2 --cols 5 --rows 4 --cell 380`
@@ -242,6 +247,7 @@ Mended in e8272af.
 - Likely cause: sheets-inside.js:54 `leap(-1.58, -1.5, …)`: he is longer than the bed is free; the table stands at x -0.75 (places/room.js:24, :122). Come from the front, or move the table.
 
 ### R27. The cap floats, turns round, and lets an ear through
+Mended in 75b6543 for the game on page 6. Page 12 is still open.
 **RED-C** · rank 2 · Page 6, 2.6–7.8 s (the game); page 12, 10–12.5 s and 17.5 s. Tablet, phone, calm.
 
 - See it: `npm run film -- red 6 --from 1.8 --to 7.8 --every 0.4 --cols 6 --rows 3 --cell 310`
@@ -250,6 +256,7 @@ Mended in e8272af.
 - Likely cause: src/tales/red/games/cap.js (`jump`, turn of the cap; head `headX -0.28`); ears of `wolf.feel('sulk')` with the cap on; sheets-end.js:279 `wolf.cap(false)`.
 
 ### R28. The smell: prints and little cakes pasted over Red
+Mended in 75b6543.
 **RED-B** · rank 2 · Page 9, 4–13 s, the scent game. Tablet, phone, calm.
 
 - See it: `npm run film -- red 9 --full 7.8`
@@ -278,6 +285,7 @@ Mended in d1a7ddd.
 - Likely cause: sheets-end.js:217–235: her place [-0.95, -0.35] with her back to us; the gesture is `cut`; props.js `needle` is 0.3 long and thin as wire.
 
 ### R31. Phone: grandmother is cut in half, or not there at all
+Mended in 75b6543 for page 5. Page 11 is still open.
 **RED-B** · rank 2 · Page 5, 1–10 s, while she asks and says "kom maar binnen"; page 11, the whole page. Phone.
 
 - See it: `npm run film -- red 5 --size phone --from 0 --to 11 --every 1 --cols 4 --rows 3 --cell 510`
@@ -286,6 +294,7 @@ Mended in d1a7ddd.
 - Likely cause: sheets-inside.js:28 (tall box [1.3, 1.9, 8.2, 4.6]: middle too far right); sheets-end.js `stones` (tall box [-1.5, 1.65, 5.6, 4] with the chair at x 2.9).
 
 ### R32. Pip has left when his friend is swallowed
+Mended in 75b6543.
 **RED-B** · rank 2 · Page 9, 15.5 s to the end. Tablet, phone, calm.
 
 - See it: `npm run film -- red 9 --from 30 --to 41 --every 1 --cols 4 --rows 3 --cell 510`

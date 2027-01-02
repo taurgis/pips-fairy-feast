@@ -8,22 +8,13 @@ import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
 import { CircleGeometry, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
 import { show } from '../../render/figures/bake.js';
-import { bear, BEARS } from '../../render/figures/bear.js';
-import { father, gretel, hans } from '../../render/figures/cake-people.js';
-import { cat } from '../../render/figures/farm/cat.js';
-import { dog } from '../../render/figures/farm/dog.js';
-import { donkey } from '../../render/figures/farm/donkey.js';
-import { rooster } from '../../render/figures/farm/rooster.js';
-import { goldilocks } from '../../render/figures/goldilocks.js';
-import { grandmother, redHood } from '../../render/figures/people.js';
-import { pig, PIGS } from '../../render/figures/pig.js';
 import { ease, setDetail, shadow } from '../../render/figures/shapes.js';
 import { actorInk } from 'pips-engine/look/materials.js';
 import { createWolf } from '../../render/figures/wolf.js';
 import { CLOTH, tie } from '../../render/figures/wolf-cloth.js';
 import { herd } from '../../render/stage/herd.js';
 import { timers } from '../../render/stage/kit.js';
-import { leafShape, noteShape, pool } from '../../render/stage/particles.js';
+import { leafShape, noteShape, pool, sparkShape } from '../../render/stage/particles.js';
 import { puffs, walker } from '../../render/stage/walk.js';
 import { createWaltz } from './waltz.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
@@ -33,33 +24,11 @@ import { fairy, folk, king, prince } from './court.js';
 import { belle, cinders, small, stepmother, tall } from './figures.js';
 import { createChoir } from './choir.js';
 import { beast } from './gait.js';
+import { GUESTS, translate, WORDS } from './guests.js';
 import * as props from './props.js';
+import { sticking } from './stick.js';
 
 const PACE = { pip: 1.8, wolf: 1.4, prince: 1.1, fairy: 0.7, king: 0.9 };
-/** Who comes along out of each tale that was read: their names and how each is made. */
-const GUESTS = Object.freeze({
-  red: { hood: redHood, gran: () => grandmother() },
-  pigs: { pig1: () => pig(PIGS[0]), pig2: () => pig(PIGS[1]), pig3: () => pig(PIGS[2]) },
-  bears: { bigbear: () => bear(BEARS.b1), mumbear: () => bear(BEARS.b2), babybear: () => bear(BEARS.b3), goldie: goldilocks },
-  cake: { hans, gretel, father },
-  band: { donkey, hound: dog, cat, rooster },
-});
-/**
- * What the tale asks of everybody, in the words of each kind of guest. People know all of it; a beast answers
- * with what comes nearest, and does nothing where it has nothing.
- */
-const PIG = { wave: 'wave', nod: 'nod', laugh: 'laugh', point: 'point', yawn: 'yawn', shake: 'no', gasp: 'squeal', big: 'cheer', jump: 'cheer', twirl: 'cheer' };
-const BEAR = { ...PIG, gasp: 'startle' };
-const BEAST = { nod: 'nod', shake: 'shake', yawn: 'yawn', gasp: 'gasp', wave: 'joy', laugh: 'joy', big: 'joy', jump: 'joy', twirl: 'joy' };
-const BIRD = { nod: 'nod', shake: 'shake', gasp: 'gasp', wave: 'flap', laugh: 'joy', big: 'joy', jump: 'flap', twirl: 'flap' };
-const WORDS = Object.freeze({ pig1: PIG, pig2: PIG, pig3: PIG, bigbear: BEAR, mumbear: BEAR, babybear: BEAR, donkey: BEAST, hound: BEAST, cat: BEAST, rooster: BIRD });
-/** @param {any} actor @param {Record<string, string>} words */
-function translate(actor, words) {
-  const own = actor.do.bind(actor);
-  actor.do = (name, more) => {
-    if (words[name]) own(words[name], more);
-  };
-}
 /**
  * A long table of people is a lot to draw: on each quality they are made with fewer faces than a person alone,
  * and who only sits at the back with fewer still.
@@ -172,6 +141,9 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
   const items = {
     slipper: props.slipper(),
     other: props.slipper(),
+    cushion: props.cushion(),
+    shoes: many(2, props.oldShoe),
+    leaves: many(12, props.goldLeaf),
     cheese: props.cheese(),
     crumbs: many(6, props.crumb),
     comb: props.comb(),
@@ -180,17 +152,21 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
     oranges: many(14, props.orange),
     dish: props.dish(),
     broom: props.broom(),
+    brush: props.brush(),
+    iron: props.iron(),
+    fiddle: props.fiddle(),
+    fiddleBow: props.fiddleBow(),
     plates: many(8, () => props.plate()),
     glasses: many(5, props.glass),
     spoons: many(9, props.spoon),
     bows: [props.bow('#e2455a')],
   };
-  const loose = [items.slipper, items.other, items.cheese, ...items.crumbs, items.comb, items.candle, items.nest.group, items.broom, ...items.oranges, items.dish, ...items.plates, ...items.glasses, ...items.spoons, ...items.bows];
+  const loose = [items.slipper, items.other, items.cushion, ...items.shoes, ...items.leaves, items.cheese, ...items.crumbs, items.comb, items.candle, items.nest.group, items.broom, items.brush, items.iron, items.fiddle, items.fiddleBow, ...items.oranges, items.dish, ...items.plates, ...items.glasses, ...items.spoons, ...items.bows];
   for (const thing of loose) scene.add(thing);
-  for (const alike of [items.crumbs, items.oranges, items.plates, items.glasses, items.spoons]) herd(scene, alike);
+  for (const alike of [items.leaves, items.crumbs, items.oranges, items.plates, items.glasses, items.spoons]) herd(scene, alike);
 
   const fx = {
-    sparks: pool(scene, new CircleGeometry(0.045, 7), { colours: ['#fff6b0', '#ffd24d', '#ffffff'], n: 90 }),
+    sparks: pool(scene, sparkShape(0.045), { colours: ['#fff6b0', '#ffd24d', '#ffffff'], n: 90 }),
     notes: pool(scene, noteShape(), { colours: ['#b8404a', '#3f6fd6', '#3f8f5a'], n: 16, upright: true }),
     petals: pool(scene, leafShape(), { colours: ['#ff8ea3', '#ffd24d', '#7fc8ff', '#ffffff'], n: 60, spin: true, floor: true }),
     drops: pool(scene, new CircleGeometry(0.025, 7), { colours: ['#ff9b2e', '#ffc04d'], n: 30 }),
@@ -212,6 +188,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
 
   let arcs = [];
   const clock = timers();
+  const stuck = sticking();
   /** What a game poses by hand, after everybody has moved. @type {(() => void) | null} */
   let posing = null;
   /** Who is meant by `guest` in the words of the story. */
@@ -259,6 +236,8 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
     spark,
     cloud,
     arc,
+    /** What is stuck on somebody. */
+    stuck,
     /** A beast that was tapped lifts its knees for a moment. @param {ReturnType<typeof beast>} one */
     perk(one) {
       one.set({ prance: 1 });
@@ -294,6 +273,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
       for (const one of Object.values(fx)) one.clear();
       cloud.clear();
       arcs = [];
+      stuck.clear();
       clock.clear();
       posing = null;
       guest = 'pip';
@@ -305,6 +285,15 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
         thing.scale.setScalar(1);
       }
       items.nest.head.rotation.set(0, 0, 0);
+      // Her slipper is on again, and in the morning her brown shoes.
+      show(actors.belle.bare, false);
+      for (const one of [actors.cinders.glassL, actors.cinders.glassR, actors.small.bare]) show(one, false);
+      // Their legs were out from under their gowns when they fell.
+      for (const { thigh } of [...actors.tall.legs, ...actors.small.legs]) {
+        if (thigh.userData.y === undefined) continue;
+        thigh.position.set(thigh.userData.x, thigh.userData.y, 0);
+        thigh.scale.setScalar(1);
+      }
       // What a game did to the sisters' hair and bow.
       actors.tall.tower1.scale.set(1, 1, 1);
       actors.tall.tower2.rotation.z = 0;
@@ -390,6 +379,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
         a.also?.(k);
       }
       arcs = arcs.filter((a) => a.t < a.long);
+      stuck.update();
       clock.update(dt);
       for (const one of Object.values(fx)) one.update(dt);
       cloud.update(dt);

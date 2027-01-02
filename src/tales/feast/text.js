@@ -1,6 +1,7 @@
 /** @file The sentences of this tale. Dutch is the approved text (docs/texts/feast.md); T11 brings the other languages. */
 
 import { registerMessages } from '../../i18n/index.js';
+import west from './text-west.js';
 
 const COUNT = {
   nl: ['Eén,', 'twee,', 'drie,', 'vier,', 'vijf,', 'zes.'],
@@ -8,7 +9,7 @@ const COUNT = {
 };
 const HOURS = {
   nl: ['Eén,', 'twee,', 'drie,', 'vier,', 'vijf,', 'zes,', 'zeven,', 'acht,', 'negen,', 'tien,', 'elf,', 'twaalf.'],
-  en: ['one,', 'two,', 'three,', 'four,', 'five,', 'six,', 'seven,', 'eight,', 'nine,', 'ten,', 'eleven,', 'twelve.'],
+  en: ['One,', 'two,', 'three,', 'four,', 'five,', 'six,', 'seven,', 'eight,', 'nine,', 'ten,', 'eleven,', 'twelve.'],
 };
 
 /** The sentences of one page from `first` on, each its own key. @param {string} page @param {string[]} list @param {number} [first] */
@@ -20,9 +21,9 @@ const FEAST = {
     and: 'and everybody',
     ...numbered('home', ['Once upon a time there was a girl who had to do everything: sweeping, and scrubbing, and ironing.', 'Her stepmother and her two stepsisters did nothing.', 'In the evening she sat by the warm ashes of the fire.', 'That is why she was called Cinderella.', 'Then the prince gave a ball.']),
     ...numbered('hair', ['How busy the sisters were!', '“My hair must be higher!”', '“My bow must be bigger!”', 'Cinderella combed and tied, and she did it very well.', '“May I come too?”', 'asked Cinderella.', '“You?', 'With those dirty hands?”', 'laughed the sisters.', 'And off they went.']),
-    ...numbered('fairy', ['Cinderella cried.', 'But there was a fairy in the kitchen.', '“You are going to the ball too,”', 'said the fairy.', '“Have you a pumpkin?”', '“I have!”', 'said Pip.', '“Now some mice,”', 'said the fairy.', '“Six of them!”']),
+    ...numbered('fairy', ['Cinderella cried.', 'But there in the kitchen stood her fairy godmother.', '“You are going to the ball too,”', 'said the fairy godmother.', '“Have you a pumpkin?”', '“I have!”', 'said Pip.', '“Now some mice,”', 'said the fairy godmother.', '“Six of them!”']),
     ...numbered('fairy', COUNT.en, 11),
-    ...numbered('coach', ['The pumpkin became a coach.', 'Six mice became six horses.', 'The old dress became a ball gown.', 'And at her feet stood two slippers of glass.', '“But at twelve o’clock it is over,”', 'said the fairy.', '“Don’t forget!”']),
+    ...numbered('coach', ['The pumpkin became a coach.', 'Six mice became six horses.', 'The old dress became a ball gown.', 'And at her feet stood two slippers of glass.', '“But at twelve o’clock it is over,”', 'said the fairy godmother.', '“Don’t forget!”']),
     ...numbered('drive', ['The coach drove through the wood, from house to house.', '“Who is that?”', 'they whispered.', 'Nobody knew.']),
     ...numbered('hall', ['When Cinderella came in, all was still.', 'Even the violins stopped.', 'Nobody knew in the castle either.', 'Not even the sisters.', 'Cinderella sat down beside her sisters, and gave them each an orange.', '“Thank you, princess,”', 'said the sisters.']),
     ...numbered('dance', ['“May I dance with you?”', 'asked the prince.', 'One, two, three.', 'One, two, three.', 'They danced all evening.', 'And Cinderella forgot the time.']),
@@ -57,4 +58,4 @@ const FEAST = {
   },
 };
 
-registerMessages('feast', FEAST);
+registerMessages('feast', { ...FEAST, ...west });

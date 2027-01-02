@@ -73,10 +73,12 @@ jobs:
           rest=$(ls tests/e2e/*.e2e.mjs | grep -v budget)
           nothing="^doing nothing brings"
           first="^doing nothing brings the tale of (red|pigs|bears) "
+          # Only the files that have such a test: a file whose every test is filtered out never ends.
+          idle=$(grep -l "doing nothing brings" $rest)
           case "${{ matrix.part }}" in
             play) run --test-skip-pattern="$nothing" $rest ;;
-            nothing-a) run --test-name-pattern="$first" $rest ;;
-            nothing-b) run --test-name-pattern="$nothing" --test-skip-pattern="$first" $rest ;;
+            nothing-a) run --test-name-pattern="$first" $idle ;;
+            nothing-b) run --test-name-pattern="$nothing" --test-skip-pattern="$first" $idle ;;
             *) run --test-name-pattern="on ${{ matrix.part }} stays" tests/e2e/budget.e2e.mjs ;;
           esac
 

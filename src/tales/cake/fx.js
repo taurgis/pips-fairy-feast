@@ -3,15 +3,14 @@
  * sings, crumbs off the house of cake and drops of water.
  */
 
-import { OctahedronGeometry } from 'three';
-import { leafShape, noteShape, pool } from '../../render/stage/particles.js';
+import { leafShape, noteShape, pool, sparkShape, starShape } from '../../render/stage/particles.js';
 
 /** @param {import('three').Object3D} scene */
 export function createFx(scene) {
   const leaves = pool(scene, leafShape(), { colours: ['#d9822f', '#c4512f', '#e3ae3c', '#8fae3e', '#b86a2a'], n: 90, spin: true, floor: true });
-  const sparks = pool(scene, new OctahedronGeometry(0.07), { colours: ['#fff3b0', '#ffffff', '#ffd24d'], n: 40, spin: true });
-  const crumbs = pool(scene, new OctahedronGeometry(0.06), { colours: ['#c78a52', '#a8703f', '#fff6f2'], n: 40, spin: true, floor: true });
-  const drops = pool(scene, new OctahedronGeometry(0.06), { colours: ['#d6f2ff', '#9fd8f2', '#ffffff'], n: 50 });
+  const sparks = pool(scene, starShape(0.1), { colours: ['#fff3b0', '#ffffff', '#ffd24d'], n: 40, upright: true });
+  const crumbs = pool(scene, sparkShape(0.05), { colours: ['#c78a52', '#a8703f', '#fff6f2'], n: 40, upright: true, floor: true });
+  const drops = pool(scene, sparkShape(0.05), { colours: ['#d6f2ff', '#9fd8f2', '#ffffff'], n: 50, upright: true });
   const notes = pool(scene, noteShape(), { colours: ['#ffffff'], n: 24, upright: true });
   const all = [leaves, sparks, crumbs, drops, notes];
   const rand = (a, b) => a + Math.random() * (b - a);

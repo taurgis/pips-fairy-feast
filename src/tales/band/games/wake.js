@@ -1,12 +1,14 @@
 /**
  * @file Wake them: in the dark the robber creeps about with his match. Whoever is touched or stroked wakes;
  * he creeps up to it and is dealt with: the cat scratches him and his match goes out, the dog has a piece of
- * his trousers, the donkey kicks him onto the seat of them. The cock comes last, and very loud, and off he
- * runs, straight through the hedge.
+ * his trousers, the donkey kicks him onto the seat of them. The cock comes last: he sleeps on the roof, and
+ * from up there he is very loud. Off runs the robber, and dives into the bush beside the other two.
  */
 
 import { spot, timers, shows } from '../../../render/stage/kit.js';
-import { DOOR_X, MAT, STRAW } from '../places/inside.js';
+import { onTheRoof } from '../night.js';
+import { MAT, STRAW } from '../places/inside.js';
+import { fleeing } from './wake-end.js';
 
 const WHO = /** @type {const} */ (['cat', 'dog', 'donkey', 'cock']);
 /** The sentences that belong to each. */
@@ -23,7 +25,8 @@ const CREEP = Object.freeze({ pitch: 0.18, hipY: -0.04 });
 const PEER = Object.freeze({ pitch: 0.38, hipY: -0.08, headP: -0.12 });
 
 /** @param {import('../set.js').Stage} stage */
-export function wakeAct({ theatre, cast, places, sound, cry, cut, dim }) {
+export function wakeAct(stage) {
+  const { theatre, cast, places, sound, cut, dim, kept } = stage;
   const { actors, items, go, fx } = cast;
   const { cat, dog, donkey, cock, small } = /** @type {any} */ (actors);
   const clock = timers();
@@ -32,6 +35,8 @@ export function wakeAct({ theatre, cast, places, sound, cry, cut, dim }) {
   let said = null;
   let time = 0;
   let after = -1;
+  /** Whether the camera has gone out to the cock. */
+  let outside = false;
   /** What happens when somebody on the way has got there. @type {{ who: string, run(): void }[]} */
   let arrivals = [];
 
@@ -81,7 +86,19 @@ export function wakeAct({ theatre, cast, places, sound, cry, cut, dim }) {
 
   const free = () => {
     busy = false;
+    if (left().length !== 1) return;
+    // Only the cock is left, and he is not in here: out to the roof.
+    busy = true;
+    clock.later(0.5, toTheRoof);
   };
+
+  function toTheRoof() {
+    outside = true;
+    busy = false;
+    cut('yard', [0.1, 2.1, 6.4, 3.9], [0.7, 2.3, 4, 4.8]);
+    onTheRoof({ cast, places, kept });
+    dim(0.35);
+  }
 
   /** He creeps to two little lights, which come to meet him, and scratch. */
   function meetsCat() {
@@ -232,40 +249,7 @@ export function wakeAct({ theatre, cast, places, sound, cry, cut, dim }) {
 
   function last() {
     after = 0;
-    cock.calling = 1;
-    cock.do('flap');
-    cry('crow');
-    fx.wave([cock.group.position.x, cock.group.position.y + 0.75, cock.group.position.z + 0.5], 1.4);
-    clock.later(0.4, () => {
-      small.want = {};
-      small.do('jump');
-    });
-    clock.later(1.25, () => {
-      // The door flies open, and he is through it.
-      places.inside.door();
-      sound('creak');
-      runs([[2.5, 0.05], [DOOR_X, -0.9], [DOOR_X, -3.6]], Math.PI);
-    });
-    clock.later(2.9, () => {
-      cock.calling = 0;
-      cut('bush', [0.1, 1.1, 5.4, 2.8], [0.1, 1.15, 4.2, 3.6]);
-      places.bush.reset();
-      dim(0.35);
-      for (const other of [cat, dog, donkey, cock]) other.group.visible = false;
-      for (const thing of [items.match.object, items.sack, items.scrap]) thing.visible = false;
-      // Straight through the bush and towards us, and then away.
-      go.small.put(1.7, -3.6, -0.5);
-      runs([[0.5, -1.5], [-0.2, 0.1], [-1.4, 1.2], [-6.5, 0.9]], -1.6);
-      sound('whoosh');
-    });
-    clock.later(3.8, () => {
-      small.hop(0.2);
-      places.bush.gap();
-      places.bush.shiver(2);
-      for (let i = 0; i < 14; i += 1) fx.leaf([0.1, 0.8, -0.2], i % 2 ? 1 : -1);
-      fx.bits([0.1, 0.9, 0.05], 8, 1.4);
-      sound('rattle');
-    });
+    fleeing(stage, { clock, runs, walks });
   }
 
   const under = (px, py) => {
@@ -278,7 +262,7 @@ export function wakeAct({ theatre, cast, places, sound, cry, cut, dim }) {
       return woken.length;
     },
     get done() {
-      return after >= 5.8;
+      return after >= 7.8;
     },
     get say() {
       return said;
@@ -286,8 +270,7 @@ export function wakeAct({ theatre, cast, places, sound, cry, cut, dim }) {
     start() {
       // Who is thrown or leaps tips about its own length, whichever way it faces.
       for (const one of [small, cat]) one.group.rotation.order = 'YXZ';
-      // The cock on his beam is in the picture too.
-      theatre.box(0.1, 1.75, 6.8, 4, [0.35, 1.8, 5.7, 5.4]);
+      theatre.box(0.1, 1.4, 6.4, 3.2, [0.3, 1.45, 5.4, 4.4]);
       cat.asleep = false;
       cat.want = { lie: 1, lids: 0 };
     },
@@ -318,7 +301,7 @@ export function wakeAct({ theatre, cast, places, sound, cry, cut, dim }) {
     },
     help() {
       const who = can()[0];
-      if (!who) return;
+      if (!who || busy || after >= 0) return;
       shows(/** @type {any} */ (actors.pip), heads()[who], sound);
       /** @type {any} */ (actors[who]).hop(0.06);
     },
@@ -334,6 +317,7 @@ export function wakeAct({ theatre, cast, places, sound, cry, cut, dim }) {
         return;
       }
       // He feels his way about with his match, and looks left and right without a sound.
+      if (outside) return;
       if (!busy) {
         const look = theatre.calm ? 0 : Math.sin(time * 1.1);
         small.want = { ...CREEP, upLx: 1.05, elL: 0.35, headY: look * 0.5, twist: look * 0.22 };

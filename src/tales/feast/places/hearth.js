@@ -11,7 +11,7 @@ import { reseed, rnd } from '../../../render/scenery.js';
 const BACK = -2.5;
 /** Where things stand: `[x, z]`. */
 export const HEARTH = Object.freeze({ x: -2.1, z: -2.05, seat: [-1.9, -0.9] });
-const TABLE = Object.freeze({ x: 1.6, z: -0.5, top: 0.82 });
+export const TABLE = Object.freeze({ x: 1.6, z: -0.5, top: 0.82 });
 const BUCKET = Object.freeze([-0.55, -1.55]);
 
 const BRICKS = ['#b8644a', '#a8553f', '#c9764f', '#97483a'];
@@ -212,9 +212,19 @@ export function hearthRoom(lamp) {
       swept.visible = true;
       seat.visible = Boolean(at);
       seat.rotation.set(0, 0, 0);
+      seat.scale.set(1, 1, 1);
       if (at) seat.position.set(at[0], 0, at[1]);
       painted.light(night, 0.75);
       lamp.position.set(HEARTH.x, 1.1, -0.7);
+    },
+    /** Evening falls: the window goes dark and the ashes throw a red light into the room. */
+    evening() {
+      win.day.visible = false;
+      painted.light(0.6, 0.9);
+      // Low and before her, as from the ashes, so that her face is red with it.
+      lamp.position.set(HEARTH.seat[0] - 0.35, 0.65, HEARTH.seat[1] + 0.55);
+      lamp.color.set('#ff6a2a');
+      lamp.intensity = 5;
     },
     update(dt, calm) {
       t += dt;

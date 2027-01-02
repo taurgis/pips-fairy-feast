@@ -151,6 +151,13 @@ export function person({
   head.position.y = 0.885;
   torso.add(head);
   const inked = [ball([0, 0.36, 0], [R, R * 0.95, R * 0.92], skin)];
+  // Its shade is worked out as if the face looked up a little: or half of it turns brown when it looks aside.
+  const round = inked[0].attributes.normal;
+  for (let i = 0; i < round.count; i += 1) {
+    const x = round.getX(i), y = round.getY(i) + 0.7, z = round.getZ(i);
+    const long = Math.hypot(x, y, z);
+    round.setXYZ(i, x / long, y / long, z / long);
+  }
   const front = (x, y, inset = 0) =>
     Math.sqrt(Math.max(0, 1 - (x / R) ** 2 - ((y - 0.36) / (R * 0.95)) ** 2)) * R * 0.92 - inset;
   if (hair) {

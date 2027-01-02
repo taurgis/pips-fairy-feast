@@ -113,7 +113,7 @@ export function outside(S) {
       later(L(5), () => mother.do('laugh'));
       later(L(6, -0.2), () => {
         pip.setPose(null);
-        go.pip.go([[1.66, 1]], -0.95, 1.2);
+        go.pip.go([[1.74, 1.05]], -0.95, 1.2);
       });
       later(L(6, 0.6), () => {
         pip.look([0.95, 0.55, 0.65]);

@@ -74,10 +74,10 @@ export function fire(x, z) {
 
   return {
     meshes: [flames, glow, floor],
-    /** Banked for the night: only the embers, low, and a faint light. @param {boolean} on */
-    bank(on) {
-      strong = on ? 0.14 : 1;
-      flames.material.color.setScalar(on ? 0.8 : 1);
+    /** How high it burns: 1 as made, little for the glowing wood that is left. @param {number} high */
+    bank(high) {
+      strong = high;
+      flames.material.color.setScalar(high < 0.2 ? 0.8 : 1);
     },
     /** @param {number} t @param {boolean} calm */
     update(t, calm) {

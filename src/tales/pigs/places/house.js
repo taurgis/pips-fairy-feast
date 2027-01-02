@@ -4,8 +4,8 @@
  * where the wolf sleeps.
  */
 
-import { Group, Mesh, MeshBasicMaterial } from 'three';
-import { ball, block, flat, merge, rod, solid } from '../../../render/figures/shapes.js';
+import { Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
+import { ball, block, flat, merge, plank, rod, solid } from '../../../render/figures/shapes.js';
 import { createLand } from '../../../render/land/land.js';
 import { createRoom } from '../../../render/room/room.js';
 import { fire } from './fire.js';
@@ -14,14 +14,49 @@ import { puddles } from '../water.js';
 
 /** The room: from left to right, how high the ceiling, and where the fire burns. */
 export const ROOM = Object.freeze({ left: -2.7, right: 2.5, ceiling: 2.25, back: -1.35, hearth: -1.55 });
-/** Where the wolf can stand on the roof, from the eave to the chimney: `[x, y, z]`. */
-export const ROOF = Object.freeze({ start: [2.45, 2.6, -0.3], middle: [0.7, 2.6, -0.3], near: [-0.75, 2.6, -0.3], top: [-1.55, 3.3, -0.5] });
+/** The steep roof, as outside: where it starts above the ceiling and where its ridge is, `[y, z]`. */
+const EAVE = [2.42, 0.5];
+const RIDGE = [3.1, -0.4];
+/** Where the wolf can stand, along the ridge to the chimney: `[x, y, z]`. */
+export const ROOF = Object.freeze({ start: [2.45, 3.18, -0.4], middle: [0.7, 3.18, -0.4], near: [-0.75, 3.18, -0.4], top: [-1.55, 3.8, -0.5] });
 /** How far down the chimney somebody is out of sight: any lower and his paws would hang out under the beam. */
 export const DOWN = 0.88;
 const BLANKETS = ['#e2a43b', '#3f8f8a', '#c9455a'];
 /** Where the three beds stand, and the tree of the wolf. */
 export const BEDS = Object.freeze([-1.75, -0.25, 1.25]);
 export const TREE = Object.freeze([4.35, -0.5]);
+
+/** The front slope of the steep purple roof with its rows of tiles, as the house has it outside. */
+function roof(mid, width) {
+  const [ey, ez] = EAVE;
+  const [ry, rz] = RIDGE;
+  const tilt = Math.atan2(ry - ey, ez - rz);
+  const long = Math.hypot(ry - ey, ez - rz);
+  const wide = width + 0.5;
+  const list = [
+    block([mid, (ry + ey) / 2, (rz + ez) / 2], [wide, 0.12, long + 0.12], '#7b3f55', 0.05, [tilt, 0, 0]),
+    rod([mid, ry + 0.06, rz], 0.09, wide + 0.06, '#5f2f40', { axis: 'x' }),
+  ];
+  for (let k = 0.12; k < 0.95; k += 0.2) list.push(rod([mid, ry - (ry - ey) * k + 0.08, rz + (ez - rz) * k], 0.032, wide, '#8c4a61', { axis: 'x', sides: 7 }));
+  // A board along each end.
+  for (const s of [-1, 1]) list.push(plank([mid + (s * wide) / 2, (ry + ey) / 2 + 0.03, (rz + ez) / 2], [0.1, 0.12, long + 0.18], '#5f2f40', 0.02, [tilt, 0, 0]));
+  return list;
+}
+
+/** The window in the back wall, with the green shutters of outside. The glass is its own, for the night. */
+const WINDOW = [1.05, 1.52];
+function window_(back) {
+  const [x, y] = WINDOW;
+  const z = back + 0.01;
+  const list = [];
+  for (const s of [-1, 1]) {
+    list.push(plank([x + s * 0.27, y, z + 0.03], [0.06, 0.54, 0.06], '#fff3df', 0.02), plank([x, y + s * 0.25, z + 0.03], [0.6, 0.06, 0.06], '#fff3df', 0.02));
+    list.push(plank([x + s * 0.39, y, z + 0.02], [0.17, 0.52, 0.05], '#2f8f8a', 0.02));
+    for (const i of [-1, 0, 1]) list.push(plank([x + s * 0.39, y + i * 0.15, z + 0.05], [0.12, 0.035, 0.02], '#1f6a66', 0.005));
+  }
+  list.push(plank([x, y, z + 0.035], [0.035, 0.48, 0.03], '#fff3df', 0.005), plank([x, y - 0.3, z + 0.08], [0.72, 0.07, 0.14], '#8d5a35', 0.02));
+  return list;
+}
 
 /** The floor boards, the walls of brick and plaster, the hearth and the chimney, and the roof. */
 function shell() {
@@ -33,24 +68,21 @@ function shell() {
   list.push(block([mid, -0.056, -0.1], [width, 0.1, 2.7], '#8d5a35', 0.015), block([mid, ceiling / 2, back - 0.085], [width, ceiling, 0.1], '#c4604a', 0.02));
   for (const [x, h] of [[left, ceiling + 0.2], [right, ceiling + 0.2]]) {
     list.push(block([x, h / 2, -0.45], [0.18, h, 1.9], '#c4604a', 0.03));
-    for (let y = 0.2; y < h - 0.1; y += 0.3) list.push(block([x, y, 0.52], [0.19, 0.04, 0.02], '#ead0b8', 0.005));
+    for (let y = 0.2; y < h - 0.1; y += 0.3) list.push(plank([x, y, 0.52], [0.19, 0.04, 0.02], '#ead0b8', 0.005));
   }
-  // The beam of the ceiling and, above it, the tiled roof seen from the front: the wolf walks on its back edge.
+  // The beam of the ceiling.
   list.push(block([mid, ceiling + 0.08, -0.45], [width + 0.3, 0.16, 1.9], '#8d5a35', 0.04));
-  const roofRow = (y, z, half, colour) => list.push(block([mid, y, z], [half * 2, 0.17, 0.42], colour, 0.07, [0.45, 0, 0]));
-  roofRow(ceiling + 0.19, 0.25, width / 2 + 0.3, '#7b3f55');
-  roofRow(ceiling + 0.3, -0.12, width / 2 + 0.05, '#8c4a61');
-  list.push(rod([mid, ceiling + 0.33, -0.34], 0.06, width, '#5f2f40', { axis: 'x' }));
-  // The chimney: from the hearth up through the roof, its mouth open to the front of the room below.
+  list.push(...roof(mid, width), ...window_(back));
+  // The chimney: from the hearth up through the roof, well above the ridge, its mouth open to the front of the room below.
   list.push(
     block([hearth, 1.55, back + 0.18], [1.05, 1.4, 0.3], '#b9553f', 0.04),
     // Wide and deep enough to take a wolf, who is hidden by its front as he goes down.
-    block([hearth, 2.8, -0.45], [0.86, 0.84, 0.8], '#b9553f', 0.04),
-    block([hearth, 3.23, -0.45], [1.0, 0.12, 0.94], '#8c4a61', 0.03),
-    flat([hearth, 3.3, -0.45], [0.34, 0.012, 0.3], '#2b1c17'),
+    block([hearth, 3.05, -0.45], [0.86, 1.34, 0.8], '#b9553f', 0.04),
+    block([hearth, 3.73, -0.45], [1.0, 0.12, 0.94], '#8c4a61', 0.03),
+    flat([hearth, 3.8, -0.45], [0.34, 0.012, 0.3], '#2b1c17'),
   );
-  for (let y = 1.0; y < 2.2; y += 0.24) for (let i = -1; i <= 1; i += 1) list.push(block([hearth + i * 0.34 + ((y * 100) % 48 > 20 ? 0.1 : 0), y, back + 0.34], [0.28, 0.14, 0.03], '#c4604a', 0.01));
-  for (let y = 2.55; y < 3.15; y += 0.24) list.push(block([hearth, y, -0.04], [0.74, 0.035, 0.02], '#ead0b8', 0.005));
+  for (let y = 1.0; y < 2.2; y += 0.24) for (let i = -1; i <= 1; i += 1) list.push(plank([hearth + i * 0.34 + ((y * 100) % 48 > 20 ? 0.1 : 0), y, back + 0.34], [0.28, 0.14, 0.03], '#c4604a', 0.01));
+  for (let y = 3.0; y < 3.65; y += 0.2) list.push(plank([hearth, y, -0.04], [0.74, 0.035, 0.02], '#ead0b8', 0.005));
   // The hearth: two cheeks, a mantel, a stone slab and the dark inside.
   list.push(block([hearth, 0.42, back + 0.02], [0.92, 0.84, 0.05], '#2b1c17', 0.02));
   for (const s of [-1, 1]) list.push(block([hearth + s * 0.56, 0.46, back + 0.25], [0.24, 0.92, 0.5], '#a9a39a', 0.05));
@@ -89,10 +121,13 @@ export function house() {
   });
   const inside = createRoom({
     paper: 'lime', open: true, scale: 0.62, back: ROOM.back - 0.03, left: ROOM.left, right: ROOM.right, front: 1.25, tall: ROOM.ceiling, lamp: [2.2, 0.8, -0.8],
-    hung: [['shelf', -0.05, 1.5, 1.05], ['mill', 1.05, 1.52, 0.52], ['herbs', 1.85, 1.75, 0.9]],
+    hung: [['shelf', -0.05, 1.5, 1.05], ['herbs', 1.85, 1.75, 0.9]],
     laid: [['rug', 0.75, 0.15, 1.9, 1.1]],
   });
-  g.add(land.group, night, inside.group, still(shell()));
+  // What one sees through the window: the sky by day, dark blue at night.
+  const glass = new Mesh(new PlaneGeometry(0.52, 0.48), new MeshBasicMaterial({ color: '#bfe3f7', toneMapped: false }));
+  glass.position.set(WINDOW[0], WINDOW[1], ROOM.back + 0.02);
+  g.add(land.group, night, inside.group, still(shell()), glass);
   const [fx, fz] = [ROOM.hearth, ROOM.back + 0.36];
   const flame = fire(fx, fz);
   g.add(...flame.meshes);
@@ -115,6 +150,9 @@ export function house() {
   wet.visible = false;
   g.add(wet);
 
+  let shaken = 0;
+  let last = 0;
+
   return {
     group: g,
     isNight: false,
@@ -126,9 +164,18 @@ export function house() {
       night.visible = on;
       beds.visible = on;
       lamp.visible = on;
-      flame.bank(on);
+      flame.bank(on ? 0.14 : 1);
+      glass.material.color.set(on ? '#31416b' : '#bfe3f7');
       for (const tuck of tucks) tuck.visible = false;
       wet.visible = false;
+    },
+    /** The fire burns down to glowing wood, so that nobody's paws are in the flames. */
+    low() {
+      flame.bank(0.3);
+    },
+    /** Something heavy on the roof: the house rattles. @param {boolean} calm */
+    rattle(calm) {
+      shaken = calm ? 0 : 0.35;
     },
     splashed() {
       wet.visible = true;
@@ -138,6 +185,9 @@ export function house() {
       tucks[i].visible = true;
     },
     update(t, calm) {
+      shaken = Math.max(0, shaken - Math.max(0, Math.min(0.1, t - last)));
+      last = t;
+      g.position.y = Math.sin(shaken * 55) * shaken * 0.1;
       land.update(t, calm);
       flame.update(t, calm);
     },
