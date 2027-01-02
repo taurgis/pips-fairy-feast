@@ -27,7 +27,7 @@ const HIS_PLATE = Object.freeze([2.62, TABLE.y + 0.005, -0.74]);
 
 /** @param {import('./set.js').Toolbox} S */
 export function endSheets(S) {
-  const { tall, small, stepmother, wolf, pip, go, cast, items, places, later, box, L, long, sound, dim, slant } = S;
+  const { tall, small, stepmother, wolf, pip, go, cast, items, places, later, box, L, long, sound, dim, slant, cut, still } = S;
 
   /** Head down, mouth turned down, brows up in the middle, hands together. `peep`: looks up a little. */
   const sorry = (who, peep = false) => Object.assign(who, {
@@ -78,6 +78,45 @@ export function endSheets(S) {
       one.position.copy(on.localToWorld(CHEST.clone()));
       on.getWorldQuaternion(one.quaternion);
     });
+  }
+
+  /** Everybody dances: the three couples, the wolf and Pip round and round, the guests on their steps. */
+  function dancing() {
+    cut('hall', [0, 1.3, 7.4, 4.2], [0, 1.9, 6.8, 7.6]);
+    places.hall.reset({ wedding: true });
+    seatAll(cast, { row: [null, null, null, null, null, null, 'stepmother'] });
+    const floor = [[0, 1.15], [-2.25, 0.25], [2.25, 0.25]];
+    [['prince', 'belle'], ['king', 'tall'], ['baker', 'small']].forEach((pair, i) => pair.forEach((who, side) => {
+      go[who].put(floor[i][0] + (side ? -0.43 : 0.43), floor[i][1], 0);
+      cast.actors[who].want.glee = 1;
+    }));
+    cast.waltz.start(floor);
+    cast.waltz.lively(1);
+    wolf.group.scale.setScalar(WOLF * 0.72);
+    go.wolf.put(3.1, 1.3, -0.5);
+    bow();
+    go.pip.put(-3.05, 1.5, 0.7);
+    if (!still()) for (const who of [go.wolf, go.pip]) who.spin(1.7, 1);
+    cast.choir.cheer();
+    sound('yay');
+    for (let i = 0; i < 12; i += 1) {
+      cast.fx.notes.emit({ at: [-2.8 + i * 0.5, 2 + (i % 3) * 0.25, 0.2], speed: [0, 0.25, 0], long: 2.4, gravity: -0.05, sway: 0.4 });
+      cast.fx.petals.emit({ at: [-3 + i * 0.55, 3.1, 0.4], speed: [0, -0.35, 0], long: 3, gravity: 0.3, sway: 0.6 });
+    }
+  }
+
+  /** Out under the stars: Pip and the wolf where they will sleep. */
+  function outside() {
+    cast.waltz.stop();
+    cast.scatter();
+    wolf.group.scale.setScalar(WOLF);
+    cut('night', [0, 3.3, 10.4, 6], [0, 3.3, 7.6, 7.4]);
+    slant(0.08);
+    go.wolf.put(PIP_AT[0] - 2.35, PIP_AT[2] + 0.55, 0.9);
+    // He sits, so that he can lie down: a walker that stands would hold him up.
+    go.wolf.hold('stand');
+    bow();
+    go.pip.put(PIP_AT[0], PIP_AT[2], -0.6);
   }
 
   return {
@@ -213,17 +252,9 @@ export function endSheets(S) {
 
     // danced and ate | the lights go out | the wolf slept | Pip curled up | sleep well …
     sleep() {
-      go.wolf.put(PIP_AT[0] - 2.35, PIP_AT[2] + 0.55, 0.9);
-      // He sits, so that he can lie down: a walker that stands would hold him up.
-      go.wolf.hold('stand');
-      bow();
-      go.pip.put(PIP_AT[0], PIP_AT[2], -0.6);
-      box(0, 0.8, 10.4, 6, [0, 0.9, 7.6, 7.4]);
-      // Up to the sky, where the stars have come to look; and down again.
-      later(L(0, 1.8), () => {
-        slant(0.08);
-        box(0, 3.3, 10.4, 6, [0, 3.3, 7.6, 7.4]);
-      });
+      // First the feast goes on in the hall; then out to the sky, where the stars have come to look, and down.
+      dancing();
+      later(L(0, 1.9), outside);
       later(L(1, -0.3), () => {
         slant(0.5);
         box(0, 0.8, 10.4, 6, [0, 0.9, 7.6, 7.4]);

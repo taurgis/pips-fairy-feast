@@ -76,6 +76,21 @@ function face(b, at, blink) {
   else show(b.mouth, false);
 }
 
+/** The half-bones turn part of the way with the joint below them, so that a bend keeps its round (bear-body.js). */
+function halfway(b) {
+  const half = (bone, of) => bone.quaternion.identity().slerp(of.quaternion, 0.5);
+  // The waist goes further, or the rump of a bear on all four would stick out behind.
+  b.waist.quaternion.identity().slerp(b.torso.quaternion, 0.72);
+  for (const { upper, fore, yoke, elbow } of b.arms) {
+    half(yoke, upper);
+    half(elbow, fore);
+  }
+  for (const { thigh, shin, haunch, knee } of b.legs) {
+    half(haunch, thigh);
+    half(knee, shin);
+  }
+}
+
 /** @param {any} b the bones and measures of bear.js */
 export function moveBear(b) {
   const s0 = b.height;
@@ -346,6 +361,7 @@ export function moveBear(b) {
       fore.rotation.set(-max(0.02, at[`el${a}`]), 0, 0);
     });
     frontLegs(b, { four, phase, came, walking: gait, hipY, hop, pitch, live });
+    halfway(b);
     face(b, at, blink);
     b.spot.scale.set(0.44 * (1 + four * 0.1 + lie * 0.4) * (1 - min(0.4, hop)), 0.4 * (1 + four * 0.6) * (1 - min(0.4, hop)), 1);
     b.spot.position.z = four * 0.2;

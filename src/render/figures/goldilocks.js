@@ -1,116 +1,106 @@
 /**
- * @file Goldilocks: built like the other people, with a head full of golden ringlets and wild flowers in them,
+ * @file Goldilocks: a child with a body of one piece, a head full of golden ringlets with wild flowers in them,
  * a cream blouse, a rose pinafore and dusty brown boots. She has walked far.
  */
 
-import { person } from './people.js';
-import { ball, flat, rope } from './shapes.js';
+import { BUILD, trunkRings } from './body.js';
+import { dome, loft, sheet, strand } from './loft.js';
+import { person } from './person.js';
+import { rope, solid, sparing } from './shapes.js';
 
 const HAIR = '#f2bd3c';
 const SHINE = '#f9d566';
 const ROSE = '#c9737c';
 const DARK_ROSE = '#a95663';
 const CREAM = '#fff3dc';
-const SKIN = '#ffdcbf';
 
-/** A ringlet: one lock wound like a corkscrew, thinner towards its end. It hangs from `[0, 0, 0]`. */
-function ringlet(long, thick, turns, phase, shade = HAIR) {
-  const path = Array.from({ length: 20 }, (_, i) => {
-    const k = i / 19;
-    const a = phase + k * turns * Math.PI * 2;
-    const wide = thick * 0.62 * (1 - k * 0.35);
-    return [Math.cos(a) * wide, -long * k, Math.sin(a) * wide];
+const { sin, cos, PI } = Math;
+
+/** A ringlet: a lock wound like a corkscrew, thinner to its end. It hangs from `[0, 0, 0]`, which lies at `at`. */
+function ringlet(at, long, thick, turns, phase, colour) {
+  const wide = thick * 0.7;
+  const path = Array.from({ length: 16 }, (_, i) => {
+    const k = i / 15;
+    const a = phase + k * turns * PI * 2;
+    const r = wide * Math.min(1, 0.3 + k * 4) * (1 - k * 0.3);
+    return [cos(a) * r, -long * k, sin(a) * r];
   });
-  const end = path[path.length - 1];
-  return [
-    rope(path, (t) => thick * (1 - t * 0.5), shade, 44),
-    ball(end, thick * 0.55, shade),
-    ball(path[0], thick * 0.95, shade),
-  ];
+  return strand(path, thick, colour, { flat: 0.85, steps: 21, sides: 8, tip: 0.25, root: 0.9, from: [-at[0], 0.36 - at[1], -at[2]] });
 }
 
 /** Where the ringlets hang: how far round from the face, how high, how long and how thick. */
 const LOCKS = [
-  [1.25, 0.46, 0.42, 0.07], [-1.25, 0.46, 0.42, 0.07],
-  [1.78, 0.4, 0.42, 0.075], [-1.78, 0.4, 0.42, 0.075],
-  [2.3, 0.34, 0.4, 0.078], [-2.3, 0.34, 0.4, 0.078],
-  [2.78, 0.32, 0.38, 0.078], [-2.78, 0.32, 0.38, 0.078],
-  [Math.PI, 0.3, 0.38, 0.078],
+  [1.26, 0.47, 0.44, 0.068], [-1.26, 0.47, 0.44, 0.068],
+  [1.8, 0.41, 0.47, 0.076], [-1.8, 0.41, 0.47, 0.076],
+  [2.36, 0.35, 0.45, 0.078], [-2.36, 0.35, 0.45, 0.078],
+  [2.86, 0.31, 0.44, 0.078], [-2.86, 0.31, 0.44, 0.078],
 ];
 
-const hang = () => LOCKS.map(([a, y, long, thick], i) => ({
-  at: [Math.sin(a) * 0.39, y, Math.cos(a) * 0.36 - 0.04],
-  parts: ringlet(long, thick, 2.4, i * 1.3, i % 2 ? SHINE : HAIR),
-  long: 0.55,
-}));
+const hang = () => LOCKS.map(([a, y, long, thick], i) => {
+  const at = [sin(a) * 0.405, y, cos(a) * 0.375 - 0.04];
+  return { at, parts: [ringlet(at, long, thick, 1.9, i * 1.3, i % 2 ? SHINE : HAIR)], long: 0.55 };
+});
 
-const hair = () => [
-  // It covers the whole back of her head, so that no skin shows between the locks.
-  ball([0, 0.4, -0.085], [0.42, 0.37, 0.37], HAIR),
-  ...[1, -1].map((s) => ball([s * 0.35, 0.52, 0.05], [0.12, 0.16, 0.16], HAIR)),
-  // Small curls on the brow.
-  ...[-0.17, -0.02, 0.13].map((x, i) => ball([x, 0.665 - Math.abs(x) * 0.12, 0.3], [0.085, 0.06, 0.07], i % 2 ? HAIR : SHINE, null, [0.3, 0, 0.5 - i * 0.4])),
-];
+/** Small curls over the brow, on top of the hair that is swept from her parting. */
+const curls = () => [[-0.17, 0.655, 1], [0.02, 0.69, -1], [0.17, 0.65, -1]].map(([x, y, turn], i) => strand(
+  Array.from({ length: 10 }, (_, j) => {
+    const k = j / 9;
+    const a = PI * 0.75 - turn * k * PI * 1.7;
+    const r = 0.062 * (1 - k * 0.55);
+    return [x + turn * (cos(a) * r), y + sin(a) * r - 0.02, 0.335 - Math.abs(x) * 0.18 + 0.02 * k];
+  }),
+  0.032,
+  i % 2 ? HAIR : SHINE,
+  { flat: 0.7, steps: 14, sides: 6, tip: 0.25, root: 0.8 },
+));
 
 /** A few flowers from the side of the path, stuck in above one ear. */
 const flowers = () => [
-  [-0.27, 0.66, 0.25, '#ffffff', '#ffd24d'],
-  [-0.36, 0.57, 0.2, '#8fb6ee', '#fff6cf'],
-  [-0.16, 0.74, 0.22, '#f49ab0', '#ffd24d'],
+  [-0.29, 0.68, 0.27, '#ffffff', '#ffd24d'],
+  [-0.39, 0.58, 0.22, '#8fb6ee', '#fff6cf'],
+  [-0.18, 0.76, 0.25, '#f49ab0', '#ffd24d'],
 ].flatMap(([x, y, z, petal, heart]) => [
   ...[0, 1, 2, 3, 4].map((i) => {
-    const a = (i / 5) * Math.PI * 2;
-    return flat([x + Math.cos(a) * 0.045, y + Math.sin(a) * 0.045, z], [0.034, 0.034, 0.018], petal, [-0.4, -0.55, 0]);
+    const a = (i / 5) * PI * 2;
+    return dome([x + cos(a) * 0.042, y + sin(a) * 0.042, z], [0.035, 0.035, 0.018], petal, { corners: 10, yaw: -0.55, pitch: -0.45 });
   }),
-  flat([x, y, z + 0.016], [0.027, 0.027, 0.02], heart),
-  flat([x - 0.04, y - 0.05, z - 0.02], [0.05, 0.022, 0.012], '#5f9e4a', [0, 0, 0.7]),
+  dome([x - 0.008, y + 0.007, z + 0.016], [0.028, 0.028, 0.02], heart, { corners: 10, yaw: -0.55, pitch: -0.45 }),
+  dome([x - 0.04, y - 0.055, z - 0.012], [0.055, 0.026, 0.012], '#5f9e4a', { corners: 10, yaw: -0.55, pitch: -0.45 }),
 ]);
 
-/** How wide and how deep she is at a height: the skirt and, above it, the shoulders (people.js). */
-function around(y) {
-  const up = Math.max(-1, Math.min(1, (y - 0.355) / 0.5));
-  const skirt = (0.42 + 0.85 * ((1 - up) / 2) ** 0.8) * Math.sqrt(Math.max(0, 1 - up * up));
-  const top = Math.sqrt(Math.max(0, 1 - ((y - 0.615) / 0.2) ** 2));
-  return [Math.max(0.42 * skirt, 0.36 * top), Math.max(0.36 * skirt, 0.31 * top)];
+const RINGS = trunkRings(BUILD.child);
+
+/** The point `off` above her trunk at height `y` and angle `a` from the front. */
+function on(y, a, off) {
+  const i = Math.max(1, RINGS.findIndex((r) => r.y <= y));
+  const [hi, lo] = [RINGS[i - 1], RINGS[i]];
+  const k = Math.max(0, Math.min(1, (hi.y - y) / (hi.y - lo.y)));
+  const mix = (key) => hi[key] + (lo[key] - hi[key]) * k;
+  return [sin(a) * (mix('rx') + off), y, mix('z') + cos(a) * (mix('rz') + off)];
 }
-const on = (y, a, out) => {
-  const [x, z] = around(y);
-  return [Math.sin(a) * (x + out), y, Math.cos(a) * (z + out)];
-};
 
-/** A line round her, all the way or from one angle to the other. */
-const band = (y, thick, colour, from = -Math.PI, to = Math.PI, out = 0.008) => rope(
-  Array.from({ length: 25 }, (_, i) => on(y, from + ((to - from) * i) / 24, out)),
-  thick,
-  colour,
-  40,
-);
-
-/** The bib of the pinafore: a patch that lies on the blouse, wider below. */
-const bib = () => ball([0, 0, 0], 1, ROSE, (v, u) => {
-  const across = Math.max(-1, Math.min(1, Math.atan2(u.x, u.z) / 1.5));
-  const up = Math.asin(Math.max(-1, Math.min(1, u.y))) / Math.PI + 0.5;
-  v.set(...on(0.45 + 0.24 * up, across * (0.62 - 0.22 * up), Math.abs(Math.atan2(u.x, u.z)) <= 1.6 ? 0.026 : -0.04));
-}, null, [28, 14]);
-
+/** Her blouse over the upper half of the trunk, and on it the bib of the pinafore with its two straps. */
 const frock = () => [
-  // A short neck and a little collar over the join.
-  ball([0, 0.85, 0.01], [0.088, 0.1, 0.088], SKIN),
-  ...[1, -1].map((s) => ball([s * 0.075, 0.806, 0.14], [0.088, 0.035, 0.055], '#ffffff', null, [0.55, s * 0.45, -s * 0.3])),
-  // Puffed sleeves at the shoulders.
-  ...[1, -1].map((s) => ball([s * 0.27, 0.675, 0.03], [0.12, 0.11, 0.12], CREAM)),
-  bib(),
-  ...[1, -1].map((s) => rope([on(0.66, s * 0.4, 0.03), on(0.755, s * 0.55, 0.022), on(0.8, s * 1.2, 0.012), on(0.76, s * 2.2, 0.02), on(0.6, s * 2.75, 0.028), on(0.47, s * 2.9, 0.026)], 0.022, DARK_ROSE, 16)),
-  band(0.465, 0.026, DARK_ROSE),
-  band(0.07, 0.016, DARK_ROSE),
+  loft(RINGS.slice(0, 6).map((r) => ({ ...r, rx: r.rx + 0.007, rz: r.rz + 0.007 })), CREAM, { around: 16, steps: 2, least: 9 }),
+  sheet(RINGS.slice(3, 6), ROSE, { from: -0.72, to: 0.72, off: 0.01, thick: 0.014, around: 11, steps: 2, edge: (k) => 0.78 + 0.22 * k }),
+  ...[1, -1].map((s) => rope(
+    [on(0.635, s * 0.5, 0.03), on(0.73, s * 0.7, 0.026), on(0.772, s * 1.5, 0.02), on(0.72, s * 2.3, 0.022), on(0.58, s * 2.9, 0.024), on(0.39, s * -2.75, 0.024)],
+    0.019,
+    DARK_ROSE,
+    18,
+  )),
 ];
 
-/** The edge of the pinafore is embroidered: little flowers and leaves all round. */
-const stitches = () => Array.from({ length: 22 }, (_, i) => {
-  const a = (i / 22) * Math.PI * 2;
-  const [x, y, z] = on(0.13, a, 0.012);
-  return flat([x, y, z], [0.026, 0.026, 0.012], ['#fff6e4', '#8fb6ee', '#fff6e4', '#8cc06a'][i % 4], [0, a, 0]);
-});
+/** The edge of the pinafore: a dark band, and little flowers and leaves stitched all round above it. */
+function hem({ skirt, fall }) {
+  const count = sparing() ? 12 : 18;
+  const dots = Array.from({ length: count }, (_, i) => {
+    const a = (i / count) * PI * 2;
+    return dome(fall.at(a, 0.77, 0.012), [0.027, 0.027, 0.012], ['#fff6e4', '#8fb6ee', '#fff6e4', '#8cc06a'][i % 4], { corners: 10, yaw: a });
+  });
+  skirt.add(solid([], [fall.over(DARK_ROSE, { from: 0.86, to: 0.95, b: PI, off: 0.002, thick: 0.01, around: 26 }), ...dots]));
+  return {};
+}
 
 /** How tall she is, against a grown-up. */
 export const GOUD_SIZE = 0.74;
@@ -118,20 +108,27 @@ export const GOUD_SIZE = 0.74;
 export const goldilocks = () =>
   person({
     height: GOUD_SIZE,
-    headSize: 0.88,
+    headSize: 0.89,
     dress: ROSE,
-    shawl: CREAM,
+    sleeveColour: CREAM,
+    puff: 0.75,
+    cuff: '#ffffff',
+    collar: '#ffffff',
+    belt: DARK_ROSE,
+    cut: { hem: 0.01, wide: 0.385 },
     hair: HAIR,
+    style: 'swept',
+    face: { iris: '#47718f', lash: 0.6 },
     shoes: '#8b5e3c',
     boots: true,
     socks: '#fbeede',
     wear: {
-      head: hair(),
+      head: curls(),
       hang: hang(),
       trim: flowers(),
       torso: frock(),
-      stitched: stitches(),
     },
+    also: hem,
     // Short steps with a soft knee: so her foot reaches the ground all the way and stays put.
     manner: { quick: 1.2, stride: 0.48 },
   });

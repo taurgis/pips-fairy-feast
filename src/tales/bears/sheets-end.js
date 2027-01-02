@@ -108,7 +108,7 @@ export function lastSheets(S) {
         cast.rise();
         go.goud.put(MEND[0] - 0.9, MEND[1] + 0.2, 0.9);
         // Round his chair, not through it.
-        go.b3.go([[MEND[0] + 0.52, MEND[1] - 0.45], [MEND[0] + 0.42, MEND[1] + 0.36]], 0.55, 1.1);
+        go.b3.go([[MEND[0] + 0.5, MEND[1] - 0.45], [MEND[0] + 0.39, MEND[1] + 0.36]], 0.55, 1.1);
         // The chair is turned a little, so that it is seen to be a chair with him on it.
         cast.arc(things.chairs.b3.rotation, { x: 0, y: 0.55, z: 0 }, 0.6, 0);
       });
@@ -149,7 +149,7 @@ export function lastSheets(S) {
       // Half round the pot, in front of the table and the chairs, so that everybody is seen.
       go.b1.put(-1.82, 0.88, 0.6);
       go.b2.put(-0.62, -0.05, 0.4);
-      go.goud.put(0.45, 0.26, -0.5);
+      go.goud.put(0.49, 0.28, -0.5);
       go.b3.put(1.19, 0.82, -0.9);
       go.pip.put(2.26, 0.7, -1.15);
       cast.sit('pip');
