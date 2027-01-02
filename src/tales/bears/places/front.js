@@ -219,6 +219,30 @@ function inside() {
   };
 }
 
+/** The lantern on its hook beside the door: dark frame, little roof, and a warm glow on wall and step. */
+function lantern() {
+  const [x, y, z] = [0.24, 1.55, -0.9];
+  const iron = '#3d3a52';
+  const group = new Group();
+  group.add(solid([
+    rod([x, y + 0.36, -1.02], 0.02, 0.26, iron, { axis: 'z' }),
+    rod([x, y + 0.31, z], 0.018, 0.1, iron),
+    block([x, y + 0.23, z], [0.3, 0.07, 0.26], iron, 0.03),
+    ball([x, y + 0.28, z], [0.09, 0.05, 0.08], iron),
+    ball([x, y + 0.05, z], [0.1, 0.14, 0.09], '#ffd76a'),
+    ...[-0.11, 0.11].map((dx) => block([x + dx, y + 0.06, z + 0.07], [0.03, 0.3, 0.03], iron, 0.012)),
+    block([x, y - 0.12, z], [0.28, 0.06, 0.24], iron, 0.025),
+  ]));
+  const warm = (shape, opacity) => new Mesh(shape, new MeshBasicMaterial({ color: '#ffd27a', vertexColors: false, toneMapped: false, transparent: true, opacity, depthWrite: false }));
+  group.add(
+    warm(flat([x, y + 0.05, -1.0], [0.34, 0.34, 0.004], '#ffffff'), 0.34),
+    warm(flat([x, y + 0.02, -1.003], [0.48, 0.5, 0.004], '#ffffff'), 0.12),
+    warm(flat([x, y, -1.005], [0.64, 0.68, 0.004], '#ffffff'), 0.1),
+    warm(block([x - 0.3, 0.112, -0.62], [0.86, 0.004, 0.46], '#ffffff', 0.001), 0.3),
+  );
+  return group;
+}
+
 /** A milk can and a pot of flowers by the door: nothing that could be taken for one of the chairs. */
 function byTheDoor() {
   const list = [
@@ -263,7 +287,7 @@ export function front() {
   const house = still([...walls(), ...roof(), ...frame, ...lower, ...gable.frame, ...list]);
   const bed = still(moss);
   const fly = flutterers();
-  const lamp = solid([ball([0.35, 2.3, -0.95], [0.11, 0.14, 0.11], '#ffdf7e'), rod([0.35, 2.48, -0.95], 0.02, 0.2, BEAM)]);
+  const lamp = lantern();
   g.add(land.group, house, bed, hinge, fly.object, lamp, byTheDoor());
   const room = inside();
   g.add(room.group);
