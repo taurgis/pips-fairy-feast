@@ -90,6 +90,8 @@ export function lateSheets(S) {
       for (const who of BEARIES) {
         go[who].put(WALK_FROM[who], LANE, 1.57);
         bears[who].four = true;
+        // The page opens on four paws, not on the way there.
+        bears[who].settle();
       }
       box(-0.35, 0.95, 7.2, 3, [-0.3, 1.7, 6.5, 3.3]);
       later(L(0, 0.2), () => {
@@ -114,9 +116,21 @@ export function lateSheets(S) {
         b2.look([mid, 0.6, LANE]);
         b3.look([to.b1, 1.8, LANE]);
       });
-      later(L(4, -0.1), () => b3.do('scratch'));
+      // Who speaks turns to us.
+      later(L(4, -0.1), () => {
+        b3.do('scratch');
+        go.b3.face(-0.45);
+        b3.look([go.b3.me.x, 1.2, 8]);
+      });
+      later(L(6, -0.2), () => {
+        go.b1.face(0.4);
+        b1.look([go.b1.me.x, 1.7, 8]);
+        b3.look([go.b1.me.x, 1.8, LANE]);
+      });
       later(L(6, -0.1), () => b1.do('nod'));
       later(L(8, -0.2), () => {
+        go.b1.face(1.15);
+        b1.look(null);
         b1.do('point');
         sound('grunt');
       });
@@ -175,6 +189,8 @@ export function lateSheets(S) {
       cast.lie('b3');
       home.covers.b3.flatly.visible = false;
       home.covers.b3.hump.visible = true;
+      // Downstairs it is still as they found it.
+      cast.showLeft();
       for (const who of BEARIES) {
         go[who].put(...DREAMERS[who], 0);
         bears[who].look([BEDS.b3.x, ROOM.up + 1, 0]);
@@ -204,24 +220,30 @@ export function lateSheets(S) {
         });
       }
       box(...UPSTAIRS, [...UPSTAIRS_TALL]);
+      // Who speaks turns to us, and looks at his bed before and after.
       const at = (who, n, how, noise, look) => {
+        const bed = [look, up + 0.6, -0.5];
         later(L(n, -0.3), () => {
-          // Side on to the bed, so that their faces stay in the picture.
-          go[who].face(Math.sign(look - AT_BEDS[who][0]) * 1.75);
-          bears[who].look([look, up + 0.6, -0.5]);
+          go[who].face(Math.sign(look - AT_BEDS[who][0]) * 0.5);
+          bears[who].look(bed);
         });
         later(L(n, -0.05), () => {
           bears[who].do(how);
           sound(noise);
         });
+        later(L(n, 0.35), () => bears[who].look([go[who].me.x, up + 1.5, 6]));
+        later(L(n + 2, -0.5), () => bears[who].look(bed));
         // And round again to the others, for the next one's turn.
-        if (who !== 'b3') later(L(n + 1, -0.2), () => go[who].face(0.55));
+        if (who !== 'b3') later(L(n + 2, -0.2), () => go[who].face(0.55));
       };
       at('b1', 1, 'rumble', 'growl', BEDS.b1.x);
       at('b2', 3, 'mumble', 'soft', BEDS.b2.x);
-      at('b3', 5, 'peer', 'squeak', BEDS.b3.x);
+      at('b3', 5, 'squeak', 'squeak', BEDS.b3.x);
       later(L(7, -0.2), () => {
-        b3.do('point');
+        // His face to us, and an arm out to where she lies.
+        b3.want = { upLx: 0.3, upLz: 1.5, elL: 0.05, mouth: 0.5 };
+        go.b3.face(0.35);
+        b3.look([b3.group.position.x, up + 1.2, 6]);
         b1.look([BEDS.b3.x, up + 0.6, -0.5]);
         b2.look([BEDS.b3.x, up + 0.6, -0.5]);
         go.b1.face(1.3);
@@ -230,6 +252,8 @@ export function lateSheets(S) {
         box(0.5, up + 1.05, 6.2, 3, [0.75, up + 1, 5.4, 3.3]);
       });
       later(L(8, -0.2), () => {
+        b3.want = {};
+        b3.look([BEDS.b3.x, up + 0.6, -0.5]);
         goud.asleep = false;
         goud.want = { wide: 1.2, brow: 1, mouth: 0.6 };
         goud.look([BEDS.b1.x, up + 1, 0.5]);
@@ -290,8 +314,15 @@ export function lateSheets(S) {
         goud.spot.visible = true;
         goud.hop(0.25);
       });
-      later(L(12, 0.2), () => {
-        go.goud.go([[3.2, 0.3], [8, 0.6]], 1.57, 1.7);
+      // Up again, one look and a wave back, and off she runs: only once she has landed.
+      later(L(11, 2.9), () => {
+        go.goud.face(-0.25);
+        goud.look([-0.6, 1, 4]);
+        goud.do('wave');
+      });
+      later(Math.max(L(12, 0.2), L(11, 3.75)), () => {
+        goud.look(null);
+        go.goud.go([[3.2, 0.3], [8, 0.6]], 1.57, 2.6);
         pip.look([8, 0.8, 0.6]);
         box(1.3, 1.6, 7.4, 3.8, [1.4, 1.5, 5.6, 4]);
       });

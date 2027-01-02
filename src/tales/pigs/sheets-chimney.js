@@ -31,8 +31,8 @@ export function chimneySheets(S) {
       places.house.low();
       // The three side by side, the third in front, so that all three are seen.
       go.p3.put(0.65, 0.2, -1.2);
-      go.p1.put(1.4, 0.35, -1.25);
-      go.p2.put(2.1, 0.75, -1.3);
+      go.p1.put(1.5, 0.35, -1.25);
+      go.p2.put(2.18, 0.75, -1.3);
       // Behind them on this side: nothing of the hearth is hidden.
       go.pip.put(1.85, -0.7, -1.3);
       cast.sit('pip');

@@ -19,10 +19,13 @@ export function barrelSheets(S) {
   const pigs = [p1, p2, p3];
   const barrel = things.roller;
   const top = [0, 2 * HALF + 0.1, NEAR];
-  /** Where each stands on the hill, and where after the ride. */
-  const before = { p1: [-1.35, 1.35, 0.5], p2: [1.2, 1.1, -0.5], p3: [-1.5, 0.15, 0.9], pip: [1.65, 1.9, -0.6] };
-  // Out of both ends, over the front and from behind it: `[from x, from z, to x, to z, turn]`.
-  const after = { p1: [-2.25, 0.8, -2.5, 1.0, 0.5], p2: [-1.15, 1.5, -1.2, 1.7, -0.1], p3: [0, 0.75, 0.25, 0.85, -0.5], pip: [0.7, 1.7, 0.95, 1.85, -0.7] };
+  /** Where each stands on the hill: two on each side of the barrel, with air between them. */
+  const before = { p1: [-2.0, 1.45, 0.5], p3: [-1.05, 0.85, 0.7], p2: [0.95, 1.0, -0.55], pip: [1.75, 1.65, -0.6] };
+  // Out of both ends and over the front: `[from x, from z, to x, to z, turn]`. Pip stays in.
+  const after = { p1: [-1.75, 0.8, -2.45, 1.05, 0.4], p3: [-0.55, 0.8, 0.95, 1.05, -0.35], p2: [-1.15, 1.5, -1.35, 1.9, 0] };
+  /** Where the barrel comes to stand, with Pip in it, and how high he sits in there. */
+  const stood = [-0.35, 0.9];
+  const IN = 0.5;
 
   /** A movement of `long` seconds, `step` told how far it is. */
   const during = (long, step) => cast.arc({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, long, 0, step);
@@ -111,20 +114,27 @@ export function barrelSheets(S) {
       places.hill.at(0);
       barrel.visible = true;
       barrel.position.set(0, middle(0), NEAR);
-      box(0, 1.15, 5.4, 3.8, [0, 1.1, 4.6, 3.4]);
+      const whole = () => box(0, 1.15, 5.4, 3.8, [0, 1.1, 5.1, 3.4]);
+      whole();
       for (const [who, [x, z, turn]] of Object.entries(before)) go[who].put(x, z, turn);
       cast.sit('pip');
       // Far down the road, and coming up.
-      const far = [bend(WOLF_AT) + 0.2, NEAR - WOLF_AT];
-      go.wolf.put(far[0], far[1] - 3, 0);
-      const coming = [far[0], 1.2, far[1]];
+      const spot = (d) => [bend(d) + 0.2, -d];
+      places.hill.take(wolf);
+      go.wolf.put(...spot(WOLF_AT + 4.5), 0);
+      const coming = [bend(WOLF_AT) + 0.2, 1.2, NEAR - WOLF_AT];
       later(L(0, 0.4), () => {
         pigs.forEach((p) => p.look(coming));
         pip.look(coming);
       });
+      // A look at him from close by, as he comes round the bend.
       later(L(1, -0.4), () => {
-        go.wolf.go([far], 0, 1.6);
+        box(1.5, 3.1, 2.2, 1, [1.5, 3.1, 1.2, 1]);
+        go.wolf.go([spot(WOLF_AT)], 0, 2.4);
         sound('growl');
+      });
+      later(L(2, -0.5), () => {
+        whole();
         p1.do('shiver');
       });
       later(L(2, -0.2), () => {
@@ -132,7 +142,8 @@ export function barrelSheets(S) {
         sound('oink');
       });
       // One after the other into the barrel, and it goes over on its side.
-      for (const [i, who] of ['p1', 'p2', 'p3'].entries()) later(L(2, 0.25 + i * 0.3), () => dive(who));
+      // The nearest first, so that nobody flies over somebody's head.
+      for (const [i, who] of ['p3', 'p2', 'p1'].entries()) later(L(2, 0.25 + i * 0.3), () => dive(who));
       later(L(2, 1.15), () => {
         cast.sit('pip', false);
         dive('pip');
@@ -170,14 +181,33 @@ export function barrelSheets(S) {
       });
       // (A cue counts from the start of the page, also one set from inside another.)
       for (const [i, [who, way]] of Object.entries(after).entries()) later(L(10, 0.9) + i * 0.72, () => crawl(who, way));
+      // The shirt off the line is on a pig's head now.
+      later(L(10, 0.9) + 0.72, () => {
+        barrel.parts.cloth.visible = false;
+      });
+      // The barrel tips up on its end, with somebody still in it.
+      later(L(10, 0.9) + 2.3, () => {
+        const from = { x: barrel.position.x, z: barrel.position.z };
+        sound('creak');
+        during(0.6, (k) => {
+          const e = ease(k);
+          barrel.position.set(between(from.x, stood[0], e), middle(1 - e) + Math.sin(e * Math.PI) * 0.12, between(from.z, stood[1], e));
+          barrel.parts.set(1 - e, 0, 0);
+          if (k === 1) sound('thud');
+        });
+      });
+      // Out of the way of it, back into the row.
+      later(L(10, 0.9) + 3, () => go.p2.go([[-1.42, 1.25]], 0.1, 1.2));
       // The wolf comes to see what it was: low, a step at a time, his nose first.
       later(L(10, 2.8), () => {
-        box(0.5, 1.4, 7.4, 4, [0.6, 1.35, 6.8, 3.6]);
+        box(0.5, 1.4, 7.4, 4, [0.45, 1.35, 7.1, 3.6]);
         wolf.feel('sniff', true);
         go.wolf.put(5.6, 0.2, -1.57);
         go.wolf.go([[3.75, 0.15]], -1.45, 0.75);
-        wolf.look([0, 0.6, NEAR]);
+        wolf.look([stood[0], 0.9, stood[1]]);
       });
+      // It quivers once more under his nose.
+      later(L(12, -0.2), () => quiver(0.05));
       // So it was the little pigs.
       later(L(13, 0.1), () => {
         wolf.feel('startled');
@@ -186,24 +216,35 @@ export function barrelSheets(S) {
       later(L(12, 0.2), () => pigs.forEach((p) => p.do('laugh')));
       later(L(13, -0.1), () => {
         p3.do('cheer');
-        const { me } = go.pip;
-        go.pip.leap(me.x, me.z, me.y, me.turn, 0.22, 0.45);
+        // Up pops Pip, out of the top of the barrel.
+        barrel.parts.hole.visible = true;
+        cast.worn.pip.visible = true;
+        cast.sit('pip');
+        during(0.35, (k) => {
+          const up = Math.min(1, k * 1.4);
+          go.pip.put(stood[0], stood[1], 0.15, IN * ease(up) + (cast.calm() ? 0 : Math.sin(k * Math.PI) * 0.18));
+        });
+        sound('boing');
         sound('yip');
       });
       later(L(14, -0.6), () => {
-        go.wolf.go([[3.1, 0.1]], -0.8, 2.4);
-        box(0.45, 1.4, 6.8, 3.8, [0.5, 1.35, 6.4, 3.4]);
+        // Square on, not side on.
+        go.wolf.go([[3.1, 0.1]], -0.5, 2.4);
+        box(0.45, 1.4, 7, 3.8, [0.4, 1.35, 6.9, 3.4]);
         wolf.feel('calm');
         pigs.forEach((p) => p.look([3.1, 1.2, 0.1]));
+        pip.look([3.1, 1.2, 0.1]);
       });
       // Red in the face, ears flat, and stamping.
       later(L(14, 0.3), () => {
         wolf.flush(true);
+        cast.bristle(true);
         wolf.feel('angry');
-        wolf.look([0, 1.2, 4]);
+        // His face to us.
+        wolf.look([-2, 2.4, 6]);
         sound('growl');
       });
-      // One front paw, up slowly and down hard, four times, with a toss of his head.
+      // One front paw, up slowly and down hard, four times, his face to us all the while.
       for (let i = 0; i < 4; i += 1) {
         const at = 0.6 + i * 0.7;
         later(L(14, at), () => cast.arc({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, 0.5, 0, (k) => {
@@ -213,7 +254,6 @@ export function barrelSheets(S) {
           sound('stomp');
           const { x, z } = wolf.group.position;
           cast.dust(x - 0.35, z + 0.45, 0.8);
-          cast.tricks.honk();
           if (i % 2 === 0) for (const s of [-0.3, 0.3]) cast.fx.puff([x - 0.5 + s, 2.2, z + 0.2]);
         });
       }

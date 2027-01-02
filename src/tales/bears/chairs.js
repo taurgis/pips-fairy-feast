@@ -1,6 +1,36 @@
 /** @file How the three chairs stand: whole in their places, or the smallest one in pieces. */
 
+import { Group } from 'three';
+import { bake } from '../../render/figures/bake.js';
 import { CHAIRS } from './places/home.js';
+import { bowlParts, chairParts, fillTo } from './things.js';
+
+/**
+ * The room below as they found it, in one picture: three bowls and three chairs apart would cost six times as
+ * much to draw.
+ * @param {Record<string, readonly number[]>} places where the bowls stand
+ * @param {Record<string, number>} eaten how much is left in each bowl
+ */
+export function leftBehind(places, eaten) {
+  const g = new Group();
+  const raw = Object.keys(CHAIRS).map((who) => {
+    const dish = bowlParts(/** @type {any} */ (who));
+    dish.g.position.set(places[who][0], places[who][1], places[who][2]);
+    const seat = chairParts(/** @type {any} */ (who));
+    g.add(dish.g, seat.g);
+    return { who, dish, seat };
+  });
+  const made = bake(g);
+  const chairs = {};
+  for (const { who, dish, seat } of raw) {
+    fillTo(made.bone(dish.fill), dish.h, dish.r, eaten[who]);
+    const one = made.bone(seat.g);
+    one.userData = { legs: seat.legs.map((leg) => made.bone(leg)), seat: made.bone(seat.seat), back: made.bone(seat.back), h: seat.h, w: seat.w };
+    chairs[who] = one;
+  }
+  seats({ chairs }, 'broken');
+  return made.object;
+}
 
 /**
  * The three chairs in their places, the smallest whole or in pieces.

@@ -36,6 +36,7 @@ Mended in d1a7ddd.
 - Shared: yes.
 
 ### R4. Ears, eyes, hands, mouth: four times the same picture
+Mended in 2a7685e.
 **RED-B** · rank 1 · Page 9, 13.5–32 s, the four questions. Tablet, phone, calm.
 
 - See it: `npm run film -- red 9 --from 13.8 --to 32 --every 1.6 --cols 4 --rows 3 --cell 440`

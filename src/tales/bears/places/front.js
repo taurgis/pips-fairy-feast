@@ -8,6 +8,7 @@ import { ball, block, flat, loop, plank, rod, rope, solid } from '../../../rende
 import { cloudShape } from '../../../render/cloud.js';
 import { createLand } from '../../../render/land/land.js';
 import { reseed, rnd, still } from '../../../render/scenery.js';
+import { cottage } from './cottage.js';
 import { flutterers } from './land.js';
 
 /** Where the wall stands, the door with its keyhole, the two windows, the drainpipe and the moss. */
@@ -316,6 +317,8 @@ export function front() {
   });
   const vine = solid([], [rope([[2.75, 0.05, -0.97], [2.82, 0.9, -0.95], [2.7, 1.8, -0.95], [2.5, 2.35, -0.95]], 0.022, '#4f7f3c', 14), ...leaves]);
   g.add(vine);
+  const hers = cottage();
+  g.add(hers.group);
 
   let open = 0;
   let want = 0;
@@ -343,6 +346,11 @@ export function front() {
       land.light(on ? 'night' : 'day');
       lamp.visible = on;
     },
+    /** Her own little house, with its light on or off; null: it is not there. @param {boolean|null} on */
+    cottage(on) {
+      hers.group.visible = on !== null;
+      hers.light(on === true);
+    },
     /** The lights inside and the lamp by the door. @param {boolean} on */
     lights(on) {
       for (const pane of out) pane.visible = !on;
@@ -353,6 +361,7 @@ export function front() {
       this.upper(false);
       this.night(false);
       this.lights(true);
+      this.cottage(null);
     },
     update(t, calm, dt) {
       land.update(t, calm);
