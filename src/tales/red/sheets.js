@@ -15,7 +15,8 @@ export function outside(S) {
       // He plays with a butterfly by the roses until he is named.
       go.pip.put(2.6, -0.35, -0.3);
       things.flutter.show(true);
-      const over = () => [go.pip.me.x - 0.35, 1.05, go.pip.me.z + 0.3];
+      // Above and beside his head, so that his face stays to be seen.
+      const over = () => [go.pip.me.x - 0.55, 1.75, go.pip.me.z - 0.2];
       things.flutter.near(0, over, 0.7);
       things.flutter.perch(1, () => [-1.6, 2.6, -4]);
       things.flutter.perch(2, () => [3.4, 0.5, -1.2]);
@@ -27,7 +28,7 @@ export function outside(S) {
         red.do('twirl');
         go.red.spin(1.3);
         pip.hop(0.2);
-        things.flutter.near(0, over, 0.45);
+        things.flutter.near(0, over, 0.5);
       });
       later(L(2, 0.3), () => red.wave());
       later(L(2, 1.2), () => {
@@ -61,12 +62,14 @@ export function outside(S) {
       go.pip.put(2.0, 0.85, -0.5);
       box(0.4, 1.65, 5.2, 3.9, [0.55, 1.55, 4.2, 3.7]);
       held(mother);
-      later(0.05, () => go.mother.go([[-1.45, -0.6], [-0.56, 0.24]], 0.9, 1.5));
+      later(0.05, () => go.mother.go([[-1.48, -0.61], [-0.76, 0.23]], 0.9, 1.5));
       red.look([-0.6, 1.7, 0.2]);
       later(L(0, 1.7), () => {
         mother.look(seen(red));
         mother.do('give');
+        mother.want = { pitch: -0.16, elL: -0.2, elR: -0.35 };
       });
+      later(L(0, 3), () => (mother.want = {}));
       later(L(0, 1.95), () => red.do('take'));
       later(L(0, 2.35), () => {
         held(red);
@@ -77,10 +80,13 @@ export function outside(S) {
       later(L(0, 1), () => pip.look(seen(red)));
       // She squats down to her, ties the hood and points the way along the path.
       later(L(1, -0.2), () => mother.do('squat', { long: long(1) + 0.3 }));
+      // She keeps her head back and stretches her arms, so that the two faces stay apart.
       later(L(1, 0.7), () => {
         mother.do('tie', { squat: true });
+        mother.want = { pitch: -0.26, upLx: 0.25, upRx: 0.25, elL: -0.6, elR: -0.6 };
         sound('soft');
       });
+      later(L(1, 2.6), () => (mother.want = {}));
       later(L(1, 2.9), () => mother.do('point', { lift: 1.2, out: 0.1, squat: true }));
       // Meanwhile his nose finds the basket.
       later(L(1, 1.3), () => {
@@ -119,7 +125,7 @@ export function outside(S) {
     wood: () => {
       go.red.put(-5.4, 0.8, 1.5);
       go.pip.put(-6.95, 1, 1.5);
-      go.wolf.put(3.05, -2.9, -1.2);
+      go.wolf.put(3.15, -2.9, 0.75);
       box(0, 1.6, 6.5, 3.9, [-0.15, 1.55, 5.6, 3.9]);
       held(red);
       red.want.upLx = 0.3;

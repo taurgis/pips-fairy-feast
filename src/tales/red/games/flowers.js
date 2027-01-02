@@ -11,8 +11,9 @@ import { ease, spot } from './finger.js';
 const SPOTS = [[-0.35, 0, 1.55], [0.7, 0, 1.35], [1.75, 0, 1.55]];
 const NEEDS = [0.45, 0.65, 0.85];
 /** Where the basket waits, open, beside her. */
-const BASKET = [-1.05, 0.2, 1.55];
-const RED_AT = [-1.75, 1.05];
+const BASKET = [-1.0, 0.2, 1.85];
+/** Two steps off the path, into the grass. */
+const RED_AT = [-1.6, 1.65];
 /** Where the wolf slinks to, one stretch for each flower: behind a trunk, further off, and gone. */
 const AWAY = [[[3.05, -1.2], [2.75, -2.25]], [[3.9, -3.4], [4.75, -5]], [[6.8, -5.4], [9.5, -6.4], [13, -7.5]]];
 /** How long a flower flies, and how long the end takes. */
@@ -72,7 +73,7 @@ export function flowersAct({ theatre, cast, sound }) {
       return after >= END;
     },
     start() {
-      cast.go.pip.go([[-2.9, 0.75]], 0.7, 1.6);
+      cast.go.pip.go([[-2.95, 0.85]], 0.7, 1.6);
       cast.go.red.go([[RED_AT[0], RED_AT[1]]], 0.35, 1.5);
       // The basket down beside her, open.
       red.held = null;
@@ -86,7 +87,7 @@ export function flowersAct({ theatre, cast, sound }) {
         tall.show(i, true);
         tall.set(i, s, 0.01, 0);
       });
-      theatre.box(-0.3, 1.22, 6, 3.1, [-0.65, 1.2, 5.8, 3.2]);
+      theatre.box(-0.3, 1.02, 6, 3.3, [-0.65, 1, 5.8, 3.4]);
       sound('boing');
     },
     /** @param {number} x @param {number} y @param {boolean} down */

@@ -4,6 +4,7 @@
  * ground until they take a step, and the knees follow from that. Cape, braids and basket swing after.
  */
 import { Vector3 } from 'three';
+import { perform } from './carry.js';
 import { GESTURES } from './gestures.js';
 import { show } from './bake.js';
 import { stir } from './idle.js';
@@ -48,7 +49,7 @@ const STEP = 1 / 120;
 const FRONT = 0.88;
 
 export function move(b) {
-  const { quick = 1, stride: pace = 0.6, stoop = 0, out = 0 } = b.manner;
+  const { quick = 1, stride: pace = 0.6, stoop = 0, out = 0, hang = 0 } = b.manner; // `hang`: out of a skirt, standing
   const s0 = b.height;
   const at = {};
   const speed = {};
@@ -199,7 +200,8 @@ export function move(b) {
     blink -= dt;
     const live = self.calm ? 0 : 1;
     const W = want;
-    for (const n of NAMES) W[n] = (SPRINGS[n][2] ?? 0) + (n === 'upLz' || n === 'upRz' ? out : 0); // arms clear of wide clothes
+    const wide = out + (self.sit || gait > 0.1 ? 0 : hang); // arms clear of wide clothes
+    for (const n of NAMES) W[n] = (SPRINGS[n][2] ?? 0) + (n === 'upLz' || n === 'upRz' ? wide : 0);
     W.pitch += stoop;
     W.headP -= stoop * 0.8;
     // Life: weight from one leg to the other, and now and then a look elsewhere.
@@ -288,10 +290,7 @@ export function move(b) {
     }
     b.soft?.ask(W, self, { dt, g, sz, shift, live, turn: b.group.rotation.y });
     // A gesture goes over it all.
-    if (act) {
-      GESTURES[act.name].move(W, since, self, act.more ?? {});
-      if (since >= act.long) act = null;
-    }
+    if (act && perform(act, W, since, self)) act = null;
     for (const [n, x] of Object.entries(self.want)) W[n] = (W[n] ?? 0) + x;
     // Theatre: who talks to another keeps the face half to the child.
     const facing = atan2(sin(b.group.rotation.y), cos(b.group.rotation.y));

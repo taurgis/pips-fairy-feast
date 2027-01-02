@@ -232,7 +232,7 @@ export const SIZE = 2048;
 export function land() {
   const c = sheet(SIZE, SIZE);
   const cells = {};
-  const at = { deep: [0, 0], hills: [0, 620], trunk: [0, 950], trunk2: [330, 950], bough: [600, 950], verge: [600, 1290], cloud: [600, 1470], cloud2: [1050, 1470], dapple: [1330, 950], canopy: [1330, 1160] };
+  const at = { deep: [0, 0], hills: [0, 620], trunk: [0, 950], trunk2: [330, 950], bough: [600, 950], verge: [600, 1290], cloud: [600, 1470], cloud2: [600, 1670], dapple: [1330, 950], canopy: [1330, 1160] };
   THINGS.forEach(([name, w, h, line, brush], i) => {
     reseed(3000 + i * 91);
     const own = sheet(w, h);
