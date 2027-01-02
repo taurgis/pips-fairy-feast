@@ -4,7 +4,7 @@
  * keep it.
  */
 
-import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial } from 'three';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh, MeshBasicMaterial } from 'three';
 import { ball, rod, rope, solid } from './shapes.js';
 
 const RIBS = Array.from({ length: 7 }, (_, i) => {
@@ -55,37 +55,111 @@ const MOUTH = [
   [(u) => 0.085 * dome(u), (u) => -0.085 * dome(u)],
 ];
 
-const LIGHT = new MeshBasicMaterial({ color: '#ffe06a', toneMapped: false, side: DoubleSide });
+/** Its colours are in the cuts themselves; the night takes the light out of the material. */
+const LIGHT = new MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: DoubleSide });
+const [RIM, DEEP, BRIGHT] = ['#b34e0c', '#ffab1f', '#fff08a'].map((hex) => new Color(hex));
+/** How wide the orange edge is where the knife went through. */
+const THICK = 0.024;
 
-/** One cut, laid on the skin of the pumpkin. */
-function cut([top, bottom], cx, cy, w) {
+/** One sheet of the shape of a cut, laid on the skin: `shade(k, out)` colours it from below (0) to above (1). */
+function sheet(into, [top, bottom], cx, cy, w, [grow, lift], shade) {
   const [across, down] = [16, 4];
-  const points = [];
+  const first = into.points.length / 3;
+  const tone = new Color();
   for (let i = 0; i <= across; i += 1) {
     const u = (i / across) * 2 - 1;
+    const [from, to] = [bottom(u) - grow, top(u) + grow];
     for (let j = 0; j <= down; j += 1) {
-      const y = cy + bottom(u) + (top(u) - bottom(u)) * (j / down);
-      const x = cx + u * w;
-      points.push(x, y, skin(x, y) + 0.022);
+      const x = cx + u * (w + grow);
+      const y = cy + from + (to - from) * (j / down);
+      into.points.push(x, y, skin(x, y) + lift);
+      shade(j / down, tone);
+      into.colours.push(tone.r, tone.g, tone.b);
     }
   }
-  const index = [];
   for (let i = 0; i < across; i += 1) {
     for (let j = 0; j < down; j += 1) {
-      const a = i * (down + 1) + j;
-      index.push(a, a + down + 1, a + down + 2, a, a + down + 2, a + 1);
+      const a = first + i * (down + 1) + j;
+      into.index.push(a, a + down + 1, a + down + 2, a, a + down + 2, a + 1);
     }
   }
+}
+
+/** One cut: a thick orange edge, and inside it the light, brighter below than above. */
+function cut(edges, cx, cy, w) {
+  const into = { points: [], colours: [], index: [] };
+  sheet(into, edges, cx, cy, w, [THICK, 0.017], (k, out) => out.copy(RIM));
+  sheet(into, edges, cx, cy, w, [0, 0.024], (k, out) => out.copy(BRIGHT).lerp(DEEP, k));
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(points), 3));
-  geometry.setIndex(index);
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(into.points), 3));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(into.colours), 3));
+  geometry.setIndex(into.index);
   return new Mesh(geometry, LIGHT);
 }
 
 /** @param {number} side -1 left as it is seen, 1 right @param {number} kind */
 export const eyeCut = (side, kind) => cut(EYE[kind % EYES], side * 0.15, 0.47, 0.085);
 /** @param {number} kind @param {number} wide 0 to 99 */
-export const mouthCut = (kind, wide) => cut(MOUTH[kind % MOUTHS], 0, 0.27, kind % MOUTHS === 3 ? 0.075 : 0.13 + (wide / 99) * 0.09);
+export function mouthCut(kind, wide) {
+  const mouth = cut(MOUTH[kind % MOUTHS], 0, 0.27, kind % MOUTHS === 3 ? 0.075 : 0.13 + (wide / 99) * 0.09);
+  // The light that comes out goes with the mouth: every face has one.
+  mouth.add(glow(mouth));
+  return mouth;
+}
+
+/** Whether the flame stands still, for less motion. */
+let still = false;
+/** @param {boolean} value */
+export const stillFlames = (value) => {
+  still = value;
+};
+
+/** Soft rounds of light, as x, y, z, how wide and how strong: before each cut, and one down over what it stands on. */
+const GLOWS = [[-0.15, 0.47, 0.57, 0.18, 0.18], [0.15, 0.47, 0.57, 0.18, 0.18], [0, 0.27, 0.58, 0.26, 0.2], [0, 0.08, 0.66, 0.8, 0.2]];
+
+function rounds() {
+  const points = [];
+  const colours = [];
+  const index = [];
+  const warm = new Color('#ffb32e');
+  const around = 24;
+  for (const [x, y, z, r, strong] of GLOWS) {
+    const first = points.length / 3;
+    points.push(x, y, z);
+    colours.push(warm.r * strong, warm.g * strong, warm.b * strong);
+    // Two rings, so that it fades softly: half way out a third of the light is left.
+    for (const [far, k] of [[0.5, 0.36], [1, 0]]) {
+      for (let i = 0; i < around; i += 1) {
+        const a = (i / around) * Math.PI * 2;
+        points.push(x + Math.cos(a) * r * far, y + Math.sin(a) * r * far, z);
+        colours.push(warm.r * strong * k, warm.g * strong * k, warm.b * strong * k);
+      }
+    }
+    for (let i = 0; i < around; i += 1) {
+      const [a, b] = [first + 1 + i, first + 1 + ((i + 1) % around)];
+      index.push(first, a, b, a, a + around, b + around, a, b + around, b);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(points), 3));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(colours), 3));
+  geometry.setIndex(index);
+  return geometry;
+}
+
+/** The glow of one lantern. It flickers softly, and goes out with the cuts. @param {Mesh} mouth */
+function glow(mouth) {
+  const material = new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false });
+  const light = new Mesh(rounds(), material);
+  light.onBeforeRender = () => {
+    const t = performance.now() / 1000;
+    const flame = still ? 0.94 : 0.9 + 0.07 * Math.sin(t * 7.3) + 0.05 * Math.sin(t * 12.7 + 1);
+    // The night dims the cuts through their colour.
+    const lit = /** @type {MeshBasicMaterial} */ (mouth.material).color.r;
+    material.opacity = flame * Math.max(0, (lit - 0.06) / 0.94);
+  };
+  return light;
+}
 
 /** The whole face; a save without one gives that of the sketch. @param {readonly number[]} [face] */
 export function faceCuts(face) {

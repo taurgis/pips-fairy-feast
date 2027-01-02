@@ -85,15 +85,18 @@ function door() {
 function facePlate(face) {
   const cuts = /** @type {Mesh[]} */ (faceCuts(face).children);
   const points = [];
+  const colours = [];
   const index = [];
   for (const c of cuts) {
     const first = points.length / 3;
     points.push(...c.geometry.getAttribute('position').array);
+    colours.push(...c.geometry.getAttribute('color').array);
     index.push(...Array.from(c.geometry.getIndex().array, (i) => i + first));
     c.geometry.dispose();
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(points), 3));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(colours), 3));
   geometry.setIndex(index);
   return new Mesh(geometry, cuts[0].material);
 }
