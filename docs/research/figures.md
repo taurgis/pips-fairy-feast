@@ -2,7 +2,7 @@
 
 Asked for by the owner on 2027-01-02: better figures in the tales, better made and better moving, from research into how games build bodies and movement. This holds what was found, a trial of six people and a pig, what it costs, and the packages to build it everywhere.
 
-**State:** chosen by the owner on 2027-01-02, for everybody: people, pigs, bears and the other animals. K0, the shared files, is on a branch of its own. No tale uses the new people yet: Red gets them in K1, and K0 and K1 go to `develop` together. Pip is good as he is, eyes included: he is the bar, not a part of the work. The wolf keeps his body.
+**State:** chosen by the owner on 2027-01-02, for everybody: people, pigs, bears and the other animals. K0, the shared files, is on `develop`. No tale uses the new people yet: Red gets them in K1. Pip is good as he is, eyes included: he is the bar, not a part of the work. The wolf keeps his body.
 
 Look yourself: `npm run figures -- red new-red father new-father pig new-pig` puts old and new under each other, at rest and walking.
 
@@ -44,7 +44,7 @@ People are worst. Bears, donkey, pigs, dog and cat have the same limbs, but fur 
 | Children turn chest, hips and arms more than adults: about 12, 21 and 51 degrees against 7, 15 and 46 ([study](https://www.frontiersin.org/journals/human-neuroscience/articles/10.3389/fnhum.2021.740509/full)) | Hips and chest turn against each other, more for a child |
 | The body is highest over the standing leg ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC7966230)) | The rise is turned the right way round |
 | Arms swing mostly by themselves, as pendulums ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC2817299)) | The arm goes with the other leg, the lower arm comes later, the hand last |
-| People see a foot slide from about 2 cm. Stretching a leg a little is less visible than letting the foot slide ([study, 2011](https://doi.org/10.2312/SCA/SCA11/287-294)) | The foot stays (`feet.js`), and its landing spot is now eased while it is in the air |
+| People see a foot slide from about 2 cm. Stretching a leg a little is less visible than letting the foot slide ([study, 2011](https://doi.org/10.2312/SCA/SCA11/287-294)) | The foot stays (`feet.js`). Its landing spot is now eased while it is in the air, and no longer moves once the walk has stopped and the foot is over it |
 
 ### Movement in general
 | Found | Here |
@@ -138,7 +138,7 @@ For one tale at a time, **after** that tale's own fixes from [`audit/pictures.md
 
 | | What | Waits for | Files |
 | --- | --- | --- | --- |
-| **K0** | the trial's shared files, on a branch | nothing | `src/render/figures/`, `tools/figures*`, `docs/` |
+| **K0** | the trial's shared files (done) | nothing | `src/render/figures/`, `tools/figures*`, `docs/` |
 | **K1** | Red: the hunter, and where people stand | K0, RED-C | `tales/red/props.js`, `cast.js`, `sheets*.js` |
 | **K2** | Hansel and Gretel: Hans, Gretel, father, witch | K0, CAKE-C | `figures/cake-people.js`, `soot.js`, `tales/cake/cast.js` |
 | **K3** | the pigs and their mother | K0, PIG-C | `figures/piglet.js`, `pig.js`, `tales/pigs/cast.js` |
@@ -150,7 +150,7 @@ For one tale at a time, **after** that tale's own fixes from [`audit/pictures.md
 | **K9** | what belongs in pips-engine | a second game that wants it | pips-engine, by pull request |
 
 ### K0: the shared files
-Done on the branch: the trial with the newest `develop`, `person()` split, and tests in `tests/figures/`: `loft` (no NaN, normals outward, the number of triangles for each quality), `gait` (arm against leg, highest over the standing leg, no jump from stand to walk) and `feet` (after a walk has stopped, no foot moves further in one picture than it did while walking; a normal swing is already 6 to 10 cm a picture). K2 to K5 can be built on it. It goes to `develop` with K1.
+Done: the trial with the newest `develop`, `person()` split, and tests in `tests/figures/`: `loft` (no NaN, normals outward, the number of triangles for each quality), `gait` (arm against leg, highest over the standing leg, no jump from stand to walk) and `feet` (after a walk has stopped, no foot moves further in one picture than it did while walking; a normal swing is already 6 to 10 cm a picture). K2 to K5 can be built on it. It went to `develop` by itself: `npm run moves` found nothing new in any of the six tales, and fewer sliding feet in some.
 
 ### K1: Red
 0. `tales/red/cast.js` takes Red, the mother and the grandmother from `figures/cast.js`.
