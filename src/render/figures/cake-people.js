@@ -6,14 +6,29 @@
 
 import { Color } from 'three';
 import { collar, hips, neck, sleeves } from './clothes.js';
-import { person } from './people.js';
-import { ball, flat, loop, plank, rod, rope, solid } from './shapes.js';
+import { glow, person } from './people.js';
+import { ball, flat, loop, plank, rod, rope, solid, swell } from './shapes.js';
+import { sootOnHands, sootOnHead } from './soot.js';
 
 const HAIR = '#6b3f22';
 
-/** Cheeks as round as apples, for who has a mouth full; they show only then. */
-function fullCheeks(head, skin) {
-  const cheeks = solid([1, -1].flatMap((s) => [ball([s * 0.235, 0.24, 0.29], [0.135, 0.125, 0.12], skin), flat([s * 0.285, 0.235, 0.395], [0.06, 0.04, 0.012], '#f39a8b', [0, s * 0.55, 0])]));
+/** The middle and the radii of a head as `people.js` builds it. */
+const HEAD = { c: [0, 0.36, 0], r: [0.4, 0.38, 0.368] };
+
+/**
+ * Cheeks as round as apples, for who has a mouth full; they show only then. They swell out of the face
+ * itself, painted as the head is, with no line and no seam.
+ */
+function fullCheeks(head) {
+  const { dark, light } = glow('#ffdcbf');
+  const skin = (x, y, z, nx, ny, nz, out) => out.copy(dark).lerp(light, Math.min(1, Math.max(0, 0.55 * ((y + 0.02) / 0.76) + 0.45 * (ny * 0.5 + 0.5))));
+  const cheeks = solid(
+    [],
+    [1, -1].flatMap((s) => [
+      swell(HEAD, [s * 0.25, -0.14, 0.25], 0.62, (k) => 0.97 + 0.285 * (1 - k * k) ** 1.6, skin),
+      flat([s * 0.3, 0.2, 0.364], [0.062, 0.04, 0.016], '#f39a8b', [0.2, s * 0.62, 0]),
+    ]),
+  );
   head.add(cheeks);
   return cheeks;
 }
@@ -68,7 +83,7 @@ export function hans() {
         return pocket;
       });
       legs[0].shin.add(patch([0, -0.04, 0.078], 0.09, 0.09, '#b9825a'));
-      return { cheeks: fullCheeks(head, '#ffd9b8'), pocketLeft: left, pocketRight: right };
+      return { cheeks: fullCheeks(head), pocketLeft: left, pocketRight: right };
     },
   });
 }
@@ -132,7 +147,7 @@ export function gretel() {
       skirt.add(solid([ball([0, 0.37, 0], [0.47, 0.42, 0.4], dress, bell), ball([0, 0.37, 0.07], [0.25, 0.4, 0.4], apron, bell)]));
       skirt.add(solid([rope(waist, 0.022, '#c9573f', 24)]));
       arms[0].fore.add(patch([0, -0.03, 0.09], 0.085, 0.085, '#c9734a'));
-      return { cheeks: fullCheeks(head, '#ffdcbf') };
+      return { cheeks: fullCheeks(head) };
     },
   });
 }
@@ -220,7 +235,7 @@ export function witchShoe(colour = '#3d2b4f', buckle = '#f2c14e') {
 export function witch({ soot = false } = {}) {
   const tone = (hex, k = 0.72) => (soot ? sooted(hex, k) : hex);
   const clean = '#ffdcbf';
-  // Her face keeps its own colour: the soot lies on it in grey smudges, and on her hands.
+  // Her face keeps its own colour: the soot lies on it in black smudges, and on her hands (`soot.js`).
   const skin = clean;
   const hair = tone('#dfe2e8', 0.86);
   const coat = tone('#7a5aa6');
@@ -325,23 +340,13 @@ export function witch({ soot = false } = {}) {
         );
       }
       if (soot) {
-        head.add(
-          solid(
-            // Her hair stands out on every side.
-            [[-0.4, 0.5, 0.9], [-0.42, 0.32, 1.4], [-0.34, 0.66, 0.45], [0.4, 0.5, -0.9], [0.42, 0.32, -1.4], [0.34, 0.66, -0.45], [-0.3, 0.16, 2], [0.3, 0.16, -2]].map(
-              ([x, y, turn]) => rod([x * 1.12, y, -0.02], 0.055, 0.2, hair, { top: 0.008, rot: [0, 0, turn], sides: 6 }),
-            ),
-            // Grey smudges over her glasses, on her cheeks and on the tip of her nose; the rest is clean.
-            [[0.09, 0.545, 0.33, 0.09, 0.028], [-0.14, 0.565, 0.31, 0.05, 0.022], [-0.27, 0.22, 0.262, 0.07, 0.035], [-0.2, 0.17, 0.29, 0.045, 0.02], [0.29, 0.25, 0.255, 0.05, 0.045], [0.022, 0.27, 0.548, 0.028, 0.022]].map(
-              ([x, y, z, w, h]) => flat([x, y, z], [w, h, 0.012], '#6d676e', [0, x * 2.4, 0.4]),
-            ),
-          ),
-        );
+        head.add(sootOnHead(hair));
         hat.rotation.z = -0.15;
-        glasses.position.y = -0.025;
-        glasses.rotation.z = 0.1;
-        // And on the backs of her hands.
-        for (const arm of arms) arm.fore.add(solid([], [flat([0.01 * arm.s, -0.17, 0.076], [0.034, 0.028, 0.01], '#6d676e')]));
+        // Askew and slipped down, so the clean rings show where they were.
+        glasses.position.y = -0.055;
+        glasses.position.z = 0.02;
+        glasses.rotation.z = 0.12;
+        sootOnHands(arms);
       }
       return { hat, tip, glasses };
     },

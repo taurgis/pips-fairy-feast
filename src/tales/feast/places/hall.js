@@ -6,6 +6,7 @@
 import { Group } from 'three';
 import { ball, flat, loop, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { reseed, rnd } from '../../../render/scenery.js';
+import { wallClock } from './clock.js';
 
 const BACK = -3.4;
 const STONE = '#efe6f4';
@@ -232,6 +233,11 @@ export function hall(lamp) {
   g.add(dusk);
   const door = leaf();
   g.add(door);
+  const clock = wallClock([0, 3.05, BACK + 0.32], 0.5);
+  g.add(clock.group);
+  /** What the clock shows, and what it is on its way to. */
+  let hour = 9;
+  let late = 9;
   let open = false;
   let swung = 0;
   let knocked = 99;
@@ -244,6 +250,10 @@ export function hall(lamp) {
     open() {
       open = true;
     },
+    /** The evening goes by: the hands run on to five to twelve. */
+    late() {
+      late = 11.92;
+    },
     /** The table and the chairs. */
     table: set,
     /** @param {{ wedding?: boolean, table?: boolean }} [how] */
@@ -255,12 +265,20 @@ export function hall(lamp) {
       swung = 0;
       knocked = 99;
       door.rotation.y = 0;
+      hour = 9;
+      late = 9;
+      clock.time(hour);
+      clock.group.visible = !on;
       lamp.position.set(0, 3, 0.4);
     },
     load: () => Promise.resolve(true),
     update(dt, calm) {
       if (open) swung = Math.min(1, swung + dt * (calm ? 3 : 0.9));
       knocked += dt;
+      if (hour < late) {
+        hour = Math.min(late, hour + dt * (calm ? 9 : 1.6));
+        clock.time(hour);
+      }
       const shake = knocked < 1.2 && !calm ? Math.sin(knocked * 38) * 0.035 * Math.max(0, Math.sin(knocked * 8)) : 0;
       door.rotation.y = shake + 1.9 * swung * swung * (3 - 2 * swung);
     },

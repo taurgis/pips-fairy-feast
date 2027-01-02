@@ -21,9 +21,14 @@ const TUG = 0.4;
 /** How many pulls each of the two small ones needs. */
 const NEEDS = [1, 2];
 /** Where the two small ones come to lie. */
-const LIE = [[-1.85, 1.6, 1.35], [-1.1, 2.0, 1.3]];
+const LIE = [[-1.5, 1.5, 1.35], [-0.7, 1.95, 1.3]];
 const FLY = 0.7;
 const BIG_FLY = 1.1;
+/** Seconds that one that is not yet to be had shakes and sinks back. */
+const TEASE = 0.9;
+/** The first has both hands round the stalks; the next ones their arms round the middle of the one before. */
+const STALKS = { upLx: 1.85, upRx: 1.85, upLz: -0.2, upRz: -0.2, elL: 0.15, elR: 0.15 };
+const WAIST = { upLx: 1.25, upRx: 1.25, upLz: 0.1, upRz: 0.1, elL: 0.85, elR: 0.85 };
 
 const clamp = (v) => Math.min(1, Math.max(0, v));
 
@@ -51,6 +56,8 @@ export function pullAct({ theatre, cast, places, sound }) {
   let flown = -1;
   let busy = 0;
   const arrived = new Set();
+  /** One that was pulled before its turn, and for how long it has been shaking. */
+  let tease = null;
 
   const now = () => turnips[out];
   /** Where the leaves of the one that asks are. */
@@ -60,9 +67,9 @@ export function pullAct({ theatre, cast, places, sound }) {
   };
 
   function frame() {
-    if (out === 0) theatre.box(0.35, 0.85, 6.6, 3, [-0.85, 0.7, 2.9, 2.6]);
-    else if (out === 1) theatre.box(0.35, 0.85, 6.6, 3, [-0.45, 0.75, 2.7, 2.6]);
-    else theatre.box(1.3, 1.05, 6.4, 3.4, [1.5, 1.05, 4.7, 3.3]);
+    // On an upright screen too the three pigs that wait are in the picture, beside the turnips.
+    if (out < 2) theatre.box(0.15, 0.85, 7.1, 3.1, [0.5, 0.85, 5.2, 3.1]);
+    else theatre.box(0.7, 1.05, 7.4, 3.4, [1.5, 1.05, 4.7, 3.3]);
     const at = top();
     for (const who of HELPERS) actors[who].look(at);
   }
@@ -73,7 +80,11 @@ export function pullAct({ theatre, cast, places, sound }) {
     joined += 1;
     const [x, z] = LINE.at[joined - 1];
     if (who === 'pip') cast.sit('pip', false);
-    else actors[who].stop();
+    else {
+      actors[who].stop();
+      // Trowel and stick are put by: both hands are for pulling.
+      actors[who].emptyHands = true;
+    }
     go[who].go([[x, z]], LINE.turn, 1.5);
     sound(who === 'pip' ? 'yip' : 'oink');
   }
@@ -94,29 +105,41 @@ export function pullAct({ theatre, cast, places, sound }) {
       for (const who of HELPERS) if (who !== 'pip') actors[who].hop(0.07);
     } else {
       flown = 0;
-      // Over all their heads, onto the last of the row.
-      const [x, z] = LINE.at[3];
-      const end = LINE.under + one.r * 0.82;
-      const start = from.y;
-      cast.arc(from, { x: x + 0.1, y: end, z: z - 0.05 }, BIG_FLY, 0, (k) => {
+      // Over all their heads, into Pip's lap.
+      const [x, z] = LINE.back[3];
+      // A little into the grass, as something that heavy would: his chin stays clear of it.
+      const end = one.r * 0.7;
+      const low = from.y;
+      cast.arc(from, { x: x - 0.5, y: end, z: z + 0.65 }, BIG_FLY, 0, (k) => {
         // Straight up first, so that it clears the nearest head.
-        from.y = start + (end - start) * k + 2.1 * Math.sqrt(Math.sin(Math.PI * k));
-        one.object.rotation.z = -0.25 * k;
+        from.y = low + (end - low) * k + 2.1 * Math.sqrt(Math.sin(Math.PI * k));
+        // It comes down on its side across his legs, the leaves in the grass beside him.
+        one.object.rotation.z = -1.9 * k;
+        one.leaves.rotation.z = 0;
       });
-      theatre.box(1.5, 1.3, 6, 3.6, [1.55, 1.25, 4.4, 3.4]);
+      theatre.box(1.6, 1.3, 6.2, 3.6, [2.05, 1.15, 4.9, 3.4]);
+      // Pip is pulled off his feet, back, and looks round at what is coming.
+      go.pip.hold(null);
+      go.pip.leap(x, z, 0, -0.15, 0.25, 0.45);
       for (const [i, who] of HELPERS.entries()) {
         if (who === 'pip') continue;
         const p = actors[who];
-        const [px, pz] = LINE.at[i];
-        // One, two, three, like dominoes: down on their bottoms, a little further back.
+        const [bx, bz] = LINE.back[i];
+        // Like dominoes from the far end: a step back first, then down, so that no trotter hits the one before.
+        const start = 0.36 + (2 - i) * 0.16;
         falls.push({
-          at: 0.1 + i * 0.24,
+          at: start,
           run() {
-            p.want = { tip: 0.75, headP: 0.4, upLx: -0.6, upRx: -0.6, upLz: 1.4, upRz: 1.4, mouth: 0.7, wide: 1 };
+            // A hop back without turning round.
+            cast.arc(go[who].me, { x: bx, y: 0, z: bz }, 0.4, 0.18);
+          },
+        }, {
+          at: start + 0.36,
+          run() {
+            p.want = { tip: 0.6, headP: 0.45, upLx: -0.6, upRx: -0.6, upLz: 1.4, upRz: 1.4, mouth: 0.7, wide: 1 };
             p.seat = 0.16;
             p.sit = true;
-            go[who].put(px + 0.02, pz - 0.02, LINE.turn);
-            cast.dust(px, pz + 0.15, 0.6);
+            cast.dust(bx, bz + 0.15, 0.6);
             sound('thud');
           },
         });
@@ -165,21 +188,45 @@ export function pullAct({ theatre, cast, places, sound }) {
       if (who === 'pip') {
         go.pip.hold('gather', 0.45 + 0.4 * shown);
       } else {
-        const p = actors[who];
-        p.want = {
-          pitch: -0.16 - 0.3 * shown,
-          upLx: 1.35,
-          upRx: 1.35,
-          upLz: -0.05,
-          upRz: -0.05,
-          elL: 0.2,
-          elR: 0.2,
+        actors[who].want = {
+          // The first leans back less: his head would meet the chest behind him.
+          pitch: i === 0 ? -0.08 - 0.18 * shown : -0.14 - 0.26 * shown,
+          ...(i === 0 ? STALKS : WAIST),
           worry: shown,
-          lids: shown > 0.55 ? 0.85 : 0,
+          lids: 0.45 * shown,
           mouth: 0.15 + 0.3 * shown,
         };
       }
     }
+  }
+
+  /** One that is not yet to be had: it shakes, comes up a finger's breadth and sinks back, and the pigs say no. */
+  function teased(one) {
+    tease = { one, t: 0 };
+    sound('creak');
+    for (const who of HELPERS) {
+      if (who === 'pip' || arrived.has(who)) continue;
+      actors[who].look(top());
+      actors[who].do('no');
+    }
+  }
+
+  function shake(dt) {
+    const { one } = tease;
+    tease.t += dt;
+    const k = Math.min(1, tease.t / TEASE);
+    const up = Math.sin(Math.PI * k);
+    one.object.position.y = one.deep + 0.09 * up;
+    one.leaves.scale.y = 1 + 0.35 * up;
+    one.leaves.rotation.z = Math.sin(tease.t * 28) * 0.22 * (1 - k);
+    if (k < 1) return;
+    sound('thud');
+    cast.dust(one.x, one.z + 0.2, 0.6);
+    one.object.position.y = one.deep;
+    one.leaves.rotation.z = 0;
+    one.leaves.scale.y = 1;
+    tease = null;
+    for (const who of HELPERS) if (who !== 'pip') actors[who].look(top());
   }
 
   return {
@@ -197,10 +244,15 @@ export function pullAct({ theatre, cast, places, sound }) {
       if (flown >= 0 || busy > 0) return false;
       if (down) {
         const one = now();
-        const hit = theatre.nearest([{ what: 'turnip', at: top(), r: 1.1, run() {} }, { what: 'root', at: [one.x, 0.1, one.z], r: 1.1, run() {} }], px, py);
+        const later = turnips.slice(out + 1).map((other) => ({ what: 'later', other, at: [other.object.position.x, other.r + 0.25, other.z], r: 1.1, run() {} }));
+        const hit = theatre.nearest([{ what: 'turnip', at: top(), r: 1.1, run() {} }, { what: 'root', at: [one.x, 0.1, one.z], r: 1.1, run() {} }, ...later], px, py);
         if (!hit) return false;
+        if (hit.what === 'later') {
+          if (!tease) teased(hit.other);
+          return true;
+        }
         const on = theatre.onScreen(...top());
-        finger = { x: px, y: py, reach: on.unit * REACH, moved: false };
+        finger = { x: px, y: py, at: px, reach: on.unit * REACH, moved: false };
         wanted = 0.12;
         sound('creak');
         return true;
@@ -212,6 +264,7 @@ export function pullAct({ theatre, cast, places, sound }) {
         auto = 0;
       }
       wanted = clamp((finger.y - py) / finger.reach + 0.12);
+      finger.at = px;
       return true;
     },
     lift() {
@@ -244,6 +297,7 @@ export function pullAct({ theatre, cast, places, sound }) {
     update(dt) {
       time += dt;
       hint = Math.max(0, hint - dt);
+      if (tease) shake(dt);
       if (busy > 0) {
         busy -= dt;
         if (busy <= 0) frame();
@@ -270,11 +324,17 @@ export function pullAct({ theatre, cast, places, sound }) {
         falls = falls.filter((one) => one.at > flown);
         if (flown >= BIG_FLY && flown - dt < BIG_FLY) {
           sound('thud');
-          cast.party([LINE.at[3][0], 1.7, LINE.at[3][1]]);
+          // Down he goes on his bottom, his head free above it.
+          cast.sit('pip');
+          pip.setPose('oops');
+          cast.dust(LINE.back[3][0] - 0.5, LINE.back[3][1] + 1, 1.1);
+          cast.party([LINE.back[3][0], 1.9, LINE.back[3][1]]);
         }
-        // It lands on him: deep down he gives, and comes half up again, pleased all the same.
-        const under = flown - BIG_FLY;
-        if (arrived.has('pip')) go.pip.hold('gather', under < 0 ? 0.5 : 0.6 + 0.4 * Math.exp(-under * 3) * Math.cos(under * 11));
+        // Surprised first, then proud.
+        if (flown >= BIG_FLY + 0.7 && flown - dt < BIG_FLY + 0.7) {
+          pip.setPose(null);
+          sound('yip');
+        }
         return;
       }
       if (out >= turnips.length || busy > 0) return;
@@ -285,8 +345,9 @@ export function pullAct({ theatre, cast, places, sound }) {
       one.object.position.y = one.deep + shown * one.r * give + asks;
       one.leaves.scale.y = 1 + shown * 0.45 + asks * 2;
       one.leaves.scale.x = 1 - shown * 0.15;
-      // Towards whoever holds them.
-      one.leaves.rotation.z = -shown * 0.3 - (out === 2 && arrived.size ? 0.55 : 0);
+      // Towards whoever holds them: the row, and else the finger.
+      const pull = finger ? Math.max(-1, Math.min(1, (finger.at - finger.x) / finger.reach)) : 0;
+      one.leaves.rotation.z = out === 2 && arrived.size ? -1.25 - 0.1 * shown : -pull * 0.55 - shown * 0.08;
       row();
     },
     stop() {

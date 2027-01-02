@@ -54,6 +54,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Should be: Pip takes it from his chest with his mouth, stretches his neck and holds it out. The wolf bends down and puts his nose in it. At "snoot zijn neus": eyes shut, head back, then a jerk forward, cloth puffing, ears flapping. Then Pip ties it: the cloth goes down under his chin, a second of both heads close together, and it sits round his neck. The cloth hangs and folds, it is never a flat board.
 - Likely cause: `sheets-brick.js` 228-254: a loose arc with a turn from [3.1, .85, 1.1] to [1.55, 1.6, 1.3], then `tricks.kerchief('nose')`, `tricks.honk()` (only a shake of the head) and `tricks.kerchief('neck')`, which shows the one and hides the other at once (`wolf-tricks.js` 189-192). The stiff cloth is `kerchief()` from `src/render/figures/wolf-cloth.js`.
 - Shared: partly: the cloth is in `src/render/figures/wolf-cloth.js`.
+- The cloth is mended in 05f3a25: it hangs and folds, in the air, at his nose and round his neck. The taking, the blowing and the tying are still to do (PIG-B).
 
 ### P7. Nobody takes anything
 **PIG-A** · rank 1 · page 1 `home`, 19 to 33 s, sentences 6 to 13; every size.
@@ -270,6 +271,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Should be: The button steps back after a few seconds, or on this page the picture keeps its top tenth free.
 - Likely cause: `src/ui/book/index.js` line 34 (button `anew`); the upright `box` of `chimney()` in `sheets-brick.js`.
 - Shared: yes, the button is in every tale.
+- Mended: the button leaves after six seconds since d9148bc, which the filmed clock does not show; since 99787df it leaves in calm mode too.
 
 ### P33. Small things that change overnight
 **PIG-B** · rank 3 · page 5 to 6: the wolf's head is bright red up to the last picture, and grey in the first of the next page. Pages 3, 4, 5: straw hat, blue cap and hen are there, gone, there again at the same spot. Page 2 to 5: the child presses three paw prints in the cement, and from page 5 on there is one.

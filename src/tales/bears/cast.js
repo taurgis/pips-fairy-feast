@@ -12,16 +12,18 @@ import { createWolf } from '../../render/figures/wolf.js';
 import { CLOTH } from '../../render/figures/wolf-cloth.js';
 import { walker } from '../../render/stage/walk.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
+import { breakSmall, seats } from './chairs.js';
 import { createFx } from './fx.js';
 import { bird, blob, cheeks, dreamCloud, icicle, moss } from './props.js';
 import { BEDS, BOWLS, CHAIRS, ROOM } from './places/home.js';
-import { bowl, chair, hammer, ladle, moth, nail, patch, pot, screw, slipper, spoon } from './things.js';
+import { bowl, chair, hammer, ladle, moth, moustache, nail, patch, pot, screw, slipper, spoon } from './things.js';
 import { createVeil } from './veil.js';
 
 export const BEARIES = Object.freeze(/** @type {const} */ (['b1', 'b2', 'b3']));
 /** How fast each walks: the large one slowly, the small one quickly. */
 const PACE = { pip: 1.7, wolf: 1.6, goud: 0.95, b1: 0.75, b2: 0.85, b3: 0.95 };
 const WOLF_SIZE = 1.45;
+const CURLED = Object.freeze({ upLz: 0.05, upRz: 0.05, upLx: 1.0, upRx: 1.0, elL: 1.3, elR: 1.3 });
 /** Three bears at once are the dearest thing on a page: each quality makes them a step coarser. */
 const BEAR_DETAIL = Object.freeze({ high: 'balanced', balanced: 'saver', saver: 'far' });
 
@@ -63,11 +65,12 @@ export function createCast(scene, { preset, sound, calm }) {
     moss: moss(),
     icicle: icicle(),
     cheeks: cheeks(),
+    moustache: moustache(),
     bird: bird(),
     dream: dreamCloud(),
     blob: blob(),
   };
-  const loose = [...Object.values(things.bowls), ...Object.values(things.chairs), ...['spoon', 'hammer', 'nail', 'screw', 'pot', 'ladle', 'slipper', 'moth', 'patch', 'moss', 'icicle', 'cheeks', 'bird', 'dream', 'blob'].map((name) => things[name])];
+  const loose = [...Object.values(things.bowls), ...Object.values(things.chairs), ...['spoon', 'hammer', 'nail', 'screw', 'pot', 'ladle', 'slipper', 'moth', 'patch', 'moss', 'icicle', 'cheeks', 'moustache', 'bird', 'dream', 'blob'].map((name) => things[name])];
   for (const thing of loose) scene.add(thing);
 
   const sitting = new Set();
@@ -125,46 +128,6 @@ export function createCast(scene, { preset, sound, calm }) {
     }
   }
 
-  /** The three chairs in their places, the smallest whole or in pieces. @param {'whole'|'broken'} small */
-  function seats(small = 'whole') {
-    for (const who of BEARIES) {
-      const c = things.chairs[who];
-      c.visible = true;
-      c.position.set(CHAIRS[who][0], 0, CHAIRS[who][1]);
-      c.rotation.set(0, 0, 0);
-      const { legs, seat, back, h } = c.userData;
-      legs.forEach((leg, i) => {
-        leg.position.y = h;
-        leg.rotation.set(0, 0, 0);
-        leg.visible = true;
-        const sx = i % 2 ? 1 : -1;
-        leg.position.x = sx * (c.userData.w / 2 - (who === 'b1' ? 0.05 : who === 'b2' ? 0.04 : 0.035));
-        leg.position.z = (i < 2 ? 1 : -1) * c.userData.w * 0.36;
-      });
-      seat.position.set(0, h, 0);
-      seat.rotation.set(0, 0, 0);
-      back.position.set(0, h, -c.userData.w * 0.36);
-      back.rotation.set(0, 0, 0);
-    }
-    if (small === 'broken') breakSmall();
-  }
-
-  /** The smallest chair lies in pieces: legs on their sides, seat tilted, back flat. */
-  function breakSmall() {
-    const c = things.chairs.b3;
-    const { legs, seat, back, w } = c.userData;
-    const heap = [[-0.34, 0.2, 1.55, 0.3], [0.38, 0.24, -1.5, -0.6], [-0.2, -0.26, 1.6, -0.9], [0.14, 0.3, -1.45, 0.8]];
-    legs.forEach((leg, i) => {
-      const [x, z, rz, ry] = heap[i];
-      leg.position.set(x, 0.06, z);
-      leg.rotation.set(0, ry, rz);
-    });
-    seat.position.set(0.02, 0.07, 0.02);
-    seat.rotation.set(0.12, 0.35, -0.16);
-    back.position.set(-0.05, 0.04, -w * 0.5);
-    back.rotation.set(-1.45, 0, 0.25);
-  }
-
   /** Goldilocks in a bed: on her side, knees drawn up, head on the pillow. She is as long as the bed, so she
    * lies from the headboard down: her curls stay clear of it. @param {'b1'|'b2'|'b3'} which */
   function lie(which, asleep = true) {
@@ -175,6 +138,8 @@ export function createCast(scene, { preset, sound, calm }) {
     g.curl = 1;
     g.group.position.set(x - long / 2 + 1.61, ROOM.up + high + 0.13, -0.6);
     g.group.rotation.set(0, 0, Math.PI / 2);
+    // Her arms before her and bent, so that no hand comes through the quilt.
+    g.want = { ...CURLED };
     g.asleep = asleep;
     g.spot.visible = false;
     go.goud.me.x = g.group.position.x;
@@ -204,7 +169,9 @@ export function createCast(scene, { preset, sound, calm }) {
     const { x, high, long } = BEDS[who];
     const sleeper = actors[who];
     sleeper.asleep = true;
-    go[who].put(x + long * 0.12, -0.74, 0, ROOM.up + high - 0.04);
+    // The large one keeps his paw by his chin, not over his face.
+    if (who === 'b1') sleeper.want = { upLx: 0.35, upRx: 0.7, elL: 1, elR: 1.6 };
+    go[who].put(x + long * 0.12, who === 'b1' ? -0.92 : -0.74, 0, ROOM.up + high - (who === 'b1' ? 0.16 : 0.04));
     sleeper.spot.visible = false;
     sleeper.settle();
   }
@@ -218,14 +185,14 @@ export function createCast(scene, { preset, sound, calm }) {
     things,
     arc,
     set,
-    seats,
+    seats: (small = 'whole') => seats(things, small),
     tuck,
     /** Puts every loose thing away, for another place in the middle of a page. */
     stash() {
       for (const thing of loose) thing.visible = false;
       steaming.clear();
     },
-    breakSmall,
+    breakSmall: (around = false) => breakSmall(things, around),
     lie,
     lieDown,
     /**
@@ -241,6 +208,11 @@ export function createCast(scene, { preset, sound, calm }) {
       floor = null;
       const near = !calm() && Math.hypot(from[0] - x, from[1] - y, from[2] - z) < 1.6;
       seated = { y, high, legs, turn, from: near ? from : null, t: 0 };
+      // Not there yet in this picture.
+      if (near) {
+        position.set(from[0], from[1], from[2]);
+        rotation.set(0, from[3], from[4]);
+      }
       g.sit = true;
       g.curl = 0;
     },
@@ -377,7 +349,7 @@ export function createCast(scene, { preset, sound, calm }) {
         puff = 0.32;
         for (const who of steaming) {
           const b = things.bowls[who];
-          if (b.visible) fx.steam([b.position.x, b.position.y + b.userData.high + 0.06, b.position.z]);
+          if (b.visible) fx.wisp([b.position.x, b.position.y + b.userData.high + 0.06, b.position.z]);
         }
       }
       for (const a of arcs) {

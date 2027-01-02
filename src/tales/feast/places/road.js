@@ -8,6 +8,7 @@ import { createLand } from '../../../render/land/land.js';
 import { block, flat, setDetail, solid } from '../../../render/figures/shapes.js';
 import { HOUSES } from '../../../render/wood/houses/index.js';
 import { reseed } from '../../../render/scenery.js';
+import { looker } from './lookers.js';
 
 /** Where along the road each house stands, in the order the wood is walked. */
 export const HOUSE_AT = Object.freeze({ red: 0.4, pigs: 4.6, bears: 8.8, cake: 13, band: 17.2 });
@@ -48,7 +49,10 @@ function house(id, at, look) {
     shape.translate(at, 0, HOUSE_Z);
   }
   const lit = panes(made.panes, at);
-  return { id, at, inked: made.inked, plain: made.plain, lit, door: [at + made.door[0] * SIZE, HOUSE_Z + made.door[1] * SIZE] };
+  // Out of the middle window; a house without one has nobody to look out of it.
+  const seen = made.panes[Math.floor(made.panes.length / 2)];
+  const who = seen && looker(id, look === 'after', [at + seen[0][0] * SIZE, seen[0][1] * SIZE, HOUSE_Z + seen[0][2] * SIZE + 0.02], [seen[1][0] * SIZE, seen[1][1] * SIZE]);
+  return { id, at, who, inked: made.inked, plain: made.plain, lit, door: [at + made.door[0] * SIZE, HOUSE_Z + made.door[1] * SIZE] };
 }
 
 /**
@@ -75,10 +79,12 @@ export function road(lamp, looks = {}, preset = 'high') {
   const posts = [];
   for (let x = -2.2; x < TO; x += 4.2) posts.push(block([x, 0.28, -0.25], [0.09, 0.56, 0.09], '#8a5a32', 0.03), block([x, 0.6, -0.25], [0.2, 0.1, 0.2], '#a9764a', 0.03));
   g.add(solid([...houses.flatMap((h) => h.inked), ...castle.inked, ...posts], [...houses.flatMap((h) => h.plain), ...castle.plain]));
-  for (const h of houses) g.add(h.lit.group);
+  for (const h of houses) g.add(h.lit.group, ...(h.who ? [h.who.group] : []));
   setDetail(preset);
   const glow = Object.fromEntries(houses.map((h) => [h.id, { k: 0, on: false }]));
   let t = 0;
+  /** Where the coach is, for who looks after it. */
+  let coach = FROM;
   return {
     group: g,
     still: land.still,
@@ -89,12 +95,18 @@ export function road(lamp, looks = {}, preset = 'high') {
       if (glow[id]) glow[id].on = true;
     },
     lit: (id) => Boolean(glow[id]?.on),
+    /** @param {number} x */
+    watch(x) {
+      coach = x;
+    },
     reset() {
       land.light('night');
       for (const h of houses) {
         glow[h.id] = { k: 0, on: false };
         h.lit.material.color.copy(DARK);
+        h.who?.reset();
       }
+      coach = FROM;
       lamp.position.set(0, 2.6, 1.6);
     },
     update(dt, calm) {
@@ -105,6 +117,7 @@ export function road(lamp, looks = {}, preset = 'high') {
         if (!one.on) continue;
         one.k = Math.min(1, one.k + dt * (calm ? 10 : 3));
         h.lit.material.color.copy(DARK).lerp(WARM, one.k * (calm ? 1 : 0.9 + Math.sin(t * 2.2 + h.at) * 0.1));
+        h.who?.update(dt, calm, one.k, coach);
       }
     },
   };

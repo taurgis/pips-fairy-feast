@@ -53,7 +53,7 @@ export function danceAct({ theatre, cast, sound, beat }) {
       if (hound.at.z < -10) hound.place(x - 0.55, z + 0.4, 0.5);
       hound.set({ up: 1, prance: 1 });
       hatter.do?.('give');
-      cast.go.pip.go([[-2.4, 0.9], [-2.6, 0.4], [-3.1, 0.6], [-2.9, 0.7]], 1.2, 2.4);
+      cast.go.pip.go([[-1.9, 1.65], [-2.05, 1.9], [-2.3, 1.7], [-2.1, 1.5]], 1.2, 2.4);
     } else {
       pip.hop(0.22);
       cast.hound.set({ prance: 0 });
@@ -79,8 +79,17 @@ export function danceAct({ theatre, cast, sound, beat }) {
     });
   }
 
-  /** On the floor before them, so that the ring of the hint covers nobody's face. */
-  const middle = () => [0, 0.05, 2.1];
+  /** Round the two who dance, high enough for the whole ring and hand to stay in the picture. */
+  const middle = () => {
+    const { prince, belle } = cast.go;
+    return [(prince.me.x + belle.me.x) / 2, 0.4, (prince.me.z + belle.me.z) / 2 + 0.25];
+  };
+  /** One help is worth three taps: with no finger at all the dance still comes to its end. */
+  const helped = () => {
+    tap();
+    clock.later(0.7, tap);
+    clock.later(1.4, tap);
+  };
 
   return {
     get steps() {
@@ -107,10 +116,10 @@ export function danceAct({ theatre, cast, sound, beat }) {
       hand.up();
     },
     step: tap,
-    byItself: tap,
+    byItself: helped,
     coach() {
       if (taps >= TAPS || queued) return null;
-      return { kind: 'tap', at: [spot(theatre, middle(), 0.8)] };
+      return { kind: 'tap', at: [spot(theatre, middle(), 0.6)] };
     },
     help() {
       shows(pip, middle(), sound);

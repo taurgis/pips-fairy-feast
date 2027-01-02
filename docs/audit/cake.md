@@ -98,6 +98,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 ### C12. The sooty witch is clean
 **FIG** · rank 1 · page 13 (feast), 22–25 s, "En toen kwam ze eruit, zwart van het roet". Tablet, phone, calm.
 
+Mended in 026406d.
+
 - See it: `npm run film -- cake 13 --from 24.5 --to 25 --every 0.5 --crop 0.28,0.1,0.25,0.65`
 - Wrong: Clothes and hair are dark, but face and hands are fresh peach with a few small pale-grey smudges. "Black with soot" is not what a child sees.
 - Should be: Large dark smudges over forehead, cheeks, chin and hands, with clean rings where her glasses were: clearly dirt on a face. Not one even dark skin.
@@ -125,6 +127,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 
 ### C15. The shutter passes through Hans
 **FIG** · rank 2 · page 5 (house), 16–34 s, game and after it. Tablet, phone, calm.
+
+Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that commit.
 
 - See it: `npm run film -- cake 5 --from 16 --to 16.6 --every 0.3 --crop 0.62,0.25,0.38,0.75`
 - Wrong: The shutter flies straight through his face at 16.0 s, then hangs beside his arm and through his thigh and pouch until the end of the page. His full cheeks are two stuck-on balls with a line round them.

@@ -7,6 +7,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 ## Seen at once
 
 ### M1. Pumpkin and stump glide through Pip
+
+Mended in 133c806.
 **BAND-B** · rank 1 · page 6 (plan), 11.0 to 12.5 s, sentence 5 ("Pip rolde zijn pompoen naar voren"); tablet, phone (12 s) and calm.
 
 - See it: `npm run film -- band 6 --full 11,11.2,11.6`
@@ -15,6 +17,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: games/tower.js `roll()` lines 119 to 141: stump and lantern are dropped at x -3.6, z 0.75 and both slid to CARVE in 1.7 s, while WAIT.pip = [-3.15, 0.65] (spots.js) is on that line and Pip walks the same way. The turning is only a rocking of 0.09 (line 134).
 
 ### M2. The cock goes up through ceiling and roof, and on the next pages he sleeps indoors
+
+Mended in 133c806 for page 8: he flies up from the grass to the ridge. Pages 10 and 11 are BAND-C.
 **BAND-B** · rank 1 · page 8 (feast) 14.3 to 14.9 s, sentence 7 ("En de haan op het dak"), phone 14.0 s (his head sticks through the outer wall under the window); page 10 (midnight), whole page; page 11 (witch) 22.5 s to the end.
 
 - See it: `npm run film -- band 8 --full 14.3,14.7,16` and `npm run film -- band 10 --full 0.6` and `npm run film -- band 11 --full 24`
@@ -24,6 +28,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Taste: yes (beam or roof: the choice of where he sleeps) See "Choices" in [`pictures.md`](pictures.md).
 
 ### M3. Cat and Pip are gone after the page turn
+
+Mended in 133c806.
 **BAND-B** · rank 1 · page 5 (window), 0 to 5 s, sentences 1 and 2; both are also missing before the house for the rest of the page; tablet, phone, calm.
 
 - See it: `npm run film -- band 4 --full 22.5` and `npm run film -- band 5 --full 0.1`
@@ -43,6 +49,8 @@ Mended in 686dcc7.
 - Shared: no (the gestures are shared, the placing is not)
 
 ### M5. The window breaks by itself; the friends arrive when the robbers have left
+
+Mended in 133c806.
 **BAND-B** · rank 1 · page 7 (noise), 17.5 to 21 s, sentences 8 to 10 ("Rinkeldekinkel, daar vielen ze door het raam!", "Een spook!"); tablet, phone, calm.
 
 - See it: `npm run film -- band 7 --full 17.6,18.4,19.2`
@@ -67,6 +75,8 @@ Mended in 686dcc7.
 - Likely cause: sheets-night.js `sleep()` lines 204 to 207: `cast.drop(items.spoons, [-0.75, 1.8, 0.65])` and an arc to [-0.95, 0, 0.75], no rotation, no giver.
 
 ### M8. Nobody sits at the table and the food stays whole
+
+Mended in 133c806.
 **BAND-B** · rank 1 · page 8 (feast), 0 to 9 s, sentences 1 and 2 ("De muzikanten gingen aan tafel. Ze aten alsof ze vier weken honger hadden"); food also 14 to 20 s and on pages 10 and 12.
 
 - See it: `npm run film -- band 8 --full 3.5,9.5`
@@ -106,6 +116,8 @@ Mended in 686dcc7.
 ## Looks unfinished
 
 ### M12. The robbers run through the open door and through the donkey
+
+Mended in 133c806.
 **BAND-B** · rank 2 · page 7 (noise), 19.3 to 20.6 s, sentences 8 and 9; tablet, phone.
 
 - See it: `npm run film -- band 7 --full 19.4,19.75,20.55`
@@ -150,6 +162,8 @@ Mended in 686dcc7. One leap is left, on page 1; elsewhere Pip is glad on the spo
 - Likely cause: games/wake.js `last()` lines 249 to 258: cut to the bush without putting big and thin there; the small one runs "straight through the bush and towards us" and on to x -6.5. That the bush then stays parted: places/bush.js, not sure.
 
 ### M17. The robbers smile where they should be startled
+
+Mended in 133c806 for page 7. Page 9 is BAND-C.
 **BAND-C** · rank 2 · page 7 (9 to 17 s, sentences 4 to 7, during the din); page 9 (3 to 5 s, sentence 2 "Ze bibberden van kop tot teen"; 20 to 23 s, sentence 7)
 
 - See it: `npm run film -- band 7 --full 9.5` and `npm run film -- band 9 --full 4`
@@ -158,6 +172,8 @@ Mended in 686dcc7. One leap is left, on page 1; elsewhere Pip is glad on the spo
 - Likely cause: No look or gesture is asked of them in `noise()` between L(3) and L(7). In `bush()` line 59 `do("gasp")` gives no trembling; `bush.shiver(1)` moves the leaves only. Faces in robbers.js; not read whether it has an unhappy mouth.
 
 ### M18. Window bars over the eyes and white scratches on the faces
+
+Mended in 133c806.
 **BAND-B** · rank 2 · page 5 (8 to 20 s), page 6 (whole page), page 7 (0 to 17 s); tablet, phone, calm.
 
 - See it: `npm run film -- band 5 --full 8.6,15`
@@ -166,6 +182,8 @@ Mended in 686dcc7. One leap is left, on page 1; elsewhere Pip is glad on the spo
 - Likely cause: places/window.js `shine()` line 34 (one pair per pane) and the bars above it; SEATS and ROBBER_SIZE used in sheets-house.js `supper()` lines 23 to 29.
 
 ### M19. Dragging the dog pulls him through the neck of the donkey
+
+Mended in 133c806.
 **BAND-B** · rank 2 · page 6 (plan), 3.55 to 4.15 s, the tower game played by dragging; tablet, phone.
 
 - See it: `npm run film -- band 6 --full 3.95` (or --from 3.5 --to 4.8 --every 0.1)
@@ -206,6 +224,8 @@ Mended in 686dcc7.
 ### M23. There is no light in the pumpkin
 **FIG** · rank 2 · page 6 (17 s to the end, sentence 6 "en een lichtje erin"), page 7 (0 to 17 s), page 11.
 
+Mended in 3c88e15.
+
 - See it: `npm run film -- band 6 --full 21`
 - Wrong: Eyes and mouth are flat pale yellow shapes stuck on the skin. No depth, no glow, no light on the stump or the grass. docs/games/band.md asks for light on the grass.
 - Should be: The cuts show a thick orange rim and a deep yellow inside, brighter below; a soft warm glow before the face and a yellow patch on stump and grass, flickering softly (still in calm).
@@ -213,6 +233,8 @@ Mended in 686dcc7.
 - Shared: yes (pumpkin.js)
 
 ### M24. Figures stand in the first picture and then drop down
+
+Mended in 133c806 for page 5. Pages 7 and 10 are BAND-C.
 **BAND-C** · rank 2 · page 5 (0 to 0.5 s donkey and dog), page 10 (0 to 0.5 s donkey, dog and cat, asleep on their feet), page 7 (0 s Pip)
 
 - See it: `npm run film -- band 5 --full 0.1,0.6` and `npm run film -- band 10 --full 0.1,0.6`
@@ -238,7 +260,7 @@ Mended in 686dcc7.
 
 ### M27. Pip sits in a stone, and blue slivers hang in the air
 
-Mended in 686dcc7 for the stone. The slivers are not mended: two cells of the shared picture of the land overlap (`src/render/land/cells.js`), which is not a file of this tale.
+Mended in 686dcc7 for the stone. The slivers were left: two cells of the shared picture of the land overlap (`src/render/land/cells.js`), which is not a file of this tale; the shared thread mended them in 088e2ae.
 **BAND-A** · rank 2 · page 4 (night), from 5 s, and page 5 (0 to 5 s) for the slivers; tablet, phone, calm.
 
 - See it: `npm run film -- band 4 --full 16,22.5`
@@ -276,6 +298,8 @@ Mended in 686dcc7.
 - Likely cause: games/shadows.js: `let x = 0.3` (line 31) is beside WALL.x[1] = -0.2; the glow is drawn before the shadow without depth (lines 30, 172 to 174); `reveal()` line 57 sets `said` at once, which breaks off the running sentence; STAND_Z in `appear()`.
 
 ### M31. Who speaks or acts is cut off by the edge
+
+Mended in 133c806. On a phone a robber who is running off is still cut by the edge for a moment on page 7.
 **BAND-B** · rank 2 · phone page 7 (12 to 23 s, Pip and half the pumpkin), phone page 5 (8 to 11 s, the dog who asks "Wat zie je?"), tablet page 6 (14.5 to 24.5 s, half a donkey face at the right edge, rest of the tower gone)
 
 - See it: `npm run film -- band 7 --full 15,19 --size phone` and `npm run film -- band 5 --full 8.5 --size phone` and `npm run film -- band 6 --full 21`
@@ -295,6 +319,8 @@ Mended in 686dcc7.
 ## Small
 
 ### M33. Loose roof tiles are flat purple squares
+
+Mended in 133c806.
 **BAND-B** · rank 3 · page 7 (noise), 6.5 to 17.5 s; tablet, phone (also when a child taps the roof)
 
 - See it: `npm run film -- band 7 --full 9.5`
@@ -303,6 +329,8 @@ Mended in 686dcc7.
 - Likely cause: places/yard.js `hoppers()` lines 147 and on, drawn with their own flat colour.
 
 ### M34. The pumpkin comes and goes
+
+Mended in 133c806 for pages 6 and 8. Pages 11 and 12 are looked at with BAND-C.
 **BAND-B** · rank 3 · page 6 (not on his back before 11 s), page 8 outside (14 to 20 s, stump and pumpkin gone), page 11 (22 to 28 s, lower half cut off by the edge), page 12 (no stump, hidden behind Pip)
 
 - See it: `npm run film -- band 8 --full 16` and `npm run film -- band 12 --full 11` and `npm run film -- band 11 --full 24`
@@ -311,6 +339,8 @@ Mended in 686dcc7.
 - Likely cause: sheets-house.js `feast()` from line 281 does not call `lantern(LANTERN)`; sheets-night.js line 180 calls its own `lantern` without the stump, and line 185 puts Pip at [-2.15, 0.6] before it.
 
 ### M35. The robbers' hats hang indoors while they wear them
+
+Mended in 133c806.
 **BAND-B** · rank 3 · pages 8, 10 and 11, whole page; tablet.
 
 - See it: `npm run film -- band 10 --full 13`
@@ -320,6 +350,8 @@ Mended in 686dcc7.
 - Taste: yes. See "Choices" in [`pictures.md`](pictures.md).
 
 ### M36. Inside and outside of the house do not match
+
+Mended in 133c806.
 **BAND-B** · rank 3 · door and window on pages 5 to 7 and 12 against pages 8 and 10.
 
 - See it: `npm run film -- band 5 --full 15` and `npm run film -- band 8 --full 3.5`
@@ -335,8 +367,11 @@ Mended in 686dcc7.
 - Should be: Sad ears fall sideways and back, both alike, from a fixed root, with a soft bend, and leave the eye free.
 - Likely cause: src/render/figures/farm/donkey.js lines 46 to 51 (the ears swing by themselves, each up to 0.55 further) on top of the hanging head; not sure which part folds it so far.
 - Shared: yes (farm figure)
+- Mended in d62740a: the ears lie back and out, both alike; carried on his back, the others have them out to the side only. No soft bend: bent back, an ear went through the dog on page 6.
 
 ### M38. Smoke is a row of hard ovals
+
+Mended in 133c806.
 **BAND-B** · rank 3 · page 8 (14 to 20 s), page 12 (20 s to the end); tablet, phone.
 
 - See it: `npm run film -- band 8 --full 16`

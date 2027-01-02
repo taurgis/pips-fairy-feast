@@ -7,7 +7,7 @@
 import { ease } from '../../../render/figures/shapes.js';
 import { spot, TAP, timers, shows } from '../../../render/stage/kit.js';
 import { TOWER } from '../places/yard.js';
-import { CALLS, CARVE, WAIT } from '../spots.js';
+import { CALLS, CARVE, PUMPKIN_AT, WAIT } from '../spots.js';
 import { faceGame } from './face.js';
 
 const CLIMB = /** @type {const} */ (['dog', 'cat', 'cock']);
@@ -16,6 +16,11 @@ const UP = { dog: 0.5, cat: 0.35, cock: 0.4 };
  *  out to the child on the way. */
 const ABOVE = Object.freeze({ dog: 1.15, cat: 0.9, cock: 0.7 });
 const bow = (k) => Math.sin(Math.PI * Math.min(1, Math.max(0, k))) * 0.85;
+/** How far before the donkey somebody hangs who is dragged, so that nobody goes through his neck. */
+const HELD = 1.3;
+/** Half the height of the pumpkin as it lies, and how far from Pip's middle its own is when his nose is on it. */
+const ROUND = 0.28;
+const NOSE = 1.05;
 
 /** @param {import('../set.js').Stage} stage */
 export function towerAct(stage) {
@@ -29,6 +34,8 @@ export function towerAct(stage) {
   /** @type {{ who: 'donkey'|'dog'|'cat'|'cock', x: number, y: number, moved: number, px?: number, py?: number } | null} */
   let held = null;
   let rolled = false;
+  /** The pumpkin on its way: how long Pip has been pushing it, or -1. */
+  let rolling = -1;
   /** The face game, once the tower stands. */
   let face = null;
   let time = 0;
@@ -116,26 +123,41 @@ export function towerAct(stage) {
     }));
   }
 
-  /** Pip rolls the pumpkin forward, on its stump. */
+  /** Pip puts his nose against the pumpkin and walks behind it, and it goes round as it goes. */
   function roll() {
     rolled = true;
     pip.setPose(null);
-    // The tower steps aside, whole, to make room for the pumpkin.
+    // The tower steps aside, whole, so that it is right out of the picture when a face is cut.
     donkey.want = {};
-    cast.go.donkey.go([[2.9, -0.65]], TOWER.turn, 1.1);
-    cast.go.pip.go([[-2.4, 1.2], [CARVE[0] - 1.25, CARVE[1] + 0.25]], 1.3, 1.6);
-    cast.drop(items.stump, [-3.6, 0, CARVE[1]]);
-    cast.drop(items.lantern, [-3.6, 0.46, CARVE[1]]);
-    items.lantern.scale.setScalar(0.72);
-    cast.face(null);
-    items.lantern.rotation.z = Math.PI * 2;
-    cast.arc(items.stump.position, { x: CARVE[0], y: 0, z: CARVE[1] }, 1.7, 0, undefined, true);
-    cast.arc(items.lantern.position, { x: CARVE[0], y: 0.46, z: CARVE[1] }, 1.7, 0, (k) => {
-      // It rocks as it is pushed along.
-      items.lantern.rotation.z = Math.sin(k * 16) * 0.09 * (1 - k);
-    }, true);
+    cast.go.donkey.go([[4.4, -0.7]], TOWER.turn, 1.6);
+    // He stops short of the stump, so that the hop clears its rim.
+    cast.go.pip.go([[CARVE[0] - NOSE - 0.85, PUMPKIN_AT[1]]], 1.4, 0.85);
+    rolling = 0;
     sound('rattle');
-    clock.later(2.2, () => {
+  }
+
+  /** The pumpkin lies before Pip's nose and turns with the way it has come. */
+  function trundles(dt) {
+    rolling += dt;
+    const thing = items.lantern;
+    const x = Math.max(PUMPKIN_AT[0], pip.group.position.x + NOSE);
+    const turn = -(x - PUMPKIN_AT[0]) / ROUND;
+    thing.rotation.z = turn;
+    thing.position.set(x + Math.sin(turn) * ROUND, ROUND - Math.cos(turn) * ROUND, PUMPKIN_AT[1]);
+    if (rolling < 0.5 || cast.go.pip.going) return;
+    rolling = -1;
+    hops(turn);
+  }
+
+  /** The last turn is a hop, up onto its stump. */
+  function hops(turn) {
+    const upright = Math.floor(turn / (Math.PI * 2)) * Math.PI * 2;
+    sound('whoosh');
+    cast.arc(items.lantern.position, { x: CARVE[0], y: 0.46, z: CARVE[1] }, 0.5, 0.65, (k) => {
+      items.lantern.rotation.z = turn + (upright - turn) * ease(k);
+    });
+    pip.hop(0.12);
+    clock.later(0.9, () => {
       face = faceGame(stage);
       face.start();
     });
@@ -182,7 +204,7 @@ export function towerAct(stage) {
       return Boolean(face?.done);
     },
     start() {
-      theatre.box(-0.1, 1.65, 5.6, 3.6, [-0.65, 1.55, 6, 4.4]);
+      theatre.box(-0.6, 1.65, 7, 3.9, [-1, 1.6, 6.4, 4.8]);
       donkey.do('bow');
       /** @type {any} */ (actors.dog).do('paw');
     },
@@ -216,6 +238,7 @@ export function towerAct(stage) {
       if (!held) return;
       const { who, moved, px, py } = held;
       held = null;
+      /** @type {any} */ (actors[who]).want = {};
       if (who === 'donkey') {
         const onto = moved < TAP ? null : onWhom(px, py);
         if (onto) flattens(onto);
@@ -280,17 +303,21 @@ export function towerAct(stage) {
       face?.update(dt);
       if (held?.px !== undefined && held.moved >= TAP) {
         const actor = /** @type {any} */ (actors[held.who]);
-        const [x, y] = theatre.atDepth(held.px, held.py, TOWER.z);
+        // In front of everybody, legs dangling; the donkey himself stays where he walks.
+        const depth = TOWER.z + (held.who === 'donkey' ? 0 : HELD);
+        const [x, y] = theatre.atDepth(held.px, held.py, depth);
         const p = actor.group.position;
         const k = Math.min(1, dt * 14);
         const swing = (x - p.x) * k;
-        p.set(p.x + swing, p.y + (Math.max(0, y - (held.who === 'donkey' ? 0.9 : UP[held.who] * 0.8)) - p.y) * k, p.z + (TOWER.z - p.z) * k);
+        p.set(p.x + swing, p.y + (Math.max(0, y - (held.who === 'donkey' ? 0.9 : UP[held.who] * 0.8)) - p.y) * k, p.z + (depth - p.z) * k);
+        if (held.who === 'dog' || held.who === 'cat') actor.want = { paw: 0.6, paw2: 0.6, kick: 0.2, tail: -0.6 };
         cast.go[held.who].carried(p.x, p.y, p.z);
         // Held by the middle, he swings after the finger; the donkey is too heavy for that.
         const big = held.who === 'donkey' ? 0.2 : 1;
         actor.group.rotation.z = big * (-swing * 2.5 + (theatre.calm ? 0 : Math.sin(time * 5) * 0.1));
       }
       // The tower sways like jelly.
+      if (rolling >= 0) trundles(dt);
       if (placed && !theatre.calm && !rolled) donkey.want = { roll: Math.sin(time * 2.2) * 0.02 * placed };
       else donkey.want = {};
     },

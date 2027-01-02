@@ -1,11 +1,11 @@
 /**
  * @file Before the house of the bears: walls of round logs, a green roof, the door with its keyhole, a window
- * below and one in the gable, a drainpipe, and soft moss under the upper window. The little chair stands by
- * the door.
+ * below and one in the gable, a drainpipe, and soft moss under the upper window.
  */
 
-import { Group, Mesh, MeshBasicMaterial } from 'three';
+import { Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D } from 'three';
 import { ball, block, flat, loop, plank, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { cloudShape } from '../../../render/cloud.js';
 import { createLand } from '../../../render/land/land.js';
 import { reseed, rnd, still } from '../../../render/scenery.js';
 import { flutterers } from './land.js';
@@ -14,8 +14,8 @@ import { flutterers } from './land.js';
 const WALL = -1.2;
 export const DOOR = Object.freeze({ x: -0.55, w: 1.05, h: 2.05, keyhole: [-0.22, 0.95, -1.11] });
 export const WINDOW = Object.freeze([1.35, 1.3, -1.14]);
-/** The round window in the middle of the gable. */
-export const UPPER = Object.freeze([0.55, 2.95, -1.14]);
+/** The round window in the gable, over the door as it is upstairs inside. */
+export const UPPER = Object.freeze([0.02, 2.85, -1.14]);
 export const PIPE = Object.freeze([2.55, 1.4, -1.05]);
 export const ROOFTOP = Object.freeze([-0.75, 3.1, -0.9]);
 export const MOSS = Object.freeze([1.75, -0.35]);
@@ -95,13 +95,16 @@ function windowAt([x, y, z], w, h, box) {
 }
 
 /**
- * The round window in the gable, the same one as in the attic: its frame with the dark of the room in it stays
- * in the wall, and the lit pane swings out to the left.
+ * The round window in the gable, the same one as in the attic: its frame with a piece of the room upstairs in
+ * it stays in the wall, and the lit pane swings out to the left.
  */
 function gableWindow() {
   const [x, y, z] = UPPER;
   const frame = [
-    flat([x, y, z - 0.03], [0.4, 0.4, 0.02], '#4a352a'),
+    // The paper of the room upstairs with its bricks below, and a picture on it.
+    flat([x, y, z - 0.03], [0.4, 0.4, 0.02], '#f6e4bf'),
+    flat([x, y - 0.24, z - 0.02], [0.3, 0.13, 0.014], '#c47256'),
+    ...[[-0.18, 0.1], [0.04, 0.2], [0.2, 0.02]].flatMap(([dx, dy]) => [flat([x + dx, y + dy, z - 0.005], [0.035, 0.035, 0.006], '#e4707f'), flat([x + dx, y + dy - 0.055, z - 0.005], [0.018, 0.035, 0.006], '#7fae62')]),
     loop([x, y, z + 0.02], 0.42, 0.075, BEAM, { seg: [6, 30] }),
   ];
   const pane = solid([
@@ -165,17 +168,114 @@ function outside() {
   return { list, moss };
 }
 
-/** The smallest chair, before the door: whole before the tale, mended with new wood after it. */
-function chair() {
-  const list = [
-    plank([0, 0.3, 0], [0.42, 0.07, 0.36], '#c78a52', 0.02),
-    ...[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sz]) => plank([sx * 0.17, 0.14, sz * 0.14], [0.06, 0.28, 0.06], '#a86f45', 0.015)),
-    ...[-1, 1].map((s) => plank([s * 0.17, 0.55, -0.15], [0.06, 0.5, 0.05], '#a86f45', 0.015)),
-    plank([0, 0.72, -0.15], [0.38, 0.11, 0.05], '#c78a52', 0.02),
+/**
+ * What is seen through the open door: the paper on the wall, the corner of the table with a steaming bowl,
+ * and warm light that falls on the step.
+ */
+function inside() {
+  const { x, w, h } = DOOR;
+  const left = x - w / 2;
+  const paper = [
+    block([x, h / 2, 0], [w, h, 0.004], '#f8e7c0', 0.001),
+    block([x, 0.36, 0.004], [w, 0.72, 0.004], '#86b8ac', 0.001),
+    block([x, 0.74, 0.006], [w, 0.06, 0.004], '#a86f45', 0.001),
+    block([x, 0.1, 0.008], [w, 0.2, 0.004], '#bd8250', 0.001),
   ];
-  const g = solid(list);
-  g.position.set(-1.55, 0, -0.75);
-  g.rotation.y = 0.45;
+  for (let i = 0; i < 12; i += 1) {
+    const at = [left + 0.17 + (i % 3) * 0.33 + (Math.floor(i / 3) % 2) * 0.12, 0.98 + Math.floor(i / 3) * 0.28, 0.008];
+    paper.push(flat(at, [0.028, 0.028, 0.002], '#e98a92'), flat([at[0], at[1] - 0.05, at[2]], [0.014, 0.03, 0.002], '#8fb572'));
+  }
+  // One thing to draw, and unlit, as paper in the shade of a room.
+  const wall = solid([], paper);
+  // The table comes in from the left, with the large bowl on it; all pressed flat against the wall.
+  const table = solid([
+    plank([left + 0.31, 0.78, 0.1], [0.6, 0.09, 0.4], '#fff3cf', 0.02),
+    plank([left + 0.5, 0.42, 0.06], [0.09, 0.66, 0.1], '#a86f45', 0.02),
+    ball([left + 0.3, 0.93, 0.18], [0.2, 0.13, 0.15], '#2f7d68'),
+    ball([left + 0.3, 1.03, 0.2], [0.17, 0.045, 0.1], '#fff1d2'),
+  ], [
+    ...[0, 1, 2, 3].map((i) => flat([left + 0.09 + i * 0.15, 0.73, 0.32], [0.05, 0.05, 0.004], '#e98a92')),
+  ]);
+  table.scale.z = 0.12;
+  const puffs = new InstancedMesh(cloudShape(1), new MeshBasicMaterial({ color: '#ffffff', vertexColors: true, toneMapped: false }), 3);
+  puffs.frustumCulled = false;
+  const one = new Object3D();
+  const group = new Group();
+  const held = new Group();
+  held.position.z = WALL + 0.001;
+  held.add(wall, table, puffs);
+  const light = new Mesh(block([x + 0.08, 0.098, WALL + 0.34], [w * 0.92, 0.004, 0.42], '#ffd98a', 0.001), new MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true, opacity: 0, depthWrite: false }));
+  group.add(held, light);
+  return {
+    group,
+    /** @param {number} t @param {boolean} calm @param {number} open how far the door stands open */
+    update(t, calm, open) {
+      // Behind a shut door there is nothing to draw.
+      group.visible = open > 0.02;
+      light.material.opacity = open * 0.5;
+      for (let i = 0; i < 3; i += 1) {
+        const k = calm ? (i + 1) / 4 : (t * 0.4 + i / 3) % 1;
+        one.position.set(left + 0.3 + Math.sin(k * 5) * 0.05, 1.08 + k * 0.4, 0.03);
+        const size = 0.025 + Math.sin(Math.PI * k) * 0.055;
+        one.scale.set(size, size, size * 0.2);
+        one.updateMatrix();
+        puffs.setMatrixAt(i, one.matrix);
+      }
+      puffs.instanceMatrix.needsUpdate = true;
+    },
+  };
+}
+
+/** The lantern on its hook beside the door: dark frame, little roof, and a warm glow on wall and step. */
+function lantern() {
+  const [x, y, z] = [0.24, 1.55, -0.9];
+  const iron = '#3d3a52';
+  const group = new Group();
+  group.add(solid([
+    rod([x, y + 0.36, -1.02], 0.02, 0.26, iron, { axis: 'z' }),
+    rod([x, y + 0.31, z], 0.018, 0.1, iron),
+    block([x, y + 0.23, z], [0.3, 0.07, 0.26], iron, 0.03),
+    ball([x, y + 0.28, z], [0.09, 0.05, 0.08], iron),
+    ball([x, y + 0.05, z], [0.1, 0.14, 0.09], '#ffd76a'),
+    ...[-0.11, 0.11].map((dx) => block([x + dx, y + 0.06, z + 0.07], [0.03, 0.3, 0.03], iron, 0.012)),
+    block([x, y - 0.12, z], [0.28, 0.06, 0.24], iron, 0.025),
+  ]));
+  // Rings of one pale light, one over the other: brightest by the glass.
+  const glow = solid([], [
+    flat([x, y + 0.05, -1.0], [0.34, 0.34, 0.004], '#ffd27a'),
+    flat([x, y + 0.02, -1.003], [0.48, 0.5, 0.004], '#ffd27a'),
+    flat([x, y, -1.005], [0.64, 0.68, 0.004], '#ffd27a'),
+    block([x - 0.3, 0.112, -0.62], [0.86, 0.004, 0.46], '#ffd27a', 0.001),
+  ]);
+  glow.traverse((part) => {
+    if (part instanceof Mesh) part.material = new MeshBasicMaterial({ color: '#ffd27a', toneMapped: false, transparent: true, opacity: 0.16, depthWrite: false });
+  });
+  group.add(glow);
+  return group;
+}
+
+/** A milk can and a pot of flowers by the door: nothing that could be taken for one of the chairs. */
+function byTheDoor() {
+  const list = [
+    rod([-1.62, 0.22, -0.78], 0.15, 0.44, '#c9d1d9', { sides: 14 }),
+    rod([-1.62, 0.5, -0.78], 0.08, 0.14, '#c9d1d9', { sides: 14 }),
+    rod([-1.62, 0.59, -0.78], 0.11, 0.05, '#8f98a6', { sides: 14 }),
+    loop([-1.62, 0.4, -0.78], 0.17, 0.018, '#8f98a6', { seg: [4, 16] }),
+    rod([-1.25, 0.13, -0.6], 0.1, 0.26, '#c4604a', { top: 0.14, sides: 12 }),
+    rod([-1.25, 0.27, -0.6], 0.155, 0.05, '#d9735a', { sides: 12 }),
+    ...[-1, 0, 1].map((s) => ball([-1.25 + s * 0.08, 0.35 + (s ? 0 : 0.07), -0.6], [0.07, 0.07, 0.06], ['#ffd24d', '#e8637a', '#ffffff'][s + 1])),
+    ...[-1, 1].map((s) => ball([-1.25 + s * 0.11, 0.3, -0.54], [0.07, 0.04, 0.03], '#6fae4e', null, [0, 0, s * 0.6])),
+  ];
+  return still(list);
+}
+
+/**
+ * The same house seen from the path, as one thing that does not move: to be put small between the trees.
+ */
+export function farHouse() {
+  const { frame, hinge } = doorway();
+  const g = still([...walls(), ...roof(), ...frame, ...windowAt(WINDOW, 0.72, 0.7, true), ...gableWindow().frame]);
+  g.add(hinge);
   return g;
 }
 
@@ -198,14 +298,10 @@ export function front() {
   const house = still([...walls(), ...roof(), ...frame, ...lower, ...gable.frame, ...list]);
   const bed = still(moss);
   const fly = flutterers();
-  const lamp = solid([ball([0.35, 2.3, -0.95], [0.11, 0.14, 0.11], '#ffdf7e'), rod([0.35, 2.48, -0.95], 0.02, 0.2, BEAM)]);
-  const seat = chair();
-  const patch = solid([plank([0, 0.338, 0.03], [0.16, 0.02, 0.16], '#f3d6a5', 0.006)]);
-  seat.add(patch);
-  g.add(land.group, house, bed, hinge, fly.object, lamp, seat);
-  // What shows inside when the door stands open.
-  const dark = new Mesh(block([DOOR.x, DOOR.h / 2, WALL - 0.001], [DOOR.w, DOOR.h, 0.004], '#6b4a32', 0.001), new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
-  g.add(dark);
+  const lamp = lantern();
+  g.add(land.group, house, bed, hinge, fly.object, lamp, byTheDoor());
+  const room = inside();
+  g.add(room.group);
   g.add(gable.pane);
   // The same two panes with the light out.
   const out = [solid([], [block([WINDOW[0], WINDOW[1], WINDOW[2] + 0.02], [0.72, 0.7, 0.02], DARK, 0.004)]), solid([], [flat([0.4, 0, 0.008], [0.36, 0.36, 0.006], DARK)])];
@@ -243,10 +339,6 @@ export function front() {
       // Open, it stands square to the wall and is seen on its edge.
       gable.pane.rotation.y = on ? -1.55 : 0;
     },
-    /** How the little chair by the door looks: new wood where it was broken. */
-    mended(on) {
-      patch.visible = on;
-    },
     night(on) {
       land.light(on ? 'night' : 'day');
       lamp.visible = on;
@@ -259,14 +351,8 @@ export function front() {
     reset() {
       this.door(0, true);
       this.upper(false);
-      this.mended(false);
       this.night(false);
       this.lights(true);
-      seat.visible = true;
-    },
-    /** The little chair by the door, shown or not. */
-    chair(on) {
-      seat.visible = on;
     },
     update(t, calm, dt) {
       land.update(t, calm);
@@ -274,6 +360,7 @@ export function front() {
       open += (want - open) * Math.min(1, dt * 2.4);
       shake = Math.max(0, shake - dt);
       hinge.rotation.y = -open * 1.9 + (calm ? 0 : Math.sin(shake * 50) * shake * 0.06);
+      room.update(t, calm, open);
     },
   };
 }

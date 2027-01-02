@@ -5,7 +5,7 @@
 
 import { shows, spot } from '../../../render/stage/kit.js';
 import { TOWER } from '../places/yard.js';
-import { CALLS, NOTE_COLOURS } from '../spots.js';
+import { CALLS, NOTE_COLOURS, SCARED } from '../spots.js';
 
 const WHO = /** @type {const} */ (['donkey', 'dog', 'cat', 'cock']);
 /** How loud it is when each joins in, and how long the whole of it takes. */
@@ -44,7 +44,8 @@ export function louderAct({ theatre, cast, places, sound }) {
     if (loud < 0.25 || startle > 0) return;
     startle = 0.75 - loud * 0.35;
     const one = [small, big, thin][Math.floor(loud * 11) % 3];
-    one.do(loud > 0.6 ? 'jump' : 'gasp');
+    one.want = { ...SCARED };
+    one.do('gasp');
     fx.bits([-0.9 + Math.sin(loud * 30) * 0.7, 1.15, -2.2], 3, 1.4);
   }
 
@@ -57,12 +58,11 @@ export function louderAct({ theatre, cast, places, sound }) {
     });
     if (loud > 0.55) once('hat', () => {
       big.do('gasp');
-      thin.do('jump');
+      thin.do('gasp');
       sound('squeak');
     });
     if (loud > 0.8) once('chair', () => {
-      cast.go.thin.go([[-0.92, -2.95]], 0, 2.6);
-      cast.go.small.go([[-0.15, -2.25]], 0, 2.6);
+      cast.go.small.go([[0, -2.2]], 0, 2.6);
       small.do('gasp');
     });
   }
@@ -76,7 +76,7 @@ export function louderAct({ theatre, cast, places, sound }) {
       return after >= 0.9;
     },
     start() {
-      theatre.box(0.1, 1.65, 6.4, 3.8, [0.15, 1.7, 4.4, 4.8]);
+      theatre.box(-0.1, 1.65, 6.4, 3.8, [-0.75, 1.7, 6.8, 4.8]);
     },
     /** @param {number} px @param {number} py @param {boolean} down */
     touch(px, py, down) {

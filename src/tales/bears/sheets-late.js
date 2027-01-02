@@ -270,7 +270,6 @@ export function lateSheets(S) {
         goud.group.scale.setScalar(GOUD_SIZE);
         cut('front', [0.7, 1.95, 6.4, 4.4], [0.7, 1.95, 4.4, 4.5]);
         front.upper(true);
-        front.chair(true);
         for (const who of BEARIES) bears[who].group.visible = false;
         go.pip.put(-0.6, 0.95, 1.5);
         cast.sit('pip');

@@ -318,9 +318,11 @@ export function moveQuad(b, m, habit) {
     b.ears.forEach((e, i) => {
       const s = i ? -1 : 1;
       const k = i ? at.earR : at.earL;
-      // A long ear that is let go hangs out to the side.
+      // A long ear that is let go hangs out to the side and back, clear of the eye.
       const down = m.droop ? Math.max(0, -k) : 0;
-      e.rotation.set(-(k + down * 0.7) * 0.7 - Math.abs(bounce) * 3, 0, -s * ((k + down) * 0.25 + down * (m.droop ?? 0)));
+      // With somebody on its back they go out to the side only, where nobody stands.
+      const [back, aside] = self.carrying ? [0.7, 1] : [2.2, m.droop ?? 0];
+      e.rotation.set(-(k + down * back) * 0.7 - Math.abs(bounce) * 3, 0, -s * ((k + down) * 0.25 + down * aside));
     });
     const wag = sin(t * 13) * clamp(at.wag, 0, 1) * live;
     b.tail.forEach((piece, i) => {
