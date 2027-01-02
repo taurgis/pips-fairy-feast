@@ -265,14 +265,30 @@ export function kitchenSheets(S) {
       });
       later(L(5, -0.4), () => {
         gretel.look([-1.45, 0.6, 0.45]);
-        items.pearls.forEach((pearl, i) => later(L(5, -0.2 + i * 0.16), () => {
-          cast.drop(pearl, [CHEST.x + ((i % 5) - 2) * 0.08, CHEST.y + 0.52, CHEST.z + 0.2]);
-          const p = hans.group.position;
-          cast.arc(pearl.position, { x: p.x + (i % 2 ? 0.2 : -0.14), y: 0.46, z: p.z + 0.3 }, 0.6, 0.55, (k) => {
-            if (k >= 1) cast.pocketed(pearl, i);
+        // Four handfuls: caught in his two hands, and each put away.
+        for (let n = 0; n < 4; n += 1) {
+          const handful = items.pearls.map((pearl, i) => /** @type {[any, number]} */ ([pearl, i])).filter(([, i]) => i % 4 === n);
+          later(L(5, -0.3 + n * 0.6), () => {
+            hans.want = { upLx: 1.15, upRx: 1.15, elL: 0.5, elR: 0.5, headP: 0.12 };
+            for (const [pearl, i] of handful) {
+              cast.drop(pearl, [CHEST.x + ((i % 5) - 2) * 0.08, CHEST.y + 0.52, CHEST.z + 0.2]);
+              const [x, y, z] = cast.before('hans', 0.38, (i % 2 ? -0.12 : 0.12) + (i % 3) * 0.02, 0.74);
+              cast.arc(pearl.position, { x, y, z }, 0.28, 0.5);
+            }
           });
-          if (i % 3 === 0) sound(`tune${i % 8}`);
-        }));
+          later(L(5, 0.05 + n * 0.6), () => {
+            hans.want = { upLx: 0.1, upRx: 0.1, elL: 0.9, elR: 0.9, headP: 0.28 };
+            for (const [pearl, i] of handful) {
+              cast.arc(pearl.position, cast.pocket(i), 0.2, 0.06, (k) => {
+                if (k >= 1) cast.pocketed(pearl, i);
+              });
+            }
+            sound(`tune${n * 2}`);
+          });
+        }
+        later(L(5, 2.3), () => {
+          hans.want = {};
+        });
       });
     },
   };
