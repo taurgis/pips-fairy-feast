@@ -5,7 +5,7 @@
 
 import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
-import { Group, Mesh, MeshBasicMaterial, OctahedronGeometry, SphereGeometry } from 'three';
+import { Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
 import { cat } from '../../render/figures/farm/cat.js';
 import { dog } from '../../render/figures/farm/dog.js';
 import { donkey } from '../../render/figures/farm/donkey.js';
@@ -14,7 +14,7 @@ import { faceCuts, pumpkin } from '../../render/figures/pumpkin.js';
 import { ball, ease, rope, shadow, solid } from '../../render/figures/shapes.js';
 import { createWolf } from '../../render/figures/wolf.js';
 import { FAR_CLOTH } from '../../render/figures/wolf-cloth.js';
-import { leafShape, noteShape, pool } from '../../render/stage/particles.js';
+import { leafShape, noteShape, pool, sparkShape, starShape } from '../../render/stage/particles.js';
 import { puffs, walker } from '../../render/stage/walk.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
 import { big, small, thin } from './robbers.js';
@@ -61,12 +61,13 @@ export function createCast(scene, { preset, sound, calm }) {
     stump: seat,
     lantern,
     straws: [0, 1, 2].map(() => straw(1)),
-    fist: fist(),
-    // Each robber's other hand, for the straw he drew.
-    grips: [fist('#5d6f80', [-0.15, -0.28, -0.2], [-0.35, -0.05, -0.75]), fist('#6f7c48', [-0.2, -0.26, -0.25], [-0.28, -0.02, -0.95]), fist('#c0913c', [0.2, -0.26, -0.2], [0.4, -0.1, -0.7])],
+    // The thin one's fist, and a hand each for the big one and the small one. Their arms run down into the leaves.
+    fist: fist('#6f7c48', [0.02, -0.24, -0.36], [0.03, -0.6, -0.95]),
+    grips: [fist('#5d6f80', [-0.1, -0.22, -0.34], [-0.2, -0.5, -0.9]), fist('#c0913c', [0.1, -0.22, -0.34], [0.16, -0.5, -0.9])],
     sock: sock(),
     match: match(),
     spoons: spoons(),
+    spoonShade: new Group().add(shadow(0.28, 0.2)),
     ...lost(),
     flock: flock(['#e0684a', '#f2c13d', '#5aa0c9', '#8fae3e']),
     flower: solid([], [
@@ -79,7 +80,7 @@ export function createCast(scene, { preset, sound, calm }) {
     shadows: SHADOWS.map(shadowOf),
     gleam: gleam(),
   };
-  const loose = [items.lute.object, items.drum.object, items.stump, items.lantern, ...items.straws, items.fist, ...items.grips, items.sock, items.match.object, items.spoons, items.sack, items.scrap, items.flock.object, items.flower, ...items.shadows, items.gleam];
+  const loose = [items.lute.object, items.drum.object, items.stump, items.lantern, ...items.straws, items.fist, ...items.grips, items.sock, items.match.object, items.spoons, items.spoonShade, items.sack, items.scrap, items.flock.object, items.flower, ...items.shadows, items.gleam];
   for (const thing of [...loose, items.rings.object]) scene.add(thing);
 
   // Cotton wool in Pip's ears, for when the band practises.
@@ -91,8 +92,9 @@ export function createCast(scene, { preset, sound, calm }) {
 
   const rand = (a, b) => a + Math.random() * (b - a);
   const leaves = pool(scene, leafShape(), { colours: ['#6fa366', '#80b06a', '#c99a38', '#8fae3e'], n: 40, spin: true, floor: true });
-  const sparks = pool(scene, new OctahedronGeometry(0.07), { colours: ['#fff3b0', '#ffffff', '#ffd24d'], n: 40, spin: true });
-  const bits = pool(scene, new OctahedronGeometry(0.06), { colours: ['#f0cc6a', '#c99a38', '#f3e3c2', '#a8703f'], n: 50, spin: true, floor: true });
+  // Small stars and round crumbs, in colours that belong to the night.
+  const sparks = pool(scene, starShape(0.055), { colours: ['#f6dc86', '#fbeeb8', '#eac766'], n: 40, upright: true });
+  const bits = pool(scene, sparkShape(0.026), { colours: ['#e3bd5c', '#b98c32', '#e6d5b0', '#976438'], n: 50, upright: true, floor: true });
   const notes = pool(scene, noteShape(), { colours: ['#ffffff'], n: 30, upright: true });
   const dust = puffs(scene, () => new Mesh(new SphereGeometry(1, 12, 9), new MeshBasicMaterial({ color: '#fff6e0', transparent: true, opacity: 0.85 })));
   /** The bows of sound that are open, each growing and fading. @type {{ i: number, at: number[], k: number, size: number, turn: number }[]} */
@@ -179,20 +181,25 @@ export function createCast(scene, { preset, sound, calm }) {
     }
   }
 
-  /** What the wolf wears as a black shape against the moon, and what he wore before. */
+  /** What somebody wears as a black shape, against the moon or before he steps into the light. */
   const black = new MeshBasicMaterial({ color: '#141a33' });
   const worn = new Map();
-  function silhouette(on) {
-    if (!on) {
-      for (const [mesh, material] of worn) mesh.material = material;
-      worn.clear();
-      return;
-    }
-    wolf.group.traverse((one) => {
+  /** @param {boolean} on @param {string} [who] */
+  function silhouette(on, who = 'wolf') {
+    actors[who].group.traverse((one) => {
       const mesh = /** @type {any} */ (one);
-      if (!mesh.isMesh || mesh.name === 'contact shade' || worn.has(mesh)) return;
-      worn.set(mesh, mesh.material);
-      mesh.material = black;
+      if (!mesh.isMesh || mesh.name === 'contact shade' || mesh.userData.shines) return;
+      if (on && !worn.has(mesh)) {
+        worn.set(mesh, { material: mesh.material, casts: mesh.castShadow });
+        mesh.material = black;
+        // A dark shape throws no shadow that anybody sees, and it would be drawn twice.
+        mesh.castShadow = false;
+      } else if (!on && worn.has(mesh)) {
+        const { material, casts } = worn.get(mesh);
+        mesh.material = material;
+        mesh.castShadow = casts;
+        worn.delete(mesh);
+      }
     });
   }
 
@@ -302,9 +309,11 @@ export function createCast(scene, { preset, sound, calm }) {
         fox.look(null);
       }
       wolf.group.scale.setScalar(1.5);
-      silhouette(false);
+      for (const [mesh, material] of worn) mesh.material = material;
+      worn.clear();
       wolf.turned.headX = 0;
       wolf.gape(false);
+      wolf.doze(false);
       for (const thing of loose) {
         if (thing.parent !== scene) scene.add(thing);
         thing.visible = false;

@@ -23,6 +23,7 @@ import { yard } from './places/yard.js';
 import { sheetsHouse } from './sheets-house.js';
 import { sheetsNight } from './sheets-night.js';
 import { sheetsRoad } from './sheets-road.js';
+import { sheetsSleep } from './sheets-sleep.js';
 import { CALLS } from './spots.js';
 import { PAGES } from './tale.js';
 
@@ -58,6 +59,7 @@ function toolbox(stage, times, more) {
     sound: stage.sound,
     cry: stage.cry,
     dim: stage.dim,
+    calm: () => theatre.calm,
     kept: stage.kept,
     L,
     later: theatre.later,
@@ -169,7 +171,7 @@ export function createSet(theatre, sound, kept = { face: [], keep() {} }, voiced
   /** The direction of every page, by its name. */
   const direct = (times) => {
     const tools = toolbox(stage, times, { cut });
-    return { ...sheetsRoad(tools), ...sheetsHouse(tools), ...sheetsNight(tools) };
+    return { ...sheetsRoad(tools), ...sheetsHouse(tools), ...sheetsNight(tools), ...sheetsSleep(tools) };
   };
 
   return {

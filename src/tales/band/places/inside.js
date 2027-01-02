@@ -4,8 +4,9 @@
  */
 
 import { Group } from 'three';
+import { glow } from '../things.js';
 import { createRoom } from '../../../render/room/room.js';
-import { ball, flat, loop, placed, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { ball, flat, loop, placed, plank as block, rod, rope, solid, sparing } from '../../../render/figures/shapes.js';
 import { reseed, rnd } from '../../../render/scenery.js';
 import { spread } from './food.js';
 
@@ -54,14 +55,17 @@ function table() {
   const { x, z, top } = BOARD;
   const [bx, bz] = BENCH.at;
   const g = new Group();
-  g.add(placed(solid([
-    block([0, top - 0.045, 0], [1.9, 0.09, 0.85], '#a8703f', 0.035),
-    ...[-0.8, 0.8].flatMap((dx) => [-0.3, 0.3].map((dz) => block([dx, (top - 0.09) / 2, dz], [0.11, top - 0.09, 0.11], WOOD, 0.03))),
-  ]), x, 0, z));
-  g.add(placed(solid([
-    block([0, BENCH.seat - 0.04, 0], [BENCH.long, 0.08, 0.5], '#8a5a32', 0.03),
-    ...[-1, 1].map((s) => block([s * (BENCH.long / 2 - 0.14), (BENCH.seat - 0.08) / 2, 0], [0.12, BENCH.seat - 0.08, 0.4], '#6e4a30', 0.03)),
-  ]), bx, 0, bz));
+  // Neither ever moves: one thing to draw.
+  g.add(solid([
+    ...[
+      block([0, top - 0.045, 0], [1.9, 0.09, 0.85], '#a8703f', 0.035),
+      ...[-0.8, 0.8].flatMap((dx) => [-0.3, 0.3].map((dz) => block([dx, (top - 0.09) / 2, dz], [0.11, top - 0.09, 0.11], WOOD, 0.03))),
+    ].map((part) => part.translate(x, 0, z)),
+    ...[
+      block([0, BENCH.seat - 0.04, 0], [BENCH.long, 0.08, 0.5], '#8a5a32', 0.03),
+      ...[-1, 1].map((s) => block([s * (BENCH.long / 2 - 0.14), (BENCH.seat - 0.08) / 2, 0], [0.12, BENCH.seat - 0.08, 0.4], '#6e4a30', 0.03)),
+    ].map((part) => part.translate(bx, 0, bz)),
+  ]));
   const food = [0, 1, 2].map((eaten) => placed(solid(spread(top, eaten)), x, 0, z));
   g.add(...food);
   /** How far it has been eaten. */
@@ -210,8 +214,15 @@ export function inside(lamp) {
   const rafter = beam();
   const rack = spoons();
   /** What hangs on the wall or stands before it, and would mix with the shadows. */
-  const hanging = [board.object, way.object, pane, rafter.food, rack];
+  const hanging = [board.object, pane, rafter.food, rack];
   g.add(painted.group, walls(), fire.object, board.object, straw(), way.object, pane, rafter.object, rack, placed(solid([ball([0, 0.015, 0], [0.55, 0.035, 0.34], '#b4573f')], [ball([0, 0.035, 0], [0.38, 0.02, 0.22], '#d9a05a')]), MAT[0], 0, MAT[1]));
+  /** The moonlight that falls in through the open door. */
+  const moon = glow([0.5, 0.62, 1], 0.5);
+  moon.rotation.x = -Math.PI / 2;
+  moon.scale.set(0.5, 1.2, 1);
+  moon.position.set(DOOR_X, 0.04, BACK + 1.1);
+  moon.visible = false;
+  g.add(moon);
   /** How far the door is open, and how far it should be. */
   let open = 0;
   let wide = 0;
@@ -245,13 +256,16 @@ export function inside(lamp) {
       for (const thing of hanging) thing.visible = false;
       painted.walls(false);
     },
-    /** The door flies open. */
-    door() {
-      wide = 1.8;
+    /** The door opens this far, or flies open. */
+    door(far = 1.8) {
+      wide = far;
     },
     update(t, calm, dt = 0.016) {
       open += (wide - open) * Math.min(1, dt * 9);
       way.leaf.rotation.y = open;
+      // The lightest quality goes without its shine.
+      moon.visible = open > 0.03 && !sparing();
+      moon.material.opacity = Math.min(1, open / 0.7) * 0.5;
       const flicker = calm ? 0 : Math.sin(t * 9) * 0.08 + Math.sin(t * 23) * 0.05;
       fire.flames.forEach((flame, i) => {
         const s = burning * (1 + (calm ? 0 : Math.sin(t * 11 + i * 2.1) * 0.16));
