@@ -5,11 +5,12 @@
  * they differ by size, ears and what they wear, so that they are told apart by shape as well as colour.
  */
 
-import { Color, Group } from 'three';
+import { Group } from 'three';
 import { bake } from './bake.js';
+import { armholes, armOf, legOf, trunkOf } from './bear-body.js';
 import { BEAR } from './bear-legs.js';
 import { moveBear } from './bear-move.js';
-import { ball, block, finely, flat, loop, placed, rope, shadow, solid } from './shapes.js';
+import { ball, finely, flat, loop, placed, rope, shadow, solid } from './shapes.js';
 
 const INK = '#1d3b40';
 const NOSE = '#3b2a2a';
@@ -17,26 +18,10 @@ const PAD = '#8d5a4a';
 const CLAW = '#f4e3c6';
 
 /** The middle of the head above its joint, and its size. */
-/** Fur with little shade of its own: a limb of two halves would show a band at every joint. */
-const fur = (hex) => ({ dark: new Color(hex).multiplyScalar(0.88), light: new Color(hex).lerp(new Color('#ffffff'), 0.07) });
-
-/** One half of a limb, thicker above than below, so that the two halves go over into each other. */
-const limb = (long, top, low, colour) => ball([0, -long / 2, 0], [(top + low) / 2, long / 2 + (top + low) * 0.34, (top + low) / 2], fur(colour), (v, u) => {
-  const k = 1 + ((top - low) / (top + low)) * u.y;
-  v.x *= k;
-  v.z *= k;
-});
-
 const SKULL = [0, 0.2, 0.0];
 const R = [0.3, 0.27, 0.27];
 /** How far the face of the skull comes forward at a point of it. */
 const face = (x, y) => SKULL[2] + Math.sqrt(Math.max(0, 1 - (x / R[0]) ** 2 - ((y - SKULL[1]) / R[1]) ** 2)) * R[2];
-/** How far the front of the body comes forward at a height above the hips. */
-const front = (y, x = 0) => {
-  const at = (cy, rx, ry, rz) => rz * Math.sqrt(Math.max(0, 1 - ((y - cy) / ry) ** 2 - (x / rx) ** 2));
-  return Math.max(at(0.19, 0.34, 0.31, 0.29), at(0.4, 0.3, 0.25, 0.25));
-};
-
 /** A round ear with a pale hollow. */
 function ear(s, size, coat, inner) {
   const g = new Group();
@@ -71,67 +56,6 @@ function sole(coat) {
   );
 }
 
-/** What it wears, on the body. `kind`: 'waistcoat', 'apron' or 'overalls'. */
-function clothes(kind, colour) {
-  const list = [];
-  const plain = [];
-  // How wide the body is at a height.
-  const wide = (y) => Math.max(
-    0.34 * Math.sqrt(Math.max(0, 1 - ((y - 0.19) / 0.31) ** 2)),
-    0.3 * Math.sqrt(Math.max(0, 1 - ((y - 0.4) / 0.25) ** 2)),
-  );
-  /** The point on the body at a height and an angle from the middle of the belly, `out` above the fur. */
-  const on = (y, a, out) => [Math.sin(a) * (wide(y) + out), y, Math.cos(a) * (front(y) + out)];
-  // A surface that follows the body, drawn from a ball, so that its edges are clean lines. `from` and `to`
-  // are its bottom and top, `open` how wide it gapes in front, in radians either side of the middle.
-  const wrap = (tone, from, to, open, out = 0.022, seg = [30, 14]) => ball([0, 0, 0], 1, tone, (v, u) => {
-    const y = from + ((to - from) * (u.y + 1)) / 2;
-    const flat_ = Math.hypot(u.x, u.z);
-    // The ball's seam comes to the front, so that no face spans the opening: its two sides differ in sign.
-    let a = flat_ > 1e-4 ? Math.atan2(u.x, u.z) + Math.PI / 2 : 0;
-    if (a > Math.PI) a -= Math.PI * 2;
-    const gap = open(y);
-    if (gap > 0) a = (a < 0 ? -1 : 1) * (gap + (Math.abs(a) / Math.PI) * (Math.PI - gap));
-    const lid = Math.max(0, Math.abs(u.y) - 0.9) / 0.1;
-    const r = (flat_ > 1e-4 ? 1 : 0) * (1 - lid * 0.55);
-    const [x, , z] = on(y, a, out);
-    v.set(x * r, y + (u.y > 0.9 ? -lid * 0.02 : lid * 0.02), z * r);
-  }, null, seg);
-  /** A patch that lies on the belly: `half` says how wide it is at a height, as an angle. */
-  const patch = (tone, from, to, half, out) => ball([0, 0, 0], 1, tone, (v, u) => {
-    const across = Math.max(-1, Math.min(1, Math.atan2(u.x, u.z) / 1.5));
-    const up = Math.asin(Math.max(-1, Math.min(1, u.y))) / Math.PI + 0.5;
-    const y = from + (to - from) * up;
-    v.set(...on(y, across * half(up), Math.abs(Math.atan2(u.x, u.z)) <= 1.6 ? out : -0.04));
-  }, null, [30, 16]);
-  if (kind === 'waistcoat') {
-    // Open in a V to the belly, with a hem and two brass buttons.
-    list.push(wrap(colour, 0.08, 0.53, (y) => (y > 0.26 ? (y - 0.26) * 2.2 : 0), 0.018, [40, 18]));
-    list.push(wrap('#24604f', 0.08, 0.105, () => 0, 0.022, [40, 6]));
-    // Round the holes for the arms, so that it reads as a waistcoat from the side too.
-    for (const s of [-1, 1]) plain.push(loop([s * 0.262, 0.43, 0.015], 0.112, 0.01, '#24604f', { rot: [0, Math.PI / 2, 0], seg: [5, 24] }));
-    for (const y of [0.17, 0.25]) plain.push(flat([0.06, y, front(y, 0.06) + 0.026], [0.024, 0.024, 0.012], '#ffd24d'));
-    // A watch chain from the pocket.
-    plain.push(rope([0.3, 0.5, 0.7, 0.9].map((a, i) => on([0.22, 0.175, 0.17, 0.2][i], a, 0.03)), 0.008, '#e3ae3c', 8));
-  } else if (kind === 'apron') {
-    // Over the front only, with a waist band tied behind and white spots on it.
-    list.push(patch(colour, 0.03, 0.34, (up) => 0.95 - 0.35 * up, 0.026));
-    list.push(wrap('#fff6e4', 0.312, 0.345, () => 0, 0.016, [36, 6]));
-    for (const [y, a] of [[0.22, -0.32], [0.22, 0.32], [0.15, 0], [0.09, -0.4], [0.09, 0.4]]) plain.push(flat(on(y, a, 0.033), [0.022, 0.022, 0.008], '#fff6e4', [0, a, 0]));
-    for (const s of [-1, 1]) list.push(ball([s * 0.035, 0.325, -front(0.33) - 0.02], [0.042, 0.032, 0.022], '#f6c3cd', null, [0, 0, s * 0.5]));
-  } else if (kind === 'overalls') {
-    // Trousers on the belly, a bib in front and two straps over the shoulders.
-    list.push(wrap(colour, -0.05, 0.215, () => 0, 0.018, [32, 12]));
-    list.push(patch(colour, 0.18, 0.36, () => 0.42, 0.028));
-    plain.push(block([0, 0.265, front(0.265) + 0.032], [0.1, 0.07, 0.016], '#ffd24d', 0.012, [-0.12, 0, 0]));
-    for (const s of [-1, 1]) {
-      list.push(rope([[s * 0.1, 0.34, front(0.34, 0.1) + 0.022], [s * 0.17, 0.5, 0.17], [s * 0.18, 0.55, -0.05], [s * 0.12, 0.19, -front(0.19, 0.12)]], 0.024, colour, 14));
-      plain.push(flat([s * 0.1, 0.335, front(0.335, 0.1) + 0.048], [0.024, 0.024, 0.012], '#ffd24d'));
-    }
-  }
-  return solid(list, plain);
-}
-
 /**
  * @typedef {object} BearLook
  * @property {number} scale how large, the middle bear being 1.15
@@ -152,46 +76,22 @@ export function bear(look) {
   const body = new Group();
   group.add(body);
   const legs = [1, -1].map((s) => {
-    const thigh = placed(solid([
-      limb(BEAR.thigh, 0.14, 0.104, coat),
-      // The overalls have short trouser legs, turned up at the end.
-      ...(wear === 'overalls'
-        ? [ball([0, -0.05, 0], [0.148, 0.135, 0.152], cloth), loop([0, -0.135, 0], 0.115, 0.02, '#3b6aa6', { rot: [Math.PI / 2, 0, 0], seg: [5, 16] })]
-        : []),
-    ]), BEAR.hipX * s, 0, 0);
-    const shin = placed(solid([limb(BEAR.shin, 0.108, 0.094, coat)]), 0, -BEAR.thigh, 0);
+    const leg = legOf(body, s, look);
     const foot = placed(sole(coat), 0, -BEAR.shin, 0);
-    body.add(thigh);
-    thigh.add(shin);
-    shin.add(foot);
-    return { thigh, shin, foot, s };
+    leg.shin.add(foot);
+    return { ...leg, foot };
   });
   const torso = new Group();
   body.add(torso);
-  const trunk = new Group();
-  torso.add(trunk);
-  trunk.add(solid(
-    [
-      ball([0, 0.19, 0], [0.34, 0.31, 0.29], coat, null, null, finely([28, 18])),
-      ball([0, 0.4, 0], [0.3, 0.25, 0.25], coat, null, null, finely([26, 16])),
-      // The hump over the shoulders that only a bear has: on all four the highest of its back.
-      ball([0, 0.45, -0.11], [0.235, 0.2, 0.215], coat, null, null, finely([22, 15])),
-      // A short stub of a tail.
-      ball([0, 0.07, -0.27], [0.075, 0.075, 0.07], coat),
-    ],
-    [flat([0, 0.21, 0.176], [0.21, 0.23, 0.12], muzzle)],
-  ));
-  trunk.add(clothes(wear, cloth));
+  const { waist, trunk } = trunkOf(body, torso, look);
+  if (wear === 'waistcoat') torso.add(armholes('#24604f'));
   const arms = [1, -1].map((s) => {
-    const upper = placed(solid([limb(BEAR.upper, 0.128, 0.094, coat)]), BEAR.shoulder[0] * s, BEAR.shoulder[1], BEAR.shoulder[2]);
-    const fore = placed(solid([limb(BEAR.fore, 0.098, 0.084, coat)]), 0, -BEAR.upper, 0);
+    const arm = armOf(torso, s, look);
     const hand = placed(paw(coat, 1), 0, -BEAR.fore, 0);
     const grip = placed(new Group(), 0, -0.04, 0.09);
     hand.add(grip);
-    torso.add(upper);
-    upper.add(fore);
-    fore.add(hand);
-    return { upper, fore, paw: hand, hand: grip, s };
+    arm.fore.add(hand);
+    return { ...arm, paw: hand, hand: grip };
   });
   const head = placed(new Group(), ...BEAR.head);
   torso.add(head);
@@ -279,6 +179,7 @@ export function bear(look) {
     group,
     body: b(body),
     torso: b(torso),
+    waist: b(waist),
     trunk: b(trunk),
     head: b(head),
     snout: b(snout),
@@ -289,8 +190,8 @@ export function bear(look) {
     brows: brows.map(b),
     mouth: b(mouth),
     smile: b(smile),
-    arms: arms.map((a) => ({ upper: b(a.upper), fore: b(a.fore), paw: b(a.paw), hand: b(a.hand), s: a.s })),
-    legs: legs.map((l) => ({ thigh: b(l.thigh), shin: b(l.shin), foot: b(l.foot), s: l.s })),
+    arms: arms.map((a) => ({ upper: b(a.upper), fore: b(a.fore), paw: b(a.paw), hand: b(a.hand), yoke: b(a.yoke), elbow: b(a.elbow), s: a.s })),
+    legs: legs.map((l) => ({ thigh: b(l.thigh), shin: b(l.shin), foot: b(l.foot), haunch: b(l.haunch), knee: b(l.knee), s: l.s })),
     spot,
     height: scale,
     temper,

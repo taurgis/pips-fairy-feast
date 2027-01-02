@@ -108,7 +108,7 @@ export function lastSheets(S) {
         cast.rise();
         go.goud.put(MEND[0] - 0.9, MEND[1] + 0.2, 0.9);
         // Round his chair, not through it.
-        go.b3.go([[MEND[0] + 0.52, MEND[1] - 0.45], [MEND[0] + 0.42, MEND[1] + 0.36]], 0.55, 1.1);
+        go.b3.go([[MEND[0] + 0.5, MEND[1] - 0.45], [MEND[0] + 0.39, MEND[1] + 0.36]], 0.55, 1.1);
         // The chair is turned a little, so that it is seen to be a chair with him on it.
         cast.arc(things.chairs.b3.rotation, { x: 0, y: 0.55, z: 0 }, 0.6, 0);
       });
