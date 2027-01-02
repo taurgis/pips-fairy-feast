@@ -366,6 +366,8 @@ Mended in e81d8d0.
 ### C36. The backs of the heads
 **FIG** · rank 3 · page 11 (duck), 0–9 s is the clearest; also pages 3, 4, 5, 12. Tablet, phone, calm.
 
+Mended in 5720853 and b22de94: new bodies (K2 of [`research/figures.md`](../research/figures.md)), with locks behind for both and the dots of the kerchief on to the back.
+
 - See it: `npm run film -- cake 11 --from 5 --to 5.5 --every 0.5 --crop 0.15,0.05,0.5,0.6`
 - Wrong: Two smooth shells. In this tale the children often turn their back to us.
 - Should be: A scarf with its point and folds at the neck and the dots carried on to the back; hair with a few locks, a crown and an uneven lower edge.

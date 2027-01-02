@@ -2,7 +2,7 @@
 
 Asked for by the owner on 2027-01-02: better figures in the tales, better made and better moving, from research into how games build bodies and movement. This holds what was found, a trial of six people and a pig, what it costs, and the packages to build it everywhere.
 
-**State:** chosen by the owner on 2027-01-02, for everybody: people, pigs, bears and the other animals. K0, the shared files, is on `develop`. No tale uses the new people yet: Red gets them in K1. Pip is good as he is, eyes included: he is the bar, not a part of the work. The wolf keeps his body.
+**State:** chosen by the owner on 2027-01-02, for everybody: people, pigs, bears and the other animals. K0, the shared files, is on `develop`, and so is K2: Hansel, Gretel, their father and the old woman have the new bodies. Red gets them in K1. Pip is good as he is, eyes included: he is the bar, not a part of the work. The wolf keeps his body.
 
 Look yourself: `npm run figures -- red new-red father new-father pig new-pig` puts old and new under each other, at rest and walking.
 
@@ -141,7 +141,7 @@ For one tale at a time, **after** that tale's own fixes from [`audit/pictures.md
 | --- | --- | --- | --- |
 | **K0** | the trial's shared files (done) | nothing | `src/render/figures/`, `tools/figures*`, `docs/` |
 | **K1** | Red: the hunter, and where people stand | K0, RED-C | `tales/red/props.js`, `cast.js`, `sheets*.js` |
-| **K2** | Hansel and Gretel: Hans, Gretel, father, witch | K0, CAKE-C | `figures/cake-people.js`, `soot.js`, `tales/cake/cast.js` |
+| **K2** | Hansel and Gretel: Hans, Gretel, father, witch (done) | K0, CAKE-C | `figures/cake-people.js`, `soot.js`, `tales/cake/cast.js` |
 | **K3** | the pigs and their mother | K0, PIG-C | `figures/piglet.js`, `pig.js`, `tales/pigs/cast.js` |
 | **K4** | the three bears, Goldilocks | K0, BEAR-B | `figures/bear.js`, `goldilocks.js`, `tales/bears/cast.js` |
 | **K5** | Bremen: three robbers, donkey, dog, cat, cock | K0, BAND-C | `tales/band/robbers.js`, `figures/farm/` |
@@ -164,6 +164,12 @@ Done when nobody old stands beside somebody new on any page, and `verify`, `e2e`
 Hans and father exist. Gretel: child, braids, headscarf; she was 19,500 triangles and should stay under 15,000. The witch: old, bent, hat over her hair, soot in smudges as chosen by the owner, glasses; she must stay more funny than frightening. Cut the patches, pockets and belts again. The backs of the heads of both children (finding C36 of the audit) are part of this: hair with locks behind as well.
 
 Done when the hands really hold pebbles, bread, the bone and the key, in a row of pictures of each.
+
+Done (`figures/cake-people.js` and `cake-witch.js`). The owner saw Gretel and the old woman, old beside new, and chose them. What differs from the above:
+- Gretel is 19,000 triangles on High, as much as before and not under 15,000. Nearly half is the ink line.
+- Gretel's ears are left out under the kerchief, and it ends higher behind than first drawn, so that her hair shows.
+- The three take shorter steps than in the trial (`stride` in `manner`), so that their feet slide about as little as before. Only on page 12 does Hans slide more in `npm run moves` (0.8 against 0.3).
+- In bed the new heads lay deeper: `toBed` in `tales/cake/sheets-home.js` lifts them until the faces show over the quilt.
 
 ### K3: the pigs
 `piglet()` in place of `pig()` in the tale, then the mother (`motherPig`), with straw, stick and trowel in the trotter. Each has a temper of its own, seen in the walk. The wood keeps the old pigs (section 4). Measure pages 5, 10 and 11 on balanced before and after.
