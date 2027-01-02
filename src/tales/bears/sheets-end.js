@@ -102,18 +102,20 @@ export function lastSheets(S) {
       // Pip had his hammer ready.
       later(L(8, 0.3), () => takeHammer(cast));
       // After the game: the small one sits down, waits, and it holds.
-      later(L(12, -1.4), () => {
+      later(L(12, -1.8), () => {
         things.hammer.visible = false;
         things.hammer.userData.held = false;
         cast.rise();
         go.goud.put(MEND[0] - 0.9, MEND[1] + 0.2, 0.9);
         // Round his chair, not through it.
-        go.b3.go([[MEND[0] + 0.52, MEND[1] - 0.45], [MEND[0] + 0.5, MEND[1] + 0.42]], 0, 1.2);
+        go.b3.go([[MEND[0] + 0.52, MEND[1] - 0.45], [MEND[0] + 0.42, MEND[1] + 0.36]], 0.55, 1.1);
         // The chair is turned a little, so that it is seen to be a chair with him on it.
         cast.arc(things.chairs.b3.rotation, { x: 0, y: 0.55, z: 0 }, 0.6, 0);
       });
-      later(L(12, -0.2), () => {
-        go.b3.put(MEND[0] + 0.03, MEND[1] + 0.05, 0.55);
+      // Up on to the chair with a little hop: he is never simply there.
+      later(L(12, 0.1), () => {
+        const p = b3.group.position;
+        cast.arc(p, { x: MEND[0] + 0.03, y: 0, z: MEND[1] + 0.05 }, 0.35, 0.14, () => go.b3.carried(p.x, p.y, p.z));
         b3.seat = SEAT.b3;
         b3.sit = true;
         // He looks out of the picture: it holds.

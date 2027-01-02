@@ -86,7 +86,7 @@ export function createGift(cast) {
         cast.carries(['porridge']);
         pip.look(null);
         pip.hop(0.2);
-        cast.fx.stars([back.x, back.y + 0.15, back.z + 0.1], 10);
+        if (!cast.calm()) cast.fx.stars([back.x, back.y + 0.15, back.z + 0.1], 10);
         cast.sound('pop');
         t = null;
       }
