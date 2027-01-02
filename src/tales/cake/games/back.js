@@ -40,6 +40,12 @@ export function backAct({ theatre, cast, sound }) {
     caught += 1;
   }
 
+  /** The camera goes along, so that the next stone and all three of them are in the picture. */
+  function frame() {
+    const [x] = at(Math.min(got, COUNT - 1));
+    theatre.box(Math.min(2.1, x + 2.4), 0.6, 6.4, 3.6, [Math.min(2.2, x + 1.8), 0.65, 4.8, 5.2]);
+  }
+
   /** To the next stone. */
   function take() {
     if (got >= COUNT || walking) return;
@@ -51,7 +57,7 @@ export function backAct({ theatre, cast, sound }) {
     sound(NOTES[i]);
     go.hans.go([[x + 0.3, z + 0.02]], -1.7, 1.9);
     go.gretel.go([[x + 1.15, z + 0.3]], -1.7, 1.75);
-    go.pip.go([[x + 2.35, z + 0.65]], -1.8, 2.1);
+    go.pip.go([[x + 2.5, z + 0.5]], -1.8, 2.1);
     pip.setPose(null);
   }
 
@@ -59,6 +65,7 @@ export function backAct({ theatre, cast, sound }) {
     walking = false;
     const i = got;
     got += 1;
+    frame();
     hans.do('pick');
     clock.later(0.45, () => {
       stones[i].shine(0);
@@ -86,7 +93,7 @@ export function backAct({ theatre, cast, sound }) {
       return after >= 1.3;
     },
     start() {
-      theatre.box(1.8, 0.6, 6, 3.6, [2, 0.65, 4.8, 5.2]);
+      frame();
       // Off his neck, and held out.
       cast.carries([]);
       cloth.visible = true;
