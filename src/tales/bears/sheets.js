@@ -20,6 +20,8 @@ const TASTE_BOWL = -0.16;
 /** The kitchen around the table, and the wide picture of the whole room. */
 export const KITCHEN = Object.freeze([-1.1, 1.3, 5.6, 3]);
 export const KITCHEN_TALL = Object.freeze([-1.05, 1.3, 4, 3.1]);
+/** Where the chairs stand while they are still at breakfast: back against the wall. */
+const CHAIRS_BACK = Object.freeze({ b1: [0.95, 0, -1.33], b2: [1.95, 0, -1.4], b3: [2.8, 0, -1.42] });
 export const UPSTAIRS = Object.freeze([-0.1, ROOM.up + 1.05, 7.4, 3]);
 export const UPSTAIRS_TALL = Object.freeze([0.1, ROOM.up + 1.05, 5.4, 3.4]);
 
@@ -43,6 +45,8 @@ export function sheets(S) {
     porridge() {
       atTable();
       cast.seats();
+      // Pushed back to the wall, so that the way to the door is free in front of them.
+      BEARIES.forEach((who) => things.chairs[who].position.set(...CHAIRS_BACK[who]));
       cast.steams(...BEARIES);
       box(...KITCHEN, [...KITCHEN_TALL]);
       BEARIES.forEach((who, i) => later(L(0, 1.2 + i * 0.85), () => {
@@ -74,16 +78,22 @@ export function sheets(S) {
         b1.do('point');
         box(0.6, 1.4, 7.8, 3.4, [1.3, 1.35, 4.4, 3.4]);
       });
-      later(L(5, 1), () => {
+      later(L(5, -0.6), () => {
         home.door(1);
         sound('door');
       });
-      later(L(5, 1.6), () => {
+      // Out in front of the chairs, one behind the other: the small one first.
+      later(L(5, -0.3), () => {
         for (const who of BEARIES) bears[who].look(null);
-        go.b3.go([[1.2, -1.25], [3.75, -1.35], [3.75, -4.4]], 3.14, 1.2);
+        go.b3.go([[0.45, -0.15], [3.85, -0.15], [3.8, -1.6], [3.75, -4.4]], 3.14, 1.9);
       });
-      later(L(6, 0.3), () => go.b2.go([[0.4, -1.25], [3.75, -1.35], [3.75, -3.4]], 3.14, 1.05));
-      later(L(6, 1), () => go.b1.go([[0, -1.25], [3.75, -1.35], [3.75, -2.4]], 3.14, 0.95));
+      later(L(5, 0.4), () => go.b2.go([[0.1, -1.2], [0.5, -0.1], [3.85, -0.1], [3.8, -1.6], [3.75, -3.4]], 3.14, 1.9));
+      later(L(5, 1.5), () => go.b1.go([[0, -1.25], [0.5, -0.1], [3.85, -0.1], [3.8, -1.6], [3.75, -2.5]], 3.14, 2));
+      // The last one pulls the door shut behind them.
+      later(L(5, 6.4), () => {
+        home.door(0);
+        sound('door');
+      });
     },
 
     // Pip met her | hungry, tired feet | look, a house
