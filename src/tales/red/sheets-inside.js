@@ -165,11 +165,21 @@ export function inside(S) {
         box(-1.75, 2.2, 4.3, 3.6, [-1.3, 2.15, 4.8, 3.8]);
       });
       later(L(3, 0.9), () => go.red.go([[-0.55, 0.62]], -0.85, 1.6));
+      // Four questions, and each answer is a bigger picture: he comes nearer, and she leans further back.
+      const ask = (line, part, n) => later(L(line, -0.15), () => {
+        cast.four.show(part);
+        wolf.turned.neck = 0.11 * n;
+        red.want.pitch = -0.1 * n;
+        if (n > 1) go.red.go([[-0.55 + 0.09 * (n - 1), 0.62 + 0.05 * (n - 1)]], -0.85, 0.5);
+      });
       later(L(3, -0.15), () => {
         pip.setPose(null);
         red.look([-2.6, 1.9, -1.9]);
         red.do('big');
       });
+      ask(3, 'ears', 1);
+      // Room above him: they are as long again.
+      later(L(3, 0.1), () => box(-1.75, 2.6, 4.6, 4, [-1.35, 2.55, 4.9, 4.4]));
       // Uneasy: he sees it all and does not trust it.
       later(L(4, 0.2), () => {
         pip.look([-2.15, 1.9, -1]);
@@ -177,30 +187,31 @@ export function inside(S) {
       });
       later(L(8, 0.2), () => pip.setPose('shake'));
       later(L(4, -0.1), () => {
-        wolf.perk();
         wolf.hop(0.05);
         wolf.look([-0.3, 1.5, 0.6]);
       });
-      later(L(4, 0.7), () => wolf.perk());
-      later(L(5, -0.15), () => red.do('big'));
-      later(L(6, -0.1), () => {
+      ask(5, 'eyes', 2);
+      later(L(5, -0.15), () => {
+        red.do('big');
         wolf.look([-1.6, 2.1, 6]);
         box(-2.05, 2.25, 3.9, 3.3, [-1.35, 2.2, 4.7, 3.6]);
-        wolf.perk();
       });
-      later(L(7, -0.15), () => red.do('big'));
-      later(L(8, -0.1), () => {
-        wolf.setPose('wave');
+      ask(7, 'hands', 3);
+      later(L(7, -0.15), () => {
+        red.do('big');
+        sound('pop');
         box(-1.6, 2.15, 4.4, 3.6, [-1.3, 2.15, 4.8, 3.8]);
       });
+      ask(9, 'mouth', 4);
       later(L(9, -0.15), () => {
-        wolf.setPose(null);
         red.do('big');
+        box(-1.85, 2.15, 3.6, 3.1, [-1.6, 2.15, 4.2, 3.5]);
       });
-      later(L(9, 1.3), () => wolf.gape(true));
+      later(L(9, 0.4), () => wolf.gape(true));
       later(L(9, 2.8), () => wolf.gape(false));
       later(L(10, -0.1), () => {
         wolf.perk();
+        wolf.turned.neck = 0;
         box(-1.3, 2.05, 5.4, 4, [-1.15, 2.05, 5.2, 4]);
       });
       // He comes down in front of her, half a head off, and only then the one gulp.
