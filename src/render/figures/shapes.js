@@ -88,6 +88,9 @@ export function solid(inked, plain = []) {
   return group;
 }
 
+/** What lies on something that has a line already: the lightest quality draws it without a line of its own. */
+export const laid = (shapes, plain = []) => (sparing() ? solid([], [...shapes, ...plain]) : solid(shapes, plain));
+
 export function placed(object, x, y, z) {
   object.position.set(x, y, z);
   return object;

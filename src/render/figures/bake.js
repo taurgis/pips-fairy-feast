@@ -28,7 +28,7 @@ function weigh({ shape, pivot, follow }, nodes) {
   for (let i = 0; i < at.count; i += 1) {
     const pairs = follow(at.getX(i) - pivot[0], at.getY(i) - pivot[1], at.getZ(i) - pivot[2]).filter(([, w]) => w > 0.001);
     pairs.sort((a, b) => b[1] - a[1]).length = Math.min(4, pairs.length);
-    const all = pairs.reduce((sum, [, w]) => sum + w, 0);
+    const all = pairs.reduce((most, [, w]) => most + w, 0);
     pairs.forEach(([node, w], k) => {
       index[i * 4 + k] = nodes.indexOf(node);
       weight[i * 4 + k] = w / all;

@@ -20,7 +20,7 @@ export const redHood = () => person({
 export const mother = () => person({
   height: 1.32, dress: '#3f8f8a', apron: '#fff6e4', hair: '#7b4a2b', bun: true, build: 'woman', style: 'parted', collar: '#fff6e4', cuff: '#fff6e4',
   headSize: 0.92, chin: 0.045, face: { size: 0.9, iris: '#3f6b4f', lash: 0.7, jaw: -0.02 }, cut: { hem: -0.22, wide: 0.37 },
-  manner: { out: 0.06, quick: 0.95, stride: 0.78 },
+  manner: { out: 0.06, quick: 0.95, stride: 0.68 },
 });
 
 /** @param {{ cap?: any[] }} [more] a nightcap that she can have on or not */

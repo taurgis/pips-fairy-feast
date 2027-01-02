@@ -48,7 +48,7 @@ function skin(rows, n, colour, tint = 0) {
       index.push(a, a + n, b, b, a + n, b + n);
     }
   }
-  const middle = (row) => [0, 1, 2].map((k) => row.reduce((sum, p) => sum + p[k], 0) / n);
+  const middle = (row) => [0, 1, 2].map((k) => row.reduce((all, p) => all + p[k], 0) / n);
   const [first, last] = [m * n, m * n + 1];
   at.push(...middle(rows[0]), ...middle(rows[m - 1]));
   for (let j = 0; j < n; j += 1) index.push(first, j, (j + 1) % n, last, (m - 1) * n + ((j + 1) % n), (m - 1) * n + j);
@@ -145,14 +145,14 @@ export function strand(path, wide, colour, { flat = 0.5, steps = 6, sides = 7, t
 function facing(geometry, colour) {
   const { position, normal } = geometry.attributes;
   geometry.computeBoundingBox();
-  let sum = 0;
+  let volume = 0;
   const count = position.count;
   const n = floor(count / 2);
-  // The sum of place times normal is the volume, and is negative for a skin that is inside out.
+  // Place times normal, all together, is the volume: negative for a skin that is inside out.
   for (let i = 0; i < count; i += 1) {
-    for (let k = 0; k < 3; k += 1) sum += (position.getComponent(i, k) - position.getComponent(n, k)) * normal.getComponent(i, k);
+    for (let k = 0; k < 3; k += 1) volume += (position.getComponent(i, k) - position.getComponent(n, k)) * normal.getComponent(i, k);
   }
-  if (sum > 0) return geometry;
+  if (volume > 0) return geometry;
   const index = geometry.index.array;
   for (let i = 0; i < index.length; i += 3) [index[i], index[i + 1]] = [index[i + 1], index[i]];
   geometry.computeVertexNormals();

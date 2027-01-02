@@ -13,7 +13,7 @@ import { loft } from './loft.js';
 import { move } from './move.js';
 import { hangs, HOOD_Y, HOOD_Z, hoodShapes } from './people-extras.js';
 import { BONE } from './pose.js';
-import { loop, placed, rope, shadow, solid } from './shapes.js';
+import { laid, loop, placed, rope, shadow, solid, sparing } from './shapes.js';
 
 const R = 0.4;
 /** Skin keeps a warm, light side in the shade. */
@@ -86,12 +86,12 @@ export function person({
     fall = skirtCut({ top: 0.37, hem: gown ? -0.06 : -0.03, waist: shape.waist + 0.002, wide: gown ? 0.34 : 0.4, deep: shape.deep + 0.03, ...cut });
   }
   skirt.add(solid(fall.cloth(dress)));
-  if (belt) torso.add(solid([sash(fall, shape, belt, short ? 0.34 : 0.375)]));
-  if (tie) torso.add(solid(bowShape([0, 0.735, 0.15], tie)));
+  if (belt) torso.add(laid([sash(fall, shape, belt, short ? 0.34 : 0.375)]));
+  if (tie) torso.add(laid(bowShape([0, 0.735, 0.15], tie)));
   if (apron) {
     const { low, high } = apronCut(fall, shape, rings, apron);
-    skirt.add(solid(low));
-    torso.add(solid(high));
+    skirt.add(laid(low));
+    torso.add(laid(high));
   }
   if (shawl) {
     torso.add(solid([loft([{ y: 0.79, rx: 0.1, rz: 0.1 }, { y: 0.765, rx: 0.145, rz: 0.13 }, { y: 0.69, rx: 0.245, rz: 0.185 }, { y: 0.58, rx: 0.268, rz: 0.205 }, { y: 0.545, rx: 0.262, rz: 0.2 }, { y: 0.56, rx: 0.2, rz: 0.15 }], shawl, { around: 22, steps: 1, least: 12, fold: (a, k) => 1 + 0.03 * k * Math.cos(a * 8) })]));
@@ -119,7 +119,10 @@ export function person({
   // Head
   const { eyes, pupils, shut, glee, brows, mouth, smile, lines } = features(head, { brow: hair ?? '#6b3f2a', ...face });
   const { inked, plain } = details(skin, { ears: !hood, ...face });
-  inked.push(skull(skin, face), ...(hair ? HAIR[style](hair) : []));
+  const [crown, ...locks] = hair ? HAIR[style](hair) : [];
+  // Its chin is warmer than the rest and not darker: the light falls from above, and the face must not go grey there.
+  inked.push(skull({ dark: new Color(skinHex).lerp(new Color('#ffdcbc'), 0.7), light: skin.light }, face), ...(crown ? [crown] : []));
+  (sparing() ? plain : inked).push(...locks);
   const loose = [];
   const tips = [];
   if (braids) for (const s of [1, -1]) {

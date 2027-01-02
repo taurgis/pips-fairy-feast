@@ -10,7 +10,6 @@ import { loft, sheet } from './loft.js';
 import { ball, placed, sparing } from './shapes.js';
 
 const { sin, cos, PI, max, min } = Math;
-const TURN = PI * 2;
 /** Goes from 0 at `a` to 1 at `b`, softly, in either order. */
 export const ramp = (a, b, v) => {
   const t = max(0, min(1, (v - a) / (b - a)));
@@ -86,9 +85,9 @@ export function skeleton(body, torso, legs, arms, head) {
     };
     fore.userData.follow = (_x, y) => {
       if (y > -0.1) return [[bend, ramp(-0.08, 0, y)], [fore, ramp(0, -0.08, y)]];
-      const hand = ramp(-0.165, -0.195, y);
+      const past = ramp(-0.165, -0.195, y);
       const tip = ramp(-0.225, -0.255, y);
-      return [[fore, 1 - hand], [wrist, hand * (1 - tip)], [fingers, hand * tip]];
+      return [[fore, 1 - past], [wrist, past * (1 - tip)], [fingers, past * tip]];
     };
     return { yoke, bend, wrist, fingers, s };
   });

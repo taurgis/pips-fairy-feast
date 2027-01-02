@@ -10,7 +10,7 @@ import { dome, loft, sheet } from './loft.js';
 import { PIG } from './pig-legs.js';
 import { movePig } from './pig-move.js';
 import { ear, ITEMS } from './pig.js';
-import { ball, flat, placed, rope, shadow, solid } from './shapes.js';
+import { ball, flat, laid, placed, rope, shadow, solid } from './shapes.js';
 
 const { sin, cos, abs, exp, max, min, PI } = Math;
 const SKIN = { dark: new Color('#f09aa8'), light: new Color('#ffc6c9') };
@@ -24,7 +24,7 @@ const SKULL = [0, 0.22, 0.02];
 const R = [0.34, 0.31, 0.31];
 /** How far the face of the skull comes forward at a point of it. */
 const face = (x, y) => SKULL[2] + Math.sqrt(max(0, 1 - (x / R[0]) ** 2 - ((y - SKULL[1]) / R[1]) ** 2)) * R[2];
-const bump = (v, at, wide) => exp(-(((v - at) / wide) ** 2));
+const bump = (v, top, wide) => exp(-(((v - top) / wide) ** 2));
 
 /** A pear: narrow shoulders, and a tummy that hangs forward. */
 const TRUNK = [
@@ -93,16 +93,17 @@ export function piglet({ scale = 1, trousers = '#e2a43b', wear = 'braces', item 
       loft([{ y: 0.05, rx: 0.07 }, { y: -0.02, rx: 0.088 }, { y: -0.1, rx: 0.08 }, { y: -0.14, z: 0.004, rx: 0.07 }, { y: -0.19, z: -0.006, rx: 0.07, rz: 0.073 }, { y: -0.235, rx: 0.058 }, { y: -0.258, rx: 0.056 }], SKIN, { around: 12, steps: 2, least: 7 }),
       loft([{ y: 0.07, x: -0.01 * s, rx: 0.1 }, { y: 0.0, rx: 0.122, rz: 0.13 }, { y: -0.075, rx: 0.115, rz: 0.12 }, { y: -0.1, rx: 0.116, rz: 0.12 }, { y: -0.108, rx: 0.1 }, { y: -0.09, rx: 0.07 }], trousers, { around: 14, steps: 1, least: 8 }),
     ]));
-    foot.add(solid([ball([0, 0.0, 0.006], [0.06, 0.036, 0.066], SKIN), ...trotter(-0.014, 0.05)]));
+    foot.add(solid([ball([0, 0.0, 0.006], [0.06, 0.036, 0.066], SKIN)]), laid(trotter(-0.014, 0.05)));
     return { thigh, shin, foot, knee, s };
   });
-  trunk.add(solid([loft(TRUNK, SKIN, { around: 20, steps: 2, least: 10 }), ...clothes(trousers, wear)]));
+  const [pants, ...straps] = clothes(trousers, wear);
+  trunk.add(solid([loft(TRUNK, SKIN, { around: 20, steps: 2, least: 10 }), pants]), laid(straps));
   const arms = [1, -1].map((s) => {
     const upper = placed(new Group(), PIG.shoulder[0] * s, PIG.shoulder[1], PIG.shoulder[2]);
     const yoke = placed(new Group(), PIG.shoulder[0] * s, PIG.shoulder[1], PIG.shoulder[2]);
     const elbow = placed(new Group(), 0, -PIG.upper, 0);
     const fore = placed(new Group(), 0, -PIG.upper, 0);
-    const paw = placed(solid(trotter(0, 0.006, 0.94)), 0, -PIG.fore - 0.012, 0);
+    const paw = placed(laid(trotter(0, 0.006, 0.94)), 0, -PIG.fore - 0.012, 0);
     const hand = placed(new Group(), 0, -PIG.fore - 0.03, 0.05);
     torso.add(yoke, upper);
     upper.add(elbow, fore);

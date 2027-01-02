@@ -5,7 +5,7 @@
 
 import { Color } from 'three';
 import { dome, loft, strand } from './loft.js';
-import { ball, flat, placed, rope, solid } from './shapes.js';
+import { ball, flat, placed, rope, solid, sparing } from './shapes.js';
 
 const { sin, cos, max, sqrt, sign, exp, PI } = Math;
 export const R = 0.4;
@@ -86,7 +86,7 @@ export function features(head, { size = 1, iris = '#5b3a24', lash = 0, brow = '#
   const glee = arc(true);
   const brows = [1, -1].map((s) => {
     const b = placed(solid([], [
-      rope([[0.058, -0.009, -0.002], [0.022, 0.007, 0.004], [-0.022, 0.009, 0.004], [-0.06, -0.008, -0.006]].map(([x, y, z]) => [x * -s, y, z]), (t) => (0.006 + 0.0065 * sin(PI * (0.25 + 0.7 * t))) * thick, brow, 7),
+      rope([[0.058, 0.001, -0.002], [0.022, 0.011, 0.004], [-0.022, 0.008, 0.004], [-0.06, -0.013, -0.006]].map(([x, y, z]) => [x * -s, y, z]), (t) => (0.006 + 0.0065 * sin(PI * (0.25 + 0.7 * t))) * thick, brow, 7),
     ]), s * 0.15, 0.515, front(0.15, 0.515) + 0.01);
     b.rotation.y = s * 0.35;
     head.add(b);
@@ -138,15 +138,15 @@ const crown = (hair, { short = false, open = OPEN } = {}) => {
   const rows = 11;
   return ball([0, 0.36, 0], [1, 1, 1], hair, (v, u) => {
     const row = (Math.acos(max(-1, Math.min(1, u.y))) / PI) * rows;
-    const flat = Math.hypot(u.x, u.z) || 1;
+    const level = Math.hypot(u.x, u.z) || 1;
     // The first rows turn the edge in; the rest go from the hairline to the back of the head.
     const from = row < 2.01 ? open : open + ((row - 2) / (rows - 2)) * (PI - open);
     const size = row < 0.5 ? 0.5 : row < 1.5 ? 0.97 : row < 2.5 ? 1.075 : 1.1;
-    const [x, y, z] = [(sin(from) * u.x) / flat, (sin(from) * -u.z) / flat, cos(from)];
+    const [x, y, z] = [(sin(from) * u.x) / level, (sin(from) * -u.z) / level, cos(from)];
     const up = y * cos(LOOK) + z * sin(LOOK);
     const ahead = z * cos(LOOK) - y * sin(LOOK);
-    // Short or taken up: it lies in against the neck below the ears.
-    const cut = short ? max(0, Math.min(1, (0.08 - up) / 0.2)) : 0;
+    // Short or taken up: it ends above the ears, and behind them in the neck.
+    const cut = short ? max(0, Math.min(1, (0.08 - 0.56 * max(0, Math.min(1, (-ahead - 0.05) / 0.35)) - up) / 0.2)) : 0;
     const k = size - cut * 0.16;
     v.set(x * R * k, up * R * 0.95 * k, ahead * R * (ahead < 0 ? 0.97 : 0.92) * k);
   }, null, [26, rows / 0.84]);
@@ -155,7 +155,7 @@ const crown = (hair, { short = false, open = OPEN } = {}) => {
 /** A lock from one place on the head to another, lying on the cap. */
 const lock = (from, to, wide, hair, more = {}) => strand(
   [on(...from, 0.022), on((from[0] + to[0]) / 2 + (more.sag ?? 0), (from[1] + to[1]) / 2 + (more.arch ?? 0.1), 0.05), on(...to, more.lift ?? 0.03)],
-  wide, hair, { flat: 0.5, steps: 5, sides: 6, ...more },
+  wide, hair, { flat: 0.5, steps: 5, sides: sparing() ? 4 : 6, ...more },
 );
 
 /** The ways of wearing hair: what lies on the head. Buns and braids hang on their own. */
@@ -180,7 +180,7 @@ export const HAIR = {
       lock([s * 1.12, 0.36], [s * 1.2, -0.28], 0.034, hair, { lift: 0.016, arch: 0 }),
     ]),
   ],
-  /** A boy's: short and thick, falling over the forehead to one side, with a few ends that stand up behind. */
+  /** A boy's: short and thick, falling over the forehead to one side, with one end that stands up behind. */
   tousled: (hair) => [
     crown(hair, { short: true, open: 1.24 }),
     lock([0.5, 1.15], [0.1, 0.42], 0.12, hair, { lift: 0.045, sag: 0.1 }),
@@ -190,7 +190,6 @@ export const HAIR = {
     lock([0.6, 1.15], [0.62, 0.4], 0.11, hair, { lift: 0.045, sag: 0.12 }),
     lock([0.7, 1.2], [1.14, 0.14], 0.12, hair, { lift: 0.04 }),
     lock([2.6, 1.1], [2.2, 0.75], 0.09, hair, { lift: 0.13, arch: 0.05 }),
-    lock([3.4, 1.1], [3.8, 0.72], 0.09, hair, { lift: 0.14, arch: 0.05 }),
   ],
   /** Combed back from a high forehead, close at the sides: a man's. */
   short: (hair) => [

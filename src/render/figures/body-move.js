@@ -92,7 +92,6 @@ export function flesh(b) {
         l.knee.quaternion.copy(NONE).slerp(p.legs[i].shin.quaternion, 0.5);
         l.knee.scale.setScalar(1 + 0.08 * min(2, p.legs[i].shin.rotation.x));
       });
-      const room = b.wide ? 0.3 : 1;
       const back = clamp(sz * 0.07, -0.16, 0.16) * live;
       b.drapes.forEach((d, i) => {
         const o = cloth[i];
@@ -100,8 +99,9 @@ export function flesh(b) {
         const hip = thigh.rotation.x;
         const knee = shin.rotation.x;
         const lean = at.pitch * 0.3;
+        // In a step there is room for the knee inside the skirt, and it only gives; who sits has it over her lap.
+        const room = b.wide ? 0.3 : 0.42 + 0.58 * clamp((-hip - 0.55) / 0.5, 0, 1);
         // The cloth hangs, and is late; but a knee that comes forward takes it along at once.
-        // A wide gown has room for a knee, and only gives; a narrow skirt goes where the thigh goes.
         const ahead = pull(o.upper, hip * 0.55 * room + back - lean - at.hem * 0.5, 2, 0.45, dt);
         d.upper.rotation.x = min(ahead, hip * 0.82 * room - lean * 0.5);
         // Below the knee it hangs straight down again from there.
