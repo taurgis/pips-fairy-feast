@@ -91,8 +91,8 @@ export function lastSheets(S) {
         go.pip.put(MEND[0] + 1.1, MEND[1] - 0.08, -1.4);
         cast.sit('pip');
         go.b3.put(MEND[0] - 0.32, MEND[1] - 0.72, 0.15);
-        go.b1.put(-0.85, -0.85, 0.6);
-        go.b2.put(0.2, -1.05, 0.3);
+        go.b1.put(-0.9, -0.85, 0.6);
+        go.b2.put(0.42, -1.05, 0.3);
         pip.look([MEND[0], 0.6, MEND[1]]);
         for (const who of BEARIES) bears[who].look([MEND[0], 0.4, MEND[1]]);
       });
