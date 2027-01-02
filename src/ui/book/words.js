@@ -14,9 +14,9 @@ const PAIR = 16;
 /** A cut inside a paragraph of one speaker is only taken when it is this much fairer. */
 const INSIDE_A_ROW = 6;
 
-/** Whether a sentence starts with a capital, after its quotation mark. */
+/** Whether a sentence starts with a capital, after its quotation mark and the space French has behind it. */
 function capital(sentence) {
-  const first = sentence.replace(/^[“‘«„"]+/, '').charAt(0);
+  const first = sentence.replace(/^[“‘«„"\s]+/, '').charAt(0);
   return first !== first.toLowerCase();
 }
 

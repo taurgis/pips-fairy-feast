@@ -4,7 +4,7 @@
  * and each goes to somebody with an empty mouth.
  */
 
-import { CylinderGeometry, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { CylinderGeometry, Euler, Mesh, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
 import { bite, jawsAt } from '../../../render/figures/bite.js';
 import { clamp, spot, TAP, timers, shows } from '../../../render/stage/kit.js';
 
@@ -17,6 +17,8 @@ const CRUNCH = ['snap', 'crunch', 'toffee'];
 const UP = new Vector3(0, 1, 0);
 /** The knob of toffee, which is Pip's, in his mouth: how far under his jaws and ahead of them. */
 const KNOB = /** @type {[number, number]} */ ([0.08, 0.035]);
+/** Both hands before the belly, turned in to what they hold. */
+export const HOLD = Object.freeze({ upLx: 0.75, upRx: 0.75, elL: 0.85, elR: 0.85, twL: 0.45, twR: 0.45 });
 
 /** @param {import('../set.js').Stage} stage */
 export function breakAct({ theatre, cast, places, sound }) {
@@ -94,10 +96,18 @@ export function breakAct({ theatre, cast, places, sound }) {
     }
     const person = cast.actors[who];
     const p = person.group.position;
-    const to = who === 'pip' ? jawsAt(pip, new Vector3(), ...KNOB) : { x: p.x, y: 1.1, z: p.z + 0.35 };
+    // Before the belly, clear of the body: where both hands are.
+    const ahead = person.group.rotation.y;
+    const to = who === 'pip' ? jawsAt(pip, new Vector3(), ...KNOB) : { x: p.x + Math.sin(ahead) * 0.32, y: 0.78, z: p.z + Math.cos(ahead) * 0.32 };
+    // The hands go out for it while it comes.
+    if (who !== 'pip') person.want = { ...HOLD };
+    const from = piece.quaternion.clone();
+    const still = new Quaternion().setFromEuler(new Euler(i === 0 ? 0.75 : 0, ahead, 0, 'YXZ'));
+    // Small enough to hold: the shutter is as tall as he is.
+    const size = i === 1 ? 0.36 : 0.55;
     cast.arc(piece.position, to, 0.7, 0.8, (k) => {
-      piece.rotation.y = k * 5;
-      piece.scale.setScalar(piece.userData.size * (1 - k * 0.45));
+      piece.quaternion.slerpQuaternions(from, still, k);
+      piece.scale.setScalar(piece.userData.size * (1 - k * (1 - size)));
       if (k < 1) return;
       sound('munch');
       fx.crumbs([to.x, to.y, to.z], 4);
@@ -106,24 +116,27 @@ export function breakAct({ theatre, cast, places, sound }) {
         pip.setPose('cheer');
         clock.later(1, () => pip.setPose(null));
       } else {
-        cast.hold(who, piece, [0, -0.05, 0.1]);
-        // Face to us again, and a bite out of it.
+        // Face to us again, both hands to it, and a bite out of it.
         person.look(null);
-        person.do('eat');
-        clock.later(0.5, () => {
+        person.want = { ...HOLD, headP: 0.2 };
+        clock.later(0.35, () => {
+          person.want = { ...person.want, headP: 0.38, mouth: 0.9 };
+          sound('munch');
+        });
+        clock.later(0.75, () => {
+          person.want = { ...person.want, headP: 0.1, mouth: 0.35 };
           cast.cheeks(who);
           if (who === 'hans') {
             sweet.house.bite.visible = false;
             fx.crumbs([to.x, to.y + 0.1, to.z], 5);
           }
         });
-        clock.later(1.2, () => person.do('eat'));
       }
     }, false);
     if (got === 3) {
       after = 0;
       clock.later(1.5, () => {
-        for (const one of [hans, gretel]) one.want = { mouth: 0.3 };
+        for (const one of [hans, gretel]) one.want = { ...one.want, mouth: 0.3 };
       });
     }
   }
@@ -136,6 +149,10 @@ export function breakAct({ theatre, cast, places, sound }) {
       return after >= 2.4;
     },
     start() {
+      // The sweets from before are eaten.
+      for (const { piece } of Object.values(sweet.house.morsels)) piece.visible = false;
+      hans.want = {};
+      gretel.want = {};
       pieces.forEach((piece) => {
         piece.userData.size = piece.getWorldScale(new Vector3()).x;
       });

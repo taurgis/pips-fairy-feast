@@ -3,6 +3,7 @@
  * on and somebody comes to the window, and wonders who that is.
  */
 
+import { getLocale } from '../../../i18n/index.js';
 import { clamp, shows, spot, timers } from '../../../render/stage/kit.js';
 import { CASTLE_AT, FROM, HOUSE_AT, ROAD_Z, TO } from '../places/road.js';
 import { place, team } from '../team.js';
@@ -32,7 +33,7 @@ export function driveAct({ theatre, cast, places, sound, clip }) {
     passed += 1;
     sound('pop');
     cast.spark([HOUSE_AT[id], 1.6, -0.6], 10);
-    if (ASKS[id]) clock.later(0.6, () => clip(`voice/feast/nl/los/${ASKS[id]}.mp3`));
+    if (ASKS[id]) clock.later(0.6, () => clip(`voice/feast/${getLocale()}/los/${ASKS[id]}.mp3`));
     // The horses still squeak like mice.
     if (passed % 2 === 0) clock.later(0.9, () => sound('squeak'));
   }

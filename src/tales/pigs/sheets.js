@@ -205,6 +205,8 @@ export function sheets(S) {
     // the first ran | let me in | no, no | huff and puff | he huffed | and away
     wood() {
       places.yard.show('wood');
+      // What lay about after the house of straw is still there, blown a bit further.
+      cast.loose({ hen: [-0.9, 0, 1.3], straw_hat: [-1.9, 0, 1.55], cap: [-0.1, 0, 1.7] });
       const house = places.yard.houses.wood;
       go.p2.put(INSIDE.right[0], INSIDE.right[1], -0.1);
       go.p1.put(-6.4, 0.7, 1.57);

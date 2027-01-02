@@ -9,7 +9,7 @@ import { ballroom } from './ballroom.js';
 import { DOOR } from './places/hall.js';
 
 /** Where the dancers stand: she and the prince in the middle, the others round them. */
-const AROUND = Object.freeze([[-2.3, -0.9], [2.3, -0.9], [-1.9, -2.1], [1.9, -2.1], [-0.65, -2.4], [0.65, -2.4], [-3.1, -2], [3.1, -2]]);
+const AROUND = Object.freeze([[-2.3, -0.9], [2.4, -0.9], [-1.9, -2.1], [1.9, -2.1], [-0.65, -2.4], [0.65, -2.4], [-3.1, -2], [3.1, -2]]);
 export const COUPLE = Object.freeze({ belle: [-0.62, 0.8], prince: [0.66, 0.8] });
 
 /** @param {import('./set.js').Toolbox} S */

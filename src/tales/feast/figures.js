@@ -62,8 +62,19 @@ export function cinders() {
       ],
       torso: [...neck(SKIN, dress, 0.23), ball([0, 0.72, 0.12], [0.12, 0.05, 0.08], '#e3d3b4')],
     },
-    also: ({ skirt, arms }) => {
+    also: ({ skirt, arms, legs }) => {
       sleeves(arms, dress);
+      // Glass slippers that go over her brown shoes, hidden until they fit.
+      const glass = legs.map((leg) => {
+        const one = new Group();
+        one.add(solid([ball([0, 0.022, 0.052], [0.114, 0.1, 0.18], '#86cdf4')], [
+          flat([0.04, 0.09, 0.16], [0.024, 0.018, 0.05], '#ffffff', [0.3, 0.4, 0]),
+          flat([0, 0.12, 0.09], [0.036, 0.022, 0.036], '#f2b52e'),
+        ]));
+        one.scale.setScalar(0.00001);
+        leg.foot.add(one);
+        return one;
+      });
       // Leaves stitched flat on her apron: a little twig with three on it, and one low down.
       const apronAt = (x, y, lift = 0.005) => [x, y, frontOf({ y: 0.315, z: 0.085, rx: 0.27, ry: 0.46, rz: 0.35, flare: 0.85 }, x, y) + lift];
       const stitched = (x, y, size, turn, colour) => flat(apronAt(x, y), [size * 0.5, size, 0.006], colour, [(y - 0.36) * 1.2, x * 2.2, turn]);
@@ -74,7 +85,7 @@ export function cinders() {
         stitched(0.02, 0.4, 0.052, -0.1, LEAF[2]),
         stitched(0.1, 0.14, 0.048, -1.1, LEAF[0]),
       ]));
-      return {};
+      return { glassL: glass[0], glassR: glass[1] };
     },
   });
 }
@@ -250,7 +261,7 @@ export function small() {
       ],
       torso: neck(SKIN, dress, 0.25),
     },
-    also: ({ head, skirt, arms }) => {
+    also: ({ head, skirt, arms, legs }) => {
       sleeves(arms, dress);
       const skirted = gown({ top: 0.48, high: 0.72, waist: 0.34, hem: 0.56, deep: 0.92 });
       skirt.add(solid([skirted.cloth(dress)]), solid([], [skirted.hoop(0.82, 0.018, '#c9f0df'), skirted.hoop(0.95, 0.018, '#c9f0df')]));
@@ -261,7 +272,12 @@ export function small() {
       bow.rotation.x = -0.25;
       bow.add(solid(bowShapes('#ffca45', '#e59a1c')));
       head.add(bow);
-      return { bow, frown: frown(head) };
+      // The foot she tries the slipper on, bare, over her shoe and hidden until then.
+      const bare = new Group();
+      bare.add(solid([ball([0, 0.022, 0.052], [0.112, 0.1, 0.178], SKIN)]));
+      bare.scale.setScalar(0.00001);
+      legs[0].foot.add(bare);
+      return { bow, frown: frown(head), bare };
     },
   }), { trails: true });
 }

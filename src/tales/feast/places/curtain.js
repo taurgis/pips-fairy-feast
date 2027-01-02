@@ -11,9 +11,9 @@ import { reseed } from '../../../render/scenery.js';
 import { herd } from '../../../render/stage/herd.js';
 
 /** Where the curtain hangs, how high its rail is, and where its hem is. */
-export const CURTAIN = Object.freeze({ z: 0, top: 2.15, hem: 0.34, wide: 5.2 });
+export const CURTAIN = Object.freeze({ z: 0, top: 2.15, hem: 0.34, wide: 4.7 });
 /** Where the six feet come out, from left to right. */
-export const FEET_AT = Object.freeze([-2.35, -1.5, -0.65, 0.35, 1.45, 2.35]);
+export const FEET_AT = Object.freeze([-2.05, -1.3, -0.55, 0.3, 1.2, 1.95]);
 const RED = '#c2444e';
 const FOLDS = 20;
 

@@ -21,23 +21,49 @@ export function backAct({ theatre, cast, sound }) {
   let after = -1;
   let time = 0;
   let caught = 0;
+  let folded = false;
 
   const at = (i) => [stones[i].group.position.x, 0.08, stones[i].group.position.z];
 
-  /** A pearl pops out of his pocket and lands in Pip's cloth. */
+  /** A pearl pops out of his pocket and lands in Pip's cloth, over Gretel's head and in front of her. */
   function pearl() {
     const one = items.pearls[caught % items.pearls.length];
     const p = hans.group.position;
-    cast.drop(one, [p.x + 0.15, 0.7, p.z + 0.15]);
+    cast.drop(one, [p.x + 0.15, 0.7, p.z + 0.35]);
     const q = cloth.position;
     sound('pop');
-    cast.arc(one.position, { x: q.x + ((caught % 3) - 1) * 0.07, y: q.y + 0.1 + Math.floor(caught / 3) * 0.06, z: q.z }, 0.6, 0.85, (k) => {
+    cast.arc(one.position, { x: q.x + ((caught % 3) - 1) * 0.07, y: q.y + 0.1 + Math.floor(caught / 3) * 0.06, z: q.z }, 0.75, 1.5, (k) => {
       if (k >= 1) {
         sound('clink');
         pip.hop(0.08);
       }
     });
     caught += 1;
+  }
+
+  /** The camera goes along, so that the next stone and all three of them are in the picture. */
+  function frame() {
+    const [x] = at(Math.min(got, COUNT - 1));
+    theatre.box(Math.min(2.1, x + 2.4), 0.6, 6.4, 3.6, [Math.min(2.2, x + 1.8), 0.65, 4.8, 5.2]);
+  }
+
+  /** Hansel folds the cloth up with the pearls in it, and it goes into his pouch. */
+  function fold() {
+    folded = true;
+    items.pearls.forEach((one, n) => {
+      if (n < caught) one.visible = false;
+    });
+    cast.carries([]);
+    const p = hans.group.position;
+    sound('pop');
+    cast.arc(cloth.scale, { x: 0.35, y: 0.6, z: 0.35 }, 0.8, 0);
+    cast.arc(cloth.position, { x: p.x + 0.2, y: 0.5, z: p.z + 0.3 }, 0.8, 1.5, (k) => {
+      if (k >= 1) {
+        cloth.visible = false;
+        hans.do('nod');
+        sound('click');
+      }
+    });
   }
 
   /** To the next stone. */
@@ -50,8 +76,9 @@ export function backAct({ theatre, cast, sound }) {
     fx.spark([x, 0.3, z], 8);
     sound(NOTES[i]);
     go.hans.go([[x + 0.3, z + 0.02]], -1.7, 1.9);
-    go.gretel.go([[x + 1.4, z + 0.3]], -1.7, 1.75);
-    go.pip.go([[x + 2.65, z + 0.65]], -1.8, 2.1);
+    go.gretel.go([[x + 1.32, z + 0.3]], -1.7, 1.75);
+    // Pip only walks on, never back: turning round would swing his tail into Gretel.
+    if (x + 2.65 < pip.group.position.x) go.pip.go([[x + 2.65, z + 0.55]], -1.8, 2.1);
     pip.setPose(null);
   }
 
@@ -59,6 +86,7 @@ export function backAct({ theatre, cast, sound }) {
     walking = false;
     const i = got;
     got += 1;
+    frame();
     hans.do('pick');
     clock.later(0.45, () => {
       stones[i].shine(0);
@@ -83,10 +111,10 @@ export function backAct({ theatre, cast, sound }) {
       return got;
     },
     get done() {
-      return after >= 1.3;
+      return after >= 2.2;
     },
     start() {
-      theatre.box(0.75, 0.6, 5.2, 3.6, [0.75, 0.65, 4.2, 4.8]);
+      frame();
       // Off his neck, and held out.
       cast.carries([]);
       cloth.visible = true;
@@ -139,17 +167,13 @@ export function backAct({ theatre, cast, sound }) {
       time += dt;
       clock.update(dt);
       if (after >= 0) after += dt;
-      // Tied up again, with the pearls in it, before they go on.
-      if (after >= 1.2 && cloth.visible) {
-        cloth.visible = false;
-        for (const one of items.pearls) one.visible = false;
-        cast.carries([]);
-        sound('pop');
-      }
+      // Before they go on.
+      if (after >= 0.9 && !folded) fold();
       // The nearest shines the most, and breathes.
       for (let i = got; i < COUNT; i += 1) stones[i].shine(i === got ? 1.1 + Math.sin(time * 4) * 0.35 : 0.45);
       if (walking && !go.hans.going) arrived();
       // The cloth goes along in front of Pip's paws.
+      if (folded) return;
       const p = pip.group.position;
       cloth.position.x += (p.x - 0.55 - cloth.position.x) * Math.min(1, dt * 6);
       cloth.position.z += (p.z + 0.25 - cloth.position.z) * Math.min(1, dt * 6);

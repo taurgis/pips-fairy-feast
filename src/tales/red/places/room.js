@@ -246,6 +246,7 @@ export function room(light) {
   let night = 0;
   let dark = 0;
   let rattle = 0;
+  let knocked = 0;
   let glowTo = 1;
   let glowNow = 1;
   let way0 = 0;
@@ -267,6 +268,10 @@ export function room(light) {
     },
     rattle() {
       rattle = 1;
+    },
+    /** A knock on the door to outside: it shakes. */
+    knock() {
+      knocked = 1;
     },
     /** The door to outside: open (1) or shut (0). */
     entry(v, now) {
@@ -308,7 +313,8 @@ export function room(light) {
         d.rotation.y = -d.userData.s * (ease(open) * 1.95 + Math.abs(shake));
       });
       way0 += (wayTo - way0) * (1 - Math.exp(-dt * 3));
-      leaf.rotation.y = -ease(way0) * 1.9;
+      knocked = Math.max(0, knocked - dt / 0.7);
+      leaf.rotation.y = -ease(way0) * 1.9 - (calm ? 0 : Math.abs(Math.sin(t * 30)) * 0.05 * knocked);
       // Behind a shut door there is nothing to see.
       outdoors.visible = way0 > 0.01;
       pendulum.rotation.z = calm ? 0 : Math.sin(t * Math.PI) * 0.22;

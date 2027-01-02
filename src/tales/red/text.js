@@ -1,6 +1,7 @@
 /** @file The sentences of this tale. Dutch is the approved text (docs/texts/red.md); T11 brings the other languages. */
 
 import { registerMessages } from '../../i18n/index.js';
+import west from './text-west.js';
 
 const RED = {
   en: {
@@ -10,7 +11,7 @@ const RED = {
     p1_2: 'Her grandmother had sewn that hood herself.',
     p1_3: 'That is why everybody called her Little Red Riding Hood.',
     p1_4: 'Her best friend was Pip, a little fox with a very good nose.',
-    p2_1: 'One morning mum gave her a basket with cake and a little bottle of juice.',
+    p2_1: 'One morning Mum gave her a basket with cake and a little bottle of juice.',
     p2_2: '“Grandmother is ill. Will you take her this cake? And stay on the path.”',
     p2_3: '“I promise,”',
     p2_4: 'said Little Red Riding Hood.',
@@ -39,7 +40,7 @@ const RED = {
     p5_6: '“Come in, my child.”',
     p5_7: 'And gulp!',
     p5_8: 'Grandmother was gone.',
-    p5_9: 'In one go, glasses and all.',
+    p5_9: 'In one big gulp, glasses and all.',
     p5_10: 'The wolf put on her cap and crept into her bed.',
     p6_1: 'But that cap was far too small.',
     p6_2: 'When he got one ear in, out popped the other.',
@@ -70,16 +71,16 @@ const RED = {
     p9_2: '“It smells funny in here,”',
     p9_3: 'said Pip.',
     p9_4: '“Grandmother, what big ears you have!”',
-    p9_5: '“The better to hear you.”',
+    p9_5: '“All the better to hear you with.”',
     p9_6: '“Grandmother, what big eyes you have!”',
-    p9_7: '“The better to see you.”',
+    p9_7: '“All the better to see you with.”',
     p9_8: '“Grandmother, what big hands you have!”',
-    p9_9: '“The better to catch you.”',
+    p9_9: '“All the better to catch you with.”',
     p9_10: '“Grandmother, what a big mouth you have!”',
-    p9_11: '“The better to GOBBLE YOU UP!”',
+    p9_11: '“All the better to GOBBLE YOU UP!”',
     p9_12: 'And gulp!',
     p9_13: 'Little Red Riding Hood was gone.',
-    p9_14: 'In one go, hood and all.',
+    p9_14: 'In one big gulp, hood and all.',
     p10_1: 'Pip ran outside as fast as he could.',
     p10_2: '“Hunter! Hunter! Come quickly!”',
     p10_3: 'The wolf lay snoring.',
@@ -265,4 +266,4 @@ const RED = {
   },
 };
 
-registerMessages('red', RED);
+registerMessages('red', { ...RED, ...west });

@@ -6,6 +6,7 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CircleGeometry, Color, DoubleSide, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, RingGeometry, Shape, ShapeGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ball, flat, loop, plank as block, rod, rope, solid } from '../../render/figures/shapes.js';
+import { bake } from '../../render/figures/bake.js';
 
 const WOOD = '#b5763c';
 const DARK = '#4a3020';
@@ -138,17 +139,15 @@ export const lost = () => ({
 });
 
 /** A small round bird, for those that leave the tree. */
-export function chick(colour) {
-  const g = new Group();
-  // One thing to draw, and its line: there are several of them in the air at once.
-  g.add(solid([ball([0, 0, 0], [0.11, 0.09, 0.09], colour), ball([0.09, 0.07, 0], 0.062, colour),
+function chick(colour) {
+  const g = solid([ball([0, 0, 0], [0.11, 0.09, 0.09], colour), ball([0.09, 0.07, 0], 0.062, colour),
     ball([0.155, 0.065, 0], [0.04, 0.018, 0.022], '#f2a23a'),
     ball([0.11, 0.09, 0.052], 0.012, '#1d1a24'),
     ball([-0.13, 0.02, 0], [0.07, 0.025, 0.04], colour),
     // Its legs, which hold the rim of the nest.
     ...[-1, 1].map((s) => rod([0.01, -0.105, s * 0.04], 0.011, 0.07, '#f2a23a', { sides: 6 })),
-  ]));
-  // Both wings are one thing to draw, raised from the back: turned upside down and back, they beat.
+  ]);
+  // Both wings are one part, raised from the back: turned upside down and back, they beat.
   const wings = solid([], [-1, 1].map((s) => ball([0, 0.035, s * 0.1], [0.06, 0.016, 0.09], '#4a5866', null, [-s * 0.45, 0, 0])));
   wings.position.set(-0.01, 0.02, 0);
   g.add(wings);
@@ -160,15 +159,14 @@ const PERCHES = [[-0.22, 0.04, -0.5], [-0.07, -0.08, -1.2], [0.08, 0.09, -2], [0
 
 /** The birds and the nest they live in, which they take with them. */
 export function flock(colours) {
-  const g = new Group();
-  g.add(solid([
+  const g = solid([
     // A bowl of twigs, hollow on top.
     ball([0, 0, 0], [0.29, 0.14, 0.17], '#8a6a3c', (v, u) => { if (u.y > 0) v.y *= 0.2; }),
     loop([0, 0.015, 0], 0.23, 0.04, '#a9854c', { rot: [Math.PI / 2, 0, 0], seg: [6, 22] }),
   ], [-1, 0, 1].flatMap((s) => [
     rope([[s * 0.16 - 0.08, -0.06, 0.13], [s * 0.16 + 0.1, 0.02, 0.17]], 0.012, '#6d5230', 3),
     rope([[s * 0.16 + 0.07, -0.08, 0.12], [s * 0.16 - 0.06, 0.04, 0.15]], 0.01, '#b99b6d', 3),
-  ])));
+  ]));
   const birds = colours.map((colour, i) => {
     const bird = chick(colour);
     const [x, z, turn] = PERCHES[i];
@@ -177,7 +175,9 @@ export function flock(colours) {
     g.add(bird.object);
     return { ...bird, turn };
   });
-  return { object: g, birds };
+  // One picture for the nest and all its birds: each part apart would cost fifteen times as much to draw.
+  const made = bake(g);
+  return { object: made.object, birds: birds.map(({ object, wings, turn }) => ({ object: made.bone(object), wings: made.bone(wings), turn })) };
 }
 
 /** Bows of sound, all in one draw: what is loud is seen as well, and hides nobody. Each grows, and grows dim. */
@@ -263,15 +263,25 @@ export function shadowOf(name) {
   return mesh;
 }
 
-/** Two eyes that shine in the dark. */
+/** Two eyes that shine in the dark: slanted like a cat's, with a slit in each. */
 export function gleam() {
   const g = new Group();
-  const material = new MeshBasicMaterial({ color: '#d8ff6a', toneMapped: false });
+  const shine = new MeshBasicMaterial({ color: '#d8ff6a', toneMapped: false });
+  const slit = new MeshBasicMaterial({ color: '#1a2010', toneMapped: false });
   for (const s of [-1, 1]) {
-    const eye = new Mesh(new CircleGeometry(0.04, 14), material);
-    eye.position.x = s * 0.07;
-    g.add(eye);
+    const eye = new Mesh(new CircleGeometry(0.03, 14), shine);
+    eye.scale.set(1.15, 0.78, 1);
+    const pupil = new Mesh(new CircleGeometry(0.03, 10), slit);
+    pupil.scale.set(0.2, 0.68, 1);
+    pupil.position.z = 0.002;
+    const one = new Group();
+    one.add(eye, pupil);
+    one.position.x = s * 0.068;
+    one.rotation.z = s * 0.2;
+    g.add(one);
   }
+  // Whoever is drawn as a black shape keeps these.
+  g.traverse((part) => { part.userData.shines = true; });
   g.visible = false;
   return g;
 }

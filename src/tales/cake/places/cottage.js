@@ -5,7 +5,7 @@
 
 import { Group } from 'three';
 import { createRoom } from '../../../render/room/room.js';
-import { ball, flat, placed, plank as block, rod, solid } from '../../../render/figures/shapes.js';
+import { ball, flat, placed, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
 
 const BACK = -2.6;
 const WOOD = '#8a5a32';
@@ -67,6 +67,33 @@ function window_() {
   return { object: solid(inked, plain), night };
 }
 
+/** A child's drawing on the wall: the two of them, and a duck on the water. */
+function drawing(x, y) {
+  const z = BACK + 0.07;
+  const sheet = [block([x, y, z], [1, 0.8, 0.03], '#fffaf0', 0.01)];
+  const marks = [];
+  for (const [dx, coat, hair] of [[-0.29, '#5f9c58', '#a8532a'], [-0.04, '#e3a33b', '#5d3a20']]) {
+    marks.push(
+      flat([x + dx, y + 0.13, z + 0.02], [0.075, 0.075, 0.006], '#f6c9a0'),
+      flat([x + dx, y + 0.19, z + 0.024], [0.08, 0.04, 0.006], hair),
+      flat([x + dx, y - 0.02, z + 0.02], [0.075, 0.1, 0.006], coat),
+      ...[-1, 1].map((side) => rope([[x + dx + side * 0.035, y - 0.1, z + 0.024], [x + dx + side * 0.055, y - 0.22, z + 0.024]], 0.012, '#6b4a34', 4)),
+    );
+  }
+  marks.push(
+    flat([x + 0.27, y - 0.12, z + 0.02], [0.14, 0.085, 0.006], '#f6d04a'),
+    flat([x + 0.36, y + 0.01, z + 0.024], [0.07, 0.07, 0.006], '#f6d04a'),
+    flat([x + 0.445, y, z + 0.028], [0.05, 0.022, 0.006], '#ee8a2d'),
+    flat([x + 0.38, y + 0.03, z + 0.032], [0.013, 0.013, 0.004], '#2a2a2a'),
+    rope([[x - 0.42, y - 0.25, z + 0.024], [x - 0.15, y - 0.23, z + 0.024], [x + 0.14, y - 0.26, z + 0.024], [x + 0.43, y - 0.23, z + 0.024]], 0.016, '#6fa8d6', 12),
+  );
+  const g = solid(sheet, marks);
+  // Between the clock and the window, where no cap of their father comes before it.
+  g.scale.set(0.8, 0.8, 1);
+  g.position.set(x * 0.2, y * 0.2, 0);
+  return g;
+}
+
 /** @param {import('three').PointLight} lamp */
 export function cottage(lamp) {
   const g = new Group();
@@ -77,7 +104,6 @@ export function cottage(lamp) {
       ['clock', -0.45, 2.7, 0.7],
       ['shelf', -3, 2.4, 1.9],
       ['herbs', -5.6, 3.1, 2.3],
-      ['child', 4.6, 2.6, 0.9],
     ],
     laid: [['rug', 0.3, 0.9, 4.4, 2.2]],
   });
@@ -86,7 +112,7 @@ export function cottage(lamp) {
   // A lamp that hangs on its chain over the table.
   trim.push(rod([-1.5, 4.2, -0.8], 0.015, 2.4, '#3a4147'), rod([-1.5, 3, -0.8], 0.26, 0.22, '#d9a441', { top: 0.1, sides: 16 }));
   const view = window_();
-  g.add(solid(trim, [ball([-1.5, 2.85, -0.8], 0.12, '#fff2b8')]), view.object, view.night, table());
+  g.add(solid(trim, [ball([-1.5, 2.85, -0.8], 0.12, '#fff2b8')]), view.object, view.night, table(), drawing(0.38, 2.35));
   const beds = BEDS.map((at, i) => bed(at, QUILTS[i]));
   g.add(...beds.map((one) => one.object));
   return {

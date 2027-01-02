@@ -17,8 +17,10 @@ export const TABLE = Object.freeze({ y: 0.74, z: -1.05, wide: 5.9 });
 export const SEATS = Object.freeze([-2.88, -1.9, -1.04, 0, 1.04, 1.9, 2.88].map((x) => Object.freeze([x, -1.77])));
 /** The door in the back wall, at the right: where the wolf knocks. */
 export const DOOR = Object.freeze({ x: 4.7, z: BACK, wide: 1.1 });
+/** How far behind the wall the night outside the door is. */
+const BEYOND = BACK - 1.6;
 /** One more seat at the right end of the table: there is always room. */
-export const END_SEAT = Object.freeze([3.5, -0.6]);
+export const END_SEAT = Object.freeze([3.75, -0.6]);
 
 /** The night over the windows and the door, and the evening of the wedding, when the stars have yet to come. */
 const NIGHT = '#353c72';
@@ -118,11 +120,11 @@ export const chair = (x, z, colour = '#8a5a32') => [
   ...[-0.2, 0.2].flatMap((dx) => [-0.18, 0.18].map((dz) => rod([x + dx, 0.15, z + dz], 0.032, 0.3, colour, { sides: 6 }))),
 ];
 
-/** A broad stool with a red cushion and no back, so that a tail has room. */
-const stool = (x, z) => [
-  rod([x, 0.3, z], 0.4, 0.09, '#8a5a32', { sides: 16 }),
-  ball([x, 0.35, z], [0.37, 0.05, 0.37], RED, null, null, [14, 6]),
-  ...[-1, 1].flatMap((a) => [-1, 1].map((b) => rod([x + a * 0.23, 0.14, z + b * 0.23], 0.04, 0.28, '#8a5a32', { sides: 6 }))),
+/** A low, broad bench with a red cushion and no back: room for a wolf and his tail. */
+const bench = (x, z) => [
+  block([x, 0.13, z], [1.15, 0.08, 0.72], '#8a5a32', 0.03),
+  block([x, 0.19, z], [1.05, 0.08, 0.64], RED, 0.04),
+  ...[-1, 1].flatMap((a) => [-1, 1].map((b) => rod([x + a * 0.46, 0.06, z + b * 0.27], 0.05, 0.12, '#8a5a32', { sides: 6 }))),
 ];
 
 /** Cake and porridge along the front of the table. */
@@ -160,7 +162,7 @@ function garlands() {
   return plain;
 }
 
-/** The stone round the door and the evening behind it, which are part of the wall. */
+/** The stone round the door, and the night far enough behind it that a wolf can stand in the opening. */
 function doorway() {
   const { x, wide } = DOOR;
   const inked = [
@@ -168,9 +170,10 @@ function doorway() {
     loop([x, 2.15, BACK + 0.12], wide / 2 + 0.08, 0.09, '#d5c6e6', { arc: Math.PI, seg: [5, 12] }),
   ];
   const plain = [
-    block([x, 1.08, BACK + 0.06], [wide, 2.16, 0.02], '#2f2a5c', 0.01),
+    block([x, 1.5, BEYOND], [wide * 2.6, 3, 0.02], '#2f2a5c', 0.01),
+    block([x, -0.03, (BACK + BEYOND) / 2], [wide * 2.6, 0.06, BACK - BEYOND], '#6f6880', 0.005),
     ball([x, 2.15, BACK + 0.04], [wide / 2, wide / 2, 0.02], '#2f2a5c', null, null, [12, 8]),
-    ...[[-0.25, 2.2], [0.2, 1.9], [0.05, 2.45]].map(([a, y]) => flat([x + a, y, BACK + 0.085], [0.025, 0.025, 0.008], '#fff2b8')),
+    ...[[-0.25, 2.2], [0.2, 2.3], [0.05, 2.45]].map(([a, y]) => flat([x + a, y, BACK + 0.085], [0.025, 0.025, 0.008], '#fff2b8')),
   ];
   return { inked, plain };
 }
@@ -194,7 +197,13 @@ function leaf() {
 export function hall(lamp) {
   reseed(1201);
   const g = new Group();
-  const inked = [block([0, 3, BACK - 0.2], [20, 6, 0.3], STONE, 0.05), block([0, 0.5, BACK], [20, 1, 0.1], '#d9cbe8', 0.02), block([0, 1.03, BACK + 0.05], [20, 0.08, 0.1], GOLD, 0.02), block([0, 4.75, BACK + 0.08], [20, 0.3, 0.3], '#d9cbe8', 0.05)];
+  // The wall and its panelling stop on both sides of the door, and go on above it.
+  const beside = (y, h, z, deep, colour, round) => [[-10, DOOR.x - DOOR.wide / 2], [DOOR.x + DOOR.wide / 2, 10]].map(([from, to]) => block([(from + to) / 2, y, z], [to - from, h, deep], colour, round));
+  const inked = [
+    ...beside(3, 6, BACK - 0.2, 0.3, STONE, 0.05), block([DOOR.x, 4.1, BACK - 0.2], [DOOR.wide + 0.1, 3.8, 0.3], STONE, 0.05),
+    ...beside(0.5, 1, BACK, 0.1, '#d9cbe8', 0.02), ...beside(1.03, 0.08, BACK + 0.05, 0.1, GOLD, 0.02),
+    block([0, 4.75, BACK + 0.08], [20, 0.3, 0.3], '#d9cbe8', 0.05),
+  ];
   const plain = floor();
   // Blocks of stone that show in the wall.
   for (let i = 0; i < 40; i += 1) plain.push(block([rnd(-8, 8), rnd(1.4, 4.4), BACK - 0.04], [rnd(0.3, 0.6), 0.22, 0.02], i % 2 ? '#e6dbee' : '#f6f0fa', 0.01));
@@ -221,14 +230,14 @@ export function hall(lamp) {
   const table = longTable();
   const furniture = [...table.inked];
   for (const [x, z] of SEATS) furniture.push(...chair(x, z));
-  furniture.push(...stool(...END_SEAT));
   const set = solid(furniture, table.plain);
   g.add(set);
-  const wedding = solid([], [...garlands(), ...food()]);
+  // The low bench at the end is the wedding's too: nobody else sits there.
+  const wedding = solid(bench(...END_SEAT), [...garlands(), ...food()]);
   wedding.visible = false;
   g.add(wedding);
   // In front of the stars, and behind the bars of the windows.
-  const dusk = solid([], [-3.3, 0, 3.3].flatMap((at) => evening(at, 1.2, 3.4, 0.94, BACK + 0.168)).concat(evening(DOOR.x, 0, 2.15, DOOR.wide, BACK + 0.095)));
+  const dusk = solid([], [-3.3, 0, 3.3].flatMap((at) => evening(at, 1.2, 3.4, 0.94, BACK + 0.168)).concat(evening(DOOR.x, 0, 2.15, DOOR.wide * 2.4, BEYOND + 0.03), ball([DOOR.x, 2.15, BACK + 0.095], [DOOR.wide / 2, DOOR.wide * 0.45, 0.008], EVENING)));
   dusk.visible = false;
   g.add(dusk);
   const door = leaf();

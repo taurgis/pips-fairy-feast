@@ -14,10 +14,20 @@ Parts of the code come from Pip's Post and the other Pip games (MIT), by the
 same author.
 
 The voice that reads aloud is a computer voice. It was made beforehand with
-VoxCPM2 (Apache License 2.0, https://github.com/OpenBMB/VoxCPM), and its sound
-follows a few seconds of the Piper voice nl_BE-rdh-medium, whose recordings
-their speaker gave away under CC0 1.0 (https://github.com/rhasspy/piper). The
-game holds no voice model and sends nothing anywhere.
+VoxCPM2 (Apache License 2.0, https://github.com/OpenBMB/VoxCPM). The game holds
+no voice model and sends nothing anywhere. What each language sounds like:
+
+- Dutch follows a few seconds of the Piper voice nl_BE-rdh-medium, whose
+  recordings their speaker gave away under CC0 1.0
+  (https://github.com/rhasspy/piper).
+- English follows two sentences of the Alba speech corpus, University of
+  Edinburgh (https://datashare.ed.ac.uk/handle/10283/3270), licensed under
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The two recordings
+  were trimmed, joined and used as an example for the computer voice, which
+  reads new words. The speaker did not read these tales and does not endorse
+  this game.
+- French follows a voice that VoxCPM2 made up from a description. It is nobody's
+  voice.
 
 ----------------------------------------------------------------------
 three.js (MIT) - https://threejs.org

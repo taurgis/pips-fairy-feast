@@ -1,14 +1,16 @@
 # The voice
 
-Dutch, one voice for everything: a low Flemish man who plays the parts. Chosen by the owner out of nine on 2026-12-30, livelier than the first version. Everything is recorded beforehand; the game holds no model and asks no server.
+One voice for everything in each language, and it plays the parts. Dutch: a low Flemish man, chosen by the owner out of nine on 2026-12-30, livelier than the first version. English: a Scottish woman; French: a woman's voice that is nobody's. The owner chose these two out of eleven on 2027-01-02. Everything is recorded beforehand; the game holds no model and asks no server.
 
 ## What we may use
 | Part | Licence, checked 2026-12-30 |
 | --- | --- |
 | **The sound of the voice:** eleven seconds of Piper `nl_BE-rdh-medium` (`reference/voice/voorbeeld-rdh.wav`) | The speaker recorded for a computer voice and gave the recordings away under CC0 |
+| **English:** two sentences of the Alba speech corpus, University of Edinburgh (`reference/voice/voorbeeld-alba.wav`: plain style, sentences 007 and 004, trimmed and joined) | CC BY 4.0, checked 2027-01-02, so the notices name it. Its licence also forbids any use that belittles the speaker. The speaker is a professional who was recorded for speech research |
+| **French:** a voice that VoxCPM2 made up from a description (`reference/voice/voorbeeld-fr.wav`) | Nobody's voice |
 | **The reading:** VoxCPM2, which follows a note such as "amazed" or "a low, sly wolf" | Apache 2.0. Its makers forbid deceiving and imitating somebody without consent, and ask to say that it is a computer voice |
 
-The game says that it is a computer voice (grown-ups corner), and `THIRD_PARTY_NOTICES.txt` names both. **Never use a reader of audiobooks or anybody else who did not agree to a copied voice.** Another voice or language: first look up the licence and ask the owner.
+The game says that it is a computer voice (grown-ups corner), and `THIRD_PARTY_NOTICES.txt` names them all. **Never use a reader of audiobooks or anybody else who did not agree to a copied voice.** Another voice or language: first look up the licence and ask the owner.
 
 ## How a tale is read in
 On a machine with four cores and no graphics card a take takes about twenty seconds. A tale has about 35 to 45 pieces of three or more takes: about three quarters of an hour, in the background. The models come from Hugging Face (VoxCPM2, faster-whisper large-v3-turbo, the voice encoder of Chatterbox for likeness). The scripts are in `reference/voice/`; copy them to a working folder outside the repository, for they write there. They expect the models in the folders `vox/`, `whisper/` and `cb/`, and the example as `ref/rdh.wav`.
@@ -24,6 +26,14 @@ On a machine with four cores and no graphics card a take takes about twenty seco
 **A sentence that changes later** is read alone, and the rest of the page stays as the owner heard it. A built page has digital silence between its clips: cut there, put the new take in its place at the loudness of the old one, and keep the silence around it. Then move the times of what comes after, time the new words from the take itself, and work out the loudness string of the whole page again.
 
 **A short line on its own** is said while a page waits (`story.aside`): who looks out of a house asks who that is, from `public/voice/<tale>/<language>/los/`. It is said only when nothing else is being read, and the page goes on afterwards.
+
+## English and French
+The scripts are in `reference/voice/west/`. Same voice model, same parts, same pauses for the games; the Dutch scripts stay as they were. Copy `record.py` and `build.py` to a working folder with `vox/`, `whisper/` and `ref/` (the two examples).
+
+1. **The text:** the owner left it to Claude to check the English and French texts and to let the voice go online without hearing it first, for these two languages (2027-01-02). They listen in the game.
+2. **Pieces:** `node --import pips-engine/testing/register.mjs docs/reference/voice/west/pieces.mjs en <working folder>`. A piece ends where the voice waits for a game.
+3. **Read:** `python record.py en:red fr:red …`. Every take is checked at once: are the words heard as written, is there a long silence, is it cut off, how fast is it. A piece is read again, up to five times, while no take passes. About half a minute a piece; it goes on where it stopped.
+4. **Build:** `python build.py <repository> en:red …` chooses the best take of each piece and writes the mp3s and `src/tales/<tale>/voice/<language>.json`. What is still in doubt is in `<language>/<tale>.report.json`.
 
 ## What goes wrong, and how to hear it
 The owner listens closely, and heard each of these.

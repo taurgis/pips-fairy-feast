@@ -10,8 +10,11 @@ import { ball, flat, plank as block, rod, solid } from '../../../render/figures/
 import { reseed, rnd } from '../../../render/scenery.js';
 
 /** Where the cottage stands, and the way from its door to the wood. */
-export const COTTAGE = Object.freeze({ x: -2.3, z: -2.4 });
-const WAY = Object.freeze([[-1.9, -1.5], [-1.1, -0.6], [0.3, -0.2], [0.6, 0.8], [-0.2, 1.7], [0.7, 2.5], [2.2, 2.8], [4.4, 2.6]]);
+export const COTTAGE = Object.freeze({ x: -2.5, z: -2.85 });
+/** Large enough for its woodcutter to walk in at the door. */
+const LARGE = 1.32;
+/** Out of the door and then across the picture, so that what lies on it is seen side by side. */
+const WAY = Object.freeze([[-1.9, -1.5], [-1.75, -0.4], [-1.25, 0.55], [-0.4, 1.15], [0.6, 1.45], [1.6, 1.7], [2.7, 2.2], [4.4, 2.5]]);
 const CURVE = new CatmullRomCurve3(WAY.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal');
 const LENGTH = CURVE.getLength();
 /** A point on the path, `far` units from the door. @returns {number[]} `[x, z]` */
@@ -20,8 +23,20 @@ export function along(far) {
   return [p.x, p.z];
 }
 export const LONG = LENGTH;
+/** Beside the path, behind it as the picture sees it: who walks here hides nothing that lies on it. */
+export function behind(far) {
+  const [x, z] = along(far);
+  return [x - 0.1, z - 0.55];
+}
 /** Where the six pebbles fall, from the door on: a good step apart, so that it reads as a trail. */
-export const TRAIL = Object.freeze([2, 2.85, 3.7, 4.55, 5.4, 6.3]);
+export const TRAIL = Object.freeze([2.4, 3.3, 4.05, 4.75, 5.45, 6.15]);
+/** Where the first one that is found again lies: in the grass behind the path. */
+export const FOUND = Object.freeze([2.55, 1.68]);
+/** The trees and bushes before the cottage, in two halves that part: on the way home it is hidden behind them. */
+const SCREEN = Object.freeze([
+  [[-4.4, -1, 1, 'beech'], [-3, -1.25, 1.15, 'oak'], [-2.2, -1.5, 1.1, 'beech'], [-3.4, -1.45, 0.75, 'lime'], [-4.7, -1.6, 0.8, 'oak'], [-3.9, -0.75, 1.55, 'bush2'], [-2.7, -0.8, 1.6, 'bush']],
+  [[-1.6, -1.2, 0.9, 'lime'], [-0.65, -1.25, 0.68, 'oak'], [-0.45, -1.35, 0.85, 'birch'], [-1.65, -0.75, 1.5, 'bush2'], [-0.6, -0.8, 1.4, 'bush']],
+]);
 
 function cottage() {
   const g = new Group();
@@ -48,6 +63,7 @@ function cottage() {
   g.add(dim, lit);
   g.position.set(COTTAGE.x, 0, COTTAGE.z);
   g.rotation.y = 0.2;
+  g.scale.setScalar(LARGE);
   return { object: g, window: (on) => { lit.visible = on; dim.visible = !on; } };
 }
 
@@ -57,24 +73,40 @@ export function path() {
   const land = createLand({
     path: WAY.map(([x, z]) => [x, z]),
     wide: 0.62,
-    mown: [[COTTAGE.x, COTTAGE.z, 1.45, 0.95]],
-    trees: [[1.6, -3.8, 1.05, 'fir'], [3.4, -3, 1.15, 'beech'], [5.4, -2, 1.1], [-5.6, -2.8, 1.1, 'birch'], [0.2, -5.6, 1.1, 'blue'], [7, 0.2, 1, 'fir2'], [-4.6, -6, 1.2], [4.4, -6.4, 1.1, 'fir'], [-7.4, -0.6, 1, 'lime']],
+    mown: [[COTTAGE.x, COTTAGE.z, 1.45 * LARGE, 0.95 * LARGE]],
+    // A gap between the crowns right of the house: there the moon stands.
+    trees: [[3.4, -5.4, 1.05, 'fir'], [3.4, -3, 1.15, 'beech'], [5.4, -2, 1.1], [-5.6, -2.8, 1.1, 'birch'], [-1.6, -6.2, 1.1, 'blue'], [7, 0.2, 1, 'fir2'], [-4.6, -6, 1.2], [4.4, -6.4, 1.1, 'fir'], [-7.4, -0.6, 1, 'lime']],
     bushes: [[-4.4, -1.4, 0.9], [2.4, -2.2, 0.95], [4.6, -0.4, 0.8], [-3.6, 1.2, 0.75]],
     more: [[1.9, -1.2, 1, 'daisy'], [-1.8, 2.9, 1, 'pinks'], [3.6, 1.2, 1, 'rocks'], [-4.8, 0.3, 1, 'log'], [-4.2, 3.8, 1, 'verge'], [4.6, 3.8, 1, 'verge'], [0, 4.6, 1, 'verge']],
-    free: [[COTTAGE.x, COTTAGE.z, 1.8, 1.3], [0, 0.6, 1.6, 2.4], [1.4, 2.6, 2.4, 0.8]],
+    free: [[COTTAGE.x, COTTAGE.z, 1.8 * LARGE, 1.3 * LARGE], [-0.6, 0.7, 1.6, 1.4], [1.4, 1.6, 2.4, 1]],
     shade: [[COTTAGE.x, COTTAGE.z + 0.2, 4]],
   });
   g.add(land.group);
   const home = cottage();
   g.add(home.object);
+  const screen = SCREEN.map((half) => land.clump(/** @type {any} */ (half)));
+  const [x, z] = FOUND;
+  const tuft = land.clump([[x - 0.2, z + 0.02, 0.85, 'grass'], [x + 0.17, z - 0.04, 1, 'grass'], [x + 0.02, z - 0.16, 1.1, 'grass']]);
+  const bare = () => {
+    for (const one of [...screen, tuft]) {
+      one.visible = false;
+      one.position.set(0, 0, 0);
+    }
+  };
+  bare();
   return {
     group: g,
     land,
     window: home.window,
+    cottage: home.object,
+    screen,
+    tuft,
     /** By day, or in the evening with the window lit. @param {'day'|'dawn'|'night'} light */
     reset(light = 'day') {
       land.light(light);
       home.window(false);
+      home.object.visible = true;
+      bare();
     },
     update(t, calm) {
       land.update(t, calm);

@@ -2,6 +2,7 @@
 
 import { PLOTS, SMALL } from './places/clearing.js';
 import { GAPS } from './houses/brick.js';
+import { LIFT } from './places/orchard.js';
 import { HOUSE } from './places/yard.js';
 
 const [hx, hz] = HOUSE;
@@ -40,5 +41,5 @@ export const LINE = Object.freeze({
 export const PIGGIES_ORDER = Object.freeze(/** @type {const} */ (['p1', 'p2', 'p3']));
 
 /** The orchard: where the pigs sit, `[x, height, z, turn]`, and where the wolf waits below. */
-export const BRANCH = Object.freeze({ p1: [-2.22, 0.84, 0.12, 0.9], p2: [-0.3, 0.94, 0.12, 0.6], p3: [-1.2, 1.72, 0.2, 0.6] });
+export const BRANCH = Object.freeze({ p1: [-2.22, 0.84 + LIFT, 0.12, 0.9], p2: [-0.3, 0.94 + LIFT, 0.12, 0.6], p3: [-1.2, 1.72 + LIFT, 0.2, 0.6] });
 export const WOLF_HOME = Object.freeze([1.3, 0.85]);

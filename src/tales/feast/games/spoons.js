@@ -12,10 +12,12 @@ import { finger } from './finger.js';
 const PLACES = PLATE_AT.length;
 const TUNE = ['tick0', 'tick2', 'tick4', 'tick5', 'tick4', 'tick2', 'tick7'];
 /** Who gets the spoon at each plate: three chairs wait for the stepmother and the sisters. */
-const WHO = ['tall', 'baker', 'king', 'belle', 'prince', 'stepmother', 'small'];
+const WHO = ['baker', 'king', 'prince', 'belle', 'stepmother', 'tall', 'small'];
 /** Pip's armful, on the floor beside the table. */
-const PILE = Object.freeze([-1.75, 0.1, 1.35]);
+const PILE = Object.freeze([-1.2, 0.1, 1.45]);
 const BIG = 1.5;
+/** The small sister's is this much larger than the others. */
+const HUGE = 1.5;
 
 /** @param {import('../set.js').Stage} stage */
 export function spoonsAct({ theatre, cast, sound }) {
@@ -34,7 +36,7 @@ export function spoonsAct({ theatre, cast, sound }) {
     for (let i = 0; i < items.spoons.length; i += 1) {
       const one = items.spoons[i];
       one.visible = true;
-      one.position.set(PILE[0] + ((i % 3) - 1) * 0.09, PILE[1] + 0.04 + i * 0.026, PILE[2] + (i % 2) * 0.06);
+      one.position.set(PILE[0] + ((i % 3) - 1) * 0.09, 0.04 + i * 0.022, PILE[2] + (i % 2) * 0.06);
       one.rotation.set((i % 2 ? 0.2 : -0.15), i * 1.3, (i % 3 - 1) * 0.3);
       one.scale.setScalar(BIG);
     }
@@ -43,14 +45,15 @@ export function spoonsAct({ theatre, cast, sound }) {
   /** @param {number} i */
   function lay(i) {
     if (has.has(i)) return;
-    const one = items.spoons[has.size];
+    // Off the top of the heap: what stays behind lies on the floor.
+    const one = items.spoons[items.spoons.length - 1 - has.size];
     has.add(i);
     const to = place(i);
     const big = WHO[i] === 'small';
     sound('soft');
     cast.arc(one.position, { x: to[0], y: to[1], z: to[2] }, 0.6, 0.7, (k) => {
       one.rotation.set(0, (1 - k) * 5, 0);
-      one.scale.setScalar(BIG * (1 + (big ? 1.2 : 0) * k));
+      one.scale.setScalar(BIG * (1 + (big ? HUGE - 1 : 0) * k));
       if (k < 1) return;
       // A tinkle, all in one tune.
       sound(TUNE[has.size - 1] ?? 'clink');
@@ -63,7 +66,7 @@ export function spoonsAct({ theatre, cast, sound }) {
     pip.poke(0.6);
     // Too many in his arms: they slip.
     if (has.size === 2 || has.size === 4) {
-      for (let k = has.size + 2; k < items.spoons.length; k += 2) {
+      for (let k = items.spoons.length - 1 - has.size - 2; k >= 0; k -= 2) {
         const other = items.spoons[k];
         cast.arc(other.position, { x: other.position.x + (k % 3) * 0.14 - 0.1, y: 0.02, z: other.position.z + 0.2 + (k % 2) * 0.14 }, 0.5, 0.15);
       }
@@ -71,6 +74,13 @@ export function spoonsAct({ theatre, cast, sound }) {
     }
     if (has.size === PLACES) {
       after = 0;
+      // The last two lie flat, side by side.
+      for (let k = 0; k < items.spoons.length - PLACES; k += 1) {
+        const other = items.spoons[k];
+        cast.arc(other.position, { x: PILE[0] - 0.08 + k * 0.2, y: 0.02, z: PILE[2] + 0.2 }, 0.4, 0.1, (u) => {
+          other.rotation.set(0, 1 + k * 0.5 * u, 0);
+        });
+      }
       clock.later(0.9, () => {
         for (const who of WHO) cast.actors[who].do?.('nod');
         sound('yay');

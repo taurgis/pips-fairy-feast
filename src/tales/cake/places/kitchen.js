@@ -8,6 +8,7 @@ import { bake } from '../../../render/figures/bake.js';
 import { ball, flat, placed, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { createRoom } from '../../../render/room/room.js';
 import { reseed, rnd } from '../../../render/scenery.js';
+import { lock } from './lock.js';
 
 const BACK = -2.6;
 /** Where things stand: `[x, z]`. */
@@ -196,6 +197,25 @@ function chest() {
   return { object: g, lid };
 }
 
+/** What hangs on her wall is hers alone: a shelf of sweet jars, and a lollipop as large as a clock. */
+function sweetWall() {
+  const [x, y, z] = [-0.95, 2.62, BACK + 0.22];
+  const inked = [block([x, y, z], [1.9, 0.09, 0.4], '#a8703f', 0.02)];
+  for (const side of [-0.7, 0.7]) inked.push(block([x + side, y - 0.17, BACK + 0.1], [0.09, 0.28, 0.14], '#8a5a32', 0.02));
+  const sweets = [];
+  [['#ff7d92', 0.4], ['#ffb020', 0.52], ['#3fb3a4', 0.34]].forEach(([colour, tall], i) => {
+    const at = x + (i - 1) * 0.58;
+    inked.push(rod([at, y + 0.05 + tall / 2, z], 0.2, tall, '#d9eef0', { sides: 12 }), rod([at, y + 0.1 + tall, z], 0.14, 0.09, '#c9573f', { sides: 12 }));
+    for (let n = 0; n < Math.round(tall * 16); n += 1) sweets.push(ball([at + ((n % 3) - 1) * 0.11 + (n % 2) * 0.02, y + 0.12 + Math.floor(n / 3) * 0.12, z + 0.2], 0.06, colour, null, null, [8, 6]));
+  });
+  inked.push(rod([5.3, 2, BACK + 0.08], 0.045, 0.9, '#fff6f2', { sides: 8 }));
+  [0.46, 0.34, 0.22, 0.1].forEach((r, i) => inked.push(rod([5.3, 2.75, BACK + 0.08 + i * 0.02], r, 0.07, i % 2 ? '#ffffff' : '#e2455a', { sides: 18, axis: 'z' })));
+  return { inked, sweets };
+}
+
+/** A round rug in the colours of a peppermint, just off the boards and under the shadows. */
+const mint = () => [2.2, 1.65, 1.1, 0.55].map((r, i) => ball([0, 0.002 + i * 0.002, 0.9], [r, 0.006, r * 0.45], i % 2 ? '#f6e4e2' : '#c9617a', null, null, [28, 6]));
+
 /** @param {import('three').PointLight} lamp */
 export function kitchen(lamp) {
   reseed(907);
@@ -204,12 +224,7 @@ export function kitchen(lamp) {
     back: BACK,
     paper: 'lime',
     lamp: [-0.5, 2.2, -1],
-    hung: [
-      ['shelf', -0.95, 2.9, 2.1],
-      ['herbs', -5.4, 3.2, 2.4],
-      ['clock', 5.3, 2.7, 0.8],
-    ],
-    laid: [['rug', 0, 0.9, 4.4, 2]],
+    hung: [['herbs', -5.4, 3.2, 2.4]],
   });
   g.add(painted.group);
   const beams = [block([0, 4.4, BACK + 0.12], [20, 0.28, 0.24], '#8a5a32', 0.05), block([0, 0.08, BACK + 0.06], [20, 0.16, 0.08], '#8d5630', 0.02)];
@@ -224,7 +239,8 @@ export function kitchen(lamp) {
   const string = [rope([[1.72, 4.3, -2.45], [1.7, 3.2, -2.4]], 0.015, '#8a6a3f', 6)];
   for (let i = 0; i < 4; i += 1) string.push(ball([1.7 + (i % 2) * 0.14 - 0.07, 3.75 - i * 0.2, -2.38], [0.11, 0.12, 0.1], i % 2 ? '#d8893a' : '#c46f2e'));
   const sweets = Array.from({ length: 9 }, (_, i) => ball([jar[0] + ((i % 3) - 1) * 0.11, jar[1] + 0.09 + Math.floor(i / 3) * 0.12, jar[2] + 0.23], 0.06, ['#ff7d92', '#ffd24d', '#7fd0c4', '#b58be8'][i % 4], null, null, [8, 6]));
-  g.add(solid(beams, [...string, ...sweets]));
+  const wall = sweetWall();
+  g.add(solid([...beams, ...wall.inked], [...string, ...sweets, ...wall.sweets, ...mint()]));
   const o = oven();
   const c = cage();
   const ch = chest();
@@ -235,17 +251,21 @@ export function kitchen(lamp) {
   const furniture = bake(treasure);
   const lid = furniture.bone(ch.lid);
   const doors = cup.doors.map(furniture.bone);
-  g.add(o.object, c.object, stove(), table(), furniture.object);
+  // On the door, and before it: it stays behind when the door swings.
+  const locks = lock([CAGE.x + 0.7, 1.12, CAGE.z + CAGE.deep / 2 + 0.14]);
+  g.add(o.object, c.object, locks.object, stove(), table(), furniture.object);
   return {
     group: g,
     oven: o,
     cage: c,
+    lock: locks,
     chest: { lid },
     cupboard: { doors },
     painted,
     reset() {
       o.door.rotation.y = -2.1;
       c.door.rotation.y = 0;
+      locks.reset();
       lid.rotation.x = 0;
       for (const door of doors) door.rotation.y = 0;
       painted.light(0.12, 0.5);

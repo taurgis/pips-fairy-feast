@@ -9,6 +9,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 ### F1. The wolf comes through the closed door
 **FEAST-D** · rank 1 · p12 door, 11.9 to 13.1 s, end of "Klop, klop, klop" and "Daar stond de wolf, met een strik om". Tablet, phone and calm.
 
+Mended in 8fb7123.
 - See it: `npm run film -- feast 12 --from 11.9 --to 12.9 --every 0.5 --crop 0.5,0.1,0.35,0.7 --cols 3 --rows 1 --cell 560`
 - Wrong: At 11.9 his black nose pokes through the wood of the closed door. While the door swings (12.3 to 12.5) there is half a head and one paw without a body. At 12.9 there are a head, a red bow and two feet; the belly and legs between them are cut away by the purple and orange evening behind the door. This is the biggest moment of the whole book.
 - Should be: Door closed: nothing of him to be seen. Door fully open: he stands complete in the opening, whole from ears to feet, and only then steps in.
@@ -37,6 +38,8 @@ Mended in 7ebb407.
 ### F4. The second slipper does not come out of her pocket
 **FEAST-C** · rank 1 · p10 fits, 17.2 to 21 s, sentence 9. Tablet, phone and calm.
 
+Mended in 447254b.
+
 - See it: `npm run film -- feast 10 --from 17.6 --to 18.4 --every 0.4 --crop 0.2,0.05,0.5,0.95 --cols 3 --rows 1 --cell 560`
 - Wrong: She puts an empty fist to her shoulder. At 18.0 slipper two appears from nothing beside slipper one on the floor. Nobody looks at it: the sisters smile at us. This is the proof of the whole story and the picture leaves it out.
 - Should be: Hand into the apron pocket (the other hand may hold the apron), the slipper comes out in that hand, she holds it up beside her face for a second, all eyes go to it, and then she puts it on the floor beside the first or steps into it.
@@ -55,6 +58,8 @@ Mended in 9475a73.
 ### F6. The prince who speaks is not in the picture
 **FEAST-C** · rank 1 · p9 shoe, 1 to 22 s, sentences 1 and 2 and the whole game. Phone: gone completely. Tablet: at the left edge, half behind flowers, half cut at 19.5.
 
+Mended in 447254b.
+
 - See it: `npm run film -- feast 9 --size phone --from 2 --to 6 --every 2 --cols 3 --rows 1 --cell 560`; `npm run film -- feast 9 --from 3 --to 4 --every 2 --cols 1 --rows 1 --cell 1100`
 - Wrong: The page is about the prince who goes from house to house. After one second the camera leaves him and Pip and looks at an empty curtain for about four seconds, while he talks. On the phone he is not seen again, nor who holds the slipper.
 - Should be: First a picture of the prince with the slipper on a cushion or in both hands, arriving, with Pip beside him, large on both sizes. Then pan to the curtain. During the game he stays at one side, whole, also on the phone; make the curtain narrower if needed.
@@ -63,6 +68,7 @@ Mended in 9475a73.
 ### F7. "And one for me": the spoon is in the air
 **FEAST-D** · rank 1 · p11 table, 28.5 to 32 s, sentence 7; the hanging one 19 to 32 s. Tablet, phone and calm.
 
+Mended in 8fb7123.
 - See it: `npm run film -- feast 11 --from 24 --to 30 --every 6 --crop 0.1,0.3,0.5,0.7 --cols 2 --rows 1 --cell 800`
 - Wrong: The joke of the page is that he keeps one. The spoon floats level at his throat, held by neither paw nor mouth. Left of the heap, one spoon hangs at a slant above the floor with nothing under it.
 - Should be: He has the spoon in his mouth, handle sideways (a fox carries so), or holds it against his chest with one paw, and looks at it. The spoons that are left lie flat on the floor or are all gone.
@@ -71,6 +77,8 @@ Mended in 9475a73.
 ### F8. The slipper never goes on a foot
 **FEAST-C** · rank 1 · p9 shoe 5.4 to 16 s (each try); p10 fits 16.5 to 21 s, "Het paste". All sizes.
 
+Mended in 447254b.
+
 - See it: `npm run film -- feast 9 --from 8 --to 14 --every 3 --crop 0,0.3,0.7,0.6 --cols 3 --rows 1 --cell 560`; `npm run film -- feast 10 --from 17.4 --to 18 --every 2 --crop 0.28,0.5,0.3,0.48 --cols 1 --rows 1 --cell 800`
 - Wrong: p9: the slipper lies sideways over or beside paws that point forward, so "too small", "too narrow", "too many toes" cannot be seen. p10: at "het paste" she stands in her brown shoes with the slipper crossways in front of them. A child of 7: "but she is not wearing it".
 - Should be: Slipper and foot point the same way (toe to us). p9: the toes go in and the heel stays out, too small; the paw bulges over the sides, too narrow; toes stick out, too many. p10: brown shoe off, foot in the glass slipper, and she keeps both on to the end of the page.
@@ -78,6 +86,8 @@ Mended in 9475a73.
 
 ### F9. The small sister has a wooden leg
 **FEAST-C** · rank 1 · p10 fits, 3.5 to 21 s. Tablet, phone and calm.
+
+Mended in 447254b.
 
 - See it: `npm run film -- feast 10 --from 6.4 --to 10.4 --every 4 --crop 0.6,0.35,0.3,0.62 --cols 2 --rows 1 --cell 700`
 - Wrong: A brown wedge (edge of the seat) sticks out of the front of her skirt and one stool leg stands under the middle, with both feet off the floor behind it. She reads as somebody standing on a peg leg.
@@ -93,9 +103,12 @@ Mended in 9475a73.
 - Likely cause: src/tales/feast/sheets-end.js `sleep()` `pip.setPose('tired')`: this pose of pips-engine does not bring the tail to the nose; give this page its own tail curl or extend the pose. Lantern: places/night.js line 20 `LANTERN` [0.75, 0, 1.4] against the lying place PIP_AT + [0.05, 0.35]: move it about 0.6 to the right.
 - Shared: yes (the sleeping pose comes from pips-engine; the lantern is of this tale)
 
+The tail is mended in 63dbb1e: the sleeping pose of pips-engine 0.53.0 draws it over his nose. The lantern is mended in 8fb7123: it stands in the grass beside him, free on all sides.
+
 ### F11. "We are sorry": nobody is sorry
 **FEAST-D** · rank 1 · p12 door, 0 to 6 s, sentences 1 to 3. Tablet, phone and calm.
 
+Mended in 8fb7123.
 - See it: `npm run film -- feast 12 --from 3 --to 4 --every 1 --crop 0.5,0.15,0.4,0.6 --cols 2 --rows 1 --cell 800`
 - Wrong: The chair back covers half of the stepmother's face and the giant spoon her arm. The sisters stand with a cheerful mouth and straight backs. The apology is what makes this tale end well, and it cannot be seen.
 - Should be: The three stand free before the door, close together. Heads down, mouths small and brows up in the middle, hands folded; the small one peeps up. Cinderella looks at them. Then she waves them in and they smile.
@@ -106,6 +119,7 @@ Mended in 9475a73.
 ### F12. Moon and stars hang in front of the trees
 **FEAST-D** · rank 2 · p13 sleep, 2.5 to 4.5 s ("tot de sterren kwamen kijken") and 28.5 s to the end: the last picture of the book. Worst on the phone; also tablet and calm.
 
+Mended in 8fb7123.
 - See it: `npm run film -- feast 13 --size phone --from 3 --to 34 --every 31 --cols 2 --rows 1 --cell 800`
 - Wrong: There is no sky. Thirty dots and a moon are stuck on a wall of trunks. Above the painted leaves is a flat blue bar.
 - Should be: The trees end at about two thirds of the height; above them a night sky with moon and stars, a few behind the tree tops, without any edge.
@@ -115,6 +129,7 @@ Mended in 9475a73.
 ### F13. Not everybody sleeps, not all lights are out
 **FEAST-D** · rank 2 · p13 sleep, 15 to 36 s, from "de lichtjes gingen uit, huis voor huis". All sizes.
 
+Mended in 8fb7123.
 - See it: `npm run film -- feast 13 --from 30 --to 31 --every 2 --cols 1 --rows 1 --cell 1400`
 - Wrong: The child has put out every light and the game says done, but the castle still shines. Donkey and dog stand and sit as by day; only the roof cat lies.
 - Should be: Castle windows dark too (as a last light to put out, or together with the last). Donkey lies with folded legs, dog curled up, as soon as their house is dark.
@@ -173,6 +188,8 @@ Mended in 9475a73.
 
 ### F19. The feet under the curtain belong to nobody
 **FEAST-C** · rank 2 · p9 shoe, 5.3 to 5.4 s and 16.9 to 17.3 s; worst when no tale was read (`--read ""`). All sizes.
+
+Mended in 447254b.
 
 - See it: `npm run film -- feast 9 --from 5.3 --to 5.4 --every 0.1 --crop 0,0.2,0.6,0.7 --cols 2 --rows 1 --cell 800`; `npm run film -- feast 9 --from 16.9 --to 17.3 --every 0.2 --crop 0,0.1,1,0.8 --cols 3 --rows 1 --cell 640`; `npm run film -- feast 9 --read "" --from 15.5 --to 17.5 --every 2 --cols 2 --rows 1 --cell 900`
 - Wrong: At 5.3 there is grass; at 5.4 there are six pairs of feet, and the slipper from the prince's hand hangs at the curtain about three times as big. Then bare paws of half a figure high turn out to belong to a little bear, and bare human feet to Gretel and Granny, who wear shoes. With no tale read, the mouse has a pink foot as big as the king's.
@@ -263,6 +280,8 @@ Mended in 0caacb1.
 ### F28. Nobody pushes or pulls, then two planks fall
 **FEAST-C** · rank 2 · p10 fits, 0 to 6 s, "De ene zus duwde. De andere zus trok. Maar het paste niet." All sizes.
 
+Mended in 447254b.
+
 - See it: `npm run film -- feast 10 --from 3.4 --to 4.8 --every 1.4 --crop 0.05,0.15,0.85,0.83 --cols 2 --rows 1 --cell 900`
 - Wrong: The tall one makes an arm movement half a metre from the slipper; the foot of the small one is not in it. Then both lie straight out on the floor with open eyes, feet together. The stool has become a disc on its edge.
 - Should be: The slipper on the small one's raised foot, toes in and heel out; the tall one holds it in both hands and leans back. It shoots off, they plump down on their seats with legs in the air, and the stool rolls away with its legs to be seen.
@@ -270,6 +289,8 @@ Mended in 0caacb1.
 
 ### F29. A slipper that is let go hangs in the air
 **FEAST-C** · rank 2 · p10 fits, in the game (from about 10 s), when the finger lets go too early. All sizes.
+
+Mended in 447254b.
 
 - See it: `npm run film -- feast 10 --finger "11.5:down@0.57,0.88;11.8:move@0.68,0.7;12.2:move@0.72,0.7;12.5:up;14:down@0.57,0.88;14.3:move@0.3,0.5;14.6:move@0.15,0.3;15:up" --from 13 --to 16 --every 3 --cols 2 --rows 1 --cell 900`
 - Wrong: A child of five lets go half way, often. The slipper hangs still until the next touch.
@@ -279,6 +300,7 @@ Mended in 0caacb1.
 ### F30. Giant spoon and giant wolf at the table end
 **FEAST-D** · rank 2 · p11 from 22 s, p12 whole page; the wolf 19 s to the end. All sizes.
 
+Mended in 8fb7123.
 - See it: `npm run film -- feast 12 --from 22 --to 23 --every 2 --cols 1 --rows 1 --cell 1300`
 - Wrong: The joke (the small sister wants the biggest spoon) is lost, because she is not there yet on p11; what is left is a brown thing that floats half over the edge and covers people. The wolf, three times as large as the sister, sits with four paws on a stool as big as one paw; his nose hangs over her and the donkey.
 - Should be: A spoon of one and a half times the others, whole on the cloth, or in her hand once she sits. The wolf on a low broad bench or on the floor at the corner, with his head a little above the others, his own plate before him and free space round him.
@@ -288,6 +310,7 @@ Mended in 0caacb1.
 ### F31. How the three get to their chairs
 **FEAST-D** · rank 2 · p12 door, 6 to 10.5 s, "Kom maar binnen", "Er is altijd plaats". All sizes.
 
+Mended in 8fb7123.
 - See it: `npm run film -- feast 12 --from 6 --to 7 --every 1 --cols 2 --rows 1 --cell 900`; `npm run film -- feast 12 --from 8 --to 9.5 --every 1.5 --cols 2 --rows 1 --cell 900`
 - Wrong: At 6.0 and 6.5 she stands behind the corner, at 7.0 she sits between the others with no way there. The tall one takes four seconds across the picture, turns her back to us and covers the couple who speak.
 - Should be: All three walk in behind one another along the back of the chairs, each to the nearest free chair, and sit down one after another. Nobody crosses in front of Cinderella while she speaks.
@@ -296,7 +319,7 @@ Mended in 0caacb1.
 ### F32. Pip cut in half by the edge
 **FEAST-B** · rank 2 · Phone: p2 (0 to 28 s), p6 (24 to 33 s, and the prince at the other side), p7 (whole page), p11 (7 to 28 s). Tablet: p12 (6.5 to 10.5 s and 21 s to the end).
 
-Mended in 9607a2d for page 2 and in 9475a73 for pages 6 and 7. Pages 11 and 12 are FEAST-D.
+Mended in 9607a2d for page 2, in 9475a73 for pages 6 and 7 and in 8fb7123 for pages 11 and 12.
 
 - See it: `npm run film -- feast 2 --size phone --from 12 --to 13 --every 2 --cols 1 --rows 1 --cell 600`; `npm run film -- feast 6 --size phone --from 26 --to 27 --every 2 --cols 1 --rows 1 --cell 600`; `npm run film -- feast 7 --size phone --from 12 --to 13 --every 2 --cols 1 --rows 1 --cell 600`; `npm run film -- feast 11 --size phone --from 16 --to 17 --every 2 --cols 1 --rows 1 --cell 600`; `npm run film -- feast 12 --from 7.5 --to 8 --every 2 --cols 1 --rows 1 --cell 900`
 - Wrong: The cut goes through his eye or his body. On p11 he is the one who acts.
@@ -318,6 +341,7 @@ Mended in 9475a73.
 ### F33. On a phone the hint points at the wolf
 **FEAST-D** · rank 3 · p13 sleep, from about 10 s when the child waits. Phone.
 
+Mended in 8fb7123.
 - See it: `npm run film -- feast 13 --size phone --full 10`
 - Wrong: The child taps the wolf and expects something of the wolf; the house of the pigs is behind him.
 - Should be: The wolf sits farther left or lower, so that all six windows are free.
@@ -383,7 +407,7 @@ Heights are against Pip, who mostly sits; sitting he is about as high as the gro
 - **Horses**: six, cream-white, mouse tails, each a plume of another colour; to Cinderella's waist. Mice: grey, pink ears.
 - **Slippers**: two; p4 on her feet; p8 one left on the lowest stair; p9 with the prince; p10 both on the floor before her; not seen on p11 and p12 (long gown).
 - **Kitchen** (p1, p3, p10): brick hearth, black kettle, round rug in red, blue and cream, table, broom, bucket. Moon in the window on p1; day with a castle in it on p10.
-- **Hall** (p6, p7, p11, p12): pink walls, red banners with a gold leaf, night behind the windows on p6 and p7, evening sun on p11 and p12, with green garlands. Seats p6 from left: straw hat, baker, tall, Cinderella, small, king. p11: empty, baker, king, Cinderella, prince, two empty. p12 end: tall, baker, king, Cinderella, prince, stepmother, small, wolf on the stool.
+- **Hall** (p6, p7, p11, p12): pink walls, red banners with a gold leaf, night behind the windows on p6 and p7, evening sun on p11 and p12, with green garlands. Seats p6 from left: straw hat, baker, tall, Cinderella, small, king. p11: empty, baker, king, Cinderella, prince, two empty. p12 end: tall, baker, king, Cinderella, prince, stepmother, small, wolf on the stool. Since 8fb7123: on p11 baker, king, prince, Cinderella and three free chairs by the door; on p12 the stepmother and the sisters take those, and the wolf sits on a low bench.
 - **Time of day**: p1 moon (should be day first), p2 indoors, p3 kitchen bright, p4 and p5 night, p8 clock runs from eleven to twelve in twelve strokes (five minutes each), p9 day, p10 day, p11 and p12 sunset, p13 night.
 
 ## Good, keep
