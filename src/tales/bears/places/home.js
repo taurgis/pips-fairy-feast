@@ -8,6 +8,7 @@ import { createRoom } from '../../../render/room/room.js';
 import { ball, block, finely, flat, loop, plank, rod, solid } from '../../../render/figures/shapes.js';
 import { createLand } from '../../../render/land/land.js';
 import { reseed, rnd, still } from '../../../render/scenery.js';
+import { drawing } from './drawing.js';
 
 /** The kitchen: how far it reaches, how high its ceiling, and where the attic floor lies. */
 export const ROOM = Object.freeze({ left: -4.4, right: 4.4, back: -1.7, ceiling: 3.05, up: 3.2 });
@@ -231,7 +232,7 @@ export function home() {
   const attic = createRoom({
     // Under the roof: its wall goes up to a point, as the rafters do.
     paper: 'lime', open: true, scale: 0.7, back: back - 0.02, left, right, front: 0.6, tall: 1.85, gable: 1.08, lamp: [-1, 4.6, -0.8],
-    hung: [['posy', -1.2, 1.55, 0.7], ['child', 1.2, 1.5, 0.5]],
+    hung: [['posy', -1.2, 1.55, 0.7]],
     laid: [['rug', 0.1, 0.25, 2.2, 0.9]],
   });
   attic.group.position.y = up;
@@ -256,6 +257,9 @@ export function home() {
   above.position.y = up;
   const covers = Object.fromEntries(Object.entries(BEDS).map(([who, b]) => [who, cover(b)]));
   above.add(still(Object.values(BEDS).flatMap(bed)), ...Object.values(covers).map((c) => c.group));
+  const picture = still(drawing());
+  picture.position.set(1.2, 1.5, back + 0.02);
+  above.add(picture);
   g.add(above);
 
   // The round window of the attic, with shutters that fly open.
