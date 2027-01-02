@@ -4,7 +4,7 @@
  */
 
 import { Group } from 'three';
-import { ball, flat, rod, solid } from '../../render/figures/shapes.js';
+import { ball, flat, loop, rod, solid } from '../../render/figures/shapes.js';
 import { shirt } from './places/hill.js';
 import { barrel } from './things.js';
 
@@ -70,6 +70,9 @@ export function roller() {
     peeks.add(one);
   }
   spin.add(peeks);
+  /** The dark of the barrel, seen when its lid is off. */
+  const hole = solid([rod([0, HALF + 0.02, 0], 0.43, 0.02, '#3a2414', { sides: 24 })]);
+  spin.add(hole);
   /** Lies over the top of it, and does not turn with it. */
   const cloth = new Group();
   const worn = shirt();
@@ -87,6 +90,7 @@ export function roller() {
     straw.visible = false;
     cloth.visible = false;
     peeks.visible = false;
+    hole.visible = false;
   };
   reset();
 
@@ -98,6 +102,7 @@ export function roller() {
       straw,
       cloth,
       peeks,
+      hole,
       /** Lying, `lie` from 0 to 1, turned `way` round, and rolled `metres` far. */
       set(lie, way, metres) {
         tip.rotation.z = (lie * Math.PI) / 2;
@@ -113,14 +118,28 @@ export function roller() {
 export const middle = (lie) => HALF + (ROUND - HALF) * lie;
 /** What a toy of a hat looks like on a head that came out of the wrong end. */
 export function hats() {
-  const straw = solid([
-    ...Array.from({ length: 22 }, (_, i) => rod([Math.sin(i * 2.4) * 0.14, 0.05 + (i % 3) * 0.02, Math.cos(i * 2.4) * 0.14], 0.014, 0.3, ['#f7d06a', '#e3ae3c'][i % 2], { rot: [Math.cos(i * 2.4) * 1.25, 0, -Math.sin(i * 2.4) * 1.25], sides: 5 })),
+  const straw = () => solid(
+    Array.from({ length: 22 }, (_, i) => rod([Math.sin(i * 2.4) * 0.14, 0.05 + (i % 3) * 0.02, Math.cos(i * 2.4) * 0.14], 0.014, 0.3, ['#f7d06a', '#e3ae3c'][i % 2], { rot: [Math.cos(i * 2.4) * 1.25, 0, -Math.sin(i * 2.4) * 1.25], sides: 5 })),
+  );
+  /** A dome of cloth, flat below. */
+  const dome = (color) => ball([0, 0, 0], [0.27, 0.22, 0.25], color, (v, u) => {
+    if (u.y < 0) v.y *= 0.15;
+  });
+  // The blue cloth from the washing line, its two corners hanging down.
+  const blue = solid([
+    dome('#3f7fc0'),
+    ...[-1, 1].map((s) => rod([s * 0.28, -0.04, 0], 0.09, 0.26, '#3f7fc0', { top: 0.005, sides: 4, rot: [0, 0, Math.PI + s * 0.7] })),
+    ball([0, 0.22, 0], [0.05, 0.04, 0.05], '#f4f1ea'),
   ]);
-  const pot = solid([
-    ball([0, 0.02, 0], [0.25, 0.22, 0.25], '#3a404c', (v, u) => {
-      if (u.y < 0) v.y *= 0.15;
-    }),
-    rod([0.28, 0.06, 0], 0.022, 0.16, '#545b69', { axis: 'x', sides: 8 }),
+  // The striped shirt pulled on as a cap: a sleeve hangs down at each side, and one is tied on top.
+  const shirtCap = solid([
+    dome('#f4f1ea'),
+    ...[[0.07, 0.258], [0.15, 0.188]].map(([y, r]) => loop([0, Number(y), 0], Number(r), 0.028, '#d8473f', { rot: [Math.PI / 2, 0, 0] })),
+    ...[-1, 1].flatMap((s) => [
+      rod([s * 0.32, -0.07, 0], 0.075, 0.3, '#f4f1ea', { rot: [0, 0, s * 0.55], sides: 10 }),
+      rod([s * 0.365, -0.135, 0], 0.085, 0.05, '#d8473f', { rot: [0, 0, s * 0.55], sides: 10 }),
+    ]),
+    rod([0.04, 0.27, 0], 0.065, 0.16, '#d8473f', { rot: [0, 0, -0.5], top: 0.04, sides: 8 }),
   ]);
-  return { straw, pot };
+  return { straw: straw(), wisp: straw(), blue, shirtCap };
 }

@@ -4,12 +4,14 @@
  */
 
 import { AdditiveBlending, CircleGeometry, Color, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, SphereGeometry } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createLand } from '../../../render/land/land.js';
 import { ball, flat, setDetail, solid } from '../../../render/figures/shapes.js';
 import { HOUSES } from '../../../render/wood/houses/index.js';
 import { reseed, rnd } from '../../../render/scenery.js';
 import { zed } from '../../../render/wood/houses/parts.js';
 import { faceCuts, pumpkin } from '../../../render/figures/pumpkin.js';
+import { sleepers } from './sleepers.js';
 
 /** Where each house stands, and how large it is there. Pip's own is in the middle, in front. */
 export const LIGHT_AT = Object.freeze({
@@ -17,21 +19,27 @@ export const LIGHT_AT = Object.freeze({
 });
 /** Where Pip curls up, and where his lantern stands, which goes out last. */
 export const PIP_AT = Object.freeze([0, 0, 1.2]);
-const LANTERN = Object.freeze([0.75, 0, 1.4, 0.42]);
+const LANTERN = Object.freeze([1.15, 0, 1.75, 0.42]);
 const DARK = new Color('#3c4a70');
+/** The wood behind the houses, whose tops stand against the sky: x, z and how large. */
+const DEEP = Array.from({ length: 19 }, (_, i) => /** @type {[number, number, number]} */ ([-11.7 + i * 1.3 + (i % 3) * 0.2, -9.4 - (i % 2) * 1.5, 1 + (i % 4) * 0.12]));
 const WARM = new Color('#ffdc72');
 
-/** The warm window of one house, with a soft glow that a finger can cover. */
-function light(pane, x, z, s) {
-  const [[px, py, pz], [w, h]] = pane;
+/** The warm windows of one house, each with a soft glow; together they are what a finger covers. */
+function light(panes, x, z, s) {
+  const [[px, py, pz]] = panes[0];
   const group = new Group();
   group.position.set(x + px * s, py * s, z + pz * s + 0.03);
   const material = new MeshBasicMaterial({ color: WARM.clone(), toneMapped: false });
-  const glass = new Mesh(flat([0, 0, 0], [0.5, 0.5, 0.03], '#ffffff'), material);
-  glass.scale.set(w * s, h * s, 1);
-  const halo = new Mesh(new SphereGeometry(1, 20, 14), new MeshBasicMaterial({ color: '#ffd66a', transparent: true, opacity: 0.28, depthWrite: false, toneMapped: false }));
-  halo.scale.set(w * s * 1.15, h * s * 1.15, 0.1);
-  group.add(glass, halo);
+  const glass = [];
+  const round = [];
+  for (const [[ax, ay, az], [w, h]] of panes) {
+    const [dx, dy, dz] = [(ax - px) * s, (ay - py) * s, (az - pz) * s];
+    glass.push(flat([dx, dy, dz], [0.5 * w * s, 0.5 * h * s, 0.03 * Math.max(w, h) * s], '#ffffff'));
+    round.push(new SphereGeometry(1, 20, 14).scale(w * s * 1.15, h * s * 1.15, 0.1).translate(dx, dy, dz));
+  }
+  const halo = new Mesh(mergeGeometries(round), new MeshBasicMaterial({ color: '#ffd66a', transparent: true, opacity: 0.28, depthWrite: false, toneMapped: false }));
+  group.add(new Mesh(mergeGeometries(glass), material), halo);
   return { group, material, halo };
 }
 
@@ -77,8 +85,8 @@ function lantern(face) {
 export function night(lamp, kept = {}, preset = 'high') {
   reseed(131);
   const land = createLand({
-    far: 'deep', path: [[-8, 2.4], [-3, 1.2], [0, -1.2], [1.2, -3], [0, -6]], wide: 0.6, grass: 120,
-    trees: [[-6.6, -3.6, 1], [-5, -6, 1.1], [-0.4, -7, 1], [4, -6.5, 1], [6.8, -3.4, 1.1], [7.5, -6, 0.9], [-8, -6, 1]],
+    far: 'hills', path: [[-8, 2.4], [-3, 1.2], [0, -1.2], [1.2, -3], [0, -6]], wide: 0.6, grass: 120,
+    trees: [[-6.6, -3.6, 1], [-5, -6, 1.1], [-0.4, -7, 1], [4, -6.5, 1], [6.8, -3.4, 1.1], [7.5, -6, 0.9], [-8, -6, 1], ...DEEP],
     bushes: [[-3.4, -2.6, 0.8], [3.4, -3.2, 0.9], [-2.6, 0.3, 0.7], [5.4, -0.4, 0.8]],
     free: [[0, 1.3, 1.1, 0.8]],
   });
@@ -90,25 +98,29 @@ export function night(lamp, kept = {}, preset = 'high') {
   const doors = {};
   // Six houses seen from a hill: each stands small.
   setDetail(preset === 'high' ? 'saver' : 'far');
+  let asleep = null;
   for (const [id, [x, z, s]] of Object.entries(LIGHT_AT)) {
-    const house = HOUSES[id]('after');
+    if (id === 'band') asleep = sleepers(x, z, s);
+    const house = id === 'band' ? asleep.house : HOUSES[id]('after');
     for (const shape of [...house.inked, ...house.plain]) {
       shape.scale(s, s, s);
       shape.translate(x, 0, z);
     }
     inked.push(...house.inked);
     plain.push(...house.plain);
-    if (house.panes.length) lights[id] = light(house.panes[0], x, z, s);
+    if (house.panes.length) lights[id] = light(house.panes, x, z, s);
     doors[id] = [x, z];
   }
   setDetail(preset);
   // The moon and the stars, which were there all along and now show.
   const moon = solid([], [ball([0, 0, 0], [0.55, 0.55, 0.12], '#fff6cf', null, null, [24, 18]), flat([-0.15, 0.12, 0.12], [0.1, 0.09, 0.02], '#ece1b0'), flat([0.17, -0.1, 0.12], [0.07, 0.07, 0.02], '#ece1b0')]);
-  moon.position.set(3.4, 5, -8);
+  moon.position.set(5.2, 6.6, -15);
+  moon.scale.setScalar(1.6);
   g.add(moon);
-  const stars = solid([], Array.from({ length: 30 }, () => flat([rnd(-9, 9), rnd(3.6, 7), -9], [0.065, 0.065, 0.01], '#fff8d8')));
+  const stars = solid([], Array.from({ length: 60 }, () => flat([rnd(-15, 15), rnd(3.4, 10), -15], [0.09, 0.09, 0.01], '#fff8d8')));
   g.add(stars);
   g.add(solid(inked, plain));
+  g.add(asleep.group);
   const out = {};
   const own = lantern(kept.face);
   g.add(own.group);
@@ -159,6 +171,7 @@ export function night(lamp, kept = {}, preset = 'high') {
         Object.assign(out[id], { k: 1, on: true });
         if (out[id].zz) out[id].zz.visible = false;
       }
+      asleep.lie(0);
       lamp.position.set(0, 2, 2);
     },
     update(dt, calm) {
@@ -167,6 +180,7 @@ export function night(lamp, kept = {}, preset = 'high') {
       const gone = ids.reduce((total, id) => total + 1 - out[id].k, 0) / ids.length;
       // Darker, and at the end only the moon's blue is left.
       for (const [tint, base] of tints) tint.value.copy(base).multiply(warm.setRGB(1 - 0.6 * gone, 1 - 0.52 * gone, 1 - 0.3 * gone));
+      asleep.lie(1 - out.band.k);
       ids.forEach((id, i) => grass.setColorAt(i, warm.set('#ffb648').multiplyScalar(out[id].k * 0.3)));
       grass.instanceColor.needsUpdate = true;
       for (const [id, one] of Object.entries(out)) {

@@ -15,9 +15,9 @@ const STROKE = 24;
 const OVER = [[0.7, -3.4], [1.7, -3.6], [3, -3.65], [4.3, -3.7], [6.5, -3.8], [10, -3.9]];
 const AWAY = [[1.7, -0.8], [0.5, -2.5], ...OVER];
 const GALLOP = 3.4;
-/** How large the apple is in her trotter, far bigger than those in the tree, and on the ground. */
-const HELD = 2;
-const DOWN = 1.35;
+/** How large the apple is in her trotter, a little bigger than those in the tree, and on the ground. */
+const HELD = 1.35;
+const DOWN = 1.1;
 /** How high its middle is when it lies on the grass, and where by his feet the ones he brought lie. */
 const REST = 0.19;
 /** The first rolls on to the foot of the tree, the second stays by his feet. */
@@ -72,12 +72,12 @@ export function applesAct({ theatre, cast, sound }) {
   const hand = () => {
     p2.group.updateMatrixWorld(true);
     const at = fruit.position;
-    p2.hand.getWorldPosition(at);
-    // Held out in front of her, clear of her own tummy.
+    // Held out to the side, over the empty air, so that her face is free.
+    p2.arms[0].hand.getWorldPosition(at);
     const turn = p2.group.rotation.y;
-    at.x += Math.sin(turn) * 0.24;
-    at.z += Math.cos(turn) * 0.24;
-    at.y += 0.08;
+    at.x += Math.cos(turn) * 0.1;
+    at.z -= Math.sin(turn) * 0.1;
+    at.y += 0.04;
     fruit.scale.setScalar(HELD);
   };
   const watch = () => {
@@ -101,7 +101,7 @@ export function applesAct({ theatre, cast, sound }) {
       cast.arc(fruit.position, { x, y: land[1], z }, 1.2, 1.3, (k) => {
         fruit.scale.setScalar(HELD - (HELD - DOWN) * k * 0.5);
       });
-      theatre.box(1.1, 1.25, 6.8, 3.6, [1.15, 1.2, 5.2, 3.3]);
+      theatre.box(1.1, 2.35, 6.8, 5.1, [1.15, 2.3, 5.2, 4.8]);
       cast.sit('wolf', false);
       later(0.8, chase);
       later(1.2, () => {
@@ -215,7 +215,7 @@ export function applesAct({ theatre, cast, sound }) {
       return state === 'gone';
     },
     start() {
-      theatre.box(0.3, 1.3, 6.4, 3.6, [0.25, 1.2, 4.4, 3.1]);
+      theatre.box(0.3, 2.4, 6.4, 5.1, [0.25, 2.3, 4.4, 4.8]);
       p2.items.stick.scale.setScalar(0.0001);
       fruit.visible = true;
       hand();
@@ -280,7 +280,7 @@ export function applesAct({ theatre, cast, sound }) {
         // Her arm swings, ready to throw.
         const swing = Math.sin(time * (hint > 0 ? 11 : 4)) * (hint > 0 ? 0.6 : 0.3);
         const drawn = finger ? clamp((finger.y - finger.y0) / 90, -0.6, 0.6) : 0;
-        p2.want = { upRx: 1.55 - swing - drawn, upRz: 0.45, elR: 0.1, mouth: 0.4 };
+        p2.want = { upLx: 0.25 - swing * 0.6 - drawn * 0.6, upLz: 1.4 + drawn * 0.3, elL: 0.1, mouth: 0.4 };
         hand();
         fruit.rotation.z = Math.sin(time * 2) * 0.12;
         watch();

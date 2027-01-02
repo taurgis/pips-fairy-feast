@@ -4,15 +4,48 @@
  * lie low, then Pip, standing on her back like a captain. On the other side she shakes, and all are wet.
  */
 
+import { Quaternion, Vector3 } from 'three';
 import { FAR, LEVEL, NEAR } from '../places/water.js';
 import { CROSS } from '../sheets-home.js';
 import { atGround, clamp, spot, timers, shows } from '../../../render/stage/kit.js';
 
 const RIDERS = ['gretel', 'hans', 'pip'];
-/** How fast she swims, quicker every time. */
-const SPEED = [1.5, 1.95, 2.5];
+/** How fast she swims. With Pip no faster than what is told about him. */
+const SPEED = [1.5, 1.95, 1.3];
 /** Where the far side begins. */
 const ACROSS = FAR + 0.8;
+/** Where each piece of Pip's tail points when it is a flag: up from the rump, then straight up. */
+const FLAG = [[-0.75, 0.66], [-0.45, 0.89], [-0.2, 1], [0, 1]].map(([z, y]) => new Vector3(0, y, z).normalize());
+/** Where she waits at the end, beside the three and before none of them. */
+const ASIDE = [-1.75, FAR + 0.85];
+
+const here = new Vector3();
+const seg = new Vector3();
+const next = new Vector3();
+const swing = new Quaternion();
+const still = new Quaternion();
+
+/**
+ * Pip's tail up, the white tip on top. The fox poses its bones anew only when it moves, so this turns from
+ * where each piece points now: put on twice, it changes nothing. @param {Record<string, any>} bones @param {number} k
+ */
+function flag(bones, k) {
+  next.copy(bones.tail1.position);
+  const was = Array.from({ length: 5 }, (_, i) => bones[`tail${i + 1}`].position.clone());
+  swing.identity();
+  for (let i = 0; i < 5; i += 1) {
+    const bone = bones[`tail${i + 1}`];
+    here.copy(next);
+    if (i < 4) {
+      seg.copy(was[i + 1]).sub(was[i]);
+      const long = seg.length();
+      swing.setFromUnitVectors(seg.normalize(), FLAG[i]).slerp(still.identity(), 1 - k);
+      next.copy(seg.applyQuaternion(swing)).multiplyScalar(long).add(here);
+    }
+    bone.position.copy(here);
+    bone.quaternion.premultiply(swing);
+  }
+}
 
 /** @param {import('../set.js').Stage} stage */
 export function duckAct({ theatre, cast, sound }) {
@@ -20,6 +53,10 @@ export function duckAct({ theatre, cast, sound }) {
   const { go, duck, fx } = cast;
   const clock = timers();
   let over = 0;
+  /** How many have got on: each one is told as they do. */
+  let aboard = 0;
+  /** How far up the flag of Pip's tail is. */
+  let up = 0;
   /** 'boarding', 'ready', 'away' (with somebody), 'landing', 'back' (on her own), 'done'. */
   let state = 'boarding';
   let target = null;
@@ -43,6 +80,7 @@ export function duckAct({ theatre, cast, sound }) {
     const to = { x: CROSS.bank[0], y: who === 'pip' ? 0.55 : 0.3, z: CROSS.bank[1] };
     if (who === 'pip') {
       w.leap(to.x, to.z, to.y, duck.group.rotation.y, 0.8, 0.6);
+      cast.posed(() => flag(pip.bones, up));
       clock.later(1.05, rides);
     } else {
       cast.arc(w.me, to, 0.55, 0.6);
@@ -55,6 +93,7 @@ export function duckAct({ theatre, cast, sound }) {
   function rides() {
     const who = RIDERS[over];
     cast.ride(who, who === 'pip' ? -0.02 : 0);
+    aboard += 1;
     // His pockets are full: she lies low in the water.
     duck.group.position.y = who === 'hans' ? LEVEL - 0.09 : LEVEL;
     sound('splash');
@@ -72,6 +111,8 @@ export function duckAct({ theatre, cast, sound }) {
     state = 'landing';
     target = null;
     finger = false;
+    cast.posed(null);
+    up = 0;
     cast.unride(who);
     const spotAt = CROSS.landed[who];
     const to = { x: spotAt[0], y: 0, z: spotAt[1] };
@@ -94,6 +135,8 @@ export function duckAct({ theatre, cast, sound }) {
   function finishes() {
     state = 'done';
     after = 0;
+    // Close to the three on their bank.
+    theatre.box(0.45, 2, 5.4, 2.9, [0.35, 2, 5, 3.6]);
     clock.later(0.3, () => {
       duck.shake();
       sound('splash');
@@ -108,7 +151,23 @@ export function duckAct({ theatre, cast, sound }) {
       pip.setPose('shake');
       sound('giggle');
     });
-    clock.later(2.6, () => pip.setPose(null));
+    // She paddles aside, and they wave to her.
+    clock.later(2.4, () => {
+      pip.setPose(null);
+      state = 'aside';
+      target = [ASIDE[0], LEVEL, ASIDE[1]];
+    });
+    clock.later(2.9, () => {
+      for (const who of ['gretel', 'hans']) {
+        go[who].face(0);
+        cast.actors[who].do('wave');
+        cast.actors[who].look([ASIDE[0], 0.6, ASIDE[1]]);
+      }
+      go.pip.face(-0.3);
+      pip.setPose('wave');
+      duck.quack(0.5);
+      sound('quack');
+    });
   }
 
   /** Swims towards the target. @param {number} dt */
@@ -117,7 +176,7 @@ export function duckAct({ theatre, cast, sound }) {
     const dx = target[0] - p.x;
     const dz = target[2] - p.z;
     const far = Math.hypot(dx, dz);
-    const most = state === 'back' ? 3.2 : SPEED[over] ?? 2;
+    const most = state === 'back' ? 3.2 : SPEED[over] ?? 1.5;
     const v = Math.min(most, far * 3);
     if (far > 0.05) {
       let turn = Math.atan2(dx, dz) - duck.group.rotation.y;
@@ -140,10 +199,10 @@ export function duckAct({ theatre, cast, sound }) {
 
   return {
     get steps() {
-      return over;
+      return aboard;
     },
     get done() {
-      return after >= 2.8;
+      return after >= 4.4;
     },
     start() {
       theatre.box(-0.3, 0.7, 7, 4.4, [-0.6, 1.1, 6.4, 4.4]);
@@ -197,6 +256,7 @@ export function duckAct({ theatre, cast, sound }) {
       time += dt;
       clock.update(dt);
       if (after >= 0) after += dt;
+      if (cast.riding.includes('pip')) up = Math.min(1, up + dt * 2.5);
       if (state === 'ready' && time % 2.2 < dt) duck.wag(0.9);
       if (target && (state === 'away' || state === 'back')) {
         swims(dt);
@@ -207,6 +267,15 @@ export function duckAct({ theatre, cast, sound }) {
           target = null;
           duck.group.rotation.y = 1.9;
           boards();
+        }
+      } else if (target && state === 'aside') {
+        swims(dt);
+        const p = duck.group.position;
+        if (Math.hypot(p.x - target[0], p.z - target[2]) < 0.15) {
+          target = null;
+          duck.speed = 0;
+          // Side-on, her bill towards them.
+          cast.arc(duck.group.rotation, { x: 0, y: 1.65, z: 0 }, 0.5, 0, undefined, true);
         }
       } else duck.speed = 0;
     },

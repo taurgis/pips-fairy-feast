@@ -303,6 +303,8 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
         actor.group.visible = false;
         actor.group.rotation.set(0, 0, 0);
         actor.group.position.set(0, 0, 0);
+        // He made himself small at the table.
+        if (who === 'wolf') actor.group.scale.setScalar(1.68);
         if (who === 'pip' || who === 'wolf') continue;
         Object.assign(actor, { asleep: false, sit: false, lying: 0, want: {}, cross: false });
         if (actor.spot) actor.spot.visible = true;

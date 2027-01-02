@@ -98,6 +98,8 @@ Mended in 6bd6e3d.
 ### C10. Pip's tail is not up
 **CAKE-C** · rank 1 · page 11 (duck), 20–23 s, "En dan Pip, met zijn staart omhoog". Tablet, phone, calm.
 
+Mended in 7feb893.
+
 - See it: `npm run film -- cake 11 --from 21 --to 22 --every 0.5 --crop 0.1,0,0.65,0.8`
 - Wrong: On the duck Pip's tail hangs down behind him, towards the water. He also lands before the sentence is finished.
 - Should be: The tail straight up like a flag, white tip on top, from the moment he steps on until he is across; the crossing lasts as long as the sentence.
@@ -105,6 +107,8 @@ Mended in 6bd6e3d.
 
 ### C11. The reunion is cold
 **CAKE-C** · rank 1 · page 13 (feast), 1–5 s, "Daar stond papa! Hij had overal gezocht." Tablet, phone, calm.
+
+Mended in 7feb893.
 
 - See it: `npm run film -- cake 13 --from 2 --to 5 --every 1.5 --crop 0.05,0,0.9,1`
 - Wrong: The children run in and stop at a distance. Father stands like a post and looks over their heads. This is the moment the child has waited for through twelve pages.
@@ -125,6 +129,8 @@ Mended in 026406d.
 
 ### C13. The find and the surprise are both given away
 **CAKE-C** · rank 1 · page 12 (back), 0–5 s, "Aan de overkant blonk er iets in het gras"; and the last sentence "En daar, achter de bomen, stond hun eigen huis". Tablet and calm; on the phone the pebble is whole.
+
+Mended in 7feb893.
 
 - See it: `npm run film -- cake 12 --from 1.5 --to 3 --every 1.5`; `npm run film -- cake 12 --full 3`
 - Wrong: The glowing pebble is half below the lower edge of the picture and lies on bare path, not in grass. Their own house stands in full view from the first picture, so the last sentence has nothing left to show.
@@ -258,6 +264,8 @@ Mended in d1a6630.
 ### C26. The pearls come and go
 **CAKE-C** · rank 2 · page 10 (key), 22–25 s, "En hij stopte al zijn zakken vol"; page 11 and 12 from the start; page 13 (feast), 7–10 s, "En met al die parels...". Tablet, phone, calm.
 
+Mended in 7feb893.
+
 - See it: `npm run film -- cake 10 --from 24 --to 25 --every 0.5 --crop 0.15,0.1,0.35,0.9`; `npm run film -- cake 11 --from 1 --to 1.5 --every 0.5 --crop 0.1,0.1,0.35,0.9`; `npm run film -- cake 13 --from 7.7 --to 8.1 --every 0.4 --crop 0.25,0.3,0.75,0.7`
 - Wrong: At the end of page 10 both pouches are heaped with pearls. One page on they are empty, and stay so. On page 13 pearls fly through the air to the table, past the belly of father, while Hans stands still with his arms down.
 - Should be: Full pouches on pages 11 and 12 and at the start of 13. Hans puts pearls in with his hand on page 10, and on page 13 pours them on the table from his two hands; after that the pouches are empty.
@@ -265,6 +273,8 @@ Mended in d1a6630.
 
 ### C27. The duck cannot be seen
 **CAKE-C** · rank 2 · page 11 (duck), 0–9 s, "Eendje, eendje, mogen we op je rug?" and "Eén voor één". Tablet, phone, calm.
+
+Mended in 7feb893.
 
 - See it: `npm run film -- cake 11 --from 1 --to 7 --every 3`
 - Wrong: We see three backs. The white duck is behind Gretel, only its tail sticks out, and it faces away while it speaks.
@@ -274,6 +284,8 @@ Mended in d1a6630.
 ### C28. A weak ending on the far bank
 **CAKE-C** · rank 2 · page 11 (duck), 23.5–29 s, after the last crossing. Tablet, phone, calm.
 
+Mended in 7feb893.
+
 - See it: `npm run film -- cake 11 --from 25 --to 27 --every 2`
 - Wrong: Everybody is small at the top, the duck covers Gretel and Pip, and the lower half is empty grass and water. On the way an orange foot of the duck also pokes through the stones of the bank (14.5 and 19.5–20.6 s).
 - Should be: Closer: three friends side by side on the bank, waving, the duck on the water before them at the side, covering nobody.
@@ -281,6 +293,8 @@ Mended in d1a6630.
 
 ### C29. Flying through Gretel
 **CAKE-C** · rank 2 · page 12 (back), 7.5–14.4 s, "Zes, vijf, vier...", game. Tablet, phone, calm.
+
+Mended in 7feb893.
 
 - See it: `npm run film -- cake 12 --from 8.9 --to 10.7 --every 0.9 --crop 0.2,0.1,0.75,0.9`; `npm run film -- cake 12 --from 13.8 --to 14.8 --every 0.1 --crop 0.25,0.1,0.6,0.7`
 - Wrong: The paths of the pearls and pebbles go through the back and the braid of Gretel. At 14.3 s there is a cloth with pearls, at 14.4 s there is none.
@@ -290,6 +304,8 @@ Mended in d1a6630.
 ### C30. The homecoming is hidden
 **CAKE-C** · rank 2 · page 12 (back), 17–21.5 s, "En daar, achter de bomen, stond hun eigen huis". Tablet, phone, calm.
 
+Mended in 7feb893.
+
 - See it: `npm run film -- cake 12 --from 18 --to 20 --every 2`
 - Wrong: The children and Pip stand in one clump before the house, heads at the edge of the roof, door covered. The lit window does not belong to the light of the day.
 - Should be: The house free on one side with its door in sight, the three on the other side, Pip and one child with their face half to us, pointing. Either dusk with a lit window or day with a dark one.
@@ -297,6 +313,8 @@ Mended in d1a6630.
 
 ### C31. The wolf does nothing, the house has healed
 **CAKE-C** · rank 2 · page 13 (feast), 12–25 s, "En de heks? Die riep tot de wolf voorbijkwam" up to "Dat beloofde ze". Tablet, phone, calm.
+
+Mended in 7feb893.
 
 - See it: `npm run film -- cake 13 --from 12 --to 20 --every 4`; `npm run film -- cake 13 --from 21.6 --to 24 --every 1.2`
 - Wrong: He comes in half cut off, then stands still with the same outline while he asks his question and she promises. The door then opens by itself. The knob, shutter and roof corner that were broken off on page 5 (and still gone on page 6) are back.
@@ -306,6 +324,8 @@ Mended in d1a6630.
 ### C32. The pumpkin inflates
 **CAKE-C** · rank 2 · page 13 (feast), 25.5–26.1 s, "Uit de tuin van de heks kreeg Pip een pompoen, bijna zo groot als hijzelf". Tablet, phone, calm.
 
+Mended in 7feb893.
+
 - See it: `npm run film -- cake 13 --from 25.5 --to 26.1 --every 0.2 --crop 0.15,0.05,0.7,0.95`
 - Wrong: A pumpkin grows from a dot to full size beside Pip in 0.6 s, with no giver near. Later his muzzle is in it. This is the thing he needs in the next tale.
 - Should be: Father (or the two children together) rolls or carries it in from the left and sets it down before Pip. Pip sniffs at it and cheers, without touching its skin.
@@ -313,6 +333,8 @@ Mended in d1a6630.
 
 ### C33. Not everybody sleeps
 **CAKE-C** · rank 2 · page 13 (feast), 31–42 s, "Slaap lekker, Hans... En jij ook. Slaap lekker." Tablet, phone, calm.
+
+Mended in 7feb893.
 
 - See it: `npm run film -- cake 13 --from 34 --to 41 --every 3.5`
 - Wrong: The children sleep, but father stands awake in the middle with open eyes. Of Pip only ears and a bit of back show behind the pumpkin. Rule 4 of the project: "Every tale ends calmly, with everybody asleep".
@@ -404,3 +426,18 @@ Time of day: p1 day to night; p2 day; p3 dusk to night; p4 dawn to day; p5 day; 
 - Games with the space bar, and wrong touches on other pages than 1. On page 1 wrong taps simply lay the next pebble, which is fine. Doing nothing was tried on pages 1, 8, 9 and 11: Pip helps after a while and no page gets stuck.
 - Other languages than Dutch.
 - Likely causes come from reading the source; no mend was tried out.
+
+## Rows of the cross-tale table that are this tale's
+
+- X1, the portrait on his wall: mended in 7feb893, a child's drawing of two children and a duck.
+- X2, the same things in every house: mended in 676f756, sweet jars, a lollipop and a peppermint rug in her kitchen.
+- X3, figures that drop into place: looked at the first 0.7 s of all thirteen pages; every page already opens in pose.
+- X4, stars: this tale already used the shared star.
+- X5, smoke and dust: mended in 676f756, the cloud with bumps.
+- X6, a present that floats to Pip: mended in 7feb893 (C32), their father rolls the pumpkin in.
+- X7, everybody asleep at the end: mended in 7feb893 (C33).
+- X8, the trees close by: mended in e81d8d0 (C35).
+
+Of the small things seen in passing: the pancakes lie on the plate from the start (676f756). Not mended: no bed is to be
+seen at "soft beds" on page 6, and her hat and shoe lie just outside the picture on page 10.
+

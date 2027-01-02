@@ -30,6 +30,13 @@ export function behind(far) {
 }
 /** Where the six pebbles fall, from the door on: a good step apart, so that it reads as a trail. */
 export const TRAIL = Object.freeze([2.4, 3.3, 4.05, 4.75, 5.45, 6.15]);
+/** Where the first one that is found again lies: in the grass behind the path. */
+export const FOUND = Object.freeze([2.55, 1.68]);
+/** The trees and bushes before the cottage, in two halves that part: on the way home it is hidden behind them. */
+const SCREEN = Object.freeze([
+  [[-4.4, -1, 1, 'beech'], [-3, -1.25, 1.15, 'oak'], [-2.2, -1.5, 1.1, 'beech'], [-3.4, -1.45, 0.75, 'lime'], [-4.7, -1.6, 0.8, 'oak'], [-3.9, -0.75, 1.55, 'bush2'], [-2.7, -0.8, 1.6, 'bush']],
+  [[-1.6, -1.2, 0.9, 'lime'], [-0.65, -1.25, 0.68, 'oak'], [-0.45, -1.35, 0.85, 'birch'], [-1.65, -0.75, 1.5, 'bush2'], [-0.6, -0.8, 1.4, 'bush']],
+]);
 
 function cottage() {
   const g = new Group();
@@ -77,14 +84,29 @@ export function path() {
   g.add(land.group);
   const home = cottage();
   g.add(home.object);
+  const screen = SCREEN.map((half) => land.clump(/** @type {any} */ (half)));
+  const [x, z] = FOUND;
+  const tuft = land.clump([[x - 0.2, z + 0.02, 0.85, 'grass'], [x + 0.17, z - 0.04, 1, 'grass'], [x + 0.02, z - 0.16, 1.1, 'grass']]);
+  const bare = () => {
+    for (const one of [...screen, tuft]) {
+      one.visible = false;
+      one.position.set(0, 0, 0);
+    }
+  };
+  bare();
   return {
     group: g,
     land,
     window: home.window,
+    cottage: home.object,
+    screen,
+    tuft,
     /** By day, or in the evening with the window lit. @param {'day'|'dawn'|'night'} light */
     reset(light = 'day') {
       land.light(light);
       home.window(false);
+      home.object.visible = true;
+      bare();
     },
     update(t, calm) {
       land.update(t, calm);

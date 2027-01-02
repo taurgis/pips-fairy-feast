@@ -25,6 +25,11 @@ const MEET = 0.025;
 /** What is lower than this lies on the ground: shadows. */
 const LOW = 0.1;
 
+/**
+ * Where the story itself has two of them touch: home again, their father holds them both. Only until they let
+ * go, in the fourth sentence. */
+const HELD = ['feast: hans and father', 'feast: gretel and father'];
+
 function stage() {
   const engine = {
     preset: 'saver', camera: new PerspectiveCamera(30, 2.2), scene: new Scene(), sun: { intensity: 1 }, sky: { intensity: 1 },
@@ -100,6 +105,7 @@ test('nobody passes through anybody on any page', { timeout: 900_000 }, () => {
       for (const [i, one] of seen.entries()) {
         for (const other of seen.slice(i + 1)) {
           if (boxesMeet(one.box, other.box) && met(one.points, other.points)) {
+            if (HELD.includes(`${page.id}: ${one.who} and ${other.who}`) && at < times.lines[3][1]) continue;
             const key = `page ${n + 1}: ${one.who} and ${other.who}`;
             if (!hits.has(key)) hits.set(key, at.toFixed(1));
           }

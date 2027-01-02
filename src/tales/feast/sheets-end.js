@@ -3,7 +3,7 @@
  * that goes to sleep.
  */
 
-import { Vector3 } from 'three';
+import { Quaternion, Vector3 } from 'three';
 import { tie } from '../../render/figures/wolf-cloth.js';
 import { DOOR, END_SEAT, SEATS, TABLE } from './places/hall.js';
 import { PIP_AT } from './places/night.js';
@@ -14,13 +14,45 @@ export const PLATE_AT = Object.freeze(SEATS.map(([x]) => Object.freeze([x, TABLE
 
 /** Where his bow sits, from the wolf's neck. */
 const CHEST = new Vector3(0, -0.1, 0.16);
+/** Where Pip holds a spoon crosswise in his mouth, from his head. */
+const MOUTH = new Vector3(0, -0.06, 0.215);
+const ACROSS = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.6).multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2));
+/** How large a spoon is, and the small sister's, which is the biggest. */
+const SPOON = 1.5;
+const HUGE = SPOON * 1.5;
+/** How large the wolf is everywhere else. */
+const WOLF = 1.68;
+/** The wolf's own plate, at the end of the table beside him. */
+const HIS_PLATE = Object.freeze([2.62, TABLE.y + 0.005, -0.74]);
 
 /** @param {import('./set.js').Toolbox} S */
 export function endSheets(S) {
   const { tall, small, stepmother, wolf, pip, go, cast, items, places, later, box, L, long, sound, dim, slant } = S;
 
   const sisters = () => /** @type {const} */ ([tall, small, stepmother]);
-  const sorry = (who) => Object.assign(who, { cross: false, want: { brow: 0.4, worry: 1, headX: 0.25 } });
+  /** Head down, mouth turned down, brows up in the middle, hands together. `peep`: looks up a little. */
+  const sorry = (who, peep = false) => Object.assign(who, {
+    // The face that is cross has the only mouth that turns down; its worry is counted the other way round.
+    cross: true,
+    want: {
+      brow: 0.5, worry: -1, headP: peep ? 0.12 : 0.38, lids: peep ? 0 : 0.35, wide: peep ? 0.4 : 0,
+      upLx: 0.5, upRx: 0.5, upLz: -0.1, upRz: -0.1, elL: 1.15, elR: 1.15, twL: 0.55, twR: 0.55,
+    },
+  });
+  const glad = (who) => Object.assign(who, { cross: false, want: { brow: 0.4 } });
+
+  /** Pip keeps one, crosswise in his mouth, as a fox carries. */
+  function inMouth(one) {
+    one.visible = true;
+    one.scale.setScalar(1.6);
+    cast.posed(() => {
+      const on = pip.bones.head;
+      on.updateWorldMatrix(true, false);
+      one.position.copy(on.localToWorld(MOUTH.clone()));
+      on.getWorldQuaternion(one.quaternion).multiply(ACROSS);
+    });
+  }
+
 
   /** The wedding table, with a plate and a fork for everybody. */
   function wedding() {
@@ -55,7 +87,7 @@ export function endSheets(S) {
       wedding();
       seatAll(cast, { row: WEDDING });
       sit(cast, 'belle', 3);
-      go.pip.put(-2.3, 1.7, 1.4);
+      go.pip.put(-1.75, 1.8, 1.3);
       cast.carries(['spoons']);
       box(0, 1.35, 7.4, 4.2, [0, 1.25, 5.8, 5.8]);
       later(L(1, 0), () => {
@@ -65,7 +97,7 @@ export function endSheets(S) {
       later(L(2, 0), () => box(0, 1.15, 6.2, 3.4, [0, 1.1, 4.8, 5]));
       later(L(3, 0), () => {
         cast.carries([]);
-        go.pip.put(-2.3, 1.7, 1.4);
+        go.pip.put(-1.75, 1.8, 1.3);
         pip.setPose('cheer');
         sound('yip');
       });
@@ -77,14 +109,12 @@ export function endSheets(S) {
       later(L(6, 0), () => {
         pip.setPose(null);
         pip.look(null);
-        pip.group.updateMatrixWorld(true);
-        const spoon = items.spoons[8];
-        spoon.visible = true;
-        spoon.position.set(pip.group.position.x + 0.5, 0.86, pip.group.position.z + 0.16);
-        spoon.rotation.set(0, Math.PI / 2, 0);
+        // One from the bottom of the heap: the others lie on the table. He turns his face to us with it.
+        go.pip.face(0.35);
+        inMouth(items.spoons[0]);
         pip.poke(1);
-        cast.spark([spoon.position.x, 1.2, spoon.position.z], 8);
-        box(-1.6, 1.15, 4.4, 2.8, [-2.4, 1.05, 3, 3.4]);
+        cast.spark([-1.5, 1.2, 1.9], 8);
+        box(-1.1, 1.15, 4.4, 2.8, [-1.8, 1.05, 3, 3.4]);
       });
     },
 
@@ -96,41 +126,47 @@ export function endSheets(S) {
         const [x, y, z] = PLATE_AT[i];
         items.spoons[i].visible = true;
         items.spoons[i].position.set(x + 0.23, y + 0.005, z);
-        // The small sister's is the one that is as big as she is.
-        items.spoons[i].scale.setScalar(i === PLATE_AT.length - 1 ? 3.3 : 1.5);
+        // The small sister's is the biggest.
+        items.spoons[i].scale.setScalar(i === PLATE_AT.length - 1 ? HUGE : SPOON);
       }
+      items.plates[7].visible = true;
+      items.plates[7].position.set(...HIS_PLATE);
+      // At table he makes himself small: his head a little above the others.
+      wolf.group.scale.setScalar(WOLF * 0.86);
       seatAll(cast, { row: WEDDING });
       sit(cast, 'belle', 3);
-      const chairs = { tall: SEATS[0], stepmother: SEATS[5], small: SEATS[6] };
       const looking = ['belle', 'prince', 'king', 'baker', 'stepmother'];
       const door = [DOOR.x, 1, DOOR.z];
-      go.tall.put(DOOR.x - 0.45, DOOR.z + 1.15, -0.8);
-      go.small.put(DOOR.x + 0.55, DOOR.z + 1.55, -1);
-      go.stepmother.put(DOOR.x - 1.55, DOOR.z + 1, -0.6);
-      // Out of everybody's way, and small.
-      go.pip.put(-4.35, 0.5, 1.2);
-      for (const who of sisters()) sorry(who);
-      box(2.4, 1.3, 6.4, 3.6, [4.1, 1.3, 3.4, 4.4]);
-      // She has not said it yet, and the tall one has the longer way: round the whole table.
-      later(L(2, 0.1), () => {
-        cast.actors.belle.do('nod');
-        box(0.5, 1.3, 10.2, 4.6, [1, 1.2, 6.8, 6.6]);
-        for (const who of [tall, stepmother]) who.want = {};
-        go.stepmother.go([[3.45, -1.9], [2.9, -1.7], chairs.stepmother], -0.15, 1.5);
-        go.tall.go([[4.4, -0.9], [4.1, 0.3], [2.8, 0.6], [-1.6, 0.6], [-3.4, -0.1], [-3.45, -1.5], chairs.tall], 0.25, 2.9);
-      });
+      // Before the door, close together, and free of every chair.
+      go.stepmother.put(3.5, -1.45, -0.35);
+      go.tall.put(5.3, -1.4, -0.6);
+      go.small.put(4.4, -0.82, -0.4);
+      go.pip.put(-2.4, 0.9, 1.2);
+      sorry(stepmother);
+      sorry(tall);
+      sorry(small, true);
+      cast.actors.belle.look([4.4, 1, -1.3]);
+      box(2.8, 1.3, 6, 3.4, [4.3, 1.2, 3.2, 4.2]);
       later(L(3, 0), () => {
-        small.want = {};
-        small.do('wave');
-        go.small.go([[3.9, -1.95], [3.3, -1.85], chairs.small], -0.2, 1.5);
+        cast.actors.belle.do('wave');
+        box(1.5, 1.3, 9, 4.4, [2.3, 1.2, 5.8, 6.4]);
       });
-      later(L(5, 0), () => {
-        small.sit = true;
-        stepmother.sit = true;
+      // They come in one behind another, between the table and the chairs, each to the nearest free one.
+      [[stepmother, go.stepmother, 4], [tall, go.tall, 5], [small, go.small, 6]].forEach(([who, walk, seat], i) => {
+        const z = SEATS[seat][1];
+        // Wide skirts want a little more room than the chairs are apart.
+        const x = SEATS[seat][0] + [-0.03, 0.06, 0.04][i];
+        // The small one waits until her sister is past her.
+        later(L(3, [0.3, 0.8, 2.1][i]), () => {
+          glad(who);
+          walk.go(seat === 6 ? [[3.45, -1.55], [x, z]] : [[3.45, -1.62], [2.88, -1.62], [x, z]], -x * 0.03, 1.5);
+        });
+        later(L(6, -1.75 + i * 0.6), () => {
+          who.sit = true;
+          who.want = {};
+        });
       });
-      later(L(6, -0.15), () => {
-        tall.sit = true;
-      });
+      later(L(5, 0), () => cast.actors.belle.look(null));
       later(L(6, 0), () => {
         sound('knock');
         places.hall.knock();
@@ -140,14 +176,14 @@ export function endSheets(S) {
         pip.look(door);
         box(3.6, 1.3, 5, 3.2, [4.5, 1.35, 2.8, 4.2]);
       });
-      later(L(6, 1.1), () => {
+      later(L(6, 0.85), () => {
         places.hall.open();
         sound('door');
       });
-      // Out of the dark, alone, combed and with his bow.
-      later(L(7, -0.2), () => {
-        go.wolf.put(DOOR.x, DOOR.z - 0.9, 0);
-        go.wolf.go([[DOOR.x, DOOR.z + 0.6]], -0.25, 0.9);
+      // Out of the dark, alone, combed and with his bow: only when the door stands open far enough.
+      later(L(7, 0.3), () => {
+        go.wolf.put(DOOR.x, DOOR.z - 0.55, 0);
+        go.wolf.go([[DOOR.x, DOOR.z + 0.6]], -0.25, 0.85);
         bow();
       });
       later(L(8, -0.2), () => wolf.setPose('think'));
@@ -156,7 +192,7 @@ export function endSheets(S) {
         for (const who of [...looking, 'tall', 'small']) cast.actors[who].do?.('nod');
         cast.choir.cheer();
         sound('yay');
-        box(2, 1.3, 7.4, 4, [3.4, 1.3, 4, 5.2]);
+        box(1.4, 1.3, 8.8, 4.4, [3.4, 1.3, 4, 5.2]);
       });
       later(L(9, 0.4), () => {
         for (const who of [...looking, 'tall', 'small']) cast.actors[who].look(null);
@@ -165,7 +201,7 @@ export function endSheets(S) {
       });
       // Up on the chair that was waiting for him.
       later(L(10, 1), () => {
-        go.wolf.leap(END_SEAT[0], END_SEAT[1], 0.36, -1.15, 0.4, 0.6);
+        go.wolf.leap(END_SEAT[0], END_SEAT[1], 0.23, -1.15, 0.5, 0.6);
         go.wolf.hold('stand');
       });
       later(L(10, 2.4), () => {
@@ -178,7 +214,7 @@ export function endSheets(S) {
 
     // danced and ate | the lights go out | the wolf slept | Pip curled up | sleep well …
     sleep() {
-      go.wolf.put(PIP_AT[0] - 2.3, PIP_AT[2] - 0.35, 0.9);
+      go.wolf.put(PIP_AT[0] - 2.35, PIP_AT[2] + 0.55, 0.9);
       // He sits, so that he can lie down: a walker that stands would hold him up.
       go.wolf.hold('stand');
       bow();
@@ -195,7 +231,7 @@ export function endSheets(S) {
       });
       later(L(1, 0.4), () => dim(0.25));
       later(L(2, -0.2), () => {
-        box(-0.7, 0.5, 4.6, 2.7, [-0.9, 0.5, 4, 4.2]);
+        box(-0.95, 0.5, 5, 2.9, [-1, 0.5, 4.2, 4.4]);
         wolf.setPose('tired');
         wolf.doze?.(true);
         later(L(2, 0.8), () => sound('snore'));
