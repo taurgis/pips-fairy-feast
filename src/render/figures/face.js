@@ -8,7 +8,7 @@ import { dome, loft, strand } from './loft.js';
 import { ball, flat, placed, rope, solid, sparing } from './shapes.js';
 
 const { sin, cos, max, sqrt, sign, exp, PI } = Math;
-export const R = 0.4;
+const R = 0.4;
 const INK = '#1d3b40';
 const LINE = '#4a2c22';
 
@@ -19,15 +19,26 @@ export const on = (a, e, off = 0) => [sin(a) * cos(e) * (R + off), 0.36 + sin(e)
 
 const bump = (v, at, wide) => exp(-(((v - at) / wide) ** 2));
 
+/** Works out the shade of a face as if it looked up a little: or half of it turns brown when it looks aside. */
+function lit(head) {
+  const { normal } = head.attributes;
+  for (let i = 0; i < normal.count; i++) {
+    const y = normal.getY(i) + 0.7;
+    const long = Math.hypot(normal.getX(i), y, normal.getZ(i)) || 1;
+    normal.setXYZ(i, normal.getX(i) / long, y / long, normal.getZ(i) / long);
+  }
+  return head;
+}
+
 /** The skull with its cheeks and chin. `jaw`: how wide it stays below, `cheeks` how full they are. */
-export const skull = (skin, { jaw = 0, cheeks = 1 } = {}) => ball([0, 0.36, 0], [R, R * 0.95, R * 0.92], skin, (v, u) => {
+export const skull = (skin, { jaw = 0, cheeks = 1 } = {}) => lit(ball([0, 0.36, 0], [R, R * 0.95, R * 0.92], skin, (v, u) => {
   const low = max(0, -u.y);
   v.x *= 1 - (0.2 - jaw) * low ** 2.2 + 0.035 * cheeks * bump(u.y, -0.28, 0.24);
   v.z *= 1 - 0.1 * low ** 2;
   if (u.z > 0) v.z += 0.022 * bump(u.y, -0.72, 0.2) * bump(u.x, 0, 0.35);
   // The back of the head is fuller than the face is.
   else v.z *= 1 + 0.05 * bump(u.y, 0.15, 0.5);
-});
+}));
 
 /** An ear with its hollow. */
 const ear = (s, skin) => [ball([s * 0.398, 0.335, -0.015], [0.034, 0.072, 0.056], skin, (v, u) => {

@@ -3,6 +3,7 @@
 import { Group } from 'three';
 import { bake } from '../../render/figures/bake.js';
 import { ball, block, flat, loop, rod, rope, solid } from '../../render/figures/shapes.js';
+import { unlined } from './cake-props.js';
 
 /** How tall a flower to be picked stands. */
 export const TALL = 1.25;
@@ -152,20 +153,37 @@ export function knife() {
   ], [block([0.24, 0.045, 0.02], [0.4, 0.016, 0.006], '#ffffff', 0.004)]));
   const { object } = bake(group);
   object.visible = false;
-  return object;
+  return unlined(object);
 }
 
-/** Her hood as it hangs over the bed post for the night: the top over the knob, the cape falling in two folds. */
+/** Her cape as it hangs over the bed post for the night: the hood with its point, the cream tie and the cape flaring below. */
 export function hungHood() {
   const group = new Group();
   const red = '#e02d35';
   const fold = '#b91f29';
+  const tie = '#fff1d6';
   group.add(
     solid([
-      ball([0, 0.02, 0], [0.17, 0.13, 0.16], red),
-      ball([0.05, -0.17, 0.09], [0.15, 0.24, 0.07], red, null, [0, 0, 0.14]),
-      ball([-0.07, -0.21, 0.08], [0.11, 0.25, 0.06], fold, null, [0, 0, -0.16]),
-      ball([0.03, -0.27, 0.13], [0.07, 0.17, 0.035], red, null, [0, 0, 0.06]),
+      // The hood over the knob, its point drooping to one side, the dark lining showing under its edge.
+      ball([0, 0.03, 0], [0.17, 0.17, 0.14], red, (v, u) => {
+        const tip = Math.max(0, -u.x) ** 3;
+        v.x *= 1 + 0.9 * tip;
+        v.y -= 0.11 * tip;
+      }),
+      ball([0.02, -0.11, 0.07], [0.14, 0.05, 0.08], '#6f1119'),
+      // The cape: narrow at the neck, wide at a flat hem with three points of cloth.
+      ball([0, -0.36, 0.01], [0.24, 0.26, 0.075], red, (v, u) => {
+        v.x *= 0.72 - 0.5 * u.y;
+        if (u.y < -0.5) v.y = -0.13 - 0.035 * Math.abs(Math.sin(u.x * 5));
+      }),
+      ball([-0.08, -0.37, 0.075], [0.028, 0.14, 0.02], fold, null, [0, 0, -0.22]),
+      ball([0.08, -0.37, 0.075], [0.028, 0.14, 0.02], fold, null, [0, 0, 0.22]),
+      // Tied at the neck with a bow.
+      ball([-0.055, -0.16, 0.13], [0.055, 0.032, 0.025], tie, null, [0, 0, -0.35]),
+      ball([0.055, -0.16, 0.13], [0.055, 0.032, 0.025], tie, null, [0, 0, 0.35]),
+      ball([0, -0.165, 0.14], 0.028, tie),
+      ball([-0.03, -0.24, 0.12], [0.016, 0.07, 0.014], tie, null, [0, 0, -0.25]),
+      ball([0.035, -0.24, 0.12], [0.016, 0.07, 0.014], tie, null, [0, 0, 0.25]),
     ]),
   );
   const { object } = bake(group);

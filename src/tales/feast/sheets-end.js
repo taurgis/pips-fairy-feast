@@ -29,7 +29,6 @@ const HIS_PLATE = Object.freeze([2.62, TABLE.y + 0.005, -0.74]);
 export function endSheets(S) {
   const { tall, small, stepmother, wolf, pip, go, cast, items, places, later, box, L, long, sound, dim, slant } = S;
 
-  const sisters = () => /** @type {const} */ ([tall, small, stepmother]);
   /** Head down, mouth turned down, brows up in the middle, hands together. `peep`: looks up a little. */
   const sorry = (who, peep = false) => Object.assign(who, {
     // The face that is cross has the only mouth that turns down; its worry is counted the other way round.
