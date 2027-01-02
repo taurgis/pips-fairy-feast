@@ -40,9 +40,10 @@ export function inRoom(S) {
       belly.stones(stones);
       here.cover(cast.lumps.lying(stones), 0, true);
     },
-    /** The basket that Little Red Riding Hood let go of. */
+    /** The basket that Little Red Riding Hood let go of, with the three flowers still in it. */
     dropped() {
       red.held = null;
+      for (const i of [0, 1, 2]) basket.flower(i);
       basket.removeFromParent();
       red.group.parent.add(basket);
       // Its round bottom reaches 18 cm under its own middle: it stands on the rug, not in it.

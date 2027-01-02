@@ -1,7 +1,7 @@
 /**
  * @file Grandmother's cap is too small for a wolf. The child pushes the ear that sticks out: it folds under
- * like dough and the other one shoots out. He gets crosser each time: the cap slides over one eye, sits back
- * to front, both ears come out, and at last he gives up and pulls the blanket up to his nose.
+ * like dough and the other one shoots out. He gets crosser each time: the cap slides over one eye, then over
+ * the other, both ears come out, and at last he gives up. The cap stays on his head, its bow in front.
  */
 
 import { Vector3 } from 'three';
@@ -11,16 +11,17 @@ import { spot } from './finger.js';
 const TWICE = 0.45;
 const TUCKED = 0.22;
 const OUT = 1.2;
+/** How far the cap rests above its place: any higher and it floats over his head. */
+const SITS = 0.02;
 
 /** @param {import('../set.js').Stage} stage */
-export function capAct({ theatre, cast, places, sound }) {
+export function capAct({ theatre, cast, sound }) {
   const { wolf, pip } = cast.actors;
   const { hat } = wolf;
-  const { room } = places;
   const ears = [wolf.bones.earL, wolf.bones.earR];
   /** Each ear: how far out, its speed and where it goes. */
   const ear = [{ at: OUT, speed: 0, to: OUT }, { at: TUCKED, speed: 0, to: TUCKED }];
-  const jump = { at: 0.12, speed: 0, to: 0.12 };
+  const jump = { at: SITS, speed: 0, to: SITS };
   let out = 0;
   let pushes = 0;
   let since = 9;
@@ -45,14 +46,16 @@ export function capAct({ theatre, cast, places, sound }) {
       // Over one eye.
       hat.tip = out ? -0.55 : 0.55;
       hat.x = out ? -0.1 : 0.1;
-      jump.to = -0.05;
+      jump.to = -0.03;
       wolf.feel('sulk');
+      // Half turned: seen from the front with his head down, his snout hangs like a trunk.
+      Object.assign(wolf.turned, { headX: -0.28, headY: 0.38 });
       sound('growl');
     } else if (pushes === 3) {
-      hat.tip = 0;
-      hat.x = 0;
-      hat.turn = Math.PI;
-      jump.to = 0.08;
+      // Over the other eye.
+      hat.tip = out ? -0.6 : 0.6;
+      hat.x = out ? -0.12 : 0.12;
+      jump.to = -0.03;
     } else if (pushes === 4) {
       // Both ears out, through the seams.
       hat.size = 0.92;
@@ -60,6 +63,7 @@ export function capAct({ theatre, cast, places, sound }) {
       ear[1].to = OUT;
       wolf.feel('angry');
       wolf.flush(true);
+      jump.to = SITS;
       sound('growl');
     } else if (pushes >= 5) {
       wolf.flush(false);
@@ -120,7 +124,7 @@ export function capAct({ theatre, cast, places, sound }) {
     /** @param {number} x @param {number} y @param {boolean} down */
     touch(x, y, down) {
       if (!down) return false;
-      const things = [0, 1].map((i) => ({ at: tip(i), r: 0.55, what: 'ear', run: () => push(i) }));
+      const things = [0, 1].map((i) => ({ at: tip(i), r: 0.75, what: 'ear', run: () => push(i) }));
       const hit = theatre.nearest(things, x, y);
       hit?.run();
       return Boolean(hit);
@@ -175,9 +179,8 @@ export function capAct({ theatre, cast, places, sound }) {
       const was = after;
       after += dt;
       if (was === 0 || (was < 0.5 && after >= 0.5)) {
-        room.cover(cast.lumps.sitting, 1);
         sound('creak');
-        // Chin up over the quilt and half turned: seen from the front his snout hangs like a trunk.
+        // Chin up and half turned: seen from the front his snout hangs like a trunk.
         wolf.turned.headX = -0.28;
         wolf.turned.headY = 0.38;
       }

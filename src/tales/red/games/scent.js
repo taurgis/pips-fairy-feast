@@ -1,5 +1,5 @@
 /**
- * @file Pip's nose: a ribbon of scent with little cakes and paw prints. The child draws his nose along it; he
+ * @file Pip's nose: ribbons of scent with little cakes and paw prints. The child draws his nose along it; he
  * sniffs faster the nearer he is, goes under the rug where it goes under, and comes out with a slipper on his nose.
  */
 
@@ -66,8 +66,8 @@ export function scentAct({ theatre, cast, sound }) {
       scent.object.visible = true;
       pip.setPose(null);
       sound('sniff');
-      // With the ears and the cap of who lies in the bed.
-      theatre.box(-0.25, 1.65, 5.6, 4.1, [-0.35, 1.7, 5.1, 4.2]);
+      // With the ears and the cap of who lies in the bed, and her, waiting to the right of the trail.
+      theatre.box(-0.05, 1.65, 5.9, 4.1, [0.05, 1.7, 5.4, 4.2]);
     },
     /** @param {number} x @param {number} y @param {boolean} down */
     touch(x, y, down) {
