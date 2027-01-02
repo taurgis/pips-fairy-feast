@@ -191,6 +191,7 @@ Mended in e8272af.
 - Likely cause: Main light from the left and the step of the toon shade (src/render/look.js:13–17, `shade.k`); perhaps the hood throws its own shadow (not sure). A lighter shade colour for skin would do.
 - Shared: yes.
 - Taste: partly. See "Choices" in [`pictures.md`](pictures.md).
+- Mended in dd8d775: the head's shade is worked out as if the face looked up a little; the owner saw before and after.
 
 ### R21. The cake comes out of nothing and the knife cuts by itself
 **RED-C** · rank 2 · Page 12, 21.5–25 s, "En ze sneed de koek in vier stukken". Tablet, phone, calm.
