@@ -1,7 +1,7 @@
 /**
  * @file Back along the pebbles: a row of lights through the grass, the nearest the brightest. The three hop
  * to the stone that is touched; it rings, a tone lower each time, and Hansel picks it up. His pockets are
- * full, so for each pebble that goes in a pearl pops out, and Pip catches it in his porridge pan.
+ * full, so for each pebble that goes in a pearl pops out, and Pip catches it in grandmother's handkerchief.
  */
 
 import { spot, TAP, timers, shows } from '../../../render/stage/kit.js';
@@ -14,7 +14,7 @@ export function backAct({ theatre, cast, sound }) {
   const { hans, gretel, pip } = cast.actors;
   const { go, stones, fx, items } = cast;
   const clock = timers();
-  const pan = items.porridge;
+  const { cloth } = items;
   let got = 0;
   let walking = false;
   let finger = null;
@@ -24,14 +24,14 @@ export function backAct({ theatre, cast, sound }) {
 
   const at = (i) => [stones[i].group.position.x, 0.08, stones[i].group.position.z];
 
-  /** A pearl pops out of his pocket and lands in Pip's pan. */
+  /** A pearl pops out of his pocket and lands in Pip's handkerchief. */
   function pearl() {
     const one = items.pearls[caught % items.pearls.length];
     const p = hans.group.position;
     cast.drop(one, [p.x + 0.15, 0.7, p.z + 0.15]);
-    const q = pan.position;
+    const q = cloth.position;
     sound('pop');
-    cast.arc(one.position, { x: q.x + ((caught % 3) - 1) * 0.07, y: q.y + 0.25 + Math.floor(caught / 3) * 0.05, z: q.z }, 0.6, 0.85, (k) => {
+    cast.arc(one.position, { x: q.x + ((caught % 3) - 1) * 0.07, y: q.y + 0.1 + Math.floor(caught / 3) * 0.06, z: q.z }, 0.6, 0.85, (k) => {
       if (k >= 1) {
         sound('clink');
         pip.hop(0.08);
@@ -87,9 +87,11 @@ export function backAct({ theatre, cast, sound }) {
     },
     start() {
       theatre.box(0.75, 0.6, 5.2, 3.6, [0.75, 0.65, 4.2, 4.8]);
-      pan.visible = true;
-      pan.scale.setScalar(1.1);
-      pan.position.set(pip.group.position.x - 0.55, 0.02, pip.group.position.z + 0.25);
+      // Off his neck, and held out.
+      cast.carries([]);
+      cloth.visible = true;
+      cloth.scale.setScalar(1.1);
+      cloth.position.set(pip.group.position.x - 0.55, 0.02, pip.group.position.z + 0.25);
     },
     /** @param {number} px @param {number} py @param {boolean} down */
     touch(px, py, down) {
@@ -137,15 +139,22 @@ export function backAct({ theatre, cast, sound }) {
       time += dt;
       clock.update(dt);
       if (after >= 0) after += dt;
+      // Tied up again, with the pearls in it, before they go on.
+      if (after >= 1.2 && cloth.visible) {
+        cloth.visible = false;
+        for (const one of items.pearls) one.visible = false;
+        cast.carries(['hanky']);
+        sound('pop');
+      }
       // The nearest shines the most, and breathes.
       for (let i = got; i < COUNT; i += 1) stones[i].shine(i === got ? 1.1 + Math.sin(time * 4) * 0.35 : 0.45);
       if (walking && !go.hans.going) arrived();
-      // The pan goes along in front of Pip's paws.
+      // The handkerchief goes along in front of Pip's paws.
       const p = pip.group.position;
-      pan.position.x += (p.x - 0.55 - pan.position.x) * Math.min(1, dt * 6);
-      pan.position.z += (p.z + 0.25 - pan.position.z) * Math.min(1, dt * 6);
+      cloth.position.x += (p.x - 0.55 - cloth.position.x) * Math.min(1, dt * 6);
+      cloth.position.z += (p.z + 0.25 - cloth.position.z) * Math.min(1, dt * 6);
       items.pearls.forEach((one, n) => {
-        if (n < caught - 1 && one.visible) one.position.set(pan.position.x + ((n % 3) - 1) * 0.07, 0.27 + Math.floor(n / 3) * 0.05, pan.position.z);
+        if (n < caught - 1 && one.visible) one.position.set(cloth.position.x + ((n % 3) - 1) * 0.07, 0.12 + Math.floor(n / 3) * 0.06, cloth.position.z);
       });
     },
     stop() {

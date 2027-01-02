@@ -19,6 +19,8 @@ export const CROSS = Object.freeze({
 });
 /** The pebbles as they are met on the way home: the last one laid comes first. */
 const HOMEWARD = Object.freeze([...TRAIL].reverse());
+/** Where Pip's pan of porridge has stood all the while. */
+const PAN = Object.freeze([TABLE.x + 0.35, TABLE.top + 0.02, TABLE.z + 0.05]);
 
 /** @param {import('./set.js').Toolbox} S */
 export function homeSheets(S) {
@@ -106,7 +108,7 @@ export function homeSheets(S) {
       });
     },
 
-    // there was dad | looked everywhere | porridge on the table | pearls | the witch? | called till the wolf |
+    // there was dad | looked everywhere | the porridge still on the table | pearls | the witch? | called till the wolf |
     // promise? | he asked | she promised | out, black with soot | a pumpkin | sleep well Hans | Gretel | you
     // too | sleep well
     feast() {
@@ -116,7 +118,7 @@ export function homeSheets(S) {
       go.hans.put(2.9, 1.1, -1.4);
       go.gretel.put(4, 0.8, -1.4);
       go.pip.put(5.1, 1.35, -1.5);
-      cast.carries(['hanky', 'porridge']);
+      cast.drop(items.porridge, PAN);
       box(0.6, 1.4, 6, 3.6, [0.6, 1.5, 4.2, 4.8]);
       go.hans.go([[2, 0.35]], -1.2, 1.5);
       go.gretel.go([[1.9, 1.65], [-0.35, 0.45]], 1.1, 1.7);
@@ -129,11 +131,11 @@ export function homeSheets(S) {
         hans.do('big');
         gretel.do('big');
       });
-      later(L(2, -0.6), () => go.pip.go([[0.6, 1.75], [-1.3, 1.05]], -1.9, 1.7));
+      later(L(2, -0.6), () => go.pip.go([[2.6, 1.9], [1, 1.45]], -1.6, 1.7));
       later(L(2, 0.9), () => {
-        cast.carries(['hanky']);
-        cast.drop(items.porridge, [TABLE.x + 0.35, TABLE.top + 0.02, TABLE.z + 0.05]);
-        sound('clink');
+        pip.look([PAN[0], PAN[1] + 0.1, PAN[2]]);
+        pip.poke(1);
+        sound('yip');
         box(-0.6, 1.5, 5, 3.3, [-0.2, 1.5, 4.8, 4.8]);
       });
       later(L(3, -0.1), () => {
@@ -187,7 +189,7 @@ export function homeSheets(S) {
         go.soot.put(0, -30, 0);
         for (const who of ['soot', 'wolf']) cast.actors[who].group.visible = false;
         for (const who of ['pip', 'hans', 'gretel', 'father']) cast.actors[who].group.visible = true;
-        cast.drop(items.porridge, [TABLE.x + 0.35, TABLE.top + 0.02, TABLE.z + 0.05]);
+        cast.drop(items.porridge, PAN);
         items.pearls.forEach((pearl, i) => {
           cast.drop(pearl, [TABLE.x - 0.45 + (i % 7) * 0.1, TABLE.top + 0.08 + Math.floor(i / 7) * 0.09, TABLE.z + 0.2 - Math.floor(i / 7) * 0.08]);
         });

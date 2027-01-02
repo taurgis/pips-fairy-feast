@@ -24,6 +24,7 @@ export function sheets(S) {
       go.hans.put(-0.4, -0.3, -0.15);
       go.gretel.put(-1.7, -0.35, 0.3);
       go.pip.put(-2.85, 0.05, 0.5);
+      cast.carries(['hanky', 'porridge']);
       box(-1, 1.5, 6.6, 3.8, [-1.1, 1.5, 4.2, 4.5]);
       later(L(0, 0.5), () => father.do('wave'));
       later(L(1, 0.3), () => {
@@ -47,13 +48,21 @@ export function sheets(S) {
         pip.hop(0.18);
         sound('yip');
       });
+      // The pan would be in the way in the wood: father keeps it, and it stands on the table on page 13.
+      later(L(5, 0.6), () => go.pip.go([[-2.25, -1]], 1.9, 1.6));
+      later(L(5, 1.9), () => {
+        cast.carries(['hanky']);
+        cast.hold('father', items.porridge, [0, -0.12, 0.1]);
+        sound('clink');
+      });
+      // Out of Gretel's way before she sets off.
+      later(L(5, 3.4), () => go.pip.go([[-2.85, -0.4]], 1, 1.4));
       later(L(6, -0.1), () => {
         const [x, z] = along(TRAIL[0] + 0.25);
         // Father steps back, off the path.
         go.father.go([[0.35, -1.75]], -0.3, 1.3);
         go.hans.go([[x, z]], 0.5, 1.2);
         go.gretel.go([along(TRAIL[0] - 1.1)], 0.7, 1.1);
-        go.pip.go([[-2.6, -0.5]], 1, 1.4);
         cast.hold('hans', stones[7].group, [0, -0.02, 0.09]);
         hans.want = { upRx: 0.8, elR: 0.7 };
       });

@@ -170,6 +170,19 @@ export function barrelSheets(S) {
       });
       // (A cue counts from the start of the page, also one set from inside another.)
       for (const [i, [who, way]] of Object.entries(after).entries()) later(L(10, 0.9) + i * 0.72, () => crawl(who, way));
+      // The wolf comes to see what it was: low, a step at a time, his nose first.
+      later(L(10, 2.8), () => {
+        box(0.5, 1.4, 7.4, 4, [0.6, 1.35, 6.8, 3.6]);
+        wolf.feel('sniff', true);
+        go.wolf.put(5.6, 0.2, -1.57);
+        go.wolf.go([[3.75, 0.15]], -1.45, 0.75);
+        wolf.look([0, 0.6, NEAR]);
+      });
+      // So it was the little pigs.
+      later(L(13, 0.1), () => {
+        wolf.feel('startled');
+        wolf.look([p1.group.position.x, 1, p1.group.position.z]);
+      });
       later(L(12, 0.2), () => pigs.forEach((p) => p.do('laugh')));
       later(L(13, -0.1), () => {
         p3.do('cheer');
@@ -178,9 +191,9 @@ export function barrelSheets(S) {
         sound('yip');
       });
       later(L(14, -0.6), () => {
-        go.wolf.put(5.2, 0.2, -1.57);
         go.wolf.go([[3.1, 0.1]], -0.8, 2.4);
         box(0.45, 1.4, 6.8, 3.8, [0.5, 1.35, 6.4, 3.4]);
+        wolf.feel('calm');
         pigs.forEach((p) => p.look([3.1, 1.2, 0.1]));
       });
       // Red in the face, ears flat, and stamping.

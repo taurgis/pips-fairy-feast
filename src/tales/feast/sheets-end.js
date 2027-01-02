@@ -17,9 +17,9 @@ export const PLATE_AT = Object.freeze(SEATS.map(([x]) => Object.freeze([x, TABLE
 
 /** @param {import('./set.js').Toolbox} S */
 export function endSheets(S) {
-  const { cinders, tall, small, prince, wolf, pip, go, cast, items, places, later, box, L, long, sound, dim, slant } = S;
+  const { cinders, tall, small, stepmother, prince, wolf, pip, go, cast, items, places, later, box, L, long, sound, dim, slant } = S;
 
-  const sisters = () => /** @type {const} */ ([tall, small]);
+  const sisters = () => /** @type {const} */ ([tall, small, stepmother]);
   const sorry = (who) => Object.assign(who, { cross: false, want: { brow: 0.4, worry: 1, headX: 0.25 } });
 
   /** The wedding table, with a plate and a fork for everybody. */
@@ -184,7 +184,7 @@ export function endSheets(S) {
       });
     },
 
-    // the sisters at the door | sorry | they said | come in | she said | there is room | knock | the wolf |
+    // the stepmother and the sisters at the door | sorry | they said | come in | she said | there is room | knock | the wolf |
     // may I? | there is room! | cried everybody
     door() {
       wedding();
@@ -197,11 +197,12 @@ export function endSheets(S) {
       }
       seatAll(cast, { row: WEDDING });
       sit(cast, 'belle', 3);
-      const chairs = { tall: SEATS[0], small: SEATS[6] };
-      const looking = ['belle', 'prince', 'king', 'baker', 'hatter'];
+      const chairs = { tall: SEATS[0], stepmother: SEATS[5], small: SEATS[6] };
+      const looking = ['belle', 'prince', 'king', 'baker', 'stepmother'];
       const door = [DOOR.x, 1, DOOR.z];
       go.tall.put(DOOR.x - 0.45, DOOR.z + 1.15, -0.8);
       go.small.put(DOOR.x + 0.55, DOOR.z + 1.55, -1);
+      go.stepmother.put(DOOR.x - 1.55, DOOR.z + 1, -0.6);
       // Out of everybody's way, and small.
       go.pip.put(-4.35, 0.5, 1.2);
       for (const who of sisters()) sorry(who);
@@ -210,7 +211,8 @@ export function endSheets(S) {
       later(L(2, 0.1), () => {
         cast.actors.belle.do('nod');
         box(0.5, 1.3, 10.2, 4.6, [1, 1.2, 6.8, 6.6]);
-        tall.want = {};
+        for (const who of [tall, stepmother]) who.want = {};
+        go.stepmother.go([[3.45, -1.9], [2.9, -1.7], chairs.stepmother], -0.15, 1.5);
         go.tall.go([[4.4, -0.9], [4.1, 0.3], [2.8, 0.6], [-1.6, 0.6], [-3.4, -0.1], [-3.45, -1.5], chairs.tall], 0.25, 2.9);
       });
       later(L(3, 0), () => {
@@ -220,6 +222,7 @@ export function endSheets(S) {
       });
       later(L(5, 0), () => {
         small.sit = true;
+        stepmother.sit = true;
       });
       later(L(6, -0.15), () => {
         tall.sit = true;

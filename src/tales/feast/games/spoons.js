@@ -11,8 +11,8 @@ import { finger } from './finger.js';
 
 const PLACES = PLATE_AT.length;
 const TUNE = ['tick0', 'tick2', 'tick4', 'tick5', 'tick4', 'tick2', 'tick7'];
-/** Who gets the spoon at each plate: the chairs at the ends wait for the sisters. */
-const WHO = ['tall', 'hatter', 'baker', 'belle', 'prince', 'king', 'small'];
+/** Who gets the spoon at each plate: three chairs wait for the stepmother and the sisters. */
+const WHO = ['tall', 'baker', 'king', 'belle', 'prince', 'stepmother', 'small'];
 /** Pip's armful, on the floor beside the table. */
 const PILE = Object.freeze([-1.75, 0.1, 1.35]);
 const BIG = 1.5;
