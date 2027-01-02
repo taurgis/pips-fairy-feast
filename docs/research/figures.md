@@ -178,7 +178,7 @@ Done when the hands really hold pebbles, bread, the bone and the key, in a row o
 ### K4: the bears and Goldilocks
 Limbs of the bears as `loft`, with shoulders and a belly that goes on into the leg. Head and fur stay: they are good. They walk on all four and on two legs, so look at both, and at going from one to the other. Goldilocks: child, curls as `strand`; she must get about half as many triangles. She sleeps, so look at her lying down.
 
-Done. The owner saw old and new at rest and moving, and chose the new ones. On two pages of `tales/bears/sheets-end.js` somebody stands a few centimetres further from a paw, for the clip test. Every page was filmed on a tablet, a phone and in the calm version. Not checked: a real iPad or phone, Safari, a child.
+Done. The owner saw old and new at rest and moving, and chose the new ones. On two pages of `tales/bears/sheets-end.js` somebody stands a few centimetres further from a paw, for the clip test. Every page of the tale was filmed on a tablet, a phone and in the calm version. The feast takes its bears and Goldilocks from the same files, so they are new at the table too; page 4 there on saver has 39,910 of its 40,000 triangles. Not checked: a real iPad or phone, Safari, a child.
 
 ### K5: Bremen
 Robbers: man, in three outlines (broad, thin, small). Donkey, dog, cat: legs and trunk as one `loft` in `farm/frame.js` and `quad.js`; the order of the feet stays as it is. The cock last, and only when he looks poor beside the others. Page 12 on balanced is the tight one. Look at the tower of four: who stands on whom must still fit.
