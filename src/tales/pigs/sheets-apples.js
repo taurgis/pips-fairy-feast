@@ -135,7 +135,7 @@ export function orchardSheets(S) {
       box(-0.5, 2.4, 6.4, 5.1, [-0.65, 2.45, 4.4, 5]);
       all.forEach((p) => p.look([TRUNK[0], 4, 0]));
       // Up the trunk one after the other, the third one first, so that nobody is in anybody's way.
-      for (const [who, after] of [['p3', 0], ['p1', 1.9], ['p2', 2.2]]) climb(who, L(0, 0.3 + after));
+      for (const [who, after] of [['p3', 0], ['p1', 2.2], ['p2', 2.5]]) climb(who, L(0, 0.3 + after));
       later(L(2, -0.2), () => {
         box(0, 2.4, 6.4, 5.1, [-0.1, 2.45, 4.9, 5]);
         go.wolf.go([[3.4, 0.7], [WOLF_HOME[0], WOLF_HOME[1]]], -1.2, 2.4);

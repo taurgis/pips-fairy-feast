@@ -84,6 +84,13 @@ export function barrel() {
   return g;
 }
 
+/** A gold coin, lying flat: what the barrel costs. */
+export function coin() {
+  const g = new Group();
+  g.add(solid([rod([0, 0.025, 0], 0.11, 0.05, '#ffd23f', { sides: 18 }), rod([0, 0.052, 0], 0.062, 0.008, '#e8a53c', { sides: 14 })]));
+  return g;
+}
+
 /** Grandmother's handkerchief, loose: it goes from Pip to the wolf. It hangs from where it is held, [0, 0, 0]. */
 export function cloth() {
   const g = new Group();

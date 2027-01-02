@@ -5,7 +5,8 @@
  * Left alone, Pip gives it a push.
  */
 
-import { Mesh, MeshBasicMaterial, OctahedronGeometry } from 'three';
+import { InstancedMesh, MeshBasicMaterial, Object3D } from 'three';
+import { starShape } from '../../render/stage/particles.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const TAU = Math.PI * 2;
@@ -22,27 +23,32 @@ const BEAT = 1.1;
 const WHO = /** @type {const} */ (['p1', 'p2', 'p3']);
 
 /**
- * How a pig sits in its seat, and what the speed does to it.
- * @param {number} out how far the seats are out @param {number} flat 0 to 1
+ * Where each pig has its arms to have a trotter round each rope: at rest and hanging flat, worked out for the
+ * length of its arms. In turn: upLx, upLz, elL, upRx, upRz, elR, reach.
  */
-export function riding(out, flat) {
+const HOLDS = [
+  [[2.15, 1.63, 0.76, 2.45, 1.41, 1.05, 0.58], [2.67, 1.08, 0.34, 2.24, 1.33, 0.47, 0.2]],
+  [[2.25, 1.55, 0.94, 2.56, 1.21, 0.93, 0.33], [2.39, 1.39, 0.58, 2.14, 1.35, 0.49, 0.02]],
+  [[2.6, 1.21, 0.81, 2.94, 0.11, 1.06, 0.22], [2.62, 1.2, 1.12, 2.24, 1.56, 0.49, 0.1]],
+];
+const ARMS = /** @type {const} */ (['upLx', 'upLz', 'elL', 'upRx', 'upRz', 'elR', 'reach']);
+
+/**
+ * How a pig sits in its seat, and what the speed does to it.
+ * @param {number} i which pig @param {number} out how far the seats are out @param {number} flat 0 to 1
+ */
+export function riding(i, out, flat) {
   const fast = clamp(out / 0.8, 0, 1);
+  const [sits, hangs] = HOLDS[i];
   return {
-    // A trotter out to each rope; flat out they are stretched before it.
-    upLx: 0.5 + flat * 2.05,
-    upRx: 0.5 + flat * 2.05,
-    upLz: 0.8 - flat * 0.5,
-    upRz: 0.8 - flat * 0.5,
-    elL: 0.15 - flat * 0.1,
-    elR: 0.15 - flat * 0.1,
-    reach: 0.3 + flat * 0.3,
+    ...Object.fromEntries(ARMS.map((name, n) => [name, sits[n] + (hangs[n] - sits[n]) * flat])),
     // The faster, the further its legs stream out behind.
     trail: fast,
     earL: fast * 1.1,
     earR: fast * 1.1,
     curl: 1 - fast * 0.8,
     glee: flat > 0.6 ? 1 : 0,
-    mouth: fast * 0.8,
+    mouth: fast * 0.9,
   };
 }
 
@@ -75,13 +81,12 @@ export function rideAct({ theatre, cast, places, sound }) {
   const later = (wait, run) => soon.push({ wait, run });
   /** Who has stars going round. */
   let dizzy = [];
-  const stars = Array.from({ length: 9 }, () => {
-    const one = new Mesh(new OctahedronGeometry(0.14), new MeshBasicMaterial({ color: '#ffd23f', toneMapped: false }));
-    one.scale.set(1, 1, 0.5);
-    one.visible = false;
-    cast.scene.add(one);
-    return one;
-  });
+  // Three for each pig, drawn at once; `star` is where the next of them goes.
+  const stars = new InstancedMesh(starShape(0.13), new MeshBasicMaterial({ color: '#ffd23f', vertexColors: true, toneMapped: false }), 9);
+  stars.frustumCulled = false;
+  stars.count = 0;
+  cast.scene.add(stars);
+  const star = new Object3D();
 
   const push = (by) => {
     if (phase !== 'ride') return;
@@ -176,15 +181,18 @@ export function rideAct({ theatre, cast, places, sound }) {
 
   /** Stars go round the head of who is dizzy, and it sways on its feet. */
   function sway() {
-    for (const [i, one] of stars.entries()) {
+    stars.count = dizzy.length * 3;
+    for (let i = 0; i < stars.count; i += 1) {
       const pig = dizzy[Math.floor(i / 3)];
-      one.visible = Boolean(pig);
-      if (!pig) continue;
       const at = pig.group.position;
       const a = (theatre.calm ? 0 : time * 4) + (i % 3) * (TAU / 3);
-      one.position.set(at.x + Math.cos(a) * 0.36, at.y + pig.height * 1.42 + Math.sin(a) * 0.08, at.z + Math.sin(a) * 0.36);
-      one.rotation.y = time * 3;
+      // A tilted ring close above the ears; each star turns as it goes, its face to us.
+      star.position.set(at.x + Math.cos(a) * 0.3, at.y + pig.height * 1.4 + Math.sin(a) * 0.1, at.z + Math.sin(a) * 0.3);
+      star.rotation.z = theatre.calm ? 0 : Math.sin(time * 3 + i);
+      star.updateMatrix();
+      stars.setMatrixAt(i, star.matrix);
     }
+    stars.instanceMatrix.needsUpdate = true;
     if (theatre.calm) return;
     for (const [i, pig] of dizzy.entries()) pig.want = { roll: Math.sin(time * 5 + i * 2) * 0.3, headR: Math.sin(time * 3.4 + i) * 0.4, lids: 0.55, mouth: 0.45 };
   }
@@ -294,12 +302,12 @@ export function rideAct({ theatre, cast, places, sound }) {
       flat = theatre.calm ? 0 : clamp((out - 0.52) / 0.26, 0, 1);
       play(dt);
       if (phase !== 'off') {
-        for (const [i] of fair.riders.entries()) cast.actors[WHO[i]].want = riding(out, flat);
+        for (const [i] of fair.riders.entries()) cast.actors[WHO[i]].want = riding(i, out, flat);
         fair.mill.turn(phi, out, flat, time * 3);
       }
     },
     stop() {
-      for (const one of stars) one.removeFromParent();
+      stars.removeFromParent();
       fair.drive(false);
     },
   };

@@ -112,7 +112,7 @@ export function fair() {
     shade: [[0, -0.1, 5], [STALL[0] + 0.2, STALL[1] + 0.3, 2.8], [-1.6, -3.3, 2.8], [-4.4, -4, 4.4]],
   });
   g.add(land.group);
-  g.add(still([...tents(), ...wheel(2.3, 2.3, -7.5, 2), ...balloons(1.9, -3.2), ...flags()]));
+  g.add(still([...tents(), ...wheel(2.3, 2.3, -7.5, 2), ...balloons(4.75, -3.2), ...flags()]));
   g.add(solid(stall()));
   // Two barrels more on the stall, so that one sees what is sold there.
   for (const dx of [-0.42, 0.34]) {
