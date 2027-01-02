@@ -46,6 +46,12 @@ export function kitchenSheets(S) {
       cast.drop(items.pan, [STOVE_PAN[0], STOVE_PAN[1], STOVE_PAN[2]]);
       items.pan.rotation.y = Math.PI;
       cast.drop(items.plate, [PLATE[0], PLATE[1], PLATE[2]]);
+      // There are pancakes for Hans from the first word.
+      items.served.forEach((one, i) => {
+        cast.drop(one, [PLATE[0] + i * 0.04 - 0.02, PLATE[1] + 0.05 + i * 0.05, PLATE[2]]);
+        one.rotation.y = i * 2;
+        one.scale.setScalar(1.1);
+      });
       later(L(0, 0.3), () => gretel.do('cut'));
       later(L(1, -0.1), () => {
         hans.do('eat');

@@ -3,7 +3,7 @@
  * cake do, and the flowers that fly into the basket.
  */
 
-import { Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three';
+import { Mesh, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
 import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
 import { show } from '../../render/figures/bake.js';
@@ -11,26 +11,25 @@ import { grandmother, mother, redHood } from '../../render/figures/people.js';
 import { ease, shadow } from '../../render/figures/shapes.js';
 import { JAW } from '../../render/figures/jaw.js';
 import { createWolf } from '../../render/figures/wolf.js';
+import { cloudShape } from '../../render/cloud.js';
 import { puffs, walker } from '../../render/stage/walk.js';
 import { basket as makeBasket } from './places/parts.js';
-import { cakeProps, RADIUS } from './cake-props.js';
+import { eating } from './eating.js';
 import { flutter } from './flutter.js';
 import { fourQuestions } from './four.js';
 import { picked } from './picked.js';
 import { bees, hungHood, knife, slipper, stones, tallFlowers } from './game-props.js';
 import { rugBump } from './rug-bump.js';
-import { bottle, capShapes, fallingCap, hanky, hunter as makeHunter, needle, posy, scissors } from './props.js';
+import { bottle, capShapes, fallingCap, hanky, hunter as makeHunter, jug, needle, posy, scissors, thread } from './props.js';
 import { scentTrail } from './scent-trail.js';
 
 /** How the quilt lies over who is in the bed: each bump x, z, how wide, how long, how high. */
 const LUMPS = {
   sitting: [[-2.7, -1.05, 0.75, 0.55, 0.12]],
   lying: (n = 0) => [[-2.7, -0.35, 0.8, 0.7, -0.05 - n * 0.03], [-2.7, 0, 0.6, 0.3, 0.05]],
-  red: [[-2.7, -1.25, 0.45, 0.9, 0.24]],
+  red: [[-2.7, -0.7, 0.45, 0.65, 0.22]],
 };
 
-/** When each of the two bites is taken, in seconds from when the piece sets off. */
-const CHEWS = [1, 2.1];
 /** How fast each of them walks. */
 const PACE = { pip: 1.8, wolf: 1.9, red: 1.4, mother: 1.4, grandma: 1.1, hunter: 1.6 };
 
@@ -54,13 +53,7 @@ export function createCast(scene, { preset, sound, calm }) {
 
   const four = fourQuestions(scene, wolf);
   const basket = makeBasket();
-  const cakeSet = cakeProps();
-  const plate = cakeSet.object;
-  plate.visible = false;
-  scene.add(plate);
-  let bites = [];
-  const inPaw = new Vector3();
-  const ahead = new Vector3();
+  const { cakeSet, plate, cake, eat, update: chewing } = eating(scene, { pip, wolf, sound });
 
   const go = Object.fromEntries(
     Object.entries(actors).map(([who, actor]) => [
@@ -69,8 +62,8 @@ export function createCast(scene, { preset, sound, calm }) {
     ]),
   );
   const cloud = puffs(scene, () => {
-    const puff = new MeshBasicMaterial({ color: '#fff6e0', transparent: true, opacity: 0.85 });
-    return new Mesh(new SphereGeometry(1, 12, 9), puff);
+    const soft = new MeshBasicMaterial({ color: '#fff6e0', transparent: true, opacity: 0.85, vertexColors: true });
+    return new Mesh(cloudShape(1), soft);
   });
   for (const [who, w] of Object.entries(go)) {
     actors[who].onLand = () => {
@@ -84,7 +77,9 @@ export function createCast(scene, { preset, sound, calm }) {
     hanky: hanky(),
     scissors: scissors(),
     needle: needle(),
+    thread: thread(),
     bottle: bottle(),
+    jug: jug(),
     cake: cakeSet,
     knife: knife(),
     tall: tallFlowers(),
@@ -103,8 +98,51 @@ export function createCast(scene, { preset, sound, calm }) {
   things.posy.scale.setScalar(1.2);
   scene.add(
     things.cap, things.hanky, things.knife, things.tall.object, things.bees.object, things.flutter.object,
-    things.stones.object, things.scent.object, things.slipper, things.rug.object, things.hood,
+    things.stones.object, things.scent.object, things.slipper, things.rug.object, things.hood, things.thread, things.jug,
   );
+  // Beside the lamp on her little table, with the flowers from the basket.
+  things.jug.position.set(-0.43, 0.9, -2.26);
+  things.jug.scale.setScalar(1.2);
+  /** Where the thread goes in, while she sews. */
+  let seam = null;
+  const eye = new Vector3();
+  const mouth = new Vector3();
+  const way = new Vector3();
+  const upright = new Vector3(0, 1, 0);
+  const tilt = new Quaternion();
+
+  const grip = new Vector3();
+
+  /** Scissors point where the story needs them, whatever his arm does; he holds them by a ring. */
+  function holdScissors() {
+    const { aim } = things.scissors.userData;
+    if (!things.scissors.visible || things.scissors.parent !== hunter.hand || !aim) return;
+    hunter.hand.getWorldQuaternion(things.scissors.quaternion).invert().multiply(tilt.setFromUnitVectors(upright, way.copy(aim).normalize()));
+    grip.set(0, 0.17, 0).applyQuaternion(things.scissors.quaternion);
+    things.scissors.position.set(grip.x, grip.y - 0.04, grip.z + 0.05);
+  }
+
+  const neck = new Vector3();
+
+  /** The bottle stays upright in his hand. To drink, its neck goes to his lips and its bottom up, clear of his beard. */
+  function hold() {
+    holdScissors();
+    const flask = things.bottle;
+    const { tip } = flask.userData;
+    const hand = hunter.hand;
+    if (!flask.visible || flask.parent !== hand || !tip) return;
+    const torso = hand.parent.parent.parent;
+    torso.updateWorldMatrix(true, true);
+    torso.getWorldQuaternion(tilt);
+    neck.set(0.1, -0.45, -0.9).normalize().applyQuaternion(tilt);
+    way.copy(upright).lerp(neck, tip.x).normalize();
+    // The middle of the bottle: its neck, 16 cm higher up, is just before his mouth.
+    torso.localToWorld(mouth.set(0.06, 1.08, 0.5)).addScaledVector(neck, -0.16 * hunter.height);
+    hand.worldToLocal(mouth);
+    flask.position.set(0, -0.04, 0.05).lerp(mouth, tip.x);
+    hand.getWorldQuaternion(flask.quaternion).invert().multiply(tilt.setFromUnitVectors(upright, way));
+  }
+
   /** What flies or hops in an arc. */
   let arcs = [];
 
@@ -160,61 +198,6 @@ export function createCast(scene, { preset, sound, calm }) {
     basket.visible = true;
   }
 
-  /** A whole cake on the plate, or no plate at all. */
-  function cake(on) {
-    plate.visible = on;
-    bites = [];
-    if (on) cakeSet.cut();
-  }
-
-  /** A piece of cake goes to whoever eats it: held a moment, two bites, gone. @param {number} i @param {any} [who] */
-  function eat(i, who) {
-    const piece = cakeSet.pieces[i];
-    Object.assign(piece, { gone: true, target: true });
-    const [x, z] = cakeSet.middle(i);
-    // A wedge is drawn about the middle of the whole cake: this far off is its own middle.
-    bites.push({ piece, who, t: 0, taken: 0, from: piece.slot.position.clone(), off: new Vector3(x * RADIUS * 0.6, 0.17, z * RADIUS * 0.6) });
-    who?.do?.('eat');
-    sound(who ? 'pop' : 'munch');
-  }
-
-  /** One piece on its way: to the paw of a person or the mouth of a fox, where it stays while it is eaten. */
-  function chew(bite, dt) {
-    const { piece, who } = bite;
-    bite.t += dt;
-    if (!who) {
-      piece.slot.scale.setScalar(Math.max(0.001, 1 - ease((bite.t - 0.45) / 0.35)));
-      return;
-    }
-    const fox = who === pip || who === wolf;
-    if (who === wolf) {
-      // His painted mouth has no place of its own while it is shut: just before the hinge of his jaw.
-      who.bones.jaw.getWorldPosition(inPaw).addScaledVector(who.group.getWorldDirection(ahead), 0.42);
-      inPaw.y -= 0.24;
-    } else (fox ? who.bones.mouth : who.arms[1].hand).getWorldPosition(inPaw);
-    if (!fox) inPaw.y += 0.1;
-    plate.worldToLocal(inPaw);
-    const k = ease(bite.t / 0.6);
-    const taken = CHEWS.filter((at) => bite.t >= at).length;
-    if (taken > bite.taken) {
-      bite.taken = taken;
-      sound('munch');
-      // A fox jumps for joy once it is all gone.
-      if (fox && taken === CHEWS.length) who.setPose('cheer');
-    }
-    const size = Math.max(0.001, (1 - 0.45 * k) * [1, 0.62, 0.001][taken]);
-    piece.slot.scale.setScalar(size);
-    piece.slot.position.lerpVectors(bite.from, inPaw.addScaledVector(bite.off, -size), k);
-    piece.slot.position.y += Math.sin(k * Math.PI) * 0.25;
-  }
-
-  /** The plate goes once it is empty. */
-  function clearAway() {
-    if (bites.length < 4 || !plate.visible || bites.some((bite) => bite.who && bite.t < CHEWS[1] + 0.3)) return;
-    plate.visible = false;
-    sound('pop');
-  }
-
   /** A sneeze: a jerk of the whole fox, a cloud, and the sound of it. */
   function sneeze() {
     pip.setPose('oops');
@@ -259,6 +242,10 @@ export function createCast(scene, { preset, sound, calm }) {
     held,
     cake,
     eat,
+    /** The thread runs from the needle to `at`, or is gone. @param {Vector3 | null} at */
+    sew(at) {
+      seam = at;
+    },
     pluck,
     regrow,
     /** Everybody leaves the stage and forgets the page before. */
@@ -281,12 +268,16 @@ export function createCast(scene, { preset, sound, calm }) {
       things.scent.object.visible = false;
       things.rug.object.visible = false;
       basket.flower(-1);
+      basket.cake(true);
+      basket.bottle(true);
+      seam = null;
+      things.scissors.open(0.04);
       for (const person of people) {
         person.over = 0;
         person.bare = false;
         person.lying = 0;
       }
-      for (const thing of [things.cap, things.hanky, things.scissors, things.needle, things.bottle, things.knife, things.slipper, things.hood, things.posy]) {
+      for (const thing of [things.cap, things.hanky, things.scissors, things.needle, things.bottle, things.knife, things.slipper, things.hood, things.posy, things.jug]) {
         thing.visible = false;
         thing.rotation.set(0, 0, 0);
       }
@@ -335,9 +326,12 @@ export function createCast(scene, { preset, sound, calm }) {
         }
       }
       for (const flower of flowers) fly(flower, dt);
-      for (const bite of bites) chew(bite, dt);
-      clearAway();
-      if (plate.visible) cakeSet.update(dt);
+      chewing(dt);
+      things.scissors.update(dt);
+      hold();
+      // From the eye of the needle, at its back, to the seam.
+      things.thread.visible = false;
+      if (seam && things.needle.visible) things.thread.run(things.needle.localToWorld(eye.set(0, -0.2, 0)), seam);
       things.flutter.update(dt, calm());
       // The flowers stay upright, however her arm turns.
       if (things.posy.visible) things.posy.parent.getWorldQuaternion(things.posy.quaternion).invert();
