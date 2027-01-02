@@ -17,6 +17,8 @@ export const WALL = Object.freeze(GAPS.map(([x, y]) => [PLOTS[2][0] + x * SMALL,
 export const INSIDE = Object.freeze({ straw: [hx, hz + 0.27], left: [hx - 0.44, hz + 0.27], right: [hx + 0.44, hz + 0.27] });
 /** `[x, height of the feet, z]`: the two below stand a little low, so that nobody kicks whom stands above. */
 export const WINDOW = Object.freeze({ left: [hx - 0.9, 0, hz + 0.3], right: [hx + 0.9, -0.07, hz + 0.3], gable: [hx, 1.08, hz + 0.26] });
+/** The wolf's way to the door of the stone house: out of the back, past Pip's nose and not behind Pip's head. */
+export const ROUND = Object.freeze([[3.0, -3.0], [2.5, -1.1], [2.05, 0.55]]);
 export const DOOR = Object.freeze({ out: [hx, hz + 1.2], in: [hx, hz - 0.2] });
 /** Where the hen and the two hats are before the wolf draws breath. */
 export const LOOSE = Object.freeze({ hen: [-0.15, 0, 1.2], straw_hat: [-1.15, 0, 1.45], cap: [0.55, 0, 1.6] });

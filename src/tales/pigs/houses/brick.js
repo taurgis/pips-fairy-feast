@@ -73,7 +73,8 @@ function bricks(from = 0, to = BRICK.ridge) {
   const list = [];
   let row = 0;
   for (let y = 0.08; y < BRICK.ridge - 0.25; y += 0.142) {
-    for (let x = -BRICK.w - 0.1 + (row % 2) * 0.155; x < BRICK.w + 0.1 && y >= from && y < to; x += 0.31) {
+    for (let x = -BRICK.w - 0.1 + (row % 2) * 0.155; x < BRICK.w + 0.1; x += 0.31) {
+      if (y < from || y >= to) break;
       // Cut short at the edges and the openings, rather than left out.
       for (const [cx, w] of [[x, BRICK_SIZE[0]], [x - 0.07, 0.13], [x + 0.07, 0.13]]) {
         if (blocked(cx, y, w)) continue;

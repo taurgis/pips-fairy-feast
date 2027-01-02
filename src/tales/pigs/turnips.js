@@ -67,9 +67,9 @@ export function pullAct({ theatre, cast, places, sound }) {
   };
 
   function frame() {
-    if (out === 0) theatre.box(0.35, 0.85, 6.6, 3, [-0.85, 0.7, 2.9, 2.6]);
-    else if (out === 1) theatre.box(0.35, 0.85, 6.6, 3, [-0.45, 0.75, 2.7, 2.6]);
-    else theatre.box(1.3, 1.05, 6.4, 3.4, [1.5, 1.05, 4.7, 3.3]);
+    // On an upright screen too the three pigs that wait are in the picture, beside the turnips.
+    if (out < 2) theatre.box(0.15, 0.85, 7.1, 3.1, [0.5, 0.85, 5.2, 3.1]);
+    else theatre.box(0.7, 1.05, 7.4, 3.4, [1.5, 1.05, 4.7, 3.3]);
     const at = top();
     for (const who of HELPERS) actors[who].look(at);
   }
@@ -109,10 +109,10 @@ export function pullAct({ theatre, cast, places, sound }) {
       const [x, z] = LINE.back[3];
       // A little into the grass, as something that heavy would: his chin stays clear of it.
       const end = one.r * 0.7;
-      const start = from.y;
+      const low = from.y;
       cast.arc(from, { x: x - 0.5, y: end, z: z + 0.65 }, BIG_FLY, 0, (k) => {
         // Straight up first, so that it clears the nearest head.
-        from.y = start + (end - start) * k + 2.1 * Math.sqrt(Math.sin(Math.PI * k));
+        from.y = low + (end - low) * k + 2.1 * Math.sqrt(Math.sin(Math.PI * k));
         // It comes down on its side across his legs, the leaves in the grass beside him.
         one.object.rotation.z = -1.9 * k;
         one.leaves.rotation.z = 0;
