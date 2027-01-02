@@ -1,10 +1,9 @@
 /**
- * @file Six people of the tales with a body of one piece: the trial that docs/research/figures.md is about. The
+ * @file People of the tales with a body of one piece: the trial that docs/research/figures.md is about. The
  * colours and what each of them wears are those of the tales; only how they are made is new.
  */
 
-import { knitted, stitched } from './wear.js';
-import { beard, on } from './face.js';
+import { on } from './face.js';
 import { dome, loft } from './loft.js';
 import { person } from './person.js';
 import { ball, flat, solid } from './shapes.js';
@@ -30,32 +29,6 @@ export const grandmother = ({ cap } = {}) => person({
   build: 'old', style: 'parted', headSize: 0.96, chin: 0.05, face: { size: 0.86, iris: '#4f6f8a', old: true, brow: '#c9ccd2', jaw: 0.04 }, cut: { hem: -0.34, wide: 0.37 },
   manner: { quick: 0.78, stride: 0.56, stoop: 0.09, out: 0.06 },
 });
-
-export function father() {
-  const hair = '#5d3a20';
-  return person({
-    height: 1.42, skin: '#f3cba6', dress: '#8a5a3a', short: true, socks: '#4d5a66', shoes: '#3f2b1d', hair,
-    build: 'man', style: 'short', collar: '#e9d3b0', belt: '#3f2b1d', headSize: 0.88, chin: 0.05, bigger: 1.18,
-    face: { size: 0.82, iris: '#4a3520', jaw: 0.1, thick: 1.5, nose: 1.35, brow: hair },
-    cut: { hem: 0.04 },
-    wear: { head: [...beard(hair), ...knitted('#b4472f', '#8f3524', '#fff1d8')] },
-    manner: { quick: 0.88, stride: 0.84, out: 0.1 },
-  });
-}
-
-export function hans() {
-  const coat = '#4f8a55';
-  return person({
-    height: 0.98, dress: coat, short: true, socks: '#7b6248', shoes: '#5a3a2a', hair: '#b5652f', build: 'child', style: 'tousled',
-    collar: '#f6ead2', belt: '#8a5a32', cuff: '#3c6b41', face: { iris: '#4b7a3a', jaw: 0.03 },
-    manner: { quick: 1.1, stride: 0.82, out: 0.08 },
-    also: ({ skirt, legs, fall }) => {
-      for (const s of [1, -1]) skirt.add(solid([fall.over('#3c6b41', { from: 0.28, to: 0.8, a: s * 0.72, b: 0.3, around: 6, thick: 0.02 })]));
-      legs[0].thigh.add(stitched([0, -0.25, 0.082], 0.085, '#b9825a'));
-      return {};
-    },
-  });
-}
 
 /** She in her gown for the ball: ochre, with leaves that shine, over a paler one. */
 export function belle() {

@@ -12,7 +12,7 @@ import { HOLD } from './games/break.js';
 export const PEN = Object.freeze({ x: CAGE.x - 0.55, z: CAGE.z + 0.1, y: 0.13 });
 /** Close to the wall, each with the left hand at a sweet, and under the pieces that come off later; Pip a
  * little way off. */
-const NIBBLE = Object.freeze({ gretel: [1.2, 0.92], hans: [2.28, 0.95], pip: [-0.55, 1.65] });
+const NIBBLE = Object.freeze({ gretel: [1.12, 0.92], hans: [2.28, 0.95], pip: [-0.55, 1.65] });
 
 /** @param {import('./set.js').Toolbox} S */
 export function houseSheets(S) {

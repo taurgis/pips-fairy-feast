@@ -1,354 +1,211 @@
 /**
- * @file The people of the house of cake, from the builder of the others: Hans, Gretel, their father and the old
- * woman of the cake house, who also comes out of her oven grey with soot. Necks, sleeves, patches and what
- * may come off or go askew are hung on before the figure is baked, each on the part it moves with.
+ * @file The people of the house of cake, each with a body of one piece (docs/research/figures.md): Hans, Gretel
+ * and their father; the old woman is in `cake-witch.js`. Pouches, patches and full cheeks are hung on before
+ * the figure is baked, each on the part it moves with.
  */
 
 import { Color } from 'three';
-import { collar, hips, neck, sleeves } from './clothes.js';
-import { glow, person } from './people.js';
-import { ball, flat, loop, plank, rod, rope, solid, swell } from './shapes.js';
-import { sootOnHands, sootOnHead } from './soot.js';
+import { beard, on } from './face.js';
+import { dome, loft, sheet, strand } from './loft.js';
+import { person } from './person.js';
+import { ball, solid, sparing, swell } from './shapes.js';
+import { knitted, stitched } from './wear.js';
 
-const HAIR = '#6b3f22';
+export { witch, witchShoe } from './cake-witch.js';
 
-/** The middle and the radii of a head as `people.js` builds it. */
-const HEAD = { c: [0, 0.36, 0], r: [0.4, 0.38, 0.368] };
+const { sin, cos, hypot, PI } = Math;
+const SKIN = '#ffdcbf';
+
+/** Lights a shape as the face is lit (`face.js`): as if it looked up a little. */
+function lit(group) {
+  group.traverse((mesh) => {
+    const normal = mesh.geometry?.attributes.normal;
+    if (!normal) return;
+    for (let i = 0; i < normal.count; i += 1) {
+      const y = normal.getY(i) + 0.7;
+      const long = hypot(normal.getX(i), y, normal.getZ(i)) || 1;
+      normal.setXYZ(i, normal.getX(i) / long, y / long, normal.getZ(i) / long);
+    }
+  });
+  return group;
+}
 
 /**
  * Cheeks as round as apples, for who has a mouth full; they show only then. They swell out of the face
- * itself, painted as the head is, with no line and no seam.
+ * itself, painted as the face is, with no line and no seam.
  */
 function fullCheeks(head) {
-  const { dark, light } = glow('#ffdcbf');
-  const skin = (x, y, z, nx, ny, nz, out) => out.copy(dark).lerp(light, Math.min(1, Math.max(0, 0.55 * ((y + 0.02) / 0.76) + 0.45 * (ny * 0.5 + 0.5))));
-  const cheeks = solid(
-    [],
-    [1, -1].flatMap((s) => [
-      swell(HEAD, [s * 0.25, -0.14, 0.25], 0.62, (k) => 0.97 + 0.285 * (1 - k * k) ** 1.6, skin),
-      flat([s * 0.3, 0.2, 0.364], [0.062, 0.04, 0.016], '#f39a8b', [0.2, s * 0.62, 0]),
-    ]),
-  );
+  const dark = new Color(SKIN).lerp(new Color('#ffdcbc'), 0.7);
+  const light = new Color(SKIN).lerp(new Color('#ffffff'), 0.22);
+  const paint = (x, y, z, nx, ny, nz, out) => out.copy(dark).lerp(light, Math.min(1, Math.max(0, 0.55 * ((y + 0.02) / 0.76) + 0.45 * (ny * 0.5 + 0.5))));
+  const face = { c: [0, 0.36, 0], r: [0.408, 0.38, 0.368] };
+  const cheeks = lit(solid([], [1, -1].map((s) => swell(face, [s * 0.25, -0.15, 0.25], 0.64, (k) => 0.975 + 0.18 * (1 - k * k) ** 1.4, paint))));
+  cheeks.add(solid([], [1, -1].map((s) => dome([s * 0.283, 0.207, 0.297], [0.06, 0.038, 0.016], '#f7a393', { corners: 10, yaw: s * 0.75, pitch: 0.3 }))));
   head.add(cheeks);
   return cheeks;
 }
 
-/** A patch with its stitches, facing forward. */
-const patch = (c, w, h, colour) =>
-  solid(
-    [],
-    [
-      plank(c, [w, h, 0.012], colour, 0.004),
-      ...[-1, 1].flatMap((s) => [
-        plank([c[0] + s * w * 0.5, c[1], c[2] + 0.008], [0.008, h * 0.8, 0.006], '#fdf0d8', 0.002),
-        plank([c[0], c[1] + s * h * 0.5, c[2] + 0.008], [w * 0.8, 0.008, 0.006], '#fdf0d8', 0.002),
-      ]),
-    ],
-  );
+/** Locks over the back of his head, down into the neck, with ends of unlike length. */
+function backHair(hair) {
+  const darker = `#${new Color(hair).multiplyScalar(0.68).getHexString()}`;
+  const locks = [
+    [-0.8, -0.18, 0.08], [-0.47, -0.46, 0.09], [-0.14, -0.3, 0.1], [0.2, -0.52, 0.09], [0.52, -0.26, 0.095], [0.85, -0.38, 0.075],
+  ];
+  return (sparing() ? locks.filter((_, i) => i % 2 === 0) : locks).map(([a, low, wide], i) => strand(
+    [on(PI + a * 0.25, 1.2, 0.03), on(PI + a * 0.75, 0.46, 0.1), on(PI + a * 1.2, low, 0.075)],
+    wide, i % 2 ? hair : darker, { flat: 0.4, steps: 5, sides: sparing() ? 4 : 6, tip: 0.08 },
+  ));
+}
+
+/** A small bag at the belt with a flap, which the pearls will fill to bursting. */
+const pouch = (cloth, flap) => solid([
+  ball([0, 0, 0], [0.062, 0.066, 0.038], cloth, (v, u) => { v.x *= 1 - 0.18 * Math.max(0, u.y); }),
+  loft([{ y: 0.07, rx: 0.044, rz: 0.028 }, { y: 0.058, rx: 0.056, rz: 0.038 }, { y: 0.03, rx: 0.06, rz: 0.042 }, { y: 0.024, rx: 0.05, rz: 0.035 }], flap, { around: 10, steps: 1, least: 6 }),
+]);
 
 export function hans() {
   const hair = '#b5652f';
   const coat = '#4f8a55';
-  const trousers = '#7b6248';
   return person({
     height: 0.98,
     dress: coat,
     short: true,
-    socks: trousers,
+    socks: '#7b6248',
     shoes: '#5a3a2a',
     hair,
-    manner: { quick: 1.15, stride: 0.62 },
-    wear: {
-      // A ruffled forelock.
-      head: [
-        ball([-0.09, 0.72, 0.19], [0.06, 0.1, 0.06], hair, null, [0.7, 0, 0.6]),
-        ball([0.02, 0.75, 0.2], [0.06, 0.12, 0.06], hair, null, [0.8, 0, -0.1]),
-        ball([0.13, 0.72, 0.18], [0.055, 0.1, 0.055], hair, null, [0.7, 0, -0.8]),
-      ],
-      torso: [
-        ...neck('#ffdcbf', coat),
-        ...collar('#f6ead2'),
-        ...hips(trousers),
-        loop([0, 0.4, 0], 0.3, 0.035, '#8a5a32', { rot: [Math.PI / 2, 0, 0] }),
-      ],
-    },
-    also: ({ head, torso, arms, legs }) => {
-      sleeves(arms, coat);
-      // Flat pockets, which the pearls will fill to bursting.
+    build: 'child',
+    style: 'tousled',
+    collar: '#f6ead2',
+    belt: '#8a5a32',
+    cuff: '#3c6b41',
+    // A little under the others' size: two children side by side must not knock heads.
+    headSize: 0.96,
+    face: { iris: '#4b7a3a', jaw: 0.03 },
+    manner: { quick: 1.1, stride: 0.82, out: 0.08 },
+    wear: sparing() ? { trim: backHair(hair) } : { head: backHair(hair) },
+    also: ({ head, torso, legs, fall, pelvis }) => {
       const [left, right] = [-1, 1].map((s) => {
-        const pocket = solid([plank([0, 0, 0], [0.16, 0.14, 0.05], '#3c6b41', 0.02), plank([0, 0.07, 0.012], [0.17, 0.035, 0.05], '#335c38', 0.012)]);
-        pocket.position.set(s * 0.19, 0.29, 0.285);
-        pocket.rotation.y = s * 0.55;
-        torso.add(pocket);
-        return pocket;
+        const bag = pouch('#3c6b41', '#335c38');
+        const [x, y, z] = fall.at(s * 0.74, 0.34, 0.028);
+        bag.position.set(x, y, z);
+        bag.rotation.y = s * 0.74;
+        torso.add(bag);
+        return bag;
       });
-      legs[0].shin.add(patch([0, -0.04, 0.078], 0.09, 0.09, '#b9825a'));
-      return { cheeks: fullCheeks(head), pocketLeft: left, pocketRight: right };
+      legs[0].thigh.add(stitched([0, -0.25, 0.082], 0.085, '#b9825a'));
+      return { cheeks: fullCheeks(head), pocketLeft: left, pocketRight: right, hips: pelvis };
     },
   });
 }
 
+const KERCHIEF = { colour: '#379c94', edge: '#226a64', dot: '#fdf3e0' };
+/** How much wider than her head the kerchief is, and how far it is open round her face. */
+const [OVER, OPEN, LOOK] = [1.12, 1.48, -0.55];
+
+/** It is full behind, where her hair is gathered under it. `z` is how far to the front a direction points. */
+const full = (z) => 1 + 0.085 * Math.max(0, Math.min(1, (0.15 - z) / 0.45));
+
+/** A point on the kerchief, `a` round it from the front and `e` up. */
+const onCloth = (a, e, more = 1) => {
+  const k = 0.4 * OVER * more * full(cos(a) * cos(e));
+  return [sin(a) * cos(e) * k, 0.36 + sin(e) * k * 0.95, cos(a) * cos(e) * k * (cos(a) < 0 ? 0.97 : 0.92)];
+};
+
+/** The kerchief as a ring at the height `e`, for what hangs from it. */
+const ring = (e, more) => {
+  const [, y, z] = onCloth(PI, e, more);
+  const across = onCloth(PI / 2, e, more)[0];
+  return { y, rx: across, rz: -z };
+};
+
+/** A headscarf tied under her chin: the cloth over her head, its point in the neck, and its knot. */
+function kerchief() {
+  const { colour, edge } = KERCHIEF;
+  const rows = 11;
+  const cloth = ball([0, 0.36, 0], [1, 1, 1], colour, (v, u) => {
+    const row = (Math.acos(Math.max(-1, Math.min(1, u.y))) / PI) * rows;
+    const level = hypot(u.x, u.z) || 1;
+    // The first rows turn the edge in, as a hem does; the rest go from the face to the back.
+    const from = row < 2.01 ? OPEN : OPEN + ((row - 2) / (rows - 2)) * (PI - OPEN);
+    const size = row < 0.5 ? 0.88 : row < 1.5 ? 0.96 : 1;
+    const [x, y, z] = [(sin(from) * u.x) / level, (sin(from) * -u.z) / level, cos(from)];
+    const up = y * cos(LOOK) + z * sin(LOOK);
+    const ahead = z * cos(LOOK) - y * sin(LOOK);
+    const k = 0.4 * OVER * size * full(ahead);
+    v.set(x * k, up * k * 0.95, ahead * k * (ahead < 0 ? 0.97 : 0.92));
+  }, null, [22, rows / 0.84]);
+  const knot = [0, -0.035, 0.245];
+  return [
+    cloth,
+    // The point that hangs in her neck.
+    sheet([[0.14, 0.99], [-0.12, 1.02], [-0.4, 1.035], [-0.66, 1.05], [-0.9, 1.06]].map(([e, more]) => ring(e, more)), colour, { from: PI - 0.85, to: PI + 0.85, thick: 0.014, around: 7, steps: 1, edge: (k) => 1 - 0.93 * k }),
+    ...[1, -1].map((s) => strand([[s * 0.43, 0.24, -0.02], [s * 0.285, 0.045, 0.215], knot], 0.055, colour, { flat: 0.45, steps: 6, sides: 6, root: 0.35, tip: 0.4 })),
+    ball(knot, [0.05, 0.04, 0.036], edge),
+    ...[1, -1].map((s) => strand([knot, [s * 0.05, -0.08, 0.26], [s * 0.095, -0.13, 0.23]], 0.042, colour, { flat: 0.3, steps: 4, sides: 6, root: 0.3, tip: 0.05 })),
+  ];
+}
+
+/** Small light dots on the kerchief, on to the back. */
+function dots() {
+  const where = [
+    [0.35, 1.08], [-0.45, 0.98], [1.5, 0.75], [-1.45, 0.68], [2.25, 0.95], [-2.2, 1.05], [PI, 0.72], [2.55, 0.34], [-2.65, 0.4],
+    [1.85, 0.2], [-1.9, 0.12], [PI - 0.35, 0.02], [PI + 0.4, -0.12], [2.35, -0.3], [-2.3, -0.28], [PI, -0.58],
+  ];
+  return (sparing() ? where.filter((_, i) => i % 2 === 0) : where).map(([a, e]) => dome(onCloth(a, e, e < -0.5 ? 1.085 : 1.008), [0.024, 0.024, 0.008], KERCHIEF.dot, { corners: 6, yaw: a, pitch: -e }));
+}
+
 export function gretel() {
-  const cloth = '#2f8c86';
   const dress = '#e7b63f';
   const apron = '#fdf3e0';
-  // The skirt runs out gradually from the waist to a round hem, with the apron on it.
-  const bell = (v, u) => {
-    const down = (1 - u.y) / 2;
-    const wide = 0.42 + 0.7 * down ** 0.9;
-    v.x *= wide;
-    v.z *= wide;
-    // A straight hem, not an egg.
-    if (v.y < -0.26) v.y = -0.26 - (-0.26 - v.y) * 0.15;
-  };
-  // The apron's string round her waist.
-  const waist = Array.from({ length: 13 }, (_, i) => {
-    const a = (i / 12) * Math.PI * 2;
-    return [Math.sin(a) * 0.265, 0.6, 0.025 + Math.cos(a) * 0.26];
-  });
   return person({
     height: 0.93,
     dress,
     apron,
-    hair: HAIR,
+    hair: '#6b3f22',
     braids: true,
     bow: '#c9382f',
     shoes: '#8a2b2b',
     socks: '#f6ead2',
-    manner: { quick: 1.2, stride: 0.56, out: 0.3 },
-    wear: {
-      // A kerchief tied under the chin, with the fringe showing and two braids coming out.
-      head: [
-        ball([0, 0.45, -0.075], [0.455, 0.405, 0.43], cloth, (v, u) => {
-          if (u.z > 0.1 && u.y < 0.55) v.z = Math.min(v.z, 0.02);
-          if (u.y < -0.25) v.y = -0.1 - (-0.1 - v.y) * 0.2;
-        }),
-        ...[-1, 1].map((s) =>
-          rope(
-            [
-              [s * 0.4, 0.42, 0.03],
-              [s * 0.33, 0.17, 0.2],
-              [s * 0.2, 0.03, 0.27],
-              [0, 0.01, 0.3],
-            ],
-            0.028,
-            cloth,
-            8,
-          ),
-        ),
-        ball([0, 0.01, 0.31], [0.055, 0.045, 0.04], '#247069'),
-        ...[-1, 1].map((s) => ball([s * 0.055, -0.05, 0.3], [0.032, 0.065, 0.022], cloth, null, [0, 0, s * 0.55])),
-      ],
-      trim: [-0.2, 0, 0.2].map((x) => flat([x, 0.8 - x * x * 0.55, 0.1], [0.03, 0.02, 0.03], apron)),
-      torso: [...neck('#ffdcbf', dress, 0.25), ...collar(apron), ...hips('#f6ead2', 0.17, 0.13)],
-    },
-    also: ({ head, skirt, arms }) => {
-      sleeves(arms, dress);
-      skirt.add(solid([ball([0, 0.37, 0], [0.47, 0.42, 0.4], dress, bell), ball([0, 0.37, 0.07], [0.25, 0.4, 0.4], apron, bell)]));
-      skirt.add(solid([rope(waist, 0.022, '#c9573f', 24)]));
-      arms[0].fore.add(patch([0, -0.03, 0.09], 0.085, 0.085, '#c9734a'));
-      return { cheeks: fullCheeks(head) };
+    build: 'child',
+    style: 'parted',
+    collar: apron,
+    cuff: apron,
+    headSize: 0.96,
+    // The kerchief lies over her ears.
+        face: { iris: '#5b3a24', lash: 0.35, ears: false },
+    manner: { quick: 1.18, stride: 0.76, out: 0.14 },
+    wear: { head: kerchief(), trim: dots() },
+    also: ({ head, torso, arms, fall, pelvis }) => {
+      // The red string of her apron.
+      const [rx, rz] = [fall.rings[0].rx + 0.028, fall.rings[0].rz + 0.028];
+      torso.add(solid([], [loft([{ y: 0.405, rx: rx - 0.01, rz: rz - 0.01 }, { y: 0.397, rx, rz }, { y: 0.378, rx, rz }, { y: 0.37, rx: rx - 0.01, rz: rz - 0.01 }], '#c9573f', { around: 16, steps: 1, least: 10 })]));
+      arms[0].fore.add(stitched([0, -0.06, 0.068], 0.068, '#c9734a'));
+      return { cheeks: fullCheeks(head), hips: pelvis };
     },
   });
 }
 
 export function father() {
   const hair = '#5d3a20';
-  const cap = '#b4472f';
-  const coat = '#8a5a3a';
   return person({
     height: 1.42,
     skin: '#f3cba6',
-    dress: coat,
+    dress: '#8a5a3a',
     short: true,
     socks: '#4d5a66',
     shoes: '#3f2b1d',
     hair,
-    manner: { quick: 0.9, stride: 0.62 },
-    wear: {
-      head: [
-        // A beard round the chin, under the mouth, and a moustache over it.
-        ball([0, 0.05, 0.22], [0.2, 0.11, 0.12], hair),
-        ...[-1, 1].flatMap((s) => [
-          ball([s * 0.2, 0.11, 0.2], [0.13, 0.12, 0.11], hair),
-          ball([s * 0.31, 0.22, 0.13], [0.085, 0.13, 0.1], hair),
-          ball([s * 0.07, 0.253, 0.368], [0.075, 0.034, 0.035], hair, null, [0, 0, s * -0.28]),
-        ]),
-        // A knitted cap with a bobble, down over all his hair.
-        ball([0, 0.66, -0.04], [0.465, 0.245, 0.45], cap),
-        loop([0, 0.645, -0.03], 0.425, 0.05, '#8f3524', { rot: [Math.PI / 2 - 0.08, 0, 0] }),
-        ball([0.04, 0.93, -0.09], [0.09, 0.09, 0.09], '#fff1d8'),
-      ],
-      torso: [...neck('#f3cba6', coat, 0.3), ...collar('#e9d3b0'), ...hips('#4d5a66', 0.24), loop([0, 0.4, 0], 0.31, 0.035, '#3f2b1d', { rot: [Math.PI / 2, 0, 0] })],
-    },
-    also: ({ arms }) => sleeves(arms, coat, 1.05),
-  });
-}
-
-/** A white petticoat that closes her skirt from below, in three frills: whoever looks under it sees only lace. */
-function petticoat(skirt, white, shade) {
-  /** A flat cushion whose edge waves `n` times. */
-  const frill = (y, wide, high, n, colour) =>
-    ball([0, y, 0.02], [wide, high, wide * 0.94], colour, (v, u) => {
-      const wave = Math.cos(Math.atan2(u.x, u.z) * n) * Math.max(0, 1 - Math.abs(u.y) * 1.3);
-      v.x *= 1 + 0.08 * wave;
-      v.z *= 1 + 0.08 * wave;
-      v.y += high * 0.35 * wave;
-    }, null, [72, 10]);
-  skirt.add(solid([frill(0.02, 0.37, 0.06, 13, white), frill(-0.03, 0.27, 0.055, 10, shade), frill(-0.065, 0.15, 0.05, 7, white)]));
-}
-
-/** Rings round a stocking, thigh and shin. */
-function stripes(leg, colour) {
-  const band = (y, r) => loop([0, y, 0], r, 0.018, colour, { rot: [Math.PI / 2, 0, 0], seg: [4, 12] });
-  leg.thigh.add(solid([], [band(-0.1, 0.083), band(-0.17, 0.08)]));
-  leg.shin.add(solid([], [band(-0.05, 0.075), band(-0.12, 0.072)]));
-}
-
-const SOOT = new Color('#27232a');
-/** A colour under a thick black of soot. @param {string} hex @param {number} k */
-const sooted = (hex, k) => `#${new Color(hex).lerp(SOOT, k).getHexString()}`;
-
-/** The old woman's big shoe with its buckle, about the ankle. One of them stays outside her oven. */
-export function witchShoe(colour = '#3d2b4f', buckle = '#f2c14e') {
-  return solid(
-    [
-      ball([0, 0.02, 0.1], [0.125, 0.09, 0.22], colour, (v, u) => {
-        if (u.y < -0.2) v.y = -0.035;
-        // The toe curls up.
-        if (u.z > 0.6) v.y += (u.z - 0.6) * 0.18;
-      }),
-      ball([0, 0.1, 0.33], [0.035, 0.035, 0.05], colour),
-    ],
-    [
-      plank([0, 0.105, 0.16], [0.11, 0.018, 0.085], buckle, 0.006, [0.25, 0, 0]),
-      plank([0, 0.117, 0.16], [0.055, 0.012, 0.04], colour, 0.003, [0.25, 0, 0]),
-    ],
-  );
-}
-
-/**
- * The old woman: a bent back, a long hooked nose, glasses so thick that her eyes are large in them, and a
- * pointed hat whose limp tip swings. `soot`: as she comes out of the oven. Her hat and glasses hang on their
- * own, for a pancake to land on and to set them askew.
- */
-export function witch({ soot = false } = {}) {
-  const tone = (hex, k = 0.72) => (soot ? sooted(hex, k) : hex);
-  const clean = '#ffdcbf';
-  // Her face keeps its own colour: the soot lies on it in black smudges, and on her hands (`soot.js`).
-  const skin = clean;
-  const hair = tone('#dfe2e8', 0.86);
-  const coat = tone('#7a5aa6');
-  const shawl = tone('#4c3570');
-  return person({
-    height: 1.12,
-    skin,
-    dress: coat,
-    apron: tone('#ffe6ef', 0.7),
-    hair,
-    bun: true,
-    shoes: tone('#3d2b4f'),
-    socks: tone('#6f8f5a'),
-    manner: { quick: 0.85, stride: 0.5, stoop: 0.2, out: 0.3 },
-    wear: {
-      head: [
-        // The nose: out, over a knob and hooked down.
-        rope(
-          [
-            [0, 0.355, 0.35],
-            [0, 0.375, 0.46],
-            [0.008, 0.33, 0.535],
-            [0.02, 0.24, 0.515],
-          ],
-          (t) => 0.058 - 0.036 * t,
-          skin,
-          14,
-        ),
-        ball([0.02, 0.24, 0.515], [0.024, 0.024, 0.024], skin),
-      ],
-      torso: [
-        ...neck(skin, shawl, 0.27),
-        // Her bent back.
-        ball([0, 0.63, -0.17], [0.27, 0.23, 0.2], shawl),
-        ...hips(tone('#6f8f5a'), 0.18, 0.13),
-      ],
-    },
-    also: ({ head, skirt, arms, legs, eyes }) => {
-      sleeves(arms, shawl);
-      head.position.z += 0.08;
-      head.position.y -= 0.03;
-      for (const leg of legs) leg.foot.add(witchShoe(tone('#3d2b4f'), tone('#f2c14e')));
-      petticoat(skirt, tone('#fbf6ee', 0.3), tone('#e4d9ca', 0.3));
-      for (const leg of legs) stripes(leg, tone('#f4efe2', 0.5));
-      const felt = tone('#5f458a');
-      const hat = solid([
-        rod([0, 0, 0], 0.54, 0.05, tone('#523a7a')),
-        rod([0, 0.19, -0.01], 0.3, 0.36, felt, { top: 0.14 }),
-        loop([0, 0.07, 0], 0.29, 0.038, tone('#ff9fb8'), { rot: [Math.PI / 2, 0, 0] }),
-      ]);
-      hat.position.set(0, 0.69, -0.05);
-      hat.rotation.x = -0.14;
-      // The limp tip hangs over to one side.
-      const tip = solid([
-        ball([0, 0, 0], 0.142, felt),
-        rod([0, 0.11, 0], 0.14, 0.24, felt, { top: 0.07 }),
-        rope([[0, 0.21, 0], [0.08, 0.31, 0], [0.2, 0.28, 0]], (t) => 0.072 - 0.055 * t, felt, 8),
-      ]);
-      tip.position.set(0, 0.35, -0.01);
-      hat.add(tip);
-      const rim = '#4a3426';
-      const glasses = solid(
-        [],
-        [
-          ...[-1, 1].flatMap((s) => [
-            loop([s * 0.158, 0.385, 0.382], 0.13, 0.026, rim, { rot: [0, s * 0.32, 0] }),
-            rope(
-              [
-                [s * 0.29, 0.4, 0.33],
-                [s * 0.38, 0.41, 0.19],
-                [s * 0.42, 0.4, 0.02],
-              ],
-              0.012,
-              rim,
-              5,
-            ),
-          ]),
-          rope(
-            [
-              [-0.035, 0.43, 0.41],
-              [0, 0.45, 0.42],
-              [0.035, 0.43, 0.41],
-            ],
-            0.018,
-            rim,
-            4,
-          ),
-        ],
-      );
-      head.add(hat, glasses);
-      // Behind thick glass an eye looks large.
-      for (const eye of eyes) {
-        eye.add(
-          solid(
-            [],
-            [
-              flat([0, 0, 0.004], [0.084, 0.092, 0.022], '#ffffff'),
-              flat([0, -0.004, 0.022], [0.055, 0.068, 0.02], '#1d3b40'),
-              flat([0.018, 0.022, 0.04], [0.02, 0.022, 0.008], '#ffffff'),
-            ],
-          ),
-        );
-      }
-      if (soot) {
-        head.add(sootOnHead(hair));
-        hat.rotation.z = -0.15;
-        // Askew and slipped down, so the clean rings show where they were.
-        glasses.position.y = -0.055;
-        glasses.position.z = 0.02;
-        glasses.rotation.z = 0.12;
-        sootOnHands(arms);
-      }
-      return { hat, tip, glasses };
-    },
+    build: 'man',
+    style: 'short',
+    collar: '#e9d3b0',
+    belt: '#3f2b1d',
+    headSize: 0.88,
+    chin: 0.05,
+    bigger: 1.18,
+    face: { size: 0.82, iris: '#4a3520', jaw: 0.1, thick: 1.5, nose: 1.35, brow: hair },
+    cut: { hem: 0.04 },
+    wear: { head: [...beard(hair), ...knitted('#b4472f', '#8f3524', '#fff1d8')] },
+    manner: { quick: 0.88, stride: 0.84, out: 0.1 },
+    also: ({ pelvis }) => ({ hips: pelvis }),
   });
 }

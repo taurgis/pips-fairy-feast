@@ -5,11 +5,12 @@
 
 import { blob } from 'pips-engine/look/geo.js';
 import { Color, Vector3 } from 'three';
-import { rod, solid, swell } from './shapes.js';
+import { strand } from './loft.js';
+import { solid, swell } from './shapes.js';
 
-/** The middle and the radii of a head, and of a hand, as `people.js` builds them. */
-const HEAD = { c: [0, 0.36, 0], r: [0.4, 0.38, 0.368] };
-const HAND = { c: [0, -0.19, 0.005], r: [0.073, 0.078, 0.07] };
+/** The middle and the radii of a head (`face.js`, with its full cheeks), and of a hand (`body.js`). */
+const HEAD = { c: [0, 0.36, 0], r: [0.408, 0.38, 0.37] };
+const HAND = { c: [0, -0.22, 0], r: [0.039, 0.072, 0.064] };
 const SOOT = new Color('#3f383b');
 /** Where the soot thins out into the skin. */
 const THIN = new Color('#b48f7e');
@@ -72,20 +73,24 @@ const FACE = [
 
 /** Her hair stands out on every side, and her face is smudged. */
 export function sootOnHead(hair) {
-  const spikes = [[-0.4, 0.5, 0.9], [-0.42, 0.32, 1.4], [-0.34, 0.66, 0.45], [0.4, 0.5, -0.9], [0.42, 0.32, -1.4], [0.34, 0.66, -0.45], [-0.3, 0.16, 2], [0.3, 0.16, -2]];
+  // Tufts that the blast has set on end: from over the ears, out and up.
+  const tufts = [[0.3, 0.74, 0.22], [0.4, 0.55, 0.2], [0.41, 0.36, 0.17], [0.31, 0.17, 0.14]].flatMap(([x, y, long], i) => [-1, 1].map((s) => strand(
+    [[s * (x - 0.07), y - 0.03, -0.06], [s * (x + long * 0.45), y + long * 0.22, -0.06], [s * (x + long * 0.75), y + long * (0.62 - i * 0.07), -0.04]],
+    0.062, hair, { flat: 0.55, steps: 4, sides: 5, root: 1, tip: 0.04 },
+  )));
   const smudges = FACE.map(([x, y, wide, seed]) => {
     const deep = Math.max(0.05, 1 - (x / HEAD.r[0]) ** 2 - ((y - HEAD.c[1]) / HEAD.r[1]) ** 2);
     return smudge(HEAD, [x, y - HEAD.c[1], Math.sqrt(deep) * HEAD.r[2]], wide, seed);
   });
   return solid(
-    spikes.map(([x, y, turn]) => rod([x * 1.12, y, -0.02], 0.055, 0.2, hair, { top: 0.008, rot: [0, 0, turn], sides: 6 })),
+    tufts,
     // And the tip of her nose.
-    [aboutEye(-1, 2), aboutEye(1, 4), ...smudges, blob({ c: [0.022, 0.262, 0.532], r: [0.03, 0.026, 0.018], seg: [8, 5] }, '#3f383b')],
+    [aboutEye(-1, 2), aboutEye(1, 4), ...smudges, blob({ c: [0.018, 0.268, 0.538], r: [0.03, 0.026, 0.018], seg: [8, 5] }, '#3f383b')],
   );
 }
 
 /** And on the backs of her hands. @param {{ fore: import('three').Object3D, s: number }[]} arms */
 export function sootOnHands(arms) {
   for (const { fore, s } of arms)
-    fore.add(solid([], [smudge(HAND, [0.02 * s, 0.02, 0.07], 0.95, 2 + s), smudge(HAND, [0.07 * s, -0.04, 0.02], 0.6, 5 - s)]));
+    fore.add(solid([], [smudge(HAND, [0.039 * s, 0.01, 0.012], 0.95, 2 + s), smudge(HAND, [0.008 * s, -0.025, 0.064], 0.75, 5 - s)]));
 }

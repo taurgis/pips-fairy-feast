@@ -2,6 +2,7 @@
 import { Box3, CircleGeometry, Color, Mesh, MeshStandardMaterial } from 'three';
 import { createEngine } from '/src/render/stage/engine.js';
 import { walker } from '/src/render/stage/walk.js';
+import { show } from '/src/render/figures/bake.js';
 import { setDetail } from '/src/render/figures/shapes.js';
 import * as people from '/src/render/figures/people.js';
 import * as cake from '/src/render/figures/cake-people.js';
@@ -17,15 +18,22 @@ import * as feast from '/src/tales/feast/figures.js';
 import * as court from '/src/tales/feast/court.js';
 import * as robbers from '/src/tales/band/robbers.js';
 
+/** Without the full cheeks that a tale shows only when a mouth is full. */
+const plain = (figure) => {
+  if (figure.cheeks) show(figure.cheeks, false);
+  return figure;
+};
+
 /** Who can stand here. Behind `new-`: the figure with a body of one piece. */
 const CAST = {
   red: people.redHood,
   mother: people.mother,
   grandmother: people.grandmother,
-  hans: cake.hans,
-  gretel: cake.gretel,
+  hans: () => plain(cake.hans()),
+  gretel: () => plain(cake.gretel()),
   father: cake.father,
   witch: cake.witch,
+  soot: () => cake.witch({ soot: true }),
   goldilocks,
   cinders: feast.cinders,
   belle: feast.belle,
@@ -46,8 +54,6 @@ const CAST = {
   'new-red': fresh.redHood,
   'new-mother': fresh.mother,
   'new-grandmother': fresh.grandmother,
-  'new-father': fresh.father,
-  'new-hans': fresh.hans,
   'new-belle': fresh.belle,
   'new-pig': () => piglet(PIGS[0]),
 };

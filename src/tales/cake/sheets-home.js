@@ -277,7 +277,7 @@ export function homeSheets(S) {
         gretel.want = {};
         go.father.put(-2.7, 1.2, 1.57);
         go.hans.put(0.95, 0.05, -0.5);
-        go.gretel.put(2.05, -0.1, -0.55);
+        go.gretel.put(2.11, -0.1, -0.55);
         go.pip.put(2.3, 1.25, -1.45);
         const pumpkin = items.pumpkin;
         cast.drop(pumpkin, [-1.65, 0, 1.2]);

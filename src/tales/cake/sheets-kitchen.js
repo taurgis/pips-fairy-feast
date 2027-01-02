@@ -253,7 +253,7 @@ export function kitchenSheets(S) {
         box(-0.5, 1.2, 4.4, 2.8, [-0.3, 1.35, 4.3, 4.6]);
         go.hans.go([[-1.45, 0.45]], 0.55, 1);
         go.gretel.go([[0.45, 0.15]], -0.6, 1);
-        go.pip.go([[1.25, 1]], -2.3, 1.2);
+        later(L(1, 0.1), () => go.pip.go([[1.25, 1]], -2.3, 1.2));
         for (const who of [hans, gretel, pip]) who.look(treasure);
         sound('creak');
         kitchen.cupboard.doors.forEach((door, i) => swing(door.rotation, i ? 2.1 : -2.1, 0.9));

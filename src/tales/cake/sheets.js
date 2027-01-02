@@ -43,8 +43,8 @@ export function sheets(S) {
       path.reset('day');
       go.father.put(-0.95, -1.45, 0.25);
       // In the order they will walk: who goes furthest stands furthest along.
-      go.hans.put(-0.4, -0.3, -0.15);
-      go.gretel.put(-1.7, -0.35, 0.3);
+      go.hans.put(-0.34, -0.3, -0.15);
+      go.gretel.put(-1.76, -0.35, 0.3);
       go.pip.put(-2.85, 0.05, 0.5);
       cast.carries(['porridge']);
       box(-1.1, 1.8, 6.9, 4.4, [-1.2, 1.8, 4.4, 5]);
@@ -73,9 +73,9 @@ export function sheets(S) {
       // The pan would be in the way in the wood: father keeps it, and it stands on the table on page 13. The
       // children step aside, and Pip brings it to him by the handle, in his mouth.
       later(L(5, -0.6), () => {
-        go.gretel.go([[-0.02, -0.15]], 0.1, 1.3);
-        go.hans.go([[1.08, -0.1]], -0.2, 1.3);
-        go.pip.go([[-2.35, -0.1]], 1.45, 1.5);
+        go.gretel.go([[0.05, -0.15]], 0.1, 1.3);
+        go.hans.go([[1.18, -0.1]], -0.2, 1.3);
+        go.pip.go([[-2.42, -0.1]], 1.45, 1.5);
         cast.carries([]);
         const pan = items.porridge;
         // Held in his jaws by the end of the handle, the pot in front.
@@ -88,7 +88,7 @@ export function sheets(S) {
       later(L(5, 0.3), () => go.father.go([[-0.9, -0.4]], -1.4, 1.2));
       later(L(5, 1.7), () => {
         father.look([-1.5, 0.6, -0.1]);
-        father.want = { pitch: 0.4, headP: 0.2, upLx: 1, elL: 0.35 };
+        father.want = { pitch: 0.4, headP: 0.2, upLx: 0.85, elL: 0.38 };
       });
       later(L(5, 2.3), () => {
         const pan = items.porridge;
@@ -108,8 +108,8 @@ export function sheets(S) {
         // Father steps back, off the path.
         go.father.go([[-0.95, -1.25], [0.35, -1.75]], -0.3, 1.5);
         // Gretel first: Hansel would walk through her.
-        later(L(6, 0.4), () => go.gretel.go([behind(TRAIL[0] - 1.1)], 0.7, 1.1));
-        later(L(6, 1), () => {
+        later(L(6, 0.65), () => go.gretel.go([behind(TRAIL[0] - 1.1)], 0.7, 1.1));
+        later(L(6, 1.25), () => {
           go.hans.go([[x, z]], 0.5, 1.2);
           cast.hold('hans', stones[7].group, [0, -0.02, 0.09]);
           hans.want = { upRx: 0.8, elR: 0.7 };
@@ -222,7 +222,7 @@ export function sheets(S) {
       later(L(6, -0.3), () => {
         pip.setPose(null);
         // Near enough for their hands to meet, both turned a little to one another.
-        go.gretel.go([[-0.36, 0.85]], 0.2, 0.9);
+        go.gretel.go([[-0.41, 0.85]], 0.2, 0.9);
         // He steps a little forward too: then the hands overlap for the eye without touching.
         go.hans.go([[0.76, 1.2]], -0.2, 0.6);
         hans.look([-0.36, 0.8, 2]);
@@ -230,13 +230,13 @@ export function sheets(S) {
       });
       // In two steps: arms that swing out at once reach further than where they stop.
       [0.6, 1].forEach((part, i) => later(L(6, 1.1 + i * 0.4), () => {
-        gretel.want = { upLz: 0.55 * part, elL: 0.06 };
-        hans.want = { upRz: 0.6 * part, elR: 0.06 };
+        gretel.want = { upLz: 0.43 * part, elL: 0.06 };
+        hans.want = { upRz: 0.46 * part, elR: 0.06 };
       }));
       // Off together, slowly, hand in hand.
       later(L(7, 0.9), () => {
         go.hans.go([[0.76, 1.64]], 0, 0.35);
-        go.gretel.go([[-0.36, 1.3]], 0, 0.35);
+        go.gretel.go([[-0.41, 1.3]], 0, 0.35);
         hans.look([-0.36, 0.8, 2.45]);
         gretel.look([0.6, 0.85, 2.45]);
       });
