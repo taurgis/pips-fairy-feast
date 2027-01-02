@@ -73,6 +73,8 @@ function hearth() {
   ];
   for (const s of [-1, 1]) for (let i = 0; i < 4; i += 1) list.push(ball([x + s * 0.74, 0.18 + i * 0.32, z - 0.12], [0.19, 0.17, 0.2], ['#a9a39a', '#b9b2a8', '#979ea9', '#aeb4bd'][(i + (s > 0 ? 1 : 0)) % 4]));
   for (const [dx, tilt] of [[-0.16, 0.25], [0.16, -0.25]]) list.push(rod([x + dx, 0.13, z - 0.02], 0.065, 0.55, '#6b4428', { rot: [0, 0, Math.PI / 2 + tilt], sides: 8 }));
+  // The honey pot of the bears, on the shelf over the fire.
+  list.push(ball([x + 0.5, 1.68, z - 0.05], [0.2, 0.19, 0.17], '#e0a13a'), rod([x + 0.5, 1.87, z - 0.05], 0.12, 0.07, '#8a5434', { sides: 12 }), ball([x + 0.57, 1.79, z + 0.1], [0.035, 0.07, 0.02], '#ffd24d'));
   return list;
 }
 
