@@ -20,7 +20,7 @@ const bell = (flare) => (v, u) => {
   if (v.y < -0.3) v.y = -0.3 - (-0.3 - v.y) * 0.18;
 };
 /** Skin keeps a warm, light side in the shade. */
-const glow = (hex) => ({
+export const glow = (hex) => ({
   dark: new Color(hex).lerp(new Color('#f0a482'), 0.26),
   light: new Color(hex).lerp(new Color('#ffffff'), 0.22),
 });
