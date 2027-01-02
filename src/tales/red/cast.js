@@ -17,7 +17,7 @@ import { cakeProps, RADIUS } from './cake-props.js';
 import { flutter } from './flutter.js';
 import { bees, hungHood, knife, slipper, stones, tallFlowers } from './game-props.js';
 import { rugBump } from './rug-bump.js';
-import { bottle, capShapes, fallingCap, hanky, hunter as makeHunter, needle, scissors } from './props.js';
+import { bottle, capShapes, fallingCap, hanky, hunter as makeHunter, needle, posy, scissors } from './props.js';
 import { scentTrail } from './scent-trail.js';
 
 /** How the quilt lies over who is in the bed: each bump x, z, how wide, how long, how high. */
@@ -92,7 +92,12 @@ export function createCast(scene, { preset, sound, calm }) {
     slipper: slipper(),
     rug: rugBump(),
     hood: hungHood(),
+    posy: posy(),
   };
+  // In her other hand: the basket is in the first.
+  red.arms[1].hand.add(things.posy);
+  things.posy.position.set(red.arms[1].s * 0.08, 0.03, 0.15);
+  things.posy.scale.setScalar(1.2);
   scene.add(
     things.cap, things.hanky, things.knife, things.tall.object, things.bees.object, things.flutter.object,
     things.stones.object, things.scent.object, things.slipper, things.rug.object, things.hood,
@@ -322,7 +327,7 @@ export function createCast(scene, { preset, sound, calm }) {
         person.bare = false;
         person.lying = 0;
       }
-      for (const thing of [things.cap, things.hanky, things.scissors, things.needle, things.bottle, things.knife, things.slipper, things.hood]) {
+      for (const thing of [things.cap, things.hanky, things.scissors, things.needle, things.bottle, things.knife, things.slipper, things.hood, things.posy]) {
         thing.visible = false;
         thing.rotation.set(0, 0, 0);
       }
@@ -337,7 +342,6 @@ export function createCast(scene, { preset, sound, calm }) {
       wolf.gape(false);
       wolf.doze(false);
       wolf.lie(false, true);
-      basket.cake.visible = true;
       held(red);
       landed.clear();
     },
@@ -374,6 +378,8 @@ export function createCast(scene, { preset, sound, calm }) {
       clearAway();
       if (plate.visible) cakeSet.update(dt);
       things.flutter.update(dt, calm());
+      // The flowers stay upright, however her arm turns.
+      if (things.posy.visible) things.posy.parent.getWorldQuaternion(things.posy.quaternion).invert();
       for (const a of arcs) {
         a.t += dt;
         const k = ease(a.t / a.long);

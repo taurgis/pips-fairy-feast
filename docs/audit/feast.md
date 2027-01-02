@@ -37,6 +37,8 @@ Mended in 7ebb407.
 ### F4. The second slipper does not come out of her pocket
 **FEAST-C** · rank 1 · p10 fits, 17.2 to 21 s, sentence 9. Tablet, phone and calm.
 
+Mended in 447254b.
+
 - See it: `npm run film -- feast 10 --from 17.6 --to 18.4 --every 0.4 --crop 0.2,0.05,0.5,0.95 --cols 3 --rows 1 --cell 560`
 - Wrong: She puts an empty fist to her shoulder. At 18.0 slipper two appears from nothing beside slipper one on the floor. Nobody looks at it: the sisters smile at us. This is the proof of the whole story and the picture leaves it out.
 - Should be: Hand into the apron pocket (the other hand may hold the apron), the slipper comes out in that hand, she holds it up beside her face for a second, all eyes go to it, and then she puts it on the floor beside the first or steps into it.
@@ -55,6 +57,8 @@ Mended in 9475a73.
 ### F6. The prince who speaks is not in the picture
 **FEAST-C** · rank 1 · p9 shoe, 1 to 22 s, sentences 1 and 2 and the whole game. Phone: gone completely. Tablet: at the left edge, half behind flowers, half cut at 19.5.
 
+Mended in 447254b.
+
 - See it: `npm run film -- feast 9 --size phone --from 2 --to 6 --every 2 --cols 3 --rows 1 --cell 560`; `npm run film -- feast 9 --from 3 --to 4 --every 2 --cols 1 --rows 1 --cell 1100`
 - Wrong: The page is about the prince who goes from house to house. After one second the camera leaves him and Pip and looks at an empty curtain for about four seconds, while he talks. On the phone he is not seen again, nor who holds the slipper.
 - Should be: First a picture of the prince with the slipper on a cushion or in both hands, arriving, with Pip beside him, large on both sizes. Then pan to the curtain. During the game he stays at one side, whole, also on the phone; make the curtain narrower if needed.
@@ -71,6 +75,8 @@ Mended in 9475a73.
 ### F8. The slipper never goes on a foot
 **FEAST-C** · rank 1 · p9 shoe 5.4 to 16 s (each try); p10 fits 16.5 to 21 s, "Het paste". All sizes.
 
+Mended in 447254b.
+
 - See it: `npm run film -- feast 9 --from 8 --to 14 --every 3 --crop 0,0.3,0.7,0.6 --cols 3 --rows 1 --cell 560`; `npm run film -- feast 10 --from 17.4 --to 18 --every 2 --crop 0.28,0.5,0.3,0.48 --cols 1 --rows 1 --cell 800`
 - Wrong: p9: the slipper lies sideways over or beside paws that point forward, so "too small", "too narrow", "too many toes" cannot be seen. p10: at "het paste" she stands in her brown shoes with the slipper crossways in front of them. A child of 7: "but she is not wearing it".
 - Should be: Slipper and foot point the same way (toe to us). p9: the toes go in and the heel stays out, too small; the paw bulges over the sides, too narrow; toes stick out, too many. p10: brown shoe off, foot in the glass slipper, and she keeps both on to the end of the page.
@@ -78,6 +84,8 @@ Mended in 9475a73.
 
 ### F9. The small sister has a wooden leg
 **FEAST-C** · rank 1 · p10 fits, 3.5 to 21 s. Tablet, phone and calm.
+
+Mended in 447254b.
 
 - See it: `npm run film -- feast 10 --from 6.4 --to 10.4 --every 4 --crop 0.6,0.35,0.3,0.62 --cols 2 --rows 1 --cell 700`
 - Wrong: A brown wedge (edge of the seat) sticks out of the front of her skirt and one stool leg stands under the middle, with both feet off the floor behind it. She reads as somebody standing on a peg leg.
@@ -174,6 +182,8 @@ Mended in 9475a73.
 ### F19. The feet under the curtain belong to nobody
 **FEAST-C** · rank 2 · p9 shoe, 5.3 to 5.4 s and 16.9 to 17.3 s; worst when no tale was read (`--read ""`). All sizes.
 
+Mended in 447254b.
+
 - See it: `npm run film -- feast 9 --from 5.3 --to 5.4 --every 0.1 --crop 0,0.2,0.6,0.7 --cols 2 --rows 1 --cell 800`; `npm run film -- feast 9 --from 16.9 --to 17.3 --every 0.2 --crop 0,0.1,1,0.8 --cols 3 --rows 1 --cell 640`; `npm run film -- feast 9 --read "" --from 15.5 --to 17.5 --every 2 --cols 2 --rows 1 --cell 900`
 - Wrong: At 5.3 there is grass; at 5.4 there are six pairs of feet, and the slipper from the prince's hand hangs at the curtain about three times as big. Then bare paws of half a figure high turn out to belong to a little bear, and bare human feet to Gretel and Granny, who wear shoes. With no tale read, the mouse has a pink foot as big as the king's.
 - Should be: The feet step in one after another from the side, under a moving curtain. Each pair is that of its owner: same colour, same size, shoes when they wear shoes (one shoe off). The mouse gets a tiny foot, a joke of itself. The slipper grows no more than 1.3 times, and travels from the hand.
@@ -263,6 +273,8 @@ Mended in 0caacb1.
 ### F28. Nobody pushes or pulls, then two planks fall
 **FEAST-C** · rank 2 · p10 fits, 0 to 6 s, "De ene zus duwde. De andere zus trok. Maar het paste niet." All sizes.
 
+Mended in 447254b.
+
 - See it: `npm run film -- feast 10 --from 3.4 --to 4.8 --every 1.4 --crop 0.05,0.15,0.85,0.83 --cols 2 --rows 1 --cell 900`
 - Wrong: The tall one makes an arm movement half a metre from the slipper; the foot of the small one is not in it. Then both lie straight out on the floor with open eyes, feet together. The stool has become a disc on its edge.
 - Should be: The slipper on the small one's raised foot, toes in and heel out; the tall one holds it in both hands and leans back. It shoots off, they plump down on their seats with legs in the air, and the stool rolls away with its legs to be seen.
@@ -270,6 +282,8 @@ Mended in 0caacb1.
 
 ### F29. A slipper that is let go hangs in the air
 **FEAST-C** · rank 2 · p10 fits, in the game (from about 10 s), when the finger lets go too early. All sizes.
+
+Mended in 447254b.
 
 - See it: `npm run film -- feast 10 --finger "11.5:down@0.57,0.88;11.8:move@0.68,0.7;12.2:move@0.72,0.7;12.5:up;14:down@0.57,0.88;14.3:move@0.3,0.5;14.6:move@0.15,0.3;15:up" --from 13 --to 16 --every 3 --cols 2 --rows 1 --cell 900`
 - Wrong: A child of five lets go half way, often. The slipper hangs still until the next touch.

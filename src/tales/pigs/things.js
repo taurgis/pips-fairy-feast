@@ -1,6 +1,6 @@
 /** @file The loose things of this tale: the pot, the handkerchief, the hammer, and what the lifting game lifts. */
 
-import { Group, Mesh, MeshBasicMaterial, CircleGeometry } from 'three';
+import { CircleGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
 import { ball, block, loop, rod, rope, solid } from '../../render/figures/shapes.js';
 import { BRICKS } from './houses/brick.js';
 import { kerchief } from '../../render/figures/wolf-cloth.js';
@@ -26,25 +26,38 @@ export function pot() {
 
 /**
  * The wolf's two hind feet, hanging down the chimney: each leg swings by itself from the hip, which is
- * the middle of the group, and reaches one unit, so that the length is set by the scale.
+ * the middle of the group, and reaches one unit, so that the length is set by the scale. Below the knee
+ * it is a part of its own, which bends when the paws are pulled up.
  */
 export function feet() {
   const g = new Group();
+  const knees = [];
   const legs = [-1, 1].map((s) => {
     const leg = new Group();
     leg.position.x = s * 0.13;
     leg.add(solid([
-      ball([0, -0.34, 0], [0.11, 0.36, 0.11], '#7f8c9d'),
-      ball([0, -0.72, 0], [0.085, 0.26, 0.085], '#7f8c9d'),
-      ball([0, -0.95, 0.05], [0.12, 0.09, 0.17], '#4b5768'),
-      // The soles, towards us while he kicks.
-      ball([0, -1.02, 0.09], [0.06, 0.03, 0.07], '#f3a9c0'),
-      ...[-0.06, 0, 0.06].map((x) => ball([x, -1.0, 0.19], 0.03, '#f3a9c0')),
+      ball([0, -0.28, 0], [0.12, 0.32, 0.12], '#7f8c9d'),
+      // The knee.
+      ball([s * 0.015, -0.54, 0.02], [0.095, 0.1, 0.095], '#7f8c9d'),
     ]));
+    const knee = new Group();
+    knee.position.y = -0.54;
+    knee.add(solid([
+      ball([0, -0.2, 0], [0.072, 0.24, 0.072], '#7f8c9d'),
+      // The heel behind, and the paw forward from it.
+      ball([0, -0.4, -0.03], [0.08, 0.075, 0.09], '#6b7686'),
+      ball([0, -0.43, 0.07], [0.11, 0.08, 0.16], '#4b5768'),
+      // The soles, towards us while he kicks.
+      ball([0, -0.49, 0.1], [0.06, 0.03, 0.07], '#f3a9c0'),
+      ...[-0.055, 0, 0.055].map((x) => ball([x, -0.47, 0.2], 0.028, '#f3a9c0')),
+    ]));
+    leg.add(knee);
+    knees.push(knee);
     g.add(leg);
     return leg;
   });
   g.userData.legs = legs;
+  g.userData.knees = knees;
   return g;
 }
 
@@ -71,10 +84,11 @@ export function barrel() {
   return g;
 }
 
-/** Grandmother's handkerchief, loose: it goes from Pip to the wolf. */
+/** Grandmother's handkerchief, loose: it goes from Pip to the wolf. It hangs from where it is held, [0, 0, 0]. */
 export function cloth() {
   const g = new Group();
-  g.add(solid(kerchief([0, 0, 0], 1.2, [0, 0, 0.5])));
+  const long = 1.4;
+  g.add(solid(kerchief([0, -0.17 * long, 0], long, [0, 0, Math.PI / 4])));
   return g;
 }
 

@@ -4,7 +4,7 @@
  * the cherry. Then everybody bites.
  */
 
-import { Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, BoxGeometry, Vector3 } from 'three';
+import { InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, BoxGeometry, Vector3 } from 'three';
 import { RADIUS } from '../cake-props.js';
 import { ease, spot } from './finger.js';
 

@@ -212,6 +212,7 @@ export function hearthRoom(lamp) {
       swept.visible = true;
       seat.visible = Boolean(at);
       seat.rotation.set(0, 0, 0);
+      seat.scale.set(1, 1, 1);
       if (at) seat.position.set(at[0], 0, at[1]);
       painted.light(night, 0.75);
       lamp.position.set(HEARTH.x, 1.1, -0.7);

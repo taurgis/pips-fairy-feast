@@ -111,12 +111,12 @@ export function createCast(scene, { preset, sound, calm }) {
   }
 
   /** Dust where something heavy lands. */
-  const dusty = puffs(scene, () => new Mesh(cloudShape(1), new MeshBasicMaterial({ color: '#fff6e0', vertexColors: true, transparent: true, opacity: 0.88 })));
+  const dusty = puffs(scene, () => new Mesh(cloudShape(1).scale(1.15, 0.55, 1), new MeshBasicMaterial({ color: '#c9a678', vertexColors: true, transparent: true, opacity: 0.7, depthWrite: false })));
 
   return {
     scene,
     dust: (x, z, size = 1, y = 0) => {
-      if (!calm()) dusty.at(x, z, 5, size, y);
+      if (!calm()) dusty.at(x, z, 5, size * 0.75, y, size);
     },
     actors,
     go,

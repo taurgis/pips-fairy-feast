@@ -22,6 +22,26 @@ export const slipper = () => group(
   [ball([0, 0.08, 0.11], [0.034, 0.024, 0.034], GOLD), flat([-0.035, 0.066, 0.17], [0.016, 0.01, 0.03], '#ffffff', [0, 0.4, 0])],
 );
 
+/** The cushion the prince carries the slipper on, with a gold tassel at each corner. */
+export const cushion = () => group(
+  [
+    ball([0, 0, 0], [0.22, 0.055, 0.22], '#b8323f', (v, u) => {
+      v.x = Math.sign(u.x) * Math.abs(u.x) ** 0.4 * 0.22;
+      v.z = Math.sign(u.z) * Math.abs(u.z) ** 0.4 * 0.22;
+    }),
+    ...[-1, 1].flatMap((x) => [-1, 1].map((z) => ball([x * 0.2, 0, z * 0.2], 0.032, GOLD))),
+  ],
+  [],
+);
+
+/** A brown shoe that has come off, toe toward +z, sole on the ground. */
+export const oldShoe = () => group(
+  [ball([0, 0.04, 0.02], [0.085, 0.065, 0.14], '#8a6446', (v, u) => {
+    if (u.y < -0.5) v.y = -0.04;
+  })],
+  [flat([0, 0.1, -0.04], [0.045, 0.006, 0.055], '#4a3526')],
+);
+
 /** A leaf of gold from her gown, upright, with a rib. */
 export const goldLeaf = () => group(
   [ball([0, 0, 0], [0.06, 0.115, 0.016], '#f2b52e', (v, u) => {

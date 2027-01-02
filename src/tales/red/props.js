@@ -124,3 +124,19 @@ export const hanky = () =>
       flat([0.11, 0.028, 0.1], [0.03, 0.008, 0.03], '#ffd24d'),
     ],
   );
+
+/** The armful of flowers she picked, held by the stems: her hand is at the foot of it. */
+export const posy = () => {
+  const colours = ['#ff7d92', '#b58be8', '#ffb347', '#fff3e2', '#ff7d92', '#b58be8', '#ffb347'];
+  const shapes = colours.flatMap((colour, i) => {
+    // One in the middle and six round it, a little lower.
+    const a = i * (Math.PI / 3);
+    const [x, y, z] = i ? [Math.cos(a) * 0.15, 0.27 + Math.sin(a) * 0.1, 0.03 * Math.sin(a * 2)] : [0, 0.3, 0.06];
+    return [
+      rod([x / 2, y / 2 - 0.03, z / 2], 0.012, Math.hypot(x, y), '#4f9a45', { rot: [0, 0, -Math.atan2(x, y)] }),
+      ball([x, y, z], [0.085, 0.085, 0.045], colour),
+      ball([x, y, z + 0.045], 0.032, '#ffd24d'),
+    ];
+  });
+  return prop(shapes);
+};

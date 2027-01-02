@@ -36,14 +36,15 @@ export function ending(S) {
       indoors();
       snoring();
       belly.set(TWO, true);
-      go.pip.put(0.6, 1, 1.6);
+      // Where the page before left him, at the back of the room.
+      go.pip.put(0.75, -0.75, -1.4);
       basket.visible = true;
       dropped();
       box(0.3, 1.75, 7.6, 4.3, [0, 1.7, 6.6, 4.3]);
       later(0.1, () => {
         here.entry(1);
         sound('door');
-        go.pip.go([[2.8, 1.4], [4.6, 0.2], INSIDE, DOORWAY], Math.PI, 3.4);
+        go.pip.go([[1.5, 0.8], [2.8, 1.4], [4.6, 0.2], INSIDE, DOORWAY], Math.PI, 3.4);
       });
       later(L(1, 0.3), () => {
         go.pip.put(DOORWAY[0], DOORWAY[1], -0.2);
@@ -219,7 +220,7 @@ export function ending(S) {
       go.red.put(0.1, 1.25, -1.2);
       go.pip.put(1.35, 1.6, -1.5);
       // His own place, clear of grandmother when she has come round with the cake.
-      go.hunter.put(3.65, 0.4, -0.9);
+      go.hunter.put(3.72, 0.48, -0.9);
       here.chair.visible = true;
       box(0, 1.8, 7.6, 4.6, [0.4, 1.8, 7.2, 4.6]);
       basket.visible = false;

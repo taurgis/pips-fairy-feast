@@ -3,7 +3,7 @@
  * the door, the roof for the cock, and far off a hill where the wolf sings to the moon.
  */
 
-import { Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry } from 'three';
+import { CircleGeometry, Color, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PlaneGeometry } from 'three';
 import { plainMaterial } from 'pips-engine/look/materials.js';
 import { cloudShape } from '../../../render/cloud.js';
 import { createLand } from '../../../render/land/land.js';
@@ -23,7 +23,7 @@ export const ROBBERS = Object.freeze([[-1.72, -2.45], [-0.85, -2.98], [0.02, -2.
 export const ROBBER_SIZE = 0.82;
 /** Where the donkey stands, beside the window, with the others on top of him. */
 export const TOWER = Object.freeze({ x: 1.5, z: -0.5, turn: -1.4 });
-export const HILL = Object.freeze([5.4, 2.2, -9]);
+export const HILL = Object.freeze([6.8, 2, -11.2]);
 const LOGS = ['#8a5c3b', '#7a5136'];
 
 /** The logs of the front round the window and the door. */
@@ -118,8 +118,8 @@ function roof() {
 function hillMoon() {
   const [x, y, z] = HILL;
   const object = solid([], [ball([0, 0, 0], [0.62, 0.62, 0.1], '#fff1b8', null, null, [28, 20])]);
-  object.position.set(x - 0.1, y + 0.95, z - 1.3);
-  object.scale.setScalar(2.1);
+  object.position.set(x - 0.1, y + 0.6, z - 1.3);
+  object.scale.setScalar(1.7);
   return object;
 }
 
@@ -130,6 +130,15 @@ function windowLight() {
   m.scale.set(2.4, 1.4, 1);
   m.position.set(WINDOW.x + 0.3, 0.03, HOUSE.z + 1.1);
   return m;
+}
+
+/** A round mat, flat on the threshold. */
+function doormat() {
+  const mat = new Mesh(new CircleGeometry(1, 20), new MeshLambertMaterial({ color: '#b4573f' }));
+  mat.rotation.x = -Math.PI / 2;
+  mat.scale.set(0.52, 0.34, 1);
+  mat.position.set(1.85, 0.035, HOUSE.z + 0.22);
+  return mat;
 }
 
 /** The window with the lamp out: dark, and low down the glow of the fire. */
@@ -161,21 +170,18 @@ function hoppers() {
   const long = (1.9 * 0.86) / 6 + 0.1;
   const tones = ['#7d6a9c', '#8d79ad', '#6b5a8b', '#9a86b8'];
   // Rows and places in the row, spread over the front.
-  // Two of each tone: a place left empty would lie as a tile on the grass.
-  const picked = [[2, 2], [3, 11], [1, 4], [4, 7], [2, 9], [3, 3], [1, 12], [4, 10]];
+    const picked = [[2, 2], [3, 11], [1, 4], [4, 7], [2, 9], [3, 3], [1, 12], [4, 10]];
   const spots = picked.map(([row, i]) => onTile(-(HOUSE.wide + 0.7) / 2 + (i + 0.5 - (row % 2 ? 0.5 : 0)) * step, (row + 0.6) / 6));
-  const meshes = tones.map((tone) => {
-    const mesh = new InstancedMesh(merge([block([0, 0, 0], [step - 0.014, 0.05, long], tone, 0.05)]), plainMaterial, 2);
-    mesh.frustumCulled = false;
-    mesh.visible = false;
-    return mesh;
-  });
-  const object = new Group();
-  object.add(...meshes);
+  // One picture for all eight, in white, and each gets its tone.
+  const white = { dark: new Color(0.72, 0.72, 0.72), light: new Color(1, 1, 1) };
+  const mesh = new InstancedMesh(merge([block([0, 0, 0], [step - 0.014, 0.05, long], white, 0.05)]), plainMaterial, spots.length);
+  mesh.frustumCulled = false;
+  mesh.visible = false;
+  spots.forEach((_, i) => mesh.setColorAt(i, new Color(tones[i % 4])));
   const one = new Object3D();
   /** @param {number} t @param {number} much 0 to 1 */
   const hop = (t, much) => {
-    for (const mesh of meshes) mesh.visible = much > 0.3;
+    mesh.visible = much > 0.3;
     if (much <= 0.3) return;
     spots.forEach(({ at, narrow }, i) => {
       // A hand high and back in place, each in its own time.
@@ -184,11 +190,11 @@ function hoppers() {
       one.scale.set(narrow, 1, 1);
       one.rotation.set(0.68 - leap * 2.5, 0, Math.sin(t * 9 + i) * leap * 1.2);
       one.updateMatrix();
-      meshes[i % 4].setMatrixAt(Math.floor(i / 4), one.matrix);
+      mesh.setMatrixAt(i, one.matrix);
     });
-    for (const mesh of meshes) mesh.instanceMatrix.needsUpdate = true;
+    mesh.instanceMatrix.needsUpdate = true;
   };
-  return { object, hop };
+  return { object: mesh, hop };
 }
 
 /** The plume from the chimney: small clouds that come out of it, turn, grow and thin away. */
@@ -239,12 +245,13 @@ export function yard(lamp) {
     more: [
       [-2.9, 0.2, 1, 'toads'], [3.1, 0.1, 1, 'log'], [-4.4, 3.6, 1, 'verge'], [4.4, 3.6, 1, 'verge'], [0, 4.8, 1, 'verge'],
       // What grows on the wolf's hill.
-      [HILL[0] - 2.2, HILL[2] + 0.6, 0.5, 'fir', 0.95], [HILL[0] - 2.8, HILL[2] + 1, 0.4, 'fir2', 0.6], [HILL[0] + 2.4, HILL[2] + 0.7, 0.45, 'fir', 0.7],
-      [HILL[0] - 1.3, HILL[2] + 1.2, 0.8, 'bush', 0.75], [HILL[0] + 1.7, HILL[2] + 1.15, 0.7, 'bush2', 0.65],
-      [HILL[0] - 0.5, HILL[2] + 0.5, 0.8, 'rocks', 1.85], [HILL[0] + 0.8, HILL[2] + 1.2, 0.65, 'rocks', 1.05],
+      // The hill is far off: trees stand between it and the house.
+      [HILL[0] - 3.2, HILL[2] + 4.5, 0.75, 'fir'], [HILL[0] - 1.4, HILL[2] + 5.5, 0.6, 'fir2'], [HILL[0] + 2.6, HILL[2] + 4, 0.75, 'fir'],
+      [HILL[0] - 1.3, HILL[2] + 1.1, 0.8, 'bush', 0.55], [HILL[0] + 1.6, HILL[2] + 1.05, 0.7, 'bush2', 0.48],
+      [HILL[0] - 0.5, HILL[2] + 0.5, 0.6, 'rocks', 1.4], [HILL[0] + 0.8, HILL[2] + 1.1, 0.5, 'rocks', 0.8],
     ],
     // The wolf's hill, in the same grass as the ground: a top and two shoulders.
-    knolls: [[HILL[0], 0, HILL[2], 2.5, HILL[1], 1.4], [HILL[0] - 2.1, 0, HILL[2] + 0.4, 2.2, HILL[1] * 0.6, 1.1], [HILL[0] + 2, 0, HILL[2] + 0.2, 2.4, HILL[1] * 0.45, 1.2]],
+    knolls: [[HILL[0], 0, HILL[2], 2.2, HILL[1], 1.4], [HILL[0] - 2.1, 0, HILL[2] + 0.4, 2.2, HILL[1] * 0.6, 1.1], [HILL[0] + 2, 0, HILL[2] + 0.2, 2.4, HILL[1] * 0.45, 1.2]],
     free: [[0, -2.3, 3.1, 1.5], [0, 0, 2.6, 1.2]],
     shade: [[0, -1.3, 6]],
   });
@@ -257,7 +264,8 @@ export function yard(lamp) {
   const tiles = hoppers();
   const [full, eaten] = meals();
   // The house that stands still is drawn as one thing.
-  g.add(solid([...front(), ...table(), ...roof()], within()), full, eaten, glass.object, moonHill, pool, way, out, tiles.object);
+  const mat = doormat();
+  g.add(solid([...front(), ...table(), ...roof()], within()), full, eaten, glass.object, moonHill, pool, way, out, tiles.object, mat);
   /** How far the door stands open, and how far it is going to. */
   let open = 0;
   let opening = 0;
@@ -276,6 +284,10 @@ export function yard(lamp) {
     },
     door(on = true) {
       opening = on ? 1 : 0;
+    },
+    /** The dog's mat, across the doorway. */
+    bed(on) {
+      mat.visible = on;
     },
     /** Whether the light still falls out of the window. */
     lit(on) {
@@ -300,6 +312,7 @@ export function yard(lamp) {
       tiles.hop(0, 0);
       open = 0;
       opening = 0;
+      mat.visible = false;
     },
     update(t, calm, dt) {
       land.update(t, calm);

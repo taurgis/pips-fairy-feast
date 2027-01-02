@@ -1,7 +1,8 @@
 /**
  * @file Only a shadow: four enormous shadows on the wall, and a pumpkin lantern that shines on nothing yet.
- * Where its light falls, a shadow shrinks to the one who throws it: the witch washes herself, the man with
- * the tongs scratches behind his ear, the giant has a flower in his mouth, and the last is Pip.
+ * In its light a shadow grows sharp, shrinks to the floor and turns into the one who throws it, who steps
+ * forward: the witch washes herself, the man with the tongs scratches behind his ear, the giant has a flower
+ * in his mouth, and the last is Pip. A new shadow answers when the last one's sentences have been read.
  */
 
 import { clamp, spot, TAP, timers, shows } from '../../../render/stage/kit.js';
@@ -11,6 +12,12 @@ import { glow } from '../things.js';
 /** The lamp stands well in front, so that it hides nobody. */
 const LANTERN_Z = 0.85;
 const STAND_Z = -0.25;
+/** Where the animal comes out of its shadow. */
+const WALL_Z = -1.6;
+/** Where each shadow hangs, across. */
+const AT = WALL.at.map(([x]) => x);
+/** How long the next one waits: the two sentences of a find take this long to read. */
+const READING = 2.9;
 /** Who throws each shadow, which sentences that frees, and how it stands there. */
 const CAST = [
   { who: 'cat', say: [6, 7], turn: 0.2, does: 'wash', sound: 'miaow' },
@@ -28,8 +35,11 @@ export function shadowsAct({ theatre, cast, places, sound, dim, kept }) {
   const clock = timers();
   const found = [false, false, false, false];
   const light = glow([1, 0.72, 0.28], 0.5);
-  let x = 0.3;
-  let aim = 0.3;
+  // Beside the witch, where the story begins.
+  let x = AT[0] + 0.6;
+  let aim = x;
+  /** Until when a new shadow waits. */
+  let ready = 0;
   let on = 0;
   /** Where the finger came down, and how far it went. @type {{ x: number, y: number, moved: number } | null} */
   let finger = null;
@@ -42,48 +52,61 @@ export function shadowsAct({ theatre, cast, places, sound, dim, kept }) {
   const count = () => found.filter(Boolean).length;
   const next = () => found.indexOf(false);
   let last = /** @type {[number, number]} */ ([0, 0]);
-  const shadowAt = (i) => [WALL.x[i], WALL.y + 0.9, WALL.z];
+  const shadowAt = (i) => [AT[i], WALL.at[i][1] + 0.8, WALL.z];
 
   /** Where along the wall a point of the screen is, on the wall or down by the lantern. */
   function under(px, py) {
     const [at] = theatre.atDepth(px, py, py < spot(theatre, [x, 0.9, LANTERN_Z]).y ? WALL.z : LANTERN_Z);
-    return clamp(at, WALL.x[0] - 0.2, WALL.x[3] + 0.2);
+    return clamp(at, Math.min(...AT) - 0.2, Math.max(...AT) + 0.2);
   }
 
   function reveal(i) {
     found[i] = true;
     sent = false;
+    ready = time + READING;
     const { who, say, turn, does } = CAST[i];
     if (say) said = say;
     sound('whoosh');
     const shade = items.shadows[i];
-    cast.arc(shade.scale, { x: 0.12, y: 0.12, z: 1 }, 0.5, 0, (k) => {
+    // Down to the floor it draws itself, small.
+    cast.arc(shade.position, { x: AT[i], y: 0.05, z: shade.position.z }, 0.6, 0, undefined, true);
+    cast.arc(shade.scale, { x: 0.14 * WALL.at[i][3], y: 0.14, z: 1 }, 0.6, 0, (k) => {
       if (k < 1) return;
       shade.visible = false;
       appear(who, i, turn, does);
     }, true);
   }
 
+  /** Still dark it steps out of the corner by the wall, and in the light it is who it is. */
   function appear(who, i, turn, does) {
     const one = /** @type {any} */ (actors[who]);
-    go[who].put(WALL.x[i], STAND_Z, turn);
-    fx.spark([WALL.x[i], 0.8, STAND_Z + 0.4], 10);
-    sound(CAST[i].sound);
-    if (who === 'pip') {
-      one.setPose('think');
-      one.hop(0.12);
-    } else {
-      // They slept through the telling; in the light they are awake.
-      Object.assign(one, { asleep: false, sit: who !== 'donkey', want: {} });
-      clock.later(0.35, () => one.do(does));
-    }
+    go[who].put(AT[i], WALL_Z, turn);
+    // They slept through the telling; in the light they are awake.
+    if (who !== 'pip') Object.assign(one, { asleep: false, sit: false, want: {} });
+    one.group.visible = true;
     if (who === 'donkey') {
       cast.drop(items.flower, [0, 0, 0]);
       donkey.head.add(items.flower);
       items.flower.position.set(0.06, -0.06, 0.34);
       items.flower.rotation.set(0.2, 0, 1.2);
     }
-    if (count() === 4) all();
+    cast.silhouette(true, who);
+    go[who].go([[AT[i], STAND_Z]], turn, 1.1);
+    clock.later(0.6, () => {
+      cast.silhouette(false, who);
+      fx.puff(AT[i], 0, STAND_Z);
+      sound(CAST[i].sound);
+    });
+    clock.later(1.5, () => {
+      if (who === 'pip') {
+        one.setPose('think');
+        one.hop(0.12);
+      } else {
+        one.sit = who !== 'donkey';
+        one.do(does);
+      }
+      if (count() === 4) all();
+    });
   }
 
   /** The lamp goes up, and there they all are. */
@@ -111,15 +134,19 @@ export function shadowsAct({ theatre, cast, places, sound, dim, kept }) {
     },
     start() {
       places.inside.bare();
-      theatre.box(0.45, 1.45, 6, 3.3, [0.45, 1.5, 5.4, 4.2]);
+      theatre.box(0.35, 1.5, 6.6, 3.6, [0.35, 1.6, 5.8, 4.6]);
       cast.drop(items.lantern, [x, 0, LANTERN_Z]);
       items.lantern.scale.setScalar(0.62);
       cast.face(kept.face);
       items.shadows.forEach((shade, i) => {
         if (shade.visible) return;
-        cast.drop(shade, [WALL.x[i], WALL.y, WALL.z + i * 0.002]);
+        const [at, y, size, way] = WALL.at[i];
+        cast.drop(shade, [at, y, WALL.z + i * 0.002]);
+        shade.scale.set(size * way, size, 1);
       });
       cast.scene.add(light);
+      // Drawn before the shadows: the camera would put it in front of them, and wash them out.
+      light.renderOrder = -1;
       light.scale.set(0.95, 1.35, 1);
     },
     /** @param {number} px @param {number} py @param {boolean} down */
@@ -139,24 +166,24 @@ export function shadowsAct({ theatre, cast, places, sound, dim, kept }) {
       // Tapped: the light goes to the shadow nearest to it, and no second tap calls it back on the way.
       if (finger && finger.moved < TAP && !sent && count() < 4) {
         const at = under(...last);
-        const i = [0, 1, 2, 3].filter((n) => !found[n]).sort((a, b) => Math.abs(WALL.x[a] - at) - Math.abs(WALL.x[b] - at))[0];
-        aim = WALL.x[i];
+        const i = [0, 1, 2, 3].filter((n) => !found[n]).sort((a, b) => Math.abs(AT[a] - at) - Math.abs(AT[b] - at))[0];
+        aim = AT[i];
         sent = true;
       }
       finger = null;
     },
     step() {
       const i = next();
-      if (i >= 0) aim = WALL.x[i];
+      if (i >= 0) aim = AT[i];
     },
     byItself() {
       this.step();
     },
     coach() {
       const i = next();
-      if (after >= 0 || i < 0 || finger) return null;
+      if (after >= 0 || i < 0 || finger || time < ready) return null;
       const from = spot(theatre, [x, 0.25, LANTERN_Z], 0.4);
-      const to = theatre.onScreen(WALL.x[i], 0.25, LANTERN_Z);
+      const to = theatre.onScreen(AT[i], 0.25, LANTERN_Z);
       return { kind: 'drag', at: [from], to: { x: to.x, y: to.y } };
     },
     help() {
@@ -167,14 +194,21 @@ export function shadowsAct({ theatre, cast, places, sound, dim, kept }) {
       time += dt;
       clock.update(dt);
       if (after >= 0) after += dt;
-      x += (aim - x) * Math.min(1, dt * (finger ? 12 : 3));
-      items.lantern.position.x = x;
-      items.lantern.rotation.z = theatre.calm ? 0 : clamp((x - aim) * 0.25, -0.12, 0.12);
-      light.position.set(x, 1.45, WALL.z + 0.02);
-      light.material.opacity = 0.5 + (theatre.calm ? 0 : Math.sin(time * 9) * 0.03 + Math.sin(time * 23) * 0.02);
+      // Afterwards the pumpkin is wanted out of doors.
+      if (after < 0) {
+        x += (aim - x) * Math.min(1, dt * (finger ? 12 : 3));
+        items.lantern.position.x = x;
+        items.lantern.rotation.z = theatre.calm ? 0 : clamp((x - aim) * 0.25, -0.12, 0.12);
+      }
+      // Behind the shadows, so that the one in the light stands out darker and sharper.
+      light.position.set(x, 1.45, WALL.z - 0.03);
+      light.material.opacity = 0.55 + (theatre.calm ? 0 : Math.sin(time * 9) * 0.03 + Math.sin(time * 23) * 0.02);
       light.visible = after < 0;
-      const over = found.findIndex((done, i) => !done && Math.abs(x - WALL.x[i]) < NEAR);
-      on = over >= 0 && count() < 4 ? on + dt : 0;
+      const over = found.findIndex((done, i) => !done && Math.abs(x - AT[i]) < NEAR);
+      items.shadows.forEach((shade, i) => {
+        /** @type {any} */ (shade).material.opacity = i === over ? 0.97 : 0.8;
+      });
+      on = over >= 0 && count() < 4 && time >= ready ? on + dt : 0;
       if (on >= DWELL) {
         on = 0;
         reveal(over);
