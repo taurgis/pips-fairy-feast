@@ -4,7 +4,7 @@
  */
 
 import { restJoints } from 'pips-engine/fox/rig.js';
-import { ball, block, loop, merge } from './shapes.js';
+import { ball, block, loop, merge, plank, sparing } from './shapes.js';
 
 const GONE = 0.00001;
 const { neck } = restJoints();
@@ -22,10 +22,21 @@ export const kerchief = (c, s = 1, rot = [-0.3, 0, 0.78]) => [
 /** Knotted round his neck: a band, and the corner on his chest. */
 export const knotted = () => [loop([0, 0.76, 0.09], 0.175, 0.03, '#e2455a', { rot: [Math.PI / 2 + LEAN, 0, 0], seg: [6, 24] }), ...kerchief([0, 0.64, 0.245], 0.66, [0.3, 0, Math.PI / 4])];
 
+/** The same with the fewest faces: the wood on the lightest quality has hardly any to spare. */
+const sparse = () => {
+  const turn = [0.3, 0, Math.PI / 4];
+  return [
+    loop([0, 0.76, 0.09], 0.175, 0.03, '#e2455a', { rot: [Math.PI / 2 + LEAN, 0, 0], seg: [3, 8] }),
+    plank([0, 0.64, 0.245], [0.2, 0.2, 0.02], '#e2455a', 0, turn),
+    plank([0, 0.643, 0.254], [0.155, 0.155, 0.018], '#fffdf4', 0, turn),
+    plank([0, 0.648, 0.264], [0.055, 0.055, 0.016], '#e2455a', 0, turn),
+  ];
+};
+
 /** For `createWolf({ more })`: he wears it. */
 export const CLOTH = {
   bones: [{ name: 'cloth', parent: 'neck', at: [...neck] }],
-  parts: () => [/** @type {[string, any]} */ (['cloth', merge(knotted())])],
+  parts: () => [/** @type {[string, any]} */ (['cloth', merge(sparing() ? sparse() : knotted())])],
   move() {},
 };
 
