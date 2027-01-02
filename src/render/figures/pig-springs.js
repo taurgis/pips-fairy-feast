@@ -1,0 +1,40 @@
+/** @file The joints of a pig that hang on a spring, and how stiff each one is. */
+
+/** Beats a second, damping (1 does not overshoot) and rest. */
+export const SPRINGS = {
+  rush: [2.6, 0.9],
+  lie: [1.2, 1],
+  sit: [2, 0.9],
+  /** Fallen on its bottom, trotters in the air: how far it has tipped back. */
+  tip: [3.6, 0.5],
+  hipY: [4.2, 0.55],
+  hipX: [1.3, 0.8],
+  /** Hanging, the trotters paddle for a hold and the arms are longer; on a swing the legs stream behind. */
+  kick: [3, 0.9],
+  reach: [3.2, 0.95],
+  trail: [2.4, 0.8],
+  pitch: [3, 0.62],
+  roll: [3, 0.55],
+  tall: [5, 0.34],
+  headP: [3.4, 0.55],
+  headY: [3.4, 0.6],
+  headR: [2.8, 0.5],
+  earL: [3.6, 0.32],
+  earR: [3.6, 0.32],
+  curl: [3, 0.5, 1],
+  wag: [5, 0.9],
+  snout: [5, 0.9],
+  upLx: [3.2, 0.55],
+  upLz: [3.2, 0.5, 0.28],
+  elL: [3.6, 0.5, 0.3],
+  upRx: [3.2, 0.55],
+  upRz: [3.2, 0.5, 0.28],
+  elR: [3.6, 0.5, 0.3],
+  stamp: [9, 1],
+  brow: [6, 0.7],
+  worry: [5, 0.8],
+  wide: [8, 0.6],
+  glee: [8, 1],
+  lids: [10, 1],
+  mouth: [11, 0.75],
+};

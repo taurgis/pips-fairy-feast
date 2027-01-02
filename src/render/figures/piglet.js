@@ -1,6 +1,7 @@
 /**
- * @file A pig with a body of one piece: the trial of docs/research/figures.md for who is no person. Trunk, legs,
- * arms and head are each one skin that bends; the joints are those of pig.js, and pig-move.js moves them.
+ * @file A pig with a body of one piece (docs/research/figures.md): the three little pigs and their mother. Trunk,
+ * legs, arms and head are each one skin that bends; the joints are those of pig.js, and pig-move.js moves them.
+ * Who stands small in the wood or at the feast is still a pig of pig.js.
  */
 
 import { Color, Group, Quaternion } from 'three';
@@ -10,6 +11,7 @@ import { dome, loft, sheet } from './loft.js';
 import { PIG } from './pig-legs.js';
 import { movePig } from './pig-move.js';
 import { ear, ITEMS } from './pig.js';
+import { frock, kerchief, sleeve } from './piglet-frock.js';
 import { ball, flat, laid, placed, rope, shadow, solid } from './shapes.js';
 
 const { sin, cos, abs, exp, max, min, PI } = Math;
@@ -19,6 +21,7 @@ const HOOF = '#9d5460';
 const INK = '#1d3b40';
 const LINE = '#6e2f3a';
 const BUTTON = '#ffd24d';
+const BROW = 0.415;
 /** The middle of the head above its joint, and its size. */
 const SKULL = [0, 0.22, 0.02];
 const R = [0.34, 0.31, 0.31];
@@ -66,8 +69,11 @@ const trotter = (y, z, size = 1) => [
   })),
 ];
 
+/** Mother is older: her eyes are smaller, with lashes, and her brows lighter. */
+const OLDER = 0.84;
+
 /** @param {import('./pig.js').PigLook} [look] */
-export function piglet({ scale = 1, trousers = '#e2a43b', wear = 'braces', item = null, temper = 'steady' } = {}) {
+export function piglet({ scale = 1, trousers = '#e2a43b', wear = 'braces', item = null, mother = false, temper = 'steady' } = {}) {
   const group = new Group();
   const body = new Group();
   group.add(body);
@@ -89,15 +95,17 @@ export function piglet({ scale = 1, trousers = '#e2a43b', wear = 'braces', item 
       const top = ramp(-0.05, 0.05, y);
       return [[trunk, top], [thigh, 1 - top]];
     };
-    thigh.add(solid([
-      loft([{ y: 0.05, rx: 0.07 }, { y: -0.02, rx: 0.088 }, { y: -0.1, rx: 0.08 }, { y: -0.14, z: 0.004, rx: 0.07 }, { y: -0.19, z: -0.006, rx: 0.07, rz: 0.073 }, { y: -0.235, rx: 0.058 }, { y: -0.258, rx: 0.056 }], SKIN, { around: 12, steps: 2, least: 7 }),
-      loft([{ y: 0.07, x: -0.01 * s, rx: 0.1 }, { y: 0.0, rx: 0.122, rz: 0.13 }, { y: -0.075, rx: 0.115, rz: 0.12 }, { y: -0.1, rx: 0.116, rz: 0.12 }, { y: -0.108, rx: 0.1 }, { y: -0.09, rx: 0.07 }], trousers, { around: 14, steps: 1, least: 8 }),
-    ]));
+    const leg = [loft([{ y: 0.05, rx: 0.07 }, { y: -0.02, rx: 0.088 }, { y: -0.1, rx: 0.08 }, { y: -0.14, z: 0.004, rx: 0.07 }, { y: -0.19, z: -0.006, rx: 0.07, rz: 0.073 }, { y: -0.235, rx: 0.058 }, { y: -0.258, rx: 0.056 }], SKIN, { around: 12, steps: 2, least: 7 })];
+    if (!mother) leg.push(loft([{ y: 0.07, x: -0.01 * s, rx: 0.1 }, { y: 0.0, rx: 0.122, rz: 0.13 }, { y: -0.075, rx: 0.115, rz: 0.12 }, { y: -0.1, rx: 0.116, rz: 0.12 }, { y: -0.108, rx: 0.1 }, { y: -0.09, rx: 0.07 }], trousers, { around: 14, steps: 1, least: 8 }));
+    thigh.add(solid(leg));
     foot.add(solid([ball([0, 0.0, 0.006], [0.06, 0.036, 0.066], SKIN)]), laid(trotter(-0.014, 0.05)));
     return { thigh, shin, foot, knee, s };
   });
-  const [pants, ...straps] = clothes(trousers, wear);
-  trunk.add(solid([loft(TRUNK, SKIN, { around: 20, steps: 2, least: 10 }), pants]), laid(straps));
+  const [pants, ...straps] = mother ? [] : clothes(trousers, wear);
+  const skinned = loft(TRUNK, SKIN, { around: 20, steps: 2, least: 10 });
+  trunk.add(solid(pants ? [skinned, pants] : [skinned]));
+  const hem = mother ? frock(trunk, at) : null;
+  if (!mother) trunk.add(laid(straps));
   const arms = [1, -1].map((s) => {
     const upper = placed(new Group(), PIG.shoulder[0] * s, PIG.shoulder[1], PIG.shoulder[2]);
     const yoke = placed(new Group(), PIG.shoulder[0] * s, PIG.shoulder[1], PIG.shoulder[2]);
@@ -118,15 +126,17 @@ export function piglet({ scale = 1, trousers = '#e2a43b', wear = 'braces', item 
     upper.add(solid([loft([
       { x: -0.11 * s, y: 0.035, z: -0.02, rx: 0.055, rz: 0.066, turn: s * 1.3 }, { x: -0.045 * s, y: 0.03, z: -0.012, rx: 0.07, rz: 0.076, turn: s * 0.95 }, { x: -0.004 * s, y: -0.01, rx: 0.074, rz: 0.077, turn: s * 0.35 },
       { y: -0.075, rx: 0.068, rz: 0.07 }, { y: -0.14, rx: 0.061, rz: 0.063 }, { y: -0.2, rx: 0.06, rz: 0.062 }, { y: -0.255, rx: 0.05 }, { y: -0.27, rx: 0.046 },
-    ], SKIN, { around: 11, steps: 2, least: 7 })]));
+    ], SKIN, { around: 11, steps: 2, least: 7 }), ...(mother ? sleeve(s) : [])]));
     return { upper, fore, paw, hand, yoke, elbow, s };
   });
   // The tail: little pieces, each turned on the one before, so that it can curl and hang straight.
   const tail = [];
+  // Her frock stands further out than a tummy does.
+  const tailAt = mother ? -0.285 : -0.245;
   let on = torso;
   for (let i = 0; i < 6; i += 1) {
     const thick = 0.034 - i * 0.0035;
-    const piece = placed(solid([ball([0, 0, -0.028], [thick, thick, 0.048], SNOUT)]), 0, i ? 0 : 0.16, i ? -0.052 : -0.245);
+    const piece = placed(solid([ball([0, 0, -0.028], [thick, thick, 0.048], SNOUT)]), 0, i ? 0 : 0.16, i ? -0.052 : tailAt);
     on.add(piece);
     on = piece;
     tail.push(piece);
@@ -140,7 +150,8 @@ export function piglet({ scale = 1, trousers = '#e2a43b', wear = 'braces', item 
     if (u.z > 0) v.z *= grow(u.x, u.y);
   }, null, [28, 20]);
   const skin = (x, y) => SKULL[2] + (face(x, y) - SKULL[2]) * grow(x / R[0], (y - SKULL[1]) / R[1]);
-    head.add(solid([skull], [-1, 1].map((s) => dome([s * 0.25, 0.135, skin(0.24, 0.13) - 0.004], [0.062, 0.042, 0.02], '#f0808f', { corners: 14, yaw: s * 0.85, pitch: 0.15 }))));
+  head.add(solid([skull], [-1, 1].map((s) => dome([s * 0.25, 0.135, skin(0.24, 0.13) - 0.004], [0.062, 0.042, 0.02], '#f0808f', { corners: 14, yaw: s * 0.85, pitch: 0.15 }))));
+  if (mother) head.add(solid(kerchief(SKULL, R)));
   // The end of the snout is its own piece, so that it can sniff and wiggle.
   const snout = placed(new Group(), 0, 0.155, skin(0, 0.155) - 0.085);
   const plate = { dark: new Color('#e37b8d'), light: new Color('#f9a3ae') };
@@ -155,7 +166,8 @@ export function piglet({ scale = 1, trousers = '#e2a43b', wear = 'braces', item 
     head.add(e);
     return e;
   });
-  const [wx, wy] = [0.066, 0.083];
+  const size = mother ? OLDER : 1;
+  const [wx, wy] = [0.066 * size, 0.083 * size];
   const eyes = [1, -1].map((s) => {
     const x = 0.135 * s;
     const yaw = s * 0.56;
@@ -169,6 +181,10 @@ export function piglet({ scale = 1, trousers = '#e2a43b', wear = 'braces', item 
       dome([-s * 0.003, 0, 0.0225], [wx * 0.44, wy * 0.45, 0.007], '#10262b', { corners: 9, yaw }),
       dome([-0.014, wy * 0.32, 0.029], [wx * 0.23, wy * 0.22, 0.005], '#ffffff', { corners: 8, yaw }),
       rope(lid, (t) => 0.005 + 0.004 * sin(PI * t), LINE, 8),
+      ...(mother ? [0.62, 0.84].map((k) => {
+        const from = lid[Math.round(s > 0 ? (1 - k) * 6 : k * 6)];
+        return rope([from, [from[0] + s * 0.022, from[1] + 0.012 + (k < 0.7 ? 0.01 : 0), from[2] - 0.006]], (t) => 0.006 * (1 - t) + 0.002, LINE, 3);
+      }) : []),
     ]), x, 0.305, skin(x, 0.305) - 0.004);
     head.add(e);
     return e;
@@ -184,8 +200,8 @@ export function piglet({ scale = 1, trousers = '#e2a43b', wear = 'braces', item 
   const shut = lash(false);
   const glee = lash(true);
   const brows = [1, -1].map((s) => {
-    const b = solid([], [rope([[-0.045, -0.006, 0], [0, 0.01, 0.006], [0.045, -0.006, -0.004]], 0.011, '#c26272', 5)]);
-    b.position.set(s * 0.145, 0.415, face(0.145, 0.415) + 0.012);
+    const b = solid([], [rope([[-0.045, -0.006, 0], [0, 0.01, 0.006], [0.045, -0.006, -0.004]], mother ? 0.008 : 0.011, mother ? '#cf7c89' : '#c26272', 5)]);
+    b.position.set(s * 0.145, BROW, face(0.145, BROW) + 0.012);
     b.rotation.y = s * 0.56;
     head.add(b);
     return b;
@@ -223,10 +239,11 @@ export function piglet({ scale = 1, trousers = '#e2a43b', wear = 'braces', item 
     shut: b(shut),
     glee: b(glee),
     brows: brows.map(b),
+    browY: BROW,
     mouth: b(mouth),
     smile: b(smile),
     tail: tail.map(b),
-    tailAt: -0.245,
+    tailAt,
     arms: arms.map((a) => ({ upper: b(a.upper), fore: b(a.fore), paw: b(a.paw), hand: b(a.hand), s: a.s })),
     legs: legs.map((l) => ({ thigh: b(l.thigh), shin: b(l.shin), foot: b(l.foot), s: l.s })),
     items: Object.fromEntries(Object.entries(items).map(([k, v]) => [k, b(v)])),
@@ -240,6 +257,8 @@ export function piglet({ scale = 1, trousers = '#e2a43b', wear = 'braces', item 
   const half = new Quaternion();
   const limbs = arms.map((a) => ({ yoke: b(a.yoke), elbow: b(a.elbow) }));
   const knees = legs.map((l) => b(l.knee));
+  const swing = hem && b(hem);
+  let [tipped, leant] = [0, 0];
   const update = self.update;
   self.update = (dt) => {
     update(dt);
@@ -253,6 +272,12 @@ export function piglet({ scale = 1, trousers = '#e2a43b', wear = 'braces', item 
       knees[i].quaternion.copy(half.identity()).slerp(shin.quaternion, 0.5);
       knees[i].scale.setScalar(1 + 0.1 * min(2, abs(shin.rotation.x)));
     });
+    if (!swing) return;
+    // The frock hangs: it follows her waddle late and does not lean as far as she does.
+    const late = dt > 0 ? min(1, dt * 7) : 1;
+    tipped += (self.torso.rotation.z - tipped) * late;
+    leant += (self.torso.rotation.x - leant) * late;
+    swing.rotation.set(-leant * 0.7, 0, -tipped * 1.6 + self.torso.rotation.z * 0.3);
   };
   self.update(0);
   return self;

@@ -7,7 +7,7 @@ import * as people from '/src/render/figures/people.js';
 import * as cake from '/src/render/figures/cake-people.js';
 import * as fresh from '/src/render/figures/cast.js';
 import { piglet } from '/src/render/figures/piglet.js';
-import { pig, PIGS } from '/src/render/figures/pig.js';
+import { MOTHER, pig, PIGS } from '/src/render/figures/pig.js';
 import { bear, BEARS } from '/src/render/figures/bear.js';
 import { goldilocks } from '/src/render/figures/goldilocks.js';
 import { dog } from '/src/render/figures/farm/dog.js';
@@ -49,7 +49,12 @@ const CAST = {
   'new-father': fresh.father,
   'new-hans': fresh.hans,
   'new-belle': fresh.belle,
+  pig2: () => pig(PIGS[1]),
+  pig3: () => pig(PIGS[2]),
   'new-pig': () => piglet(PIGS[0]),
+  'new-pig2': () => piglet(PIGS[1]),
+  'new-pig3': () => piglet(PIGS[2]),
+  'new-mama': () => piglet(MOTHER),
 };
 
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('c'));

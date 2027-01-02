@@ -7,7 +7,8 @@ import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
 import { Mesh, MeshBasicMaterial } from 'three';
 import { cloudShape } from '../../render/cloud.js';
-import { motherPig, pig, PIGS } from '../../render/figures/pig.js';
+import { MOTHER, PIGS } from '../../render/figures/pig.js';
+import { piglet } from '../../render/figures/piglet.js';
 import { ease, setDetail, shadow } from '../../render/figures/shapes.js';
 import { createWolf } from '../../render/figures/wolf.js';
 import { puffs, walker } from '../../render/stage/walk.js';
@@ -46,8 +47,8 @@ export function createCast(scene, { preset, sound, calm }) {
   const tricks = wolfTricks(wolf);
   scene.add(tricks.puddle);
   setDetail(PIG_DETAIL[preset]);
-  const [p1, p2, p3] = PIGS.map((look) => pig(look));
-  const actors = { pip, wolf, p1, p2, p3, mama: motherPig() };
+  const [p1, p2, p3] = PIGS.map((look) => piglet(look));
+  const actors = { pip, wolf, p1, p2, p3, mama: piglet(MOTHER) };
   setDetail(preset);
   for (const actor of Object.values(actors)) scene.add(actor.group);
   // What they come out of the barrel with on their heads.
@@ -96,7 +97,7 @@ export function createCast(scene, { preset, sound, calm }) {
     arcs.push({ at, from: { x: at.x, y: at.y, z: at.z }, to, long, up, also, t: 0, gently, bounces: !gently && up > 0.3 && to.y < 0.35 });
   }
 
-  const asPig = (who) => /** @type {ReturnType<typeof pig>} */ (actors[who]);
+  const asPig = (who) => /** @type {ReturnType<typeof piglet>} */ (actors[who]);
 
   /** Leans somebody head first (`by` > 0) or head up, about a point `h` above the feet: once a frame, after he is placed. */
   function lean(who, by, h = 0) {

@@ -158,8 +158,8 @@ export function orchardSheets(S) {
       // After the game: down from the branches, the highest first, and off home at a run, Pip with them.
       const down = L(9, -0.6);
       climbDown('p3', down, [0.05, 0, 0.95, -1.57]);
-      climbDown('p1', down + 0.6, [-2.4, 0, 0.6, -1.57]);
-      climbDown('p2', down + 1.2, [-1.45, 0, 0.75, -1.57]);
+      climbDown('p1', down + 0.75, [-2.4, 0, 0.6, -1.57]);
+      climbDown('p2', down + 1.35, [-1.45, 0, 0.75, -1.57]);
       // The third one is last, and has a look back first: is the wolf still gone?
       later(down + 2.4, () => p3.look([3.5, 0.6, 2.5]));
       later(down + 2.5, () => {
@@ -167,7 +167,7 @@ export function orchardSheets(S) {
         cast.sit('pip', false);
         go.pip.go([[-5.2, 1.6]], -1.4, 1.6);
       });
-      for (const [n, [who, after]] of [['p1', 3], ['p2', 3.7], ['p3', 4.4]].entries()) {
+      for (const [n, [who, after]] of [['p1', 3.15], ['p2', 3.85], ['p3', 4.4]].entries()) {
         later(down + after, () => {
           pigs[who].look(null);
           pigs[who].emptyHands = false;

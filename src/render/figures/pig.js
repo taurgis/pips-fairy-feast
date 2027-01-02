@@ -1,8 +1,8 @@
 /**
  * @file A pig of this wood: round, pink, with a snout disc, floppy ears and a curly tail. It stands on its
- * hind legs in its trousers, also when it runs. Here are only the shapes and the
- * joints; how it moves is in pig-move.js. The three little pigs, their mother and the pigs at the window of
- * the brick house are all made of these.
+ * hind legs in its trousers, also when it runs. Here are only the shapes and the joints; how it moves is in
+ * pig-move.js. This is the lighter pig, for who stands small in the wood or sits at the feast; in their own
+ * tale they are made of one piece (piglet.js).
  */
 
 import { Group } from 'three';
@@ -18,8 +18,6 @@ const INNER = '#ee8797';
 const INK = '#1d3b40';
 const BLUSH = '#f0808f';
 const BUTTON = '#ffd24d';
-/** Mother's head scarf. */
-const SCARF = '#8a63b8';
 
 /** The middle of the head above its joint, and its size. */
 const SKULL = [0, 0.22, 0.02];
@@ -86,41 +84,13 @@ export const ITEMS = { straw, stick, trowel };
  * @property {string} [trousers] their colour
  * @property {'strap'|'braces'|'bib'} [wear] one strap, two braces, or a bib: each pig can be told by shape
  * @property {keyof typeof ITEMS | null} [item] what it carries, its second mark besides the clothes
- * @property {boolean} [mother] a dress, an apron and a scarf on her head
+ * @property {boolean} [mother] a frock, an apron and a kerchief (piglet.js only)
  * @property {'quick'|'copy'|'steady'|'slow'} [temper] how it waits: each of them in its own way
  * @property {boolean} [face] without legs, arms and tail, for who is seen at a window
  */
 
-/** How wide mother's dress is at a height: close round her torso, and flaring out to the hem. */
-function around(y) {
-  const at = (r, cy, ry) => r * Math.sqrt(Math.max(0, 1 - ((y - cy) / ry) ** 2));
-  const fits = Math.max(at(0.285, 0.19, 0.29), at(0.24, 0.34, 0.17)) + 0.024;
-  return Math.max(fits, 0.31 + (0.19 - y) * 0.34);
-}
-
-/**
- * A surface that follows the dress, drawn from a ball, so that its edges are clean lines. `turn` and `out`
- * say for a point of the ball how far round it goes and how far off the dress it lies.
- */
-function cloth(colour, low, high, turn, out) {
-  return ball([0, 0, 0], 1, colour, (v, u) => {
-    const lid = Math.max(0, -u.y - 0.9) / 0.1;
-    const y = low + ((high - low) * (u.y + 1)) / 2 + lid * 0.2;
-    const flat_ = Math.hypot(u.x, u.z);
-    const a = flat_ > 1e-4 ? turn(u.x / flat_, u.z / flat_) : 0;
-    const r = flat_ > 1e-4 ? (around(y) + out(u.z / flat_)) * (1 - lid * 0.5) : 0;
-    v.set(Math.sin(a) * r, y, Math.cos(a) * r * 0.9);
-  }, null, [26, 18]);
-}
-
-const dress = () => [
-  cloth('#6f9bd1', -0.07, 0.43, (x, z) => Math.atan2(x, z), () => 0),
-  cloth('#fff6e4', -0.04, 0.23, (x) => Math.asin(x) * 0.55, (z) => (z > -0.01 ? 0.016 : -0.05)),
-];
-
 /** What he wears below the waist and over his shoulders. @param {PigLook} look */
-function clothes({ trousers, wear, mother }) {
-  if (mother) return dress();
+function clothes({ trousers, wear }) {
   // Shorts: the lower half of the tummy, a little rounder than he is, with an edge at the waist.
   const cut = (v, u) => {
     if (u.y > 0.12) v.y = 0.12 * 0.27 + (u.y - 0.12) * 0.015;
@@ -137,12 +107,12 @@ function clothes({ trousers, wear, mother }) {
 }
 
 /** @param {PigLook} [look] */
-export function pig({ scale = 1, trousers = '#e2a43b', wear = 'braces', item = null, mother = false, face: onlyFace = false, temper = 'steady' } = {}) {
+export function pig({ scale = 1, trousers = '#e2a43b', wear = 'braces', item = null, face: onlyFace = false, temper = 'steady' } = {}) {
   const group = new Group();
   const body = new Group();
   group.add(body);
   const legs = onlyFace ? [] : [1, -1].map((s) => {
-    const thigh = placed(solid([ball([0, -PIG.thigh / 2, 0], [0.084, PIG.thigh / 2 + 0.065, 0.086], mother ? SKIN : trousers)]), PIG.hipX * s, 0, 0);
+    const thigh = placed(solid([ball([0, -PIG.thigh / 2, 0], [0.084, PIG.thigh / 2 + 0.065, 0.086], trousers)]), PIG.hipX * s, 0, 0);
     const shin = placed(solid([ball([0, -PIG.shin / 2 + 0.01, 0], [0.074, PIG.shin / 2 + 0.065, 0.076], SKIN)]), 0, -PIG.thigh, 0);
     const foot = placed(solid([ball([0, -0.004, 0.012], [0.07, 0.04, 0.082], SKIN), ...trotter(-0.016, 0.068)]), 0, -PIG.shin, 0);
     body.add(thigh);
@@ -159,10 +129,9 @@ export function pig({ scale = 1, trousers = '#e2a43b', wear = 'braces', item = n
     ball([0, 0.19, 0], [0.285, 0.29, 0.255], SKIN),
     ball([0, 0.34, 0.01], [0.24, 0.17, 0.21], SKIN),
   ]));
-  if (!onlyFace) trunk.add(solid(clothes({ trousers, wear, mother })));
+  if (!onlyFace) trunk.add(solid(clothes({ trousers, wear })));
   const arms = onlyFace ? [] : [1, -1].map((s) => {
-    const sleeve = mother ? '#6f9bd1' : SKIN;
-    const upper = placed(solid([ball([0, -PIG.upper / 2, 0], [0.07, PIG.upper / 2 + 0.062, 0.072], sleeve)]), PIG.shoulder[0] * s, PIG.shoulder[1], PIG.shoulder[2]);
+    const upper = placed(solid([ball([0, -PIG.upper / 2, 0], [0.07, PIG.upper / 2 + 0.062, 0.072], SKIN)]), PIG.shoulder[0] * s, PIG.shoulder[1], PIG.shoulder[2]);
     const fore = placed(solid([ball([0, -PIG.fore / 2 + 0.01, 0], [0.064, PIG.fore / 2 + 0.058, 0.066], SKIN)]), 0, -PIG.upper, 0);
     const paw = placed(solid(trotter(0, 0.012)), 0, -PIG.fore - 0.012, 0);
     const hand = placed(new Group(), 0, -PIG.fore - 0.03, 0.05);
@@ -179,7 +148,7 @@ export function pig({ scale = 1, trousers = '#e2a43b', wear = 'braces', item = n
       const thick = 0.034 - i * 0.003;
       const piece = solid([ball([0, 0, -0.028], [thick, thick, 0.048], SNOUT)]);
       if (i) piece.position.set(0, 0, -0.052);
-      else piece.position.set(0, 0.16, mother ? -0.3 : -0.27);
+      else piece.position.set(0, 0.16, -0.27);
       on.add(piece);
       on = piece;
       tail.push(piece);
@@ -189,19 +158,6 @@ export function pig({ scale = 1, trousers = '#e2a43b', wear = 'braces', item = n
   torso.add(head);
   const inked = [ball(SKULL, R, SKIN), ball([0.14, 0.11, 0.1], [0.17, 0.13, 0.17], SKIN), ball([-0.14, 0.11, 0.1], [0.17, 0.13, 0.17], SKIN)];
   const plain = [-1, 1].map((s) => flat([s * 0.235, 0.15, face(0.235, 0.15) - 0.006], [0.058, 0.037, 0.018], BLUSH, [0, s * 0.7, 0]));
-  if (mother) {
-    // A kerchief over the back of her head, knotted at the nape with two ends.
-    inked.push(
-      ball([0, 0.33, -0.07], [R[0] * 0.98, R[1] * 0.9, R[2] * 0.93], SCARF, (v, u) => {
-        const edge = 0.1 - u.y * 0.55;
-        if (u.z > edge) v.z = R[2] * 0.93 * edge;
-        if (u.y < -0.25) v.y = -0.25 * R[1];
-      }),
-      ball([0, 0.2, -0.36], [0.06, 0.05, 0.05], SCARF),
-      ball([0.06, 0.12, -0.36], [0.045, 0.085, 0.025], SCARF, null, [0, 0, 0.55]),
-      ball([-0.06, 0.12, -0.36], [0.045, 0.085, 0.025], SCARF, null, [0, 0, -0.55]),
-    );
-  }
   head.add(solid(inked, plain));
   // The snout is its own piece, so that it can sniff and wiggle.
   const snout = placed(new Group(), 0, 0.155, face(0, 0.155) - 0.035);
@@ -278,7 +234,7 @@ export function pig({ scale = 1, trousers = '#e2a43b', wear = 'braces', item = n
     mouth: b(mouth),
     smile: b(smile),
     tail: tail.map(b),
-    tailAt: mother ? -0.3 : -0.27,
+    tailAt: -0.27,
     arms: arms.map((a) => ({ upper: b(a.upper), fore: b(a.fore), paw: b(a.paw), hand: b(a.hand), s: a.s })),
     legs: legs.map((l) => ({ thigh: b(l.thigh), shin: b(l.shin), foot: b(l.foot), s: l.s })),
     items: Object.fromEntries(Object.entries(items).map(([k, v]) => [k, b(v)])),
@@ -297,4 +253,5 @@ export const PIGS = Object.freeze([
   Object.freeze({ scale: 0.96, trousers: '#c9455a', wear: 'bib', item: 'trowel', temper: 'steady' }),
 ]);
 
-export const motherPig = () => pig({ scale: 1.2, mother: true, temper: 'slow' });
+/** Their mother. Only the tale has her, made by piglet.js. */
+export const MOTHER = Object.freeze({ scale: 1.2, mother: true, temper: 'slow' });

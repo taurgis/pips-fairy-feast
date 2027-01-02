@@ -32,7 +32,7 @@ export const WAIT = Object.freeze({ p1: [1.2, -0.65], p2: [2.0, -0.85], p3: [2.8
  * one before him. `back` is where they land when it gives way, and Pip last of all.
  */
 export const LINE = Object.freeze({
-  at: Object.freeze([[1.0, 1.03], [1.54, 0.53], [2.22, -0.08], [3.04, -0.82]]),
+  at: Object.freeze([[1.0, 1.03], [1.54, 0.53], [2.22, -0.08], [3.07, -0.85]]),
   back: Object.freeze([[1.08, 0.97], [1.72, 0.38], [2.64, -0.48], [3.9, -1.4]]),
   turn: -0.85,
 });

@@ -17,7 +17,7 @@ export function showFace(b, at, blink) {
     else e.scale.set(w, w, 1);
   }
   b.brows.forEach((br, i) => {
-    br.position.y = 0.375 + at.brow * 0.03 + at.wide * 0.03;
+    br.position.y = (b.browY ?? 0.375) + at.brow * 0.03 + at.wide * 0.03;
     // Frightened, the inner ends go up.
     br.rotation.z = (i ? 1 : -1) * at.worry * 0.6;
   });

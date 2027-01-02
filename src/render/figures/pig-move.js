@@ -7,53 +7,17 @@
 
 import { Vector3 } from 'three';
 import { show } from './bake.js';
+import { GAITS } from './pig-gaits.js';
 import { PIG_GESTURES } from './pig-gestures.js';
 import { idling } from './pig-idle.js';
 import { showFace } from './pig-face.js';
 import { legs, PIG, RUN_STRIDE } from './pig-legs.js';
+import { SPRINGS } from './pig-springs.js';
 import { steps } from './pig-steps.js';
 import { clamp } from './shapes.js';
 
 const { sin, cos, PI, max, min, atan2, hypot, sqrt, floor } = Math;
 
-/** Beats a second, damping (1 does not overshoot) and rest. */
-const SPRINGS = {
-  rush: [2.6, 0.9],
-  lie: [1.2, 1],
-  sit: [2, 0.9],
-  /** Fallen on its bottom, trotters in the air: how far it has tipped back. */
-  tip: [3.6, 0.5],
-  hipY: [4.2, 0.55],
-  hipX: [1.3, 0.8],
-  /** Hanging, the trotters paddle for a hold and the arms are longer; on a swing the legs stream behind. */
-  kick: [3, 0.9],
-  reach: [3.2, 0.95],
-  trail: [2.4, 0.8],
-  pitch: [3, 0.62],
-  roll: [3, 0.55],
-  tall: [5, 0.34],
-  headP: [3.4, 0.55],
-  headY: [3.4, 0.6],
-  headR: [2.8, 0.5],
-  earL: [3.6, 0.32],
-  earR: [3.6, 0.32],
-  curl: [3, 0.5, 1],
-  wag: [5, 0.9],
-  snout: [5, 0.9],
-  upLx: [3.2, 0.55],
-  upLz: [3.2, 0.5, 0.28],
-  elL: [3.6, 0.5, 0.3],
-  upRx: [3.2, 0.55],
-  upRz: [3.2, 0.5, 0.28],
-  elR: [3.6, 0.5, 0.3],
-  stamp: [9, 1],
-  brow: [6, 0.7],
-  worry: [5, 0.8],
-  wide: [8, 0.6],
-  glee: [8, 1],
-  lids: [10, 1],
-  mouth: [11, 0.75],
-};
 const NAMES = Object.keys(SPRINGS);
 const STEP = 1 / 120;
 /** A face turns no further than this from the child. */
@@ -78,7 +42,8 @@ export function movePig(b) {
   let act = null;
   let since = 0;
   const waits = idling(b.temper, s0 * 3.7 % 1);
-  const ground = steps(b);
+  const way = GAITS[b.temper] ?? GAITS.steady;
+  const ground = steps(b, PIG.hipX, way.step, way.lift);
   /** Where each hind trotter is, from under its hip. */
   let feet = b.legs.map(() => ({ x: 0, z: 0, y: 0 }));
   /** Sinking before a jump. */
@@ -309,21 +274,23 @@ export function movePig(b) {
     const walking = gait;
     const scale = s0;
     // It bobs with each step and waddles over the foot that stays; the arms swing against the feet.
-    const lifted = max(0, ...feet.map((f) => f.y)) / 0.06;
-    const waddle = feet.length ? (feet[1].y - feet[0].y) / 0.06 : 0;
+    const lifted = max(0, ...feet.map((f) => f.y)) / (way.lift * 0.86);
+    const waddle = feet.length ? (feet[1].y - feet[0].y) / (way.lift * 0.86) : 0;
+    /** How much of its own walk shows: all of it under way, none standing still. */
+    const own = walking * (1 - rush) * (1 - sit) * (1 - lie);
     const bounce = lifted * (1 - rush) * live;
     // Running, it sinks onto the trotter that lands and flies up between two steps.
     const run = rush * walking * live;
     const step2 = frac(phase * 2);
     const flight = step2 > 0.6 ? sin((PI * (step2 - 0.6)) / 0.4) : 0;
     const load = step2 > 0.6 ? 0 : sin((PI * step2) / 0.6);
-    const hipStand = PIG.hip + at.hipY + 0.012 * bounce - 0.02 - 0.025 * rush + run * (0.08 * flight - 0.025 * load);
+    const hipStand = PIG.hip + at.hipY + 0.012 * way.bob * bounce - 0.02 - 0.025 * rush + run * (0.08 * flight - 0.025 * load);
     const hipLie = 0.27;
     let hipY = hipStand + (hipLie - hipStand) * lie;
     hipY += (self.seat / scale - hipY) * sit;
     // In a rush it leans into it.
-    const pitch = at.pitch + rush * (0.08 + 0.36 * walking);
-    const roll = at.roll + waddle * 0.06 * (1 - rush) * live;
+    const pitch = at.pitch + rush * (0.08 + 0.36 * walking) + way.lean * own * live;
+    const roll = at.roll + waddle * 0.06 * way.waddle * (1 - rush) * live;
 
     b.body.position.set(at.hipX + lie * 0.24, hipY + hop, 0);
     b.body.rotation.set(-at.tip, 0, lie * 1.45);
@@ -333,7 +300,8 @@ export function movePig(b) {
     b.torso.rotation.set(pitch, run * sin(phase * PI * 2) * 0.12, roll, 'YXZ');
     b.head.position.set(PIG.head[0], PIG.head[1], PIG.head[2]);
     // The head stays level when the body leans.
-    b.head.rotation.set(at.headP - pitch * 0.9 + 0.06 * bounce + (self.asleep ? breathe * 0.02 : 0), at.headY, at.headR - roll * 0.5, 'YXZ');
+    const chin = way.chin * own * live + 0.06 * way.nod * bounce;
+    b.head.rotation.set(at.headP - pitch * 0.9 + chin + (self.asleep ? breathe * 0.02 : 0), at.headY, at.headR - roll * (0.5 - way.tilt * own), 'YXZ');
 
     const wiggle = sin(t * 17) * clamp(at.snout, 0, 1) * live;
     b.snout.rotation.set(wiggle * 0.1, wiggle * 0.12, 0);
@@ -354,7 +322,7 @@ export function movePig(b) {
     });
     const ahead = legs(b, { rush, lie, sit, phase, came: paced / s0, walking, hipY, hop, stamp: at.stamp, live, feet, kick: at.kick * live, trail: at.trail, t });
     const walked = feet.length ? clamp((feet[1].z - feet[0].z) * 2.6, -0.5, 0.5) * live : 0;
-    arms(rush, lie, walked * (1 - rush) + clamp((ahead[1] - ahead[0]) * 3.6, -0.9, 0.9) * live);
+    arms(rush, lie, walked * way.swing * (1 - rush) + clamp((ahead[1] - ahead[0]) * 3.6, -0.9, 0.9) * live);
     showFace(b, at, blink);
     held(lie);
     b.spot.scale.set(0.36 * (1 + lie * 0.5) * (1 - min(0.4, hop + run * flight * 0.15)), 0.34 * (1 - min(0.4, hop)), 1);

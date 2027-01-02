@@ -22,8 +22,9 @@ const LIFT = 0.07;
  * @param {{ group: import('three').Object3D, legs: { s: number }[] }} b
  * @param {number} [hipX] how far apart the legs hang
  * @param {number} [slow] how much longer than a pig's a step takes
+ * @param {number} [lift] how high a trotter comes off the ground
  */
-export function steps(b, hipX = PIG.hipX, slow = 1) {
+export function steps(b, hipX = PIG.hipX, slow = 1, lift = LIFT) {
   const feet = b.legs.map((l) => ({ s: l.s, at: new Vector3(), from: new Vector3(), to: new Vector3(), u: 1, long: 0.16 }));
   const here = new Vector3();
   const was = new Vector3(NaN);
@@ -97,7 +98,7 @@ export function steps(b, hipX = PIG.hipX, slow = 1) {
         return {
           x: clamp(v.x - hipX * f.s - shift, -0.12, 0.12),
           z: clamp(v.z, -0.17, 0.17),
-          y: f.u < 1 ? max(0, sin(PI * f.u)) ** 0.6 * LIFT : 0,
+          y: f.u < 1 ? max(0, sin(PI * f.u)) ** 0.6 * lift : 0,
         };
       });
     },
