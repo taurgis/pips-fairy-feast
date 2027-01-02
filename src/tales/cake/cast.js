@@ -6,7 +6,8 @@
 
 import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
-import { Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three';
+import { Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { cloudShape } from '../../render/cloud.js';
 import { ease, shadow } from '../../render/figures/shapes.js';
 import { createWolf } from '../../render/figures/wolf.js';
 import { CLOTH } from '../../render/figures/wolf-cloth.js';
@@ -62,6 +63,7 @@ export function createCast(scene, { preset, sound, calm }) {
     crust: crust(),
     pan: pan(),
     cakes: many(3, pancake),
+    served: many(2, pancake),
     bone: bone(),
     ruler: ruler(),
     pearls: many(14, () => pearl()),
@@ -79,13 +81,13 @@ export function createCast(scene, { preset, sound, calm }) {
   /** Every loose thing, for a fresh page. */
   const loose = [...stones.map((one) => one.group), ...Object.values(items).flat()];
   for (const thing of loose) scene.add(thing);
-  for (const alike of [stones.map((one) => one.stone), items.crumbs, items.pearls, items.cakes]) herd(scene, alike);
+  for (const alike of [stones.map((one) => one.stone), items.crumbs, items.pearls, [...items.cakes, ...items.served]]) herd(scene, alike);
 
   const go = Object.fromEntries(
     Object.entries(actors).map(([who, actor]) => [who, walker(actor, { fox: who === 'pip' || who === 'wolf', stands: who === 'wolf', speed: PACE[who] })]),
   );
   const fx = createFx(scene);
-  const cloud = puffs(scene, () => new Mesh(new SphereGeometry(1, 12, 9), new MeshBasicMaterial({ color: '#fff6e0', transparent: true, opacity: 0.85 })));
+  const cloud = puffs(scene, () => new Mesh(cloudShape(1), new MeshBasicMaterial({ color: '#fff6e0', vertexColors: true, transparent: true, opacity: 0.85 })));
   for (const [who, w] of Object.entries(go)) {
     actors[who].onLand = () => {
       if (!calm()) cloud.at(w.me.x, w.me.z, 5, 0.8, w.me.y);
