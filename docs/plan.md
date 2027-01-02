@@ -66,7 +66,10 @@ The plan is of 2026-12-30. That evening the owner asked for tales closer to the 
 | T08 Cinderella and the feast | [`progress/T08.md`](progress/T08.md) |
 | T10 Start screen, name, icon, settings, grown-ups corner, privacy page | [`progress/T10.md`](progress/T10.md) |
 | T11, the music | [`progress/T11-music.md`](progress/T11-music.md) |
+| T11, the pictures of all tales looked at again | [`progress/T11-pictures.md`](progress/T11-pictures.md) |
 | T13 Little Red Riding Hood, longer | [`progress/T13.md`](progress/T13.md) |
+
+**To do before T12:** the strict audit of the pictures, [`audit/pictures.md`](audit/pictures.md): 217 findings in packages, a file for every tale.
 
 ## The report of a task: `docs/progress/T00.md`
 ```md

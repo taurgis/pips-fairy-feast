@@ -33,6 +33,7 @@ Pictures ten times a second do not show whether a movement is fluid. So it is me
 ## How it is checked, for every page
 - [ ] `npm run moves -- <tale>` finds nothing: no jumps, nobody slides, nobody is still for longer than two seconds. What stays has its reason in the report, such as somebody who sleeps, or who is carried by ground that moves.
 - [ ] `npm run moves -- <tale> <page> <second>` gives a row of pictures. Look at one for every walk that starts or stops, every turn, sitting down, getting up, jump, throw and carrying.
+- [ ] `npm run film -- <tale> <page> --from 12 --to 14 --every 0.1` gives such a row of the page as a child sees it, with the finger that plays, the camera and the sentence. Also with `--size phone` and `--calm`. Look at who holds what, and whether the picture does what the sentence says.
 - [ ] A film at 30 pictures a second or more, on a phone and a tablet, looked at twice: once at the movement, once at the models.
 - [ ] The first picture of every page beside the wood: is it from the same book?
 - [ ] The owner sees one page before the others are built.

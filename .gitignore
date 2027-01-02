@@ -13,3 +13,4 @@ skills-lock.json.*.tmp
 skills.json.*.tmp
 .forward-nexus-remove-*/
 moves/
+/film/
