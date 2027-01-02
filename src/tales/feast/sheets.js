@@ -5,6 +5,8 @@ import { DOORWAY, MIRROR } from './places/chamber.js';
 import { CASTLE_AT, FROM, HOUSE_AT, ROAD_Z, TO } from './places/road.js';
 import { SMALL } from './games/circles.js';
 import { team } from './team.js';
+import { chores } from './chores.js';
+import { whisper } from './whisper.js';
 
 /** Where the mice come from, and where they sit in a row. */
 export const HOLE = Object.freeze([2.75, -2.6]);
@@ -14,7 +16,8 @@ export const AT_MIRROR = Object.freeze({ tall: [-1.05, -1.2], small: [1.05, -1.2
 
 /** @param {import('./set.js').Toolbox} S */
 export function sheets(S) {
-  const { cinders, belle, stepmother, tall, small, fairy, prince, king, pip, go, cast, car, items, mice, places, later, box, L, sound, cut, dim } = S;
+  const { cinders, belle, stepmother, tall, small, fairy, prince, king, pip, go, cast, car, items, mice, places, later, box, snap, L, sound, cut, dim } = S;
+  const { scrub, ironing, cry } = chores(S);
 
   /** A sister looks cross, or haughty. */
   const cross = (who, on = true) => Object.assign(who, { cross: on, want: on ? { brow: -0.7, worry: 0.8, lids: 0.4 } : {} });
@@ -27,18 +30,18 @@ export function sheets(S) {
 
   /**
    * One of the sisters turns sideways at the door and shuffles through it.
-   * @param {'tall'|'small'} who @param {() => void} along what else moves meanwhile
+   * @param {'tall'|'small'} who
    */
-  function through(who, along) {
+  function through(who) {
     const { me } = go[who];
     const from = me.z;
     let k = 0;
     cast.posed((dt) => {
-      along();
       k = Math.min(1, k + dt);
       me.turn += (Math.PI / 2 - me.turn) * Math.min(1, dt * 10);
       go[who].carried(DOORWAY.x, 0, from - Math.max(0, k - 0.25) * 1.75);
       if (k === 1) cast.actors[who].group.visible = false;
+      if (k > 0.5) places.chamber.leave(who);
     });
   }
 
@@ -47,7 +50,7 @@ export function sheets(S) {
     home() {
       kitchen();
       // A stool beside the warm ashes: that is where she sits in the evening.
-      places.hearth.reset(0.18, { stool: HEARTH.seat });
+      places.hearth.reset(0, { day: true, stool: HEARTH.seat });
       go.cinders.put(-0.3, -0.25, -0.4);
       places.hearth.corner(false);
       go.stepmother.put(2.3, -1.5, -0.5);
@@ -55,7 +58,8 @@ export function sheets(S) {
       go.small.put(3.5, -1.1, -0.75);
       pip.group.visible = false;
       box(0.1, 1.2, 6.4, 3.4, [-0.2, 1.2, 4, 4.4]);
-      // Sweeping first, with the broom going to and fro before her, and then down on her knees to scrub.
+      // Sweeping first, with the broom going to and fro before her; then a picture for each word: on her
+      // knees with the brush, and at the table with the iron.
       later(0, () => {
         cinders.do('sweep');
         let t = 0;
@@ -70,21 +74,20 @@ export function sheets(S) {
         later(L(0, 0.5), () => sound('tick'));
         later(L(0, 1.6), () => sound('tick'));
       });
-      later(L(0, 2.8), () => {
-        cast.posed(null);
-        // Back to its corner in one toss.
-        const { broom } = cast.items;
-        cast.arc(broom.position, { x: 0.45, y: 0, z: -2.3 }, 0.35, 0.3, (k) => {
-          if (k < 1) return;
-          broom.visible = false;
-          places.hearth.corner(true);
-          sound('tick');
-        });
-        go.cinders.go([[-1.1, -0.3]], 0.5, 1);
-        later(L(0, 3.8), () => {
-          cinders.do('squat');
-          sound('clink');
-        });
+      later(L(0, 3.3), () => {
+        cast.items.broom.visible = false;
+        places.hearth.corner(true);
+        snap([-0.3, 0.6, 2.8, 1.9], [-0.25, 0.75, 2.1, 2.8]);
+        go.cinders.put(0, -1.15, -0.6);
+        cinders.stop();
+        scrub();
+        sound('clink');
+      });
+      later(L(0, 4.15), () => {
+        snap([0.9, 1, 2.6, 1.8], [0.9, 1.05, 2, 2.7]);
+        go.cinders.put(0.5, -0.3, 1.2);
+        ironing();
+        sound('tick');
       });
       later(L(1, -0.1), () => {
         box(1.6, 1.3, 4.6, 3, [2.2, 1.2, 3.2, 4]);
@@ -93,9 +96,12 @@ export function sheets(S) {
         later(L(1, 1.2), () => small.do('yawn'));
       });
       later(L(2, -0.3), () => {
-        dim(0.35);
+        cast.posed(null);
+        cinders.want = {};
+        places.hearth.evening();
+        dim(0.65);
         box(-1.2, 1.1, 4.4, 3, [-1.7, 1.1, 3, 3.8]);
-        go.cinders.go([[-1.4, -0.7], [HEARTH.seat[0], HEARTH.seat[1]]], 0.95, 1);
+        go.cinders.go([[-1.4, -0.7], [HEARTH.seat[0], HEARTH.seat[1]]], 0.35, 1.45);
         later(L(2, 1.9), () => {
           cinders.sit = true;
           cinders.want = { lids: 0.5 };
@@ -125,7 +131,8 @@ export function sheets(S) {
       go.tall.put(t[0], t[1], 0.55);
       go.small.put(s[0], s[1], -0.55);
       go.cinders.put(0, -1, 0.15);
-      go.pip.put(-2.5, 0.5, 1);
+      // Near enough to the middle that a phone holds all of him.
+      go.pip.put(-1.75, 0.25, 1.15);
       cast.carries(['lantern']);
       cast.hold('cinders', items.comb, [0, -0.02, 0.08]);
       box(0, 1.35, 6.2, 3.3, [0, 1.35, 3.9, 4.2]);
@@ -144,7 +151,7 @@ export function sheets(S) {
       });
       later(L(4, -0.2), () => {
         go.cinders.go([[0, -0.2]], 0, 0.9);
-        box(0, 1.2, 5, 3.1, [0, 1.1, 3.2, 3.8]);
+        box(0, 1.2, 5, 3.1, [-0.15, 1.15, 3.75, 4]);
         cinders.do('give');
       });
       later(L(6, -0.1), () => {
@@ -176,21 +183,11 @@ export function sheets(S) {
           who.do('gasp');
           sound('boing');
         };
-        // What went into her hair goes along with it.
-        const hung = [items.comb, items.candle, items.nest.group].filter((one) => one.visible).map((one) => [one, one.position.clone().sub(go.tall.me)]);
-        const along = () => {
-          const { me } = go.tall;
-          for (const [one, off] of hung) {
-            one.position.set(me.x + off.x, off.y, me.z + off.z);
-            one.visible = cast.actors.tall.group.visible;
-          }
-        };
-        cast.posed(along);
         later(L(8, 1.7), bump(small));
-        later(L(8, 2.2), () => through('small', along));
+        later(L(8, 2.2), () => through('small'));
         later(L(8, 3), () => go.tall.go([front], Math.PI, 1.5));
         later(L(8, 3.8), bump(tall));
-        later(L(8, 4.3), () => through('tall', along));
+        later(L(8, 4.3), () => through('tall'));
       });
     },
 
@@ -200,17 +197,9 @@ export function sheets(S) {
       places.hearth.reset(0.18, { stool: HEARTH.seat });
       go.cinders.put(HEARTH.seat[0], HEARTH.seat[1], 0.5);
       cinders.sit = true;
-      cinders.settle();
-      cinders.want = { worry: 1, lids: 0.7 };
       go.pip.put(2.4, 0.2, -1.3);
       box(-0.6, 1.1, 5.4, 3.2, [-1, 1.1, 3.4, 4]);
-      later(L(0, 0.1), () => {
-        cinders.do('weep');
-        sound('soft');
-        // Tears from her eyes down to the ash.
-        const [x, z] = HEARTH.seat;
-        for (let i = 0; i < 5; i += 1) later(L(0, 0.6 + i * 0.4), () => cast.fx.tears.emit({ at: [x + 0.28 + (i % 2) * 0.1, 0.92, z + 0.32], speed: [0.1, 0.05, 0.1], long: 0.7, gravity: 2.4, size: 1.5 }));
-      });
+      cry();
       later(L(1, 0), () => {
         cast.spark([-0.3, 0.9, -0.3], 16, 1.6);
         sound('tune5');
@@ -218,6 +207,7 @@ export function sheets(S) {
         cast.hold('fairy', items.cheese, [0, -0.04, 0.07]);
         items.cheese.visible = false;
         cinders.look([-0.3, 1, -0.5]);
+        cast.posed(null);
         cinders.want = {};
       });
       later(L(2, -0.1), () => fairy.do('big'));
@@ -254,11 +244,11 @@ export function sheets(S) {
     // pumpkin to coach | mice to horses | old dress to ball gown | slippers | twelve | said | don't forget
     coach() {
       dim(0.3);
-      go.fairy.put(FROM - 2.35, 0.75, 1.2);
+      go.fairy.put(FROM - 2.45, 0.3, 0.75);
       // Side on to the camera, and beside the pumpkin, not before it.
-      go.cinders.put(FROM - 1.6, 1.4, 1.35);
-      // Beside the fairy and not behind: his ears would be hers.
-      go.pip.put(FROM - 3.25, -0.05, 1.3);
+      go.cinders.put(FROM - 1.55, 1.15, 1.35);
+      // On the other side: he would stand in one row with the two of them, or before her slippers.
+      go.pip.put(FROM + 1.85, -0.1, -1.2);
       car.group.visible = true;
       car.grow(0);
       // As large as the game begins, or it would shrink before it swells.
@@ -285,36 +275,37 @@ export function sheets(S) {
         later(L(1, 1.2), () => sound('yip'));
       });
       // The camera is on her before anything happens.
-      later(L(2, -0.9), () => box(FROM - 1.5, 0.95, 3.4, 2.4, [FROM - 1.55, 0.95, 2.6, 3.2]));
+      later(L(2, -0.9), () => box(FROM - 1.9, 0.95, 3.4, 2.4, [FROM - 1.95, 0.95, 2.6, 3.2]));
       // Sparks from her feet upward, and then she stands there in gold.
       [0.1, 0.4, 0.7, 1].forEach((y, i) => {
         later(L(2, i * 0.22), () => {
-          cast.spark([FROM - 1.6, y, 1.55], 9, 0.8);
+          cast.spark([FROM - 1.95, y, 1.3], 9, 0.8);
           sound(`tune${i + 2}`);
         });
       });
       later(L(2, 0.8), () => {
-        cast.cloud.at(FROM - 1.6, 1.45, 7, 1.4, 0.5);
+        cast.cloud.at(FROM - 1.95, 1.2, 7, 1.4, 0.5);
         cinders.group.visible = false;
-        go.belle.put(FROM - 1.6, 1.4, 0.35);
+        go.belle.put(FROM - 1.95, 1.1, 0.15);
         belle.do('twirl');
       });
       // At her feet: she lifts her hem, and there they are.
       later(L(3, -0.2), () => {
-        box(FROM - 1.58, 0.4, 3.4, 2.2, [FROM - 1.58, 0.45, 2.4, 3.1]);
+        box(FROM - 1.95, 0.24, 2.3, 1.4, [FROM - 1.95, 0.28, 1.5, 1.8]);
         belle.do('lift');
-        belle.look([FROM - 1.6, 0, 2.2]);
+        belle.look([FROM - 1.95, 0, 2]);
       });
       for (const plus of [0.6, 1.4, 2.2]) {
         later(L(3, plus), () => {
-          for (const side of [-1, 1]) cast.spark([FROM - 1.57 + side * 0.13, 0.08, 1.6], 5, 0.35);
+          // Beside them, not on them: a spark over glass would hide it.
+          for (const side of [-1, 1]) cast.spark([FROM - 1.92 + side * 0.42, 0.12, 1.25], 2, 0.25);
           sound('clink');
         });
       }
       later(L(4, -0.2), () => {
         belle.look(null);
-        box(FROM - 0.9, 1.1, 5, 3.1, [FROM - 1.55, 1, 3.9, 4.4]);
-        go.belle.go([[FROM - 1.35, 1.4]], -1.6, 0.6);
+        box(FROM - 1.1, 0.85, 5, 3.1, [FROM - 1.75, 0.75, 3.9, 4.4]);
+        go.belle.go([[FROM - 1.8, 1.65]], -1.6, 0.6);
         fairy.do('point');
       });
       later(L(6, -0.1), () => {
@@ -327,13 +318,15 @@ export function sheets(S) {
         belle.do('wave');
       });
       later(L(6, 2.2), () => {
-        cast.spark([FROM - 1.35, 0.8, 1.45], 24, 1.8);
-        cast.cloud.at(FROM - 1.35, 1.5, 7, 1.3, 0.5);
+        cast.spark([FROM - 1.8, 0.8, 1.7], 24, 1.8);
+        cast.cloud.at(FROM - 1.8, 1.75, 7, 1.3, 0.5);
         belle.group.visible = false;
         car.seat(true);
         box(FROM, 1.1, 3.2, 2.6, [FROM, 1.1, 2.6, 3.4]);
         sound('tune5');
       });
+      // Close to the window: there she is, and she looks at us.
+      later(L(6, 2.9), () => box(FROM - 0.05, 1.25, 2.5, 1.9, [FROM - 0.05, 1.25, 2, 2.4]));
     },
 
     // through the wood | who is that? | they whispered | nobody knew
@@ -346,12 +339,23 @@ export function sheets(S) {
       for (let i = 0; i < 6; i += 1) team(cast, i, FROM);
       box(FROM + 2, 1.5, 7.4, 4.2, [FROM + 1.6, 1.4, 5, 5]);
       later(L(1, -0.4), () => {
-        box(TO + 1.6, 2, 8, 4.6, [TO + 2.6, 2.4, 5.6, 6.4]);
+        box(TO - 0.4, 1, 5.4, 3.2, [TO - 1, 1.1, 4, 5]);
         car.group.position.x = TO;
         car.roll(TO - FROM);
         for (let i = 0; i < 6; i += 1) team(cast, i, TO);
         for (const id of Object.keys(HOUSE_AT)) places.road.light(id);
+        places.road.watch(TO);
         cast.spark([CASTLE_AT, 3.6, -1], 18, 2.5);
+        whisper(S);
+      });
+      // Nobody knew: the two shake their heads, and the castle comes into the picture.
+      later(L(3, -0.3), () => {
+        cast.posed(null);
+        box(TO + 0.9, 1.8, 8, 4.4, [TO + 0.4, 2.1, 6, 6.4]);
+        for (const who of ['baker', 'hatter']) {
+          cast.actors[who].want = {};
+          cast.actors[who].do('shake');
+        }
       });
     },
   };

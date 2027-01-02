@@ -200,14 +200,18 @@ function verge(c, w, h) {
   for (let i = 0; i < 230; i += 1) {
     const x = rnd(w * 0.03, w * 0.97);
     const edge = Math.min(1, Math.min(x, w - x) / (w * 0.16));
-    const tall = h * rnd(0.35, 0.86) * (0.4 + 0.6 * edge);
+    const tall = h * rnd(0.35, 0.72) * (0.4 + 0.6 * edge);
     const lean = rnd(-20, 20);
-    stroke(c, [[x, h - 6], [x + lean * 0.3, h - 6 - tall * 0.55], [x + lean, h - 6 - tall]], 3, 0.5, shade(row, 0.12 + (i / 230) * 0.72 + rnd(-0.08, 0.08)));
+    // No two blades start at one height, and they taper below too: a straight foot reads as cut out of card.
+    const foot = h - 16 - rnd(0, h * 0.14) - h * 0.1 * (1 - edge);
+    const colour = shade(row, 0.12 + (i / 230) * 0.72 + rnd(-0.08, 0.08));
+    stroke(c, [[x, foot], [x + lean * 0.3, foot - tall * 0.55], [x + lean, foot - tall]], 3, 0.5, colour);
+    stroke(c, [[x, foot], [x - lean * 0.15, foot + rnd(4, 13)]], 3, 0.3, colour);
   }
   for (let i = 0; i < 17; i += 1) {
     const x = rnd(w * 0.08, w * 0.92);
     const y = h * rnd(0.2, 0.52);
-    stroke(c, [[x + rnd(-6, 6), h - 8], [x, y]], 1.7, 1.2, '#3f8544');
+    stroke(c, [[x + rnd(-6, 6), h - 30], [x, y]], 1.7, 1.2, '#3f8544');
     flowerlet(c, x, y, rnd(8, 11), pick(['#ffffff', '#ffd3dd', '#fff0b8', '#c9bdf6']), '#ffc93c');
   }
 }

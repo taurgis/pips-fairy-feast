@@ -8,6 +8,8 @@ import { estimate, lineAt, restAfter, wordAt } from './clock.js';
 /** Who does nothing in a game is shown it, again and again, and after longer Pip does it himself. */
 export const HELP_AFTER = 6;
 export const ITSELF_AFTER = 15;
+/** The things after his first follow this soon, for as long as nobody touches: a child who watches is not kept waiting. */
+export const NEXT_AFTER = 2.5;
 /** How long after the last word a page turns by itself. */
 export const TURN_AFTER = 2.2;
 
@@ -52,6 +54,8 @@ export function createReader({ tale, sentences }, on) {
   let idle = 0;
   /** How often the game was shown since the last thing was done. */
   let helps = 0;
+  /** Pip did the last thing of this game: he goes on by himself until somebody touches. */
+  let alone = false;
   let read = false;
   let turnIn = 0;
   /** The last sentence of what the game told last, when it chooses which. @type {number|null} */
@@ -119,14 +123,15 @@ export function createReader({ tale, sentences }, on) {
       }
       return;
     }
-    if (idle >= HELP_AFTER * (helps + 1) && idle < ITSELF_AFTER) {
+    const after = alone ? NEXT_AFTER : ITSELF_AFTER;
+    if (idle >= HELP_AFTER * (helps + 1) && idle < after) {
       helps += 1;
       on.help();
     }
-    if (idle >= ITSELF_AFTER) {
-      // He does one thing, and shows the next one again.
+    if (idle >= after) {
       idle = 0;
       helps = 0;
+      alone = true;
       on.itself();
     }
   }
@@ -177,6 +182,7 @@ export function createReader({ tale, sentences }, on) {
       onward = null;
       idle = 0;
       helps = 0;
+      alone = false;
       read = false;
       turnIn = 0;
     },
@@ -235,6 +241,7 @@ export function createReader({ tale, sentences }, on) {
     touched() {
       idle = 0;
       helps = 0;
+      alone = false;
     },
   };
 }

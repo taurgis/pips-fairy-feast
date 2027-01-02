@@ -14,6 +14,7 @@ import { puffs, walker } from '../../render/stage/walk.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
 import { blowThings } from './blow-things.js';
 import { createFx } from './fx.js';
+import { holder } from './hold.js';
 import { hats, roller } from './roller.js';
 import { shirt } from './places/hill.js';
 import { barrel, cloth, hammer, feet, pot, weights } from './things.js';
@@ -67,6 +68,7 @@ export function createCast(scene, { preset, sound, calm }) {
     Object.entries(actors).map(([who, actor]) => [who, walker(actor, { fox: who === 'pip' || who === 'wolf', stands: who === 'wolf', speed: PACE[who] })]),
   );
   const fx = createFx(scene);
+  const held = holder();
   const { parts, ...blown } = blowThings();
   const things = { pot: pot(), feet: feet(), cloth: cloth(), hammer: hammer(), barrel: barrel(), roller: roller(), ...weights(), ...blown };
   for (const thing of Object.values(things)) scene.add(thing);
@@ -126,6 +128,9 @@ export function createCast(scene, { preset, sound, calm }) {
     tricks,
     arc,
     lean,
+    /** What is in a hand, on a head or against a chest goes along with it: see hold.js. */
+    hold: held.take,
+    letGo: held.drop,
     /** Whoever asked for less movement. */
     calm,
     /** A pig runs, on its two trotters. @param {string} who @param {number[][]} points */
@@ -181,6 +186,7 @@ export function createCast(scene, { preset, sound, calm }) {
       fx.clear();
       dusty.clear();
       arcs = [];
+      held.clear();
       running.clear();
       sitting.clear();
       go.pip.hold(null);
@@ -275,6 +281,7 @@ export function createCast(scene, { preset, sound, calm }) {
         if (a.bounces && over > 0) a.at.y = a.to.y + 4 * over * Math.max(0, 1 - over) * a.up * 0.14;
       }
       arcs = arcs.filter((a) => a.t < a.long + (a.bounces ? BOUNCE : 0));
+      held.update(dt);
       fx.update(dt);
       dusty.update(dt);
     },

@@ -5,18 +5,23 @@
  */
 
 import { BEARIES } from './cast.js';
+import { drink } from './drink.js';
 import { BEDS, BOWLS, CHAIRS, ROOM } from './places/home.js';
 import { DOOR, WINDOW } from './places/front.js';
-import { LANE } from './places/path.js';
+import { HUT, LANE } from './places/path.js';
 import { SEAT } from './things.js';
 
 /** Where the bears stand behind their table, and where Pip sits in the kitchen. */
 export const AT_TABLE = Object.freeze({ b1: [-2.5, -1.2], b2: [-1.2, -1.2], b3: [0.05, -1.1] });
 /** Where the small chair stands while she tastes. */
 const TASTE_SEAT = Object.freeze([0.36, -0.42]);
+/** The small bowl stands at the end of the table on that page, within her reach. */
+const TASTE_BOWL = -0.16;
 /** The kitchen around the table, and the wide picture of the whole room. */
 export const KITCHEN = Object.freeze([-1.1, 1.3, 5.6, 3]);
 export const KITCHEN_TALL = Object.freeze([-1.05, 1.3, 4, 3.1]);
+/** Where the chairs stand while they are still at breakfast: back against the wall. */
+const CHAIRS_BACK = Object.freeze({ b1: [0.95, 0, -1.33], b2: [1.95, 0, -1.4], b3: [2.8, 0, -1.42] });
 export const UPSTAIRS = Object.freeze([-0.1, ROOM.up + 1.05, 7.4, 3]);
 export const UPSTAIRS_TALL = Object.freeze([0.1, ROOM.up + 1.05, 5.4, 3.4]);
 
@@ -40,6 +45,8 @@ export function sheets(S) {
     porridge() {
       atTable();
       cast.seats();
+      // Pushed back to the wall, so that the way to the door is free in front of them.
+      BEARIES.forEach((who) => things.chairs[who].position.set(...CHAIRS_BACK[who]));
       cast.steams(...BEARIES);
       box(...KITCHEN, [...KITCHEN_TALL]);
       BEARIES.forEach((who, i) => later(L(0, 1.2 + i * 0.85), () => {
@@ -71,16 +78,22 @@ export function sheets(S) {
         b1.do('point');
         box(0.6, 1.4, 7.8, 3.4, [1.3, 1.35, 4.4, 3.4]);
       });
-      later(L(5, 1), () => {
+      later(L(5, -0.6), () => {
         home.door(1);
         sound('door');
       });
-      later(L(5, 1.6), () => {
+      // Out in front of the chairs, one behind the other: the small one first.
+      later(L(5, -0.3), () => {
         for (const who of BEARIES) bears[who].look(null);
-        go.b3.go([[1.2, -1.25], [3.75, -1.35], [3.75, -4.4]], 3.14, 1.2);
+        go.b3.go([[0.45, -0.15], [3.85, -0.15], [3.8, -1.6], [3.75, -4.4]], 3.14, 1.9);
       });
-      later(L(6, 0.3), () => go.b2.go([[0.4, -1.25], [3.75, -1.35], [3.75, -3.4]], 3.14, 1.05));
-      later(L(6, 1), () => go.b1.go([[0, -1.25], [3.75, -1.35], [3.75, -2.4]], 3.14, 0.95));
+      later(L(5, 0.4), () => go.b2.go([[0.1, -1.2], [0.5, -0.1], [3.85, -0.1], [3.8, -1.6], [3.75, -3.4]], 3.14, 1.9));
+      later(L(5, 2.2), () => go.b1.go([[0, -1.25], [0.5, -0.1], [3.85, -0.1], [3.8, -1.6], [3.75, -2.5]], 3.14, 2));
+      // The last one pulls the door shut behind them.
+      later(L(5, 6.4), () => {
+        home.door(0);
+        sound('door');
+      });
     },
 
     // Pip met her | hungry, tired feet | look, a house
@@ -88,6 +101,7 @@ export function sheets(S) {
       go.goud.put(-3.6, LANE, 1.57);
       go.pip.put(4.4, LANE + 0.15, -1.57);
       box(0, 1.05, 6.6, 3, [-0.1, 1.05, 3.8, 3.2]);
+      places.path.hut(true);
       later(L(0, -0.3), () => {
         go.goud.go([[-0.85, LANE]], 1.1, 0.95);
         go.pip.go([[0.65, LANE + 0.1]], -1.2, 1.6);
@@ -106,33 +120,45 @@ export function sheets(S) {
         goud.hop(0.05);
         sound('soft');
       });
+      // There is the house: her arm out at it, both heads to it, and then they go that way.
       later(L(2, -0.5), () => {
-        goud.want = { upLz: 0.3, upRz: 0.3 };
-        goud.look([6, 1.8, -2]);
-        pip.look([6, 1.8, -2]);
-        goud.do('point');
-        box(0.6, 1.2, 7, 3.2, [0.1, 1.15, 3.8, 3.4]);
+        // Her left arm is the one on the side of the house, seen from the front.
+        go.goud.face(0.5);
+        goud.want = { upLz: 2.1, upRz: 0.3, upLx: 0.2, brow: 0.6, mouth: 0.3 };
+        goud.look([HUT[0], 1, HUT[1]]);
+        pip.look([HUT[0], 1, HUT[1]]);
+        box(0.7, 1.15, 7, 3.2, [0.6, 1.2, 4.2, 3.5]);
       });
       later(L(2, 0.6), () => goud.hop(0.18));
+      // Pip turns first, and then both set off.
+      later(L(2, 1.2), () => go.pip.face(1.6));
+      later(L(2, 2), () => {
+        goud.want = { upLz: 0.3, upRz: 0.3 };
+        go.goud.go([[1.7, 0.3]], 1.4, 1);
+        go.pip.go([[2.7, 0.5]], 1.6, 1);
+      });
     },
 
     // through the window | through the keyhole | three bowls | three chairs | porridge | whose | asked Pip
     peek() {
-      go.goud.put(-1.9, 0.55, 1.9);
-      go.pip.put(2.5, 0.55, -1.2);
+      // Close by the window already, so that she stands at it while it is said.
+      go.goud.put(0.35, -0.2, 2.3);
+      go.pip.put(2.25, 0.55, -1.2);
       cast.sit('pip');
-      box(0.3, 1.4, 6.4, 3.4, [0.5, 1.35, 3.8, 3.6]);
-      later(0.1, () => go.goud.go([[0.2, -0.1], [WINDOW[0] - 0.05, -0.55]], 3.14, 1.2));
-      later(L(0, 1.4), () => {
-        goud.look([WINDOW[0], 1.4, -3]);
-        goud.want = { ...goud.want, pitch: 0.25 };
+      box(0.3, 1.4, 6.4, 3.4, [0.75, 1.35, 4.3, 3.6]);
+      later(0.05, () => go.goud.go([[WINDOW[0] - 0.45, -0.78]], 1.85, 1.7));
+      // On tiptoe, her hands on the sill and her face at the glass.
+      later(L(0, 0.35), () => {
+        // Along the glass, so that her face is seen from the side.
+        goud.look([WINDOW[0] + 1.2, 1.35, -0.9]);
+        goud.want = { upLz: 0.25, upRz: 0.25, upLx: 1.25, upRx: 1.25, elL: 0.35, elR: 0.35, hipY: 0.05, pitch: 0.12 };
         sound('soft');
       });
-      later(L(1, -0.5), () => {
+      later(L(1, 0.05), () => {
         goud.want = { upLz: 0.3, upRz: 0.3 };
-        go.goud.go([[0.4, -0.45], [DOOR.keyhole[0] + 0.12, -0.6]], 3.3, 1.3);
+        go.goud.go([[0.4, -0.5], [DOOR.keyhole[0] + 0.12, -0.6]], 3.3, 1.8);
       });
-      later(L(1, 0.9), () => {
+      later(L(1, 1.1), () => {
         goud.want = { ...goud.want, pitch: 0.55 };
         goud.look([DOOR.keyhole[0], DOOR.keyhole[1], -2]);
       });
@@ -148,6 +174,8 @@ export function sheets(S) {
         go.goud.put(DOOR.keyhole[0] + 0.1, -0.55, -0.6);
         go.pip.put(1.3, 0.35, -1);
         cast.sit('pip');
+        // Up straight again after the peeping.
+        goud.want = {};
         goud.look([1.3, 0.6, 0.35]);
         pip.look([DOOR.keyhole[0], 1.2, -0.6]);
         front.door(0, true);
@@ -158,12 +186,12 @@ export function sheets(S) {
     // nothing stirred | then I go in | said she | would you | asked Pip
     knock() {
       go.goud.put(DOOR.x - 0.4, -0.8, 1.85);
-      // Far to the left: between the camera and neither the door, the window nor the little chair.
-      go.pip.put(-2.45, 0.8, 1.8);
+      // Far to the left: between the camera and neither the door nor the window.
+      go.pip.put(-2.2, 0.75, 1.8);
       cast.sit('pip');
       pip.look([DOOR.x, 1.3, -1]);
       goud.look([DOOR.x, 1.2, -2]);
-      box(0.1, 1.95, 5.8, 4.3, [-0.35, 1.9, 4.8, 4.4]);
+      box(0.1, 1.95, 5.8, 4.3, [-0.75, 1.9, 5.5, 4.4]);
       // She peeps in round the door and sniffs, before she says that she will go in.
       later(L(0, -0.3), () => {
         go.goud.face(2.7);
@@ -190,6 +218,8 @@ export function sheets(S) {
       later(L(4, 2), () => {
         goud.group.visible = false;
         pip.look([DOOR.x, 0.8, -1.5]);
+        // Turned half to us while he looks after her.
+        go.pip.face(0.75);
       });
     },
 
@@ -210,24 +240,9 @@ export function sheets(S) {
       pip.look([-1.25, 1, -0.4]);
       box(-0.5, 1.2, 4.7, 2.75, [-0.2, 1.2, 4.5, 2.95]);
       later(L(0), () => goud.do('gasp'));
-      // She scrapes it empty, and the bowl ends on her nose.
-      later(L(4, -0.2), () => {
-        cast.veil.hide();
-        goud.do('eat');
-        sound('munch');
-      });
-      later(L(4, 1), () => {
-        const b = things.bowls.b3;
-        cast.arc(b.position, { x: goud.group.position.x, y: goud.group.position.y + 0.96, z: goud.group.position.z + 0.36 }, 0.5, 0.25, (k) => {
-          b.rotation.x = -k * 1.25;
-        });
-        b.userData.left(0);
-        sound('gulp');
-      });
-      later(L(4, 2), () => {
-        goud.do('laugh');
-        sound('giggle');
-      });
+      // She takes the bowl in her hands, drinks it empty, and shows us what is left on her lip.
+      things.bowls.b3.position.x = TASTE_BOWL;
+      later(L(4, -0.2), () => drink(S, [TASTE_SEAT[0], TASTE_SEAT[1] + 0.18], SEAT.b3));
     },
 
     // three chairs | too hard | too soft | just right | crack | in pieces | oh | said she | oh | said Pip
@@ -308,11 +323,12 @@ export function sheets(S) {
         goud.do('gasp');
         goud.look([CHAIRS.b3[0], 0.2, 1]);
       });
-      later(L(8, -0.3), () => {
-        pip.look([CHAIRS.b3[0], 0.6, 0]);
-        pip.setPose('oops');
-        sound('yip');
+      // Sorry now, and it stays on her face.
+      later(L(7, 0.2), () => {
+        goud.want = { upLz: 0.3, upRz: 0.3, worry: 1, brow: 0.35, mouth: 0.22, headP: 0.12 };
+        pip.look([CHAIRS.b3[0] - 0.5, 0.05, 0.4]);
       });
+      later(L(8, -0.3), () => sound('yip'));
     },
 
     // three beds | too high | too low | just right | the blanket to her nose | asleep
@@ -322,10 +338,10 @@ export function sheets(S) {
       goud.spot.visible = true;
       const { up } = ROOM;
       go.goud.put(-4, 0.2, 1.57, up);
-      go.pip.put(3.85, 0.35, -1.3, up);
+      go.pip.put(3.35, 0.45, -1.3, up);
       cast.sit('pip');
       /** On a telephone the picture goes along with her, from bed to bed. */
-      const follow = (x) => box(...UPSTAIRS, [x, up + 1.05, 5.4, 3.4]);
+      const follow = (x) => box(0.05, up + 1.05, 7.7, 3, [x, up + 1.05, 5.4, 3.4]);
       follow(-1);
       const near = 0.05;
       later(0.2, () => go.goud.go([[BEDS.b1.x, 0.3]], 0, 1.3));
@@ -339,7 +355,7 @@ export function sheets(S) {
         goud.do('shake');
       });
       later(L(2, -0.9), () => {
-        follow(UPSTAIRS_TALL[0]);
+        follow(0);
         cast.rise();
         go.goud.go([[BEDS.b2.x - 0.3, near + 0.35], [BEDS.b2.x, -0.05]], 0, 1.7);
       });
@@ -352,7 +368,7 @@ export function sheets(S) {
         cast.fx.dust(BEDS.b2.x, 0, 0.7, up);
       });
       later(L(3, -0.9), () => {
-        follow(0.7);
+        follow(1.2);
         cast.rise();
         go.goud.go([[BEDS.b3.x - 0.5, 0.45], [BEDS.b3.x, 0.1]], 0, 1.7);
       });
@@ -365,10 +381,13 @@ export function sheets(S) {
       later(L(4, -0.5), () => {
         cast.rise();
         cast.lieDown('b3');
-        home.covers.b3.flatly.visible = false;
-        home.covers.b3.hump.visible = true;
         box(1.6, up + 0.85, 4.4, 2.3, [2.25, up + 0.85, 3.6, 2.4]);
         sound('straw');
+      });
+      // When she lies, the quilt comes up over her from the foot.
+      later(L(4, 0.15), () => {
+        if (cast.calm()) home.quilt('b3', 1);
+        else cast.arc({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, 0.8, 0.0001, (k) => home.quilt('b3', k));
       });
       later(L(5, -0.2), () => {
         goud.asleep = true;

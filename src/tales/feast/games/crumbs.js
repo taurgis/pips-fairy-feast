@@ -29,13 +29,14 @@ export function crumbsAct({ theatre, cast, sound }) {
 
   function arrive(i) {
     came += 1;
+    // Every crumb is eaten: the sleeper's too, which the two who bring her share.
+    clock.later(0.5, () => {
+      items.crumbs[i].visible = false;
+      sound('tick');
+    });
     if (i !== 5) {
       mice[i].set({ up: 1, lookY: 0.2 });
       sound('chirp');
-      clock.later(0.5, () => {
-        items.crumbs[i].visible = false;
-        sound('tick');
-      });
     }
     if (came === 6) {
       after = 0;

@@ -33,7 +33,7 @@ const MEASURES = Object.freeze({
   tailRest: 0.3,
   tailBend: 0.05,
   nod: 0.09,
-  droop: 1,
+  droop: 0.45,
   sitPitch: -0.55,
   lieDrop: 0.45,
   sleepNeck: 0.55,
@@ -47,8 +47,10 @@ const MEASURES = Object.freeze({
 function habit(want, t) {
   const k = t % 9;
   if (k > 7.8) want.headY += Math.sin((k - 7.8) * 22) * 0.22;
-  want.earL += Math.sin(t * 0.9) * 0.28 - (k > 3 && k < 4.4 ? 0.55 : 0);
-  want.earR += Math.sin(t * 1.37 + 2) * 0.28 - (k > 5.2 && k < 6 ? 0.55 : 0);
+  // Sad ears hang alike; only at ease does each do as it likes.
+  const loose = want.earL < -0.3 ? 0.15 : 1;
+  want.earL += (Math.sin(t * 0.9) * 0.28 - (k > 3 && k < 4.4 ? 0.35 : 0)) * loose;
+  want.earR += (Math.sin(t * 1.37 + 2) * 0.28 - (k > 5.2 && k < 6 ? 0.35 : 0)) * loose;
   if (k > 5 && k < 6) want.neck += 0.18;
 }
 

@@ -8,6 +8,7 @@ import { bake } from '../../../render/figures/bake.js';
 import { ball, flat, loop, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { reseed, rnd } from '../../../render/scenery.js';
 import { hanging, windows } from './hall.js';
+import { clock, FACE, moving } from './clock.js';
 
 const GOLD = '#e8b23c';
 export const STEPS = 12;
@@ -15,9 +16,14 @@ const [TOP, RUN] = [2.4, 0.34];
 /** Where the middle of step `i` is (0 the top, STEPS the floor at the bottom). @returns {[number, number, number]} */
 export const stepAt = (i) => [-3.2 + i * 0.45, TOP * (1 - i / STEPS), -1.35 + i * RUN * 0.45];
 export const ROPE = Object.freeze({ x: 3.2, top: 4.4, z: 0.9 });
-/** Where a wheel of the coach leans against the wall, and is a pumpkin again. */
-export const LEFT = Object.freeze([3, 0.46, -2.5]);
-const FACE = Object.freeze([1.9, 3.4, -2.72]);
+/** How high her feet are at `x` on the way down. @param {number} x */
+export function heightAt(x) {
+  const k = Math.max(0, Math.min(STEPS, (x - stepAt(0)[0]) / 0.45));
+  const i = Math.floor(k);
+  // Over the edge in the middle, level on the step before and after it.
+  const over = Math.max(0, Math.min(1, (k - i - 0.3) / 0.4));
+  return stepAt(i)[1] * (1 - over) + stepAt(Math.min(STEPS, i + 1))[1] * over;
+}
 const WALL = -2.95;
 const DOORWAY = 4.2;
 
@@ -73,45 +79,6 @@ function walls() {
   return { inked, plain };
 }
 
-/** The clock's face of cream with twelve marks, its two eyes and a little mouth. */
-function clock() {
-  const [x, y, z] = FACE;
-  const inked = [
-    rod([x, y, z], 1.06, 0.16, '#8a5a32', { axis: 'z', sides: 28 }),
-    rod([x, y, z + 0.06], 0.92, 0.08, '#fdf6e3', { axis: 'z', sides: 28 }),
-    loop([x, y, z + 0.11], 0.97, 0.05, GOLD, { seg: [5, 32] }),
-    ball([x, y + 1.16, z], [0.16, 0.14, 0.1], GOLD),
-  ];
-  const plain = [];
-  for (let i = 0; i < 12; i += 1) {
-    const a = (i / 12) * Math.PI * 2;
-    plain.push(block([x + Math.sin(a) * 0.76, y + Math.cos(a) * 0.76, z + 0.11], [0.045, i % 3 ? 0.08 : 0.16, 0.012], '#3a3148', 0.003, [0, 0, -a]));
-  }
-  return { inked, plain };
-}
-
-/** Hands round the middle of the clock: a short one and a long one, and the eyes above them. */
-function moving() {
-  const [x, y, z] = FACE;
-  const hand = (len, wide, colour) => {
-    const g = new Group();
-    g.position.set(x, y, z + 0.14);
-    g.add(solid([block([0, len / 2 - 0.06, 0], [wide, len, 0.02], colour, 0.008), rod([0, len - 0.02, 0], wide * 0.85, wide * 1.5, colour, { top: 0.004, sides: 4 })]));
-    return g;
-  };
-  // A short broad hand and a long thin one, each with a point, so that they are told apart by shape.
-  const hour = hand(0.46, 0.11, '#3a3148');
-  const minute = hand(0.72, 0.055, '#b8404a');
-  const eyes = new Group();
-  // Under the middle, where the hands do not cross them at eleven and twelve.
-  eyes.position.set(x, y - 0.26, z + 0.14);
-  for (const s of [-1, 1]) eyes.add(solid([], [flat([s * 0.26, 0, 0], [0.13, 0.16, 0.02], '#ffffff'), flat([s * 0.26, -0.01, 0.018], [0.065, 0.085, 0.012], '#23282c'), flat([s * 0.26 + 0.02, 0.04, 0.032], [0.022, 0.022, 0.006], '#ffffff')]));
-  const holder = new Group();
-  holder.add(hour, minute, eyes);
-  const tree = bake(holder);
-  return { object: tree.object, hour: tree.bone(hour), minute: tree.bone(minute), eyes: tree.bone(eyes) };
-}
-
 /** The bell and its rope with a tassel; `swing` moves them from the top. */
 function bellRope() {
   const { x, top, z } = ROPE;
@@ -136,21 +103,6 @@ function bellRope() {
   return { g, bell };
 }
 
-/** A wheel of gold that leans against the wall, and the pumpkin it was. */
-function leftBehind() {
-  const [x, y, z] = LEFT;
-  const wheel = solid([
-    loop([x, y, z], 0.4, 0.055, GOLD, { seg: [6, 24] }),
-    ball([x, y, z], 0.09, '#e07a2c', null, null, [8, 6]),
-    ...[0, 1, 2, 3].map((i) => rod([x, y, z], 0.025, 0.78, GOLD, { axis: 'x', rot: [0, 0, (i * Math.PI) / 4], sides: 6 })),
-  ]);
-  const gourd = solid(
-    [-1, 0, 1].map((s) => ball([x + s * 0.17, 0.27, z], [0.2, 0.27, 0.24], s ? '#e8862c' : '#f29a38', null, null, [12, 10])),
-    [rod([x, 0.57, z], 0.045, 0.14, '#5f8a3a', { top: 0.03, sides: 6 }), ball([x + 0.14, 0.56, z + 0.05], [0.12, 0.03, 0.07], '#7cae4a', null, null, [8, 6])],
-  );
-  return { wheel, gourd };
-}
-
 /** @param {import('three').PointLight} lamp */
 export function stairs(lamp) {
   reseed(39);
@@ -168,8 +120,7 @@ export function stairs(lamp) {
   const furniture = bake(holder);
   const pull = furniture.bone(r.g);
   const bell = furniture.bone(r.bell);
-  const left = leftBehind();
-  g.add(m.object, furniture.object, left.wheel, left.gourd);
+  g.add(m.object, furniture.object);
   // A ring of light that shows the stroke.
   const ring = new Mesh(new CircleGeometry(1.18, 40), new MeshBasicMaterial({ color: '#fff2b0', transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
   ring.position.set(FACE[0], FACE[1], FACE[2] - 0.02);
@@ -177,14 +128,14 @@ export function stairs(lamp) {
   let struck = 9;
   let t = 0;
   let strikes = 0;
+  /** How far the finger has pulled the rope down. */
+  let drag = 0;
   return {
     group: g,
     clockFace: FACE,
-    rope: pull,
-    /** The wheel of the coach is there, or it is a pumpkin again. */
-    wheel(pumpkin = false) {
-      left.wheel.visible = !pumpkin;
-      left.gourd.visible = pumpkin;
+    /** @param {number} far the finger has the rope this far down */
+    pulled(far) {
+      drag = far;
     },
     /**
      * One more stroke: the bell swings, the hands move on, the clock looks startled.
@@ -199,8 +150,7 @@ export function stairs(lamp) {
       return strikes;
     },
     reset() {
-      left.wheel.visible = false;
-      left.gourd.visible = false;
+      drag = 0;
       strikes = 0;
       struck = 9;
       lamp.position.set(0.5, 3, 0.5);
@@ -213,7 +163,9 @@ export function stairs(lamp) {
       const move = calm ? 0.4 : 1;
       bell.rotation.z = Math.sin(struck * 16) * 0.5 * swing * move;
       pull.rotation.z = Math.sin(t * 1.4) * 0.025 + Math.sin(struck * 12) * 0.09 * swing * move;
-      pull.position.y = ROPE.top - (struck < 0.35 ? Math.sin((struck / 0.35) * Math.PI) * 0.35 : 0);
+      // The rope stays on its hook and gets longer: 2.4 is how long it hangs.
+      drag = Math.max(0, drag - dt * 1.4);
+      pull.scale.y = 1 + (drag + (struck < 0.35 ? Math.sin((struck / 0.35) * Math.PI) * 0.35 : 0)) / 2.4;
       // The long hand goes a twelfth on with each stroke, up to twelve.
       m.minute.rotation.z = -(strikes / 12) * Math.PI * 2;
       m.hour.rotation.z = -((11 + strikes / 12) / 12) * Math.PI * 2;

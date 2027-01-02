@@ -1,6 +1,6 @@
 /**
  * @file Through the keyhole. All is dark but for one round hole, that goes along with the finger. What comes
- * into it stirs: the bowls steam, a chair creaks, a slipper goes on and on, and a moth looks back.
+ * into it stirs: the bowls steam, a chair creaks, a slipper bounces, and a moth looks back.
  */
 
 import { clamp, far, ring } from './kit.js';
@@ -17,8 +17,8 @@ const SPOTS = Object.freeze({
   moth: [2.25, 1.85, 0.5],
 });
 const ORDER = /** @type {const} */ (['bowls', 'chair', 'slipper', 'moth']);
-/** Where the slipper begins; it goes on a long way to the right. */
-const SLIPPER = [-0.2, 0, 0.8];
+/** How large the slipper is. */
+const LARGE = 1.6;
 
 /** @param {import('./set.js').Stage} stage */
 export function peekAct({ theatre, cast, sound, cut }) {
@@ -80,9 +80,8 @@ export function peekAct({ theatre, cast, sound, cut }) {
       cast.seats();
       cast.steams('b1', 'b2', 'b3');
       things.slipper.visible = true;
-      things.slipper.position.set(SLIPPER[0], SLIPPER[1], SLIPPER[2]);
-      // As long as a boat.
-      things.slipper.scale.set(4.6, 1.5, 1.5);
+      things.slipper.position.set(SPOTS.slipper[0], 0, SPOTS.slipper[2]);
+      things.slipper.scale.setScalar(LARGE);
       veil.look(at, HOLE, { eye: true, at_once: true });
     },
     touch(px, py, first) {
@@ -136,7 +135,7 @@ export function peekAct({ theatre, cast, sound, cut }) {
       creak = Math.max(0, creak - dt);
       boing = Math.max(0, boing - dt);
       things.chairs.b1.rotation.z = theatre.calm ? 0 : Math.sin(creak * 9) * creak * 0.08;
-      things.slipper.scale.y = 1.5 + (theatre.calm ? 0 : Math.sin(boing * 14) * boing * 0.5);
+      things.slipper.scale.y = LARGE + (theatre.calm ? 0 : Math.sin(boing * 14) * boing * 0.5);
       if (flutter >= 0) {
         flutter += dt;
         // It comes very close and looks back.

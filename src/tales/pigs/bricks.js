@@ -1,7 +1,8 @@
 /**
  * @file The last bricks, and the paw: two are short, Pip holds one up and the child brings it to the wall,
- * where it finds its place. The third shoves one out at the other end, which lands on the third pig; Pip
- * jumps back, straight into the wet cement. In the cement every touch leaves a print.
+ * where it finds its place. The third shoves one out at the other end, which lands on the third pig's head; Pip
+ * jumps back, straight into the wet cement. The pig puts the brick back and the roof comes down on the wall.
+ * In the cement every touch leaves a print.
  */
 
 import { Vector3 } from 'three';
@@ -83,7 +84,14 @@ export function bricksAct({ theatre, cast, places, sound }) {
     popOut();
   }
 
-  /** In at one end, out at the other: on to a head, and Pip back into the cement. */
+  /** The third pig's eyes cross, or look ahead again. */
+  const eyes = (crossed) => p3.eyes.forEach((eye, i) => {
+    eye.position.x = (i ? -1 : 1) * (crossed ? 0.08 : 0.135);
+  });
+  /** On the crown of his head, between his ears. */
+  const onHead = () => p3.head.localToWorld(new Vector3(0, 0.68, 0.02));
+
+  /** In at one end, out at the other: on to a head, Pip back into the cement, and the pig puts it back. */
   function popOut() {
     state = 'popped';
     cast.arc(brick.position, { x: WALL[0][0], y: WALL[0][1], z: WALL[0][2] }, 0.18, 0);
@@ -92,16 +100,22 @@ export function bricksAct({ theatre, cast, places, sound }) {
       // Afterwards wet cement shines beside the door.
       house.paws(0);
       brick.position.set(...WALL[2]);
-      const head = p3.group.position;
-      cast.arc(brick.position, { x: head.x, y: p3.height * 1.4 + 0.1, z: head.z }, 0.6, 0.9, (k) => {
+      p3.head.updateWorldMatrix(true, false);
+      cast.arc(brick.position, onHead(), 0.6, 0.9, (k) => {
         brick.rotation.z = -k * Math.PI * 2;
       });
       sound('boing');
+      const head = p3.group.position;
       pip.look([head.x, 1.4, head.z]);
     });
+    // Bonk: it stays there, and he goes through his knees.
     later(0.82, () => {
+      cast.hold(brick, p3.head, [0, 0.68, 0.02], [0, 0, 0.3], 0.05);
       sound('thud');
       p3.do('squeal');
+      p3.want = { hipY: -0.1, headP: -0.3, wide: 0.8, worry: 0.6 };
+      eyes(true);
+      cast.fx.stars(onHead().toArray(), 5);
       pip.hop(0.25);
       sound('yip');
       cast.go.pip.go([[BY_WALL[0], BY_WALL[1]]], Math.PI, 2.6);
@@ -113,22 +127,54 @@ export function bricksAct({ theatre, cast, places, sound }) {
       cast.fx.stars([PATCH[0], PATCH[1] + 0.2, PATCH[2] + 0.2], 6);
       pip.hop(0.08);
     });
-    later(2.3, () => {
-      // He puts it back where it came from.
-      const [x, y, z] = WALL[2];
-      p3.do('push');
-      cast.arc(brick.position, { x, y, z }, 0.55, 0.7);
-      cast.go.pip.go([[4.35, 0.45]], -0.7, 1.6);
+    // He takes it in his own trotters.
+    later(2.1, () => {
+      eyes(false);
+      p3.stop();
+      p3.emptyHands = true;
+      p3.want = { headP: 0.4, upLx: 1.3, upRx: 1.3, elL: 0.6, elR: 0.6 };
+      cast.hold(brick, p3.torso, [0, 0.12, 0.4], [0, 0, 0], 0.4);
+      cast.go.pip.go([[4.75, 0.5]], -0.7, 2);
     });
-    later(2.9, () => {
+    later(2.6, () => {
+      p3.want = { upLx: 1.2, upRx: 1.2, elL: 0.6, elR: 0.6 };
+      cast.go.p3.go([[WALL[2][0] - 0.05, -0.17]], Math.PI, 1.9);
+    });
+    // Up, and back where it came from.
+    later(3.7, () => {
+      p3.want = { upLx: 1.9, upRx: 1.9, elL: 0.3, elR: 0.3 };
+      cast.hold(brick, p3.torso, [0, 0.46, 0.4], [0, 0, 0], 0.35);
+    });
+    later(4.1, () => {
+      cast.letGo(brick);
+      const [x, y, z] = WALL[2];
+      cast.arc(brick.position, { x, y, z }, 0.2, 0);
+      p3.do('push');
+    });
+    later(4.35, () => {
       house.laid(3);
       brick.visible = false;
       sound('clink');
+      p3.emptyHands = false;
+    });
+    later(4.7, () => {
+      p3.stop();
+      p3.want = {};
+      cast.go.p3.go([[2.2, 0.4]], 0.85, 1.7);
+      // With a bump the roof comes down on it.
+      house.stage('done', false, cast.calm() ? 0.7 : 2.8);
+    });
+    later(5.15, () => {
+      sound('thud');
+      for (const x of [2.1, 2.8, 3.5]) cast.dust(x, -0.6, 0.7, 1);
+      pip.look([2.8, 1.5, -1]);
+    });
+    later(5.9, () => {
       sound('giggle');
       p3.do('laugh');
       pip.look(PATCH);
       // Close on the wall: here the child presses.
-      theatre.box(3.55, 0.6, 2.5, 1.8, [3.6, 0.65, 2.15, 2]);
+      theatre.box(3.45, 0.85, 3.3, 2.2, [3.45, 0.9, 3.4, 2.7]);
       state = 'cement';
     });
   }
@@ -158,6 +204,7 @@ export function bricksAct({ theatre, cast, places, sound }) {
       return state === 'done';
     },
     start() {
+      house.stage('walls');
       theatre.box(3.4, 1.05, 4.8, 3, [3.25, 1.0, 4.1, 3]);
       cast.sit('pip', false);
       cast.go.pip.go([[PILE.pip[0], PILE.pip[1]]], PILE.turn, 1.4);
@@ -231,6 +278,10 @@ export function bricksAct({ theatre, cast, places, sound }) {
       }
     },
     stop() {
+      cast.letGo(brick);
+      eyes(false);
+      p3.want = {};
+      p3.emptyHands = false;
       brick.removeFromParent();
     },
   };

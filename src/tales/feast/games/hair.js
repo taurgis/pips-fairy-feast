@@ -5,6 +5,7 @@
  */
 
 import { shows, spot, timers } from '../../../render/stage/kit.js';
+import { MIRROR } from '../places/chamber.js';
 import { AT_MIRROR } from '../sheets.js';
 import { finger } from './finger.js';
 
@@ -15,7 +16,7 @@ const HAIR = [1, 1.32, 1.65, 2];
 const BOW = [1, 1.45, 1.95, 2.5];
 
 /** @param {import('../set.js').Stage} stage */
-export function hairAct({ theatre, cast, sound }) {
+export function hairAct({ theatre, cast, places, sound }) {
   const { tall, small, pip } = cast.actors;
   const { items } = cast;
   const clock = timers();
@@ -24,6 +25,8 @@ export function hairAct({ theatre, cast, sound }) {
   const sister = { tall: { v: 0, level: 0, wobble: 0 }, small: { v: 0, level: 0, wobble: 0 } };
   let t = 0;
   let after = -1;
+  /** Who of the two has the mirror now, and since when. */
+  let turn = 0;
 
   /** Where the finger pulls: the top of her hair, or her bow. */
   const handle = (who) => {
@@ -32,21 +35,29 @@ export function hairAct({ theatre, cast, sound }) {
   };
   const stepsDone = () => sister.tall.level + sister.small.level;
 
-  /** What goes into the hair with each level of it. */
+  /**
+   * What goes into the hair with each level of it: it flies in, and from then on goes where the hair goes.
+   * Where each ends, on which turn of the hair, is in that turn's own measure.
+   */
+  const INTO = [
+    { item: items.comb, on: tall.tower1, at: [0.13, 0.1, 0.17] },
+    { item: items.candle, on: tall.tower2, at: [-0.14, 0.02, 0.1] },
+    { item: items.nest.group, on: tall.tower3, at: [0.01, 0.17, 0.02] },
+  ];
   function inHair(level) {
-    const y = 1.7 + HAIR[level] * 0.22;
-    const [x, z] = AT_MIRROR.tall;
-    const item = [items.comb, items.candle, items.nest.group][level - 1];
+    const { item, on, at } = INTO[level - 1];
+    const place = cast.stuck.on(item, on, [at[0] - 1, at[1] + 0.6, at[2] + 0.4]);
     item.visible = true;
-    item.position.set(x - 0.9, y + 0.5, z + 0.4);
     sound('soft');
-    cast.arc(item.position, { x: x + (level === 2 ? -0.07 : level === 1 ? 0.08 : 0), y: level === 3 ? y - 0.08 : y - 0.34 + level * 0.1, z: z + (level === 3 ? 0 : 0.14) }, 0.55, 0.25, (k) => {
+    cast.arc(place, { x: at[0], y: at[1], z: at[2] }, 0.55, 0.25, (k) => {
       if (k < 1) return;
       sound(level === 3 ? 'chirp' : 'pop');
-      cast.spark([x, y, z + 0.3], 6, 0.7);
+      cast.spark(on.localToWorld(place.clone()).toArray(), 6, 0.7);
       // The comb sinks in and is gone.
-      if (level === 1) cast.arc(item.position, { x, y: y - 0.55, z: z - 0.05 }, 0.8, 0, (u) => {
-        item.visible = u < 1;
+      if (level === 1) cast.arc(place, { x: 0, y: 0.06, z: 0 }, 0.8, 0, (u) => {
+        if (u < 1) return;
+        cast.stuck.off(item);
+        item.visible = false;
       });
     });
   }
@@ -134,12 +145,21 @@ export function hairAct({ theatre, cast, sound }) {
       t += dt;
       clock.update(dt);
       if (after >= 0) after += dt;
+      // They have the mirror in turns, and who has it not looks at who looks.
+      else if (t >= turn) {
+        turn = t + 2.6;
+        const mine = Math.round(t / 2.6) % 2 ? small : tall;
+        mine.look([MIRROR.x, MIRROR.y, MIRROR.z]);
+        (mine === tall ? small : tall).look(null);
+      }
+      const sizes = {};
       for (const [who, one] of Object.entries(sister)) {
         one.wobble = Math.max(0, one.wobble - dt * 0.8);
         if (!hand.held || hand.held.who !== who) one.v += (one.level - one.v) * Math.min(1, dt * 7);
         const low = Math.floor(one.v);
         const table = who === 'tall' ? HAIR : BOW;
         const size = table[low] + (table[Math.min(LEVELS, low + 1)] - table[low]) * (one.v - low);
+        sizes[who] = size;
         const jelly = theatre.calm ? 0 : Math.sin(t * 13) * 0.09 * one.wobble + (one.level < LEVELS ? Math.sin(t * 2.4) * 0.015 : 0);
         if (who === 'tall') {
           tall.tower1.scale.set(1 + (size - 1) * 0.08 - jelly * 0.5, size * (1 + jelly * 0.5), 1 + (size - 1) * 0.08);
@@ -147,12 +167,15 @@ export function hairAct({ theatre, cast, sound }) {
           tall.tower3.rotation.z = jelly * 1.6;
         } else small.bow.scale.set(size * (1 + jelly), 1 + (size - 1) * 0.6 - jelly * 0.6, 1);
       }
-      // The comb and the candlestick ride on the hair, and the bird looks about.
+      places.chamber.reflect(sizes.tall, sizes.small);
+      // The bird looks about.
       items.nest.head.rotation.y = Math.sin(t * 1.9) * 0.9;
     },
     stop() {
       clock.clear();
       hand.up();
+      tall.look(null);
+      small.look(null);
     },
   };
 }

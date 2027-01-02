@@ -4,6 +4,7 @@
  */
 
 import { PointLight, Vector3 } from 'three';
+import { stillFlames } from '../figures/pumpkin.js';
 
 /** A longer lens than the engine's own, as the approved trial had. */
 const FOV = 30;
@@ -96,6 +97,7 @@ export function createTheatre(engine) {
     },
     setCalm(value) {
       calm = value;
+      stillFlames(value);
     },
     /** A new page: nothing is left to happen. */
     clear() {

@@ -224,6 +224,8 @@ Mended in 686dcc7.
 ### M23. There is no light in the pumpkin
 **FIG** · rank 2 · page 6 (17 s to the end, sentence 6 "en een lichtje erin"), page 7 (0 to 17 s), page 11.
 
+Mended in 3c88e15.
+
 - See it: `npm run film -- band 6 --full 21`
 - Wrong: Eyes and mouth are flat pale yellow shapes stuck on the skin. No depth, no glow, no light on the stump or the grass. docs/games/band.md asks for light on the grass.
 - Should be: The cuts show a thick orange rim and a deep yellow inside, brighter below; a soft warm glow before the face and a yellow patch on stump and grass, flickering softly (still in calm).
@@ -365,6 +367,7 @@ Mended in 133c806.
 - Should be: Sad ears fall sideways and back, both alike, from a fixed root, with a soft bend, and leave the eye free.
 - Likely cause: src/render/figures/farm/donkey.js lines 46 to 51 (the ears swing by themselves, each up to 0.55 further) on top of the hanging head; not sure which part folds it so far.
 - Shared: yes (farm figure)
+- Mended in d62740a: the ears lie back and out, both alike; carried on his back, the others have them out to the side only. No soft bend: bent back, an ear went through the dog on page 6.
 
 ### M38. Smoke is a row of hard ovals
 

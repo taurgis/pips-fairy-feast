@@ -88,7 +88,7 @@ export function belle() {
     height: 1.16,
     dress: GOLD,
     hair: HAIR,
-    shoes: '#d5edf2',
+    shoes: '#86cdf4',
     socks: SKIN,
     gown: true,
     manner: { quick: 0.92, stride: 0.4, out: 0.45 },
@@ -123,6 +123,11 @@ export function belle() {
       });
       skirt.add(solid([BALL.cloth(GOLD)]), solid([], [...leaves, ...glints, BALL.hoop(0.985, 0.022, '#f4d384')]));
       skirt.add(solid([loop([0, 0.49, 0], 0.34, 0.032, '#7f9a3f', { rot: [Math.PI / 2, 0, 0] })]));
+      // The foot that has lost its slipper: bare, over the shoe, and hidden until then.
+      const bare = new Group();
+      bare.add(solid([ball([0, 0.022, 0.052], [0.112, 0.105, 0.177], SKIN)]));
+      bare.scale.setScalar(0.00001);
+      legs[1].foot.add(bare);
       // The slippers: glass, with a glint and a button.
       for (const leg of legs) {
         leg.foot.add(solid([], [
@@ -130,7 +135,7 @@ export function belle() {
           flat([0, 0.1, 0.085], [0.032, 0.02, 0.032], '#f2b52e'),
         ]));
       }
-      return {};
+      return { bare };
     },
   }), { trails: true });
 }

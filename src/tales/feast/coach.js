@@ -7,6 +7,7 @@ import { BufferAttribute, BufferGeometry, Group, Mesh } from 'three';
 import { bake, show } from '../../render/figures/bake.js';
 import { ball, flat, loop, plank as block, rod, rope, shadow, solid } from '../../render/figures/shapes.js';
 import { faceCuts, pumpkin } from '../../render/figures/pumpkin.js';
+import { rider } from './rider.js';
 
 const WOOD = '#8a5a32';
 const GOLD = '#e8b23c';
@@ -38,7 +39,7 @@ function lamps() {
   return g;
 }
 
-/** A round window on each side with a warm inside. */
+/** A round window on each side, dark inside, so that who looks out is seen. */
 function windows() {
   const g = new Group();
   const inked = [];
@@ -46,25 +47,7 @@ function windows() {
   for (const s of [-1, 1]) {
     const x = s * PANE.x;
     inked.push(loop([x + s * 0.01, PANE.y, PANE.z], 0.17, 0.028, GOLD, { rot: [0, Math.PI / 2, 0], seg: [6, 22] }));
-    plain.push(ball([x - s * 0.02, PANE.y, PANE.z], [0.035, 0.165, 0.165], '#fff2c4'));
-  }
-  g.add(solid(inked, plain));
-  return g;
-}
-
-/** Cinderella looking out of both windows, with her leaf in her hair. */
-function looking() {
-  const g = new Group();
-  const inked = [];
-  const plain = [];
-  for (const s of [-1, 1]) {
-    const face = s * PANE.x + s * 0.04;
-    inked.push(ball([face - s * 0.015, PANE.y + 0.005, PANE.z], [0.055, 0.1, 0.1], '#ffdcbf'), ball([face - s * 0.035, PANE.y + 0.045, PANE.z], [0.06, 0.1, 0.115], '#5a3a2a'), ball([face - s * 0.03, PANE.y - 0.14, PANE.z], [0.05, 0.065, 0.12], '#d99c2e'));
-    plain.push(
-      ...[-0.036, 0.036].map((dz) => flat([face + s * 0.04, PANE.y, PANE.z + dz], [0.006, 0.017, 0.012], '#23282c')),
-      flat([face + s * 0.035, PANE.y - 0.05, PANE.z], [0.006, 0.008, 0.028], '#b8404a'),
-      ball([face, PANE.y + 0.105, PANE.z + s * 0.06], [0.02, 0.022, 0.045], '#f2c14e'),
-    );
+    plain.push(ball([x - s * 0.02, PANE.y, PANE.z], [0.035, 0.165, 0.165], '#3f3a5c'));
   }
   g.add(solid(inked, plain));
   return g;
@@ -85,15 +68,18 @@ function door() {
 function facePlate(face) {
   const cuts = /** @type {Mesh[]} */ (faceCuts(face).children);
   const points = [];
+  const colours = [];
   const index = [];
   for (const c of cuts) {
     const first = points.length / 3;
     points.push(...c.geometry.getAttribute('position').array);
+    colours.push(...c.geometry.getAttribute('color').array);
     index.push(...Array.from(c.geometry.getIndex().array, (i) => i + first));
     c.geometry.dispose();
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(points), 3));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(colours), 3));
   geometry.setIndex(index);
   return new Mesh(geometry, cuts[0].material);
 }
@@ -127,8 +113,8 @@ export function coach(face) {
   const light = lamps();
   const doorway = door();
   const panes = windows();
-  const rider = looking();
-  body.add(light, doorway, panes, rider, roof);
+  const inside = rider(PANE.x + 0.025, PANE.y - 0.005, PANE.z);
+  body.add(light, doorway, panes, inside.group, roof);
   body.position.y = 0.16;
   root.add(body);
   const tree = bake(root);
@@ -141,7 +127,7 @@ export function coach(face) {
   // The face as the front of the coach: its eyes are the windows. It is lit, so it is not baked with the rest.
   const front = facePlate(face);
   b(body).add(front);
-  const parts = { body: b(body), front, wheels: wheels.map(b), roof: b(roof), lamps: b(light), door: b(doorway), windows: b(panes), rider: b(rider) };
+  const parts = { body: b(body), front, wheels: wheels.map(b), roof: b(roof), lamps: b(light), door: b(doorway), windows: b(panes), rider: b(inside.group), hands: inside.hands.map(b) };
   let grown = 3;
   let riding = true;
   const api = {
@@ -180,11 +166,18 @@ export function coach(face) {
         w.rotation.x = way / (COACH_SIZE * (i < 2 ? WHEEL.front : WHEEL.back));
       });
     },
+    /** Her hand to and fro, at time `t`; without one it rests. @param {number|null} t */
+    wave(t) {
+      parts.hands.forEach((one, i) => {
+        one.rotation.z = t === null ? (i ? -0.5 : 0.5) : Math.sin(t * 7) * 0.45;
+      });
+    },
     /** The door swings open, 0 shut to 1 open. */
     open(k) {
       parts.door.rotation.y = -k * 2;
     },
   };
   api.grow(3);
+  api.wave(null);
   return api;
 }

@@ -51,7 +51,7 @@ A page turns by itself about two seconds after the last word, and later when a g
 1. The story asks for it, and goes on because of what the child did.
 2. It takes about ten seconds, and there are seven to eleven in a tale.
 3. It cannot fail. A finger never has to aim: what is nearest takes the touch.
-4. There is no clock. Who does nothing is shown it by Pip after about six seconds, and after about fifteen he does it himself and the story goes on.
+4. There is no clock. Who does nothing is shown it by Pip after about six seconds, and after about fifteen he does it himself and the story goes on. What is left to do then follows every few seconds, until a finger touches the game again.
 5. In the evening way of reading they are off, and the story simply tells itself.
 6. Each can also be done with one large button, for a keyboard, a switch or a screen reader.
 
