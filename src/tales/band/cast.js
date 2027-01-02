@@ -5,7 +5,7 @@
 
 import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
-import { Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
+import { Group, Mesh, MeshBasicMaterial } from 'three';
 import { cat } from '../../render/figures/farm/cat.js';
 import { dog } from '../../render/figures/farm/dog.js';
 import { donkey } from '../../render/figures/farm/donkey.js';
@@ -16,6 +16,7 @@ import { createWolf } from '../../render/figures/wolf.js';
 import { FAR_CLOTH } from '../../render/figures/wolf-cloth.js';
 import { leafShape, noteShape, pool, sparkShape, starShape } from '../../render/stage/particles.js';
 import { puffs, walker } from '../../render/stage/walk.js';
+import { cloudShape } from '../../render/cloud.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
 import { big, small, thin } from './robbers.js';
 import { spoons } from '../../render/figures/spoons.js';
@@ -96,7 +97,7 @@ export function createCast(scene, { preset, sound, calm }) {
   const sparks = pool(scene, starShape(0.055), { colours: ['#f6dc86', '#fbeeb8', '#eac766'], n: 40, upright: true });
   const bits = pool(scene, sparkShape(0.026), { colours: ['#e3bd5c', '#b98c32', '#e6d5b0', '#976438'], n: 50, upright: true, floor: true });
   const notes = pool(scene, noteShape(), { colours: ['#ffffff'], n: 30, upright: true });
-  const dust = puffs(scene, () => new Mesh(new SphereGeometry(1, 12, 9), new MeshBasicMaterial({ color: '#fff6e0', transparent: true, opacity: 0.85 })));
+  const dust = puffs(scene, () => new Mesh(cloudShape(1), new MeshBasicMaterial({ color: '#fff6e0', vertexColors: true, transparent: true, opacity: 0.85 })));
   /** The bows of sound that are open, each growing and fading. @type {{ i: number, at: number[], k: number, size: number, turn: number }[]} */
   let waves = [];
   let nextRing = 0;

@@ -1,11 +1,11 @@
 /**
  * @file Stir the porridge: round and round. It bubbles and thickens, and the spoon gets slow and heavy,
- * until it stands upright by itself and the whole pot turns along. Then everybody has a bowl, and the last
- * blob is for Pip, on his nose.
+ * until it stands upright by itself and the whole pot turns along. Then everybody has a bowl and eats, and
+ * the last blob is for Pip, on his nose.
  */
 
-import { Vector3 } from 'three';
-import { clamp, ring } from './kit.js';
+import { Euler, Quaternion, Vector3 } from 'three';
+import { clamp, onHead, ring } from './kit.js';
 
 export const POT = Object.freeze([-0.2, 0, 0.75]);
 const RIM = 0.5;
@@ -13,8 +13,21 @@ const WIDE = 0.27;
 /** So far round in all, three times and a bit. */
 const ENOUGH = Math.PI * 6;
 const WHO = /** @type {const} */ (['b1', 'b2', 'b3']);
-/** Where each bowl comes to stand, in front of its bear and clear of the pot. */
-const SERVED = Object.freeze({ b1: [-1.45, 1.15], b2: [-0.9, 1.2], b3: [0.85, 1.2] });
+/** Who holds a bowl to their mouth, and where that is, in the measures of their head. */
+const EATERS = Object.freeze({
+  b1: [0, 0.07, 0.36],
+  b2: [0, 0.07, 0.36],
+  b3: [0, 0.07, 0.36],
+  goud: [0.02, 0.06, 0.52],
+});
+/** How they hold it, and how pleased they look. */
+const HOLDS = Object.freeze({ upLx: 1.15, upRx: 1.15, elL: 1.25, elR: 1.25, mouth: 0.45, glee: 1 });
+/** Pip cannot hold one: his stands on the floor before him. */
+const PIPS = Object.freeze([1.72, 0, 1.08]);
+/** On the tip of Pip's nose, in the measures of his head. */
+const NOSE = Object.freeze([0, -0.03, 0.48]);
+const TURN = new Quaternion();
+const TIP = new Euler(0, 0, 0, 'YXZ');
 
 /** @param {import('./set.js').Stage} stage */
 export function stirAct({ theatre, cast, sound }) {
@@ -33,6 +46,12 @@ export function stirAct({ theatre, cast, sound }) {
   let done = false;
   let time = 0;
   const snout = new Vector3();
+  const lip = new Vector3();
+  const { cups } = things;
+  const bowlOf = (who) => (who === 'goud' ? cups.goud : things.bowls[who]);
+  let laughed = false;
+  let licked = false;
+  let slurp = 0;
 
   const thick = () => clamp(round / ENOUGH);
   const where = (a, r = WIDE) => [POT[0] + Math.cos(a) * r, RIM, POT[2] + Math.sin(a) * r * 0.6];
@@ -50,17 +69,61 @@ export function stirAct({ theatre, cast, sound }) {
     finger = a;
   }
 
+  /** Where a bowl is held: under their chin, its top tipped to their mouth by `sip`, 0 to 1. */
+  function held(who, sip) {
+    const actor = actors[who];
+    const b = bowlOf(who);
+    const yaw = actor.group.rotation.y;
+    const size = actor.group.scale.x;
+    const mouth = onHead(actor, EATERS[who]);
+    const out = b.userData.r * 0.8;
+    return {
+      x: mouth[0] + Math.sin(yaw) * out,
+      y: mouth[1] - b.userData.high - (0.14 - sip * 0.09) * size,
+      z: mouth[2] + Math.cos(yaw) * out,
+    };
+  }
+
+  const filled = () => [...Object.keys(EATERS).map(bowlOf), cups.pip];
+
   function serve() {
     after = 0;
     sound('clink');
-    WHO.forEach((who, i) => {
-      const b = things.bowls[who];
+    filled().forEach((b, i) => {
+      const who = Object.keys(EATERS)[i];
       b.visible = true;
       b.userData.left(1);
       b.rotation.set(0, 0, 0);
       b.position.set(POT[0], RIM, POT[2]);
-      cast.arc(b.position, { x: SERVED[who][0], y: 0.02, z: SERVED[who][1] }, 0.6 + i * 0.25, 0.7);
+      const to = who ? held(who, 0) : { x: PIPS[0], y: PIPS[1], z: PIPS[2] };
+      cast.arc(b.position, to, 0.6 + i * 0.15, 0.7);
     });
+  }
+
+  /** Everybody eats: the bowls go with their paws, and up to their mouths. */
+  function eat(dt) {
+    Object.keys(EATERS).forEach((who, i) => {
+      // Still on its way, or put away again: the meal is over.
+      const b = bowlOf(who);
+      if (after < 0.62 + i * 0.15 || !b.visible || b.userData.down) return;
+      const actor = actors[who];
+      actor.want = who === 'goud' ? { upLx: 1, upRx: 1, elL: 1.4, elR: 1.4, mouth: 0.5 } : HOLDS;
+      const sip = theatre.calm ? 0.6 : 0.5 - 0.5 * Math.cos(time * 4 + i * 1.7);
+      const to = held(who, sip);
+      const k = Math.min(1, dt * 14);
+      b.position.set(b.position.x + (to.x - b.position.x) * k, b.position.y + (to.y - b.position.y) * k, b.position.z + (to.z - b.position.z) * k);
+      b.quaternion.setFromEuler(TIP.set(-0.55 * sip, actor.group.rotation.y, 0));
+      b.userData.left(Math.max(0.3, 1 - (after - 1) * 0.12));
+    });
+    // Pip puts his nose to his.
+    if (after > 1.4 && cups.pip.visible) {
+      pip.look([PIPS[0], 0.05, PIPS[2]]);
+      slurp -= dt;
+      if (slurp <= 0) {
+        slurp = 1.1;
+        pip.say(0.5);
+      }
+    }
   }
 
   return {
@@ -72,7 +135,7 @@ export function stirAct({ theatre, cast, sound }) {
     },
     start() {
       theatre.box(0.1, 1.05, 5.4, 2.7, [0.1, 1.05, 5.5, 2.9]);
-      for (const who of WHO) things.bowls[who].visible = false;
+      for (const b of filled()) b.visible = false;
     },
     touch(px, py, first) {
       if (done || after >= 0) return false;
@@ -127,14 +190,23 @@ export function stirAct({ theatre, cast, sound }) {
       } else {
         after += dt;
         if (!theatre.calm) angle += dt * 0.7;
-        if (after > 1.8 && !blob.visible) {
+        eat(dt);
+        if (after > 1.8 && !blob.visible && !licked) {
           blob.visible = true;
           sound('puff');
         }
-        if (after > 2.6 && !done) {
-          done = true;
+        if (after > 2.7 && !laughed) {
+          laughed = true;
+          sound('giggle');
+          for (const who of Object.keys(EATERS)) actors[who].do('laugh');
+        }
+        if (after > 3.5 && !licked) {
+          licked = true;
+          pip.say(0.6);
+          pip.poke(1);
           sound('yip');
         }
+        if (after > 4.6) done = true;
       }
       const up = after >= 0 ? clamp(after / 0.5) : 0;
       const p = where(angle, WIDE * (1 - up));
@@ -146,16 +218,21 @@ export function stirAct({ theatre, cast, sound }) {
       pot.userData.porridge.scale.y = 1 + heavy * 1.6;
       pot.rotation.y = up ? -angle * 0.3 : 0;
       if (blob.visible) {
-        // Flies out of the pot onto Pip's nose.
+        // Flies out of the pot on to the tip of Pip's nose, and from there he licks it off.
         const k = clamp((after - 1.8) / 0.7);
+        const lick = clamp((after - 3.6) / 0.4);
         pip.group.updateWorldMatrix(true, true);
-        const nose = pip.bones.head.localToWorld(snout.set(0, 0.07, 0.36)).toArray();
-        blob.position.set(POT[0] + (nose[0] - POT[0]) * k, RIM + (nose[1] - RIM) * k + Math.sin(Math.PI * k) * 0.8, POT[2] + (nose[2] - POT[2]) * k);
-        blob.scale.set(1, k >= 1 ? 0.7 + (theatre.calm ? 0 : Math.sin(time * 9) * 0.06) : 1, 1);
+        const nose = pip.bones.head.localToWorld(snout.set(...NOSE));
+        blob.position.set(POT[0] + (nose.x - POT[0]) * k, RIM + (nose.y - RIM) * k + Math.sin(Math.PI * k) * 0.8, POT[2] + (nose.z - POT[2]) * k);
+        if (lick > 0) blob.position.lerp(pip.bones.head.localToWorld(lip.set(NOSE[0], NOSE[1] - 0.09, NOSE[2] - 0.08)), lick);
+        const size = 1 - lick;
+        blob.scale.set(size, (k >= 1 ? 0.7 + (theatre.calm ? 0 : Math.sin(time * 9) * 0.06) : 1) * size, size);
+        if (lick >= 1) blob.visible = false;
       }
     },
     stop() {
       blob.visible = false;
+      for (const who of Object.keys(EATERS)) actors[who].want = {};
       pot.rotation.y = 0;
       pot.userData.porridge.scale.y = 1;
     },

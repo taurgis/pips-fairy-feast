@@ -13,6 +13,12 @@ on:
 permissions:
   contents: read
 
+# Pushes follow each other faster than a run ends. One run works and one waits: a newer push takes the place
+# of the one that waits. A run that works is not stopped, or nothing would ever be published.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   checks:
     runs-on: ubuntu-latest

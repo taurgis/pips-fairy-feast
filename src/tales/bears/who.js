@@ -3,6 +3,7 @@
  * right bear takes it, looks in, turns it and says it. A wrong one gives it back, shaking his head.
  */
 
+import { Euler, Quaternion } from 'three';
 import { clamp, far, onHead, ring } from './kit.js';
 
 /** What is brought, to whom, and the sentences that follow. */
@@ -19,6 +20,10 @@ const SHOW = Object.freeze([-0.6, 1.25, 0.55]);
 export const PIECES = Object.freeze([0.8, 0.5]);
 /** How high the middle of the chair in pieces is above what moves it. */
 const LIFT = 0.3;
+/** The bowl as a hat: where its rim is on the head, how large it is then, and how far it sits back. */
+const HAT = Object.freeze({ rim: 0.4, big: 1.15, back: -0.12 });
+const TURN = new Quaternion();
+const LEAN = new Euler();
 
 /** @param {import('./set.js').Stage} stage */
 export function whoAct({ theatre, cast, sound }) {
@@ -32,6 +37,8 @@ export function whoAct({ theatre, cast, sound }) {
   let time = 0;
   let after = 0;
   let say = null;
+  /** The bowl on the small one's head. @type {{ on: any, thing: any, t: number }|null} */
+  let hat = null;
 
   const now = () => TURNS[Math.min(turn, 3)];
   const object = () => (now().thing === 'chair' ? chair : things.bowls[now().thing]);
@@ -51,6 +58,21 @@ export function whoAct({ theatre, cast, sound }) {
     trip = { who, t: 0, from: [o.position.x, o.position.y, o.position.z], right: who === now().owner };
     for (const w of WHO) actors[w].look([o.position.x, o.position.y, o.position.z]);
     sound('soft');
+  }
+
+  /**
+   * The bowl upside down on a head, over the ears and above the eyes, turned with it. `flip` 0 to 1 turns it
+   * over; `tip` rocks it.
+   * @param {any} bear @param {any} thing
+   */
+  function wear(bear, thing, flip, tip = 0) {
+    const grown = bear.group.scale.x;
+    // The bowl stands on its foot; upside down that is its top, as high above the rim as it is deep.
+    const deep = thing.userData.high * HAT.big;
+    thing.position.set(...onHead(bear, [0, HAT.rim + deep / grown, 0]));
+    bear.head.getWorldQuaternion(thing.quaternion);
+    thing.quaternion.multiply(TURN.setFromEuler(LEAN.set((HAT.back - Math.PI) * flip + 0.42 * (1 - flip), 0, tip)));
+    thing.scale.setScalar(1 + (HAT.big - 1) * flip);
   }
 
   function step(dt) {
@@ -99,11 +121,14 @@ export function whoAct({ theatre, cast, sound }) {
     const u = t.t - 0.45;
     const thing = t.spec.thing === 'chair' ? chair : things.bowls[t.spec.thing];
     if (t.spec.thing === 'b3' && u > 0.7) {
-      // On his head, to see whether there is really nothing left in it.
-      const top = onHead(b, [0, 0.42, 0.02]);
+      // On his head, to see whether there is really nothing left in it: there it stays, as a hat.
       const k = clamp((u - 0.7) / 0.4);
-      thing.position.set(to[0] + (top[0] - to[0]) * k, to[1] + (top[1] - to[1]) * k + Math.sin(Math.PI * k) * 0.35, to[2] + (top[2] - to[2]) * k);
-      thing.rotation.x = -Math.PI * k;
+      wear(b, thing, k);
+      thing.position.y += Math.sin(Math.PI * k) * 0.35;
+      thing.position.x += (to[0] - thing.position.x) * (1 - k);
+      thing.position.y += (to[1] - thing.position.y) * (1 - k);
+      thing.position.z += (to[2] - thing.position.z) * (1 - k);
+      if (k >= 1) hat = { on: b, thing, t: 0 };
     } else if (t.spec.thing !== 'chair') {
       thing.position.set(to[0], to[1], to[2]);
       // Looks in, and turns it over.
@@ -120,6 +145,7 @@ export function whoAct({ theatre, cast, sound }) {
       }
       trip = null;
       for (const w of WHO) actors[w].look(null);
+      // The hat goes where his head goes from now on (update).
       // The chair lies over at the right: it is fetched, and the camera moves to see it arrive.
       if (turn === 3) theatre.box(-0.7, 1.25, 5.6, 3.1, [-0.45, 1.15, 5.5, 3.3]);
       if (turn < 4) {
@@ -188,6 +214,11 @@ export function whoAct({ theatre, cast, sound }) {
     },
     update(dt) {
       time += dt;
+      if (hat) {
+        // It rocks as it settles.
+        hat.t += dt;
+        wear(hat.on, hat.thing, 1, theatre.calm ? 0.1 : Math.sin(hat.t * 11) * 0.28 * Math.max(0, 1 - hat.t));
+      }
       if (trip) step(dt);
       else if (!held && turn < 4 && !theatre.calm) object().rotation.z = Math.sin(time * 3) * 0.09;
       if (turn >= 4 && !trip && !done) {
@@ -198,6 +229,9 @@ export function whoAct({ theatre, cast, sound }) {
         }
       }
     },
-    stop() {},
+    stop() {
+      hat?.thing.scale.setScalar(1);
+      hat = null;
+    },
   };
 }

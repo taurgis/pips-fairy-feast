@@ -13,20 +13,23 @@ const NOISE = Object.freeze({ b1: ['rumble', 'thunder', 1.1], b2: ['mumble', 'wi
 const LONG = 0.7;
 const STAYS = 1.4;
 const CLOUD = Object.freeze([BEDS.b3.x - 0.6, ROOM.up + 2.05, 0.2]);
+/** From the last dream to the end of its sentence. */
+const TOLD = 2.4;
 /** It is the thing to look at, so it is large. */
 const SIZE = 1.45;
 
 /** @param {import('./set.js').Stage} stage */
-export function dreamAct({ theatre, cast, places, sound }) {
+export function dreamAct({ theatre, cast, sound }) {
   const { actors, things } = cast;
   const { dream } = things;
-  const { home } = places;
   const stroked = { b1: 0, b2: 0, b3: 0 };
   /** How long each picture is still in the cloud. */
   const shown = { b1: 0, b2: 0, b3: 0 };
   const noise = { b1: 0, b2: 0, b3: 0 };
   const counted = new Set();
   let on = null;
+  /** Whom she dreamed of last: that picture stays. @type {'b1'|'b2'|'b3'} */
+  let last = 'b3';
   /** Where the finger came down and when: a short touch is a tap. @type {{ who: string|null, at: number }|null} */
   let tapped = null;
   let auto = null;
@@ -61,6 +64,7 @@ export function dreamAct({ theatre, cast, places, sound }) {
       sound(what);
     }
     shown[who] = STAYS;
+    if (closing < 0) last = who;
     stroked[who] += dt;
     if (stroked[who] >= LONG && !counted.has(who)) {
       counted.add(who);
@@ -126,7 +130,7 @@ export function dreamAct({ theatre, cast, places, sound }) {
       sound('sniff');
     },
     coach() {
-      if (done || on || auto) return null;
+      if (done || on || auto || counted.size === 3) return null;
       const first = next();
       return { kind: 'hold', at: [first, ...WHO.filter((w) => w !== first)].map((w) => ring(theatre, body(w), 0.4 * actors[w].group.scale.x)) };
     },
@@ -146,13 +150,13 @@ export function dreamAct({ theatre, cast, places, sound }) {
         closing += dt;
         if (closing > 1 && !done) {
           done = true;
-          // She turns over and snores.
+          // She snores on under her quilt.
           sound('snore');
-          const hump = home.covers.b3.hump;
-          hump.scale.set(0.92, 1.12, 1);
         }
-        dream.scale.setScalar(SIZE * Math.max(0.001, 1 - Math.max(0, closing - 1.2) * 1.6));
-        if (closing > 1.9) dream.visible = false;
+        // The last picture stays until its sentence has been read.
+        dream.scale.setScalar(SIZE * Math.max(0.001, 1 - Math.max(0, closing - TOLD) * 1.6));
+        if (closing > TOLD + 0.7) dream.visible = false;
+        else shown[last] = STAYS;
       }
       if (dream.visible) picture();
     },
