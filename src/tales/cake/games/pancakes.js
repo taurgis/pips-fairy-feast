@@ -78,7 +78,7 @@ export function pancakesAct({ theatre, cast, sound, shut }) {
       if (tossed < 3) clock.later(0.4, fill);
     };
     if (which === 0) {
-      fly(cake, [PLATE[0], PLATE[1] + 0.04, PLATE[2]], up, 2, 0.75 + up * 0.25, () => {
+      fly(cake, [PLATE[0], PLATE[1] + 0.15, PLATE[2]], up, 2, 0.75 + up * 0.25, () => {
         flap(PLATE.slice());
         cake.scale.setScalar(1.2);
         gretel.do('nod');

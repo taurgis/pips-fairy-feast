@@ -73,7 +73,7 @@ export function sheets(S) {
       // The pan would be in the way in the wood: father keeps it, and it stands on the table on page 13. The
       // children step aside, and Pip brings it to him by the handle, in his mouth.
       later(L(5, -0.6), () => {
-        go.gretel.go([[0.08, -0.15]], 0.1, 1.3);
+        go.gretel.go([[-0.02, -0.15]], 0.1, 1.3);
         go.hans.go([[1.08, -0.1]], -0.2, 1.3);
         go.pip.go([[-2.35, -0.1]], 1.45, 1.5);
         cast.carries([]);
@@ -224,7 +224,7 @@ export function sheets(S) {
         // Near enough for their hands to meet, both turned a little to one another.
         go.gretel.go([[-0.36, 0.85]], 0.2, 0.9);
         // He steps a little forward too: then the hands overlap for the eye without touching.
-        go.hans.go([[0.72, 1.16]], -0.2, 0.6);
+        go.hans.go([[0.76, 1.2]], -0.2, 0.6);
         hans.look([-0.36, 0.8, 2]);
         gretel.look([0.6, 0.85, 2]);
       });
@@ -235,7 +235,7 @@ export function sheets(S) {
       }));
       // Off together, slowly, hand in hand.
       later(L(7, 0.9), () => {
-        go.hans.go([[0.72, 1.58]], 0, 0.35);
+        go.hans.go([[0.76, 1.64]], 0, 0.35);
         go.gretel.go([[-0.36, 1.3]], 0, 0.35);
         hans.look([-0.36, 0.8, 2.45]);
         gretel.look([0.6, 0.85, 2.45]);

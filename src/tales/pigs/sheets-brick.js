@@ -120,6 +120,7 @@ export function brickSheets(S) {
       cast.drips(true);
       cast.sit('wolf');
       wolf.feel('sulk');
+      cast.settle('wolf');
       go.pip.put(5.4, 1.8, -1.6);
       box(1, 1.25, 7.7, 3.9, [1.5, 1.3, 6.4, 3.6]);
       pigs.forEach((p) => p.look([2.3, 1.1, 1.95]));
@@ -160,7 +161,7 @@ export function brickSheets(S) {
       // Pip ties it: down under his chin, the two heads close together.
       later(L(6, -0.7), () => {
         cast.hold(cloth, wolf.bones.neck, [0, 0.03, 0.15], [0, -0.9, 0], 0.6);
-        go.pip.go([[3.95, 2.15]], -1.5, 1);
+        go.pip.go([[4.03, 2.18]], -1.5, 1);
       });
       later(L(6, 0.15), () => {
         cast.letGo(cloth);
@@ -209,6 +210,7 @@ export function brickSheets(S) {
       wolf.doze(true);
       cast.sit('wolf');
       wolf.setPose('tired');
+      cast.settle('pip', 'wolf');
       box(1.4, 1.3, 8.2, 4.5, [0.2, 1.2, 5.6, 4.0]);
       const sleeps = (p) => {
         p.want = {};

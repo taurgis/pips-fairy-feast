@@ -6,7 +6,8 @@
 
 import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
-import { Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three';
+import { Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { cloudShape } from '../../render/cloud.js';
 import { ease, shadow } from '../../render/figures/shapes.js';
 import { createWolf } from '../../render/figures/wolf.js';
 import { CLOTH } from '../../render/figures/wolf-cloth.js';
@@ -62,6 +63,7 @@ export function createCast(scene, { preset, sound, calm }) {
     crust: crust(),
     pan: pan(),
     cakes: many(3, pancake),
+    served: many(2, pancake),
     bone: bone(),
     ruler: ruler(),
     pearls: many(14, () => pearl()),
@@ -79,13 +81,13 @@ export function createCast(scene, { preset, sound, calm }) {
   /** Every loose thing, for a fresh page. */
   const loose = [...stones.map((one) => one.group), ...Object.values(items).flat()];
   for (const thing of loose) scene.add(thing);
-  for (const alike of [stones.map((one) => one.stone), items.crumbs, items.pearls, items.cakes]) herd(scene, alike);
+  for (const alike of [stones.map((one) => one.stone), items.crumbs, items.pearls, [...items.cakes, ...items.served]]) herd(scene, alike);
 
   const go = Object.fromEntries(
     Object.entries(actors).map(([who, actor]) => [who, walker(actor, { fox: who === 'pip' || who === 'wolf', stands: who === 'wolf', speed: PACE[who] })]),
   );
   const fx = createFx(scene);
-  const cloud = puffs(scene, () => new Mesh(new SphereGeometry(1, 12, 9), new MeshBasicMaterial({ color: '#fff6e0', transparent: true, opacity: 0.85 })));
+  const cloud = puffs(scene, () => new Mesh(cloudShape(1), new MeshBasicMaterial({ color: '#fff6e0', vertexColors: true, transparent: true, opacity: 0.85 })));
   for (const [who, w] of Object.entries(go)) {
     actors[who].onLand = () => {
       if (!calm()) cloud.at(w.me.x, w.me.z, 5, 0.8, w.me.y);
@@ -97,6 +99,7 @@ export function createCast(scene, { preset, sound, calm }) {
   /** Who just got off. @type {{ who: string, k: number }[]} */
   let leaving = [];
   const seated = new Vector3();
+  const spot = new Vector3();
   /** What a game poses by hand, after everybody has moved. @type {(() => void) | null} */
   let posing = null;
 
@@ -137,6 +140,8 @@ export function createCast(scene, { preset, sound, calm }) {
 
   return {
     scene,
+    /** Whether the child asked for calm motion. */
+    calm,
     actors,
     go,
     duck,
@@ -160,6 +165,23 @@ export function createCast(scene, { preset, sound, calm }) {
       one.position.set(i % 4 < 2 ? -0.03 : 0.035, 0.085 + (i % 8 < 4 ? 0 : 0.04), 0.025);
       one.scale.setScalar(0.85);
       one.visible = true;
+    },
+    /** Where somebody's hands are when held out: `ahead` before them and `side` to one of them. @param {string} who */
+    before(who, ahead, side, y) {
+      const { position: p, rotation } = actors[who].group;
+      const [s, c] = [Math.sin(rotation.y), Math.cos(rotation.y)];
+      return [p.x + s * ahead + c * side, y, p.z + c * ahead - s * side];
+    },
+    /** Takes a pearl out of the pocket it peeps from, onto the stage where it is. @param {import('three').Object3D} one */
+    unpocketed(one) {
+      one.getWorldPosition(spot);
+      this.drop(one, spot.toArray());
+      one.scale.setScalar(1);
+    },
+    /** The mouth of one of Hansel's pockets, on the stage. @param {number} i */
+    pocket(i) {
+      const at = (i % 2 ? boy.pocketRight : boy.pocketLeft).getWorldPosition(spot);
+      return { x: at.x, y: at.y + 0.09, z: at.z };
     },
     /** Her hat comes off her head and stays where it is, to fall. */
     hatOff() {
@@ -253,6 +275,8 @@ export function createCast(scene, { preset, sound, calm }) {
         fox.setPose(null);
         fox.look(null);
       }
+      Object.assign(wolf.turned, { headX: 0, headZ: 0, gape: 0 });
+      pip.dozing = false;
       wolf.cap(false);
       wolf.flush(false);
       wolf.feel('calm', true);

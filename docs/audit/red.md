@@ -46,6 +46,7 @@ Mended in 2a7685e.
 - Taste: partly: how far to exaggerate. See "Choices" in [`pictures.md`](pictures.md).
 
 ### R5. "Snip, snip": no scissors, and the hunter's head hides it
+Mended in 614007d.
 **RED-C** · rank 1 · Page 10, 13.8–16.6 s, "Hij nam een schaar. Knip, knip". Tablet, phone, calm.
 
 - See it: `npm run film -- red 10 --from 13 --to 17.4 --every 0.4 --cols 4 --rows 3 --cell 440`
@@ -63,6 +64,7 @@ Mended in 75b6543.
 - Likely cause: src/tales/red/games/cap.js (`room.cover(cast.lumps.sitting, 1)` right after the fifth push); sheets-inside.js:119–122 does the same again without effect; page 9 `inBed(true)` lays it low.
 
 ### R7. The bottle of juice: not in the basket, and never drunk
+Mended in 614007d.
 **RED-C** · rank 1 · Page 2 from the start, "een mandje met koek en een flesje sap"; page 12, 33–38 s, "En de jager kreeg het sap". Tablet, phone, calm.
 
 - See it: `npm run film -- red 12 --full 33`
@@ -71,6 +73,7 @@ Mended in 75b6543.
 - Likely cause: src/tales/red/places/parts.js `basket()` has no bottle; props.js `bottle` is a ball with a stem; sheets-end.js:290: `cast.give` puts it in one hand, `hunter.do('eat')` lifts the other.
 
 ### R8. "Even the wolf got a piece" is told when all the cake is gone
+Mended in 614007d.
 **RED-C** · rank 1 · Page 12, 28–32 s. Tablet, phone, calm.
 
 - See it: `npm run film -- red 12 --from 28 --to 34 --every 0.6 --cols 4 --rows 3 --cell 440`
@@ -79,7 +82,7 @@ Mended in 75b6543.
 - Likely cause: src/tales/red/games/cake.js hands out all pieces; src/tales/red/cast.js:203–206 hides the plate when it is empty. Nothing in sheets-end.js hangs on `L(10)` but the camera.
 
 ### R9. "Something is moving": nothing moves
-Mended in d1a7ddd (the bumps and the rocking head). The hunter cut by the edge and his pointing are in the tale's own package.
+Mended in d1a7ddd (the bumps and the rocking head). The hunter whole in the picture and his pointing: 614007d.
 
 **FIG** · rank 1 · Page 10, 10.4–12.6 s, "Er beweegt iets". Tablet, phone, calm.
 
@@ -90,6 +93,7 @@ Mended in d1a7ddd (the bumps and the rocking head). The hunter cut by the edge a
 - Shared: yes (belly.js)
 
 ### R10. "Outside it grew dark": it has been night since the page began
+Mended in 614007d.
 **RED-C** · rank 1 · Page 13, 0–6 s. "Buiten werd het donker" 4.2 s, "De sterren kwamen kijken" 5.4 s. Tablet, phone, calm.
 
 - See it: `npm run film -- red 13 --from 0 --to 5.5 --every 0.5 --cols 4 --rows 3 --cell 440`
@@ -108,7 +112,7 @@ Mended in e8272af.
 - Likely cause: src/tales/red/sheets-wood.js `branches` (from :69) and its place: the third branch hangs over the house, not over the path. Lower and denser leaves in the middle, or let the path show only after branch three.
 
 ### R12. Her arms full of flowers: three in the basket, and gone at the bedside
-Mended in 75b6543 for pages 8 to 10. The flowers in the jug are still open.
+Mended in 75b6543 for pages 8 to 10. The flowers in the jug: 614007d.
 **RED-B** · rank 1 · Page 8, 0–3 s, "Haar armen waren vol bloemen"; page 9 from 0 s to the end of the tale. Tablet, phone, calm.
 
 - See it: `npm run film -- red 9 --full 7.8`
@@ -119,7 +123,7 @@ Mended in 75b6543 for pages 8 to 10. The flowers in the jug are still open.
 ## Looks unfinished
 
 ### R13. Three big stones, and his tummy stays slim
-Mended in d1a7ddd for the tummy: fuller with each stone, round stones in the fur, a flat opening. Red bringing the stones and the camera are in the tale's own package.
+Mended in d1a7ddd for the tummy: fuller with each stone, round stones in the fur, a flat opening. Red fetching the stones and the camera: 614007d.
 
 **FIG** · rank 2 · Page 11, 8–20 s, "Toen wilde de wolf opstaan. Maar plof!" Tablet, phone, calm.
 
@@ -130,6 +134,7 @@ Mended in d1a7ddd for the tummy: fuller with each stone, round stones in the fur
 - Shared: yes (belly.js)
 
 ### R14. The world outside the front door is upside down, with a plank across it
+Mended in 614007d.
 **RED-C** · rank 2 · Page 5, 3.5–7.5 s; page 9, 0–13 s; page 10, 0.5–9 s. Tablet, phone, calm.
 
 - See it: `npm run film -- red 9 --full 7.8`
@@ -138,6 +143,7 @@ Mended in d1a7ddd for the tummy: fuller with each stone, round stones in the fur
 - Likely cause: src/tales/red/places/room.js:200: the colours of `backdrop()` run from top to bottom (src/render/scenery.js:35) and are given the other way round. Reverse the list. For the rail: the wall pieces of the same file (not sure which).
 
 ### R15. The wolf turns round with his snout through grandmother
+Mended in 614007d.
 **RED-C** · rank 2 · Page 13, 15.4–19.4 s, "De wolf gaapte" to "En Pip ging liggen". Tablet, phone, calm.
 
 - See it: `npm run film -- red 13 --from 15.2 --to 19.6 --every 0.4 --cols 4 --rows 3 --cell 440`
@@ -198,6 +204,7 @@ Mended in e8272af.
 - Mended in dd8d775: the head's shade is worked out as if the face looked up a little; the owner saw before and after.
 
 ### R21. The cake comes out of nothing and the knife cuts by itself
+Mended in 614007d.
 **RED-C** · rank 2 · Page 12, 21.5–25 s, "En ze sneed de koek in vier stukken". Tablet, phone, calm.
 
 - See it: `npm run film -- red 12 --from 23 --to 29.6 --every 0.6 --cols 4 --rows 3 --cell 440`
@@ -207,6 +214,7 @@ Mended in e8272af.
 - Taste: partly: the big cake is nice to cut. See "Choices" in [`pictures.md`](pictures.md).
 
 ### R22. Pip gallops on the spot, head in Red's sleeve
+Mended in 614007d.
 **RED-C** · rank 2 · Page 12, 31–38 s, the last sentence and after it. Tablet and phone.
 
 - See it: `npm run film -- red 12 --from 30.4 --to 37 --every 0.6 --cols 4 --rows 3 --cell 440`
@@ -215,6 +223,7 @@ Mended in e8272af.
 - Likely cause: The joy after eating (cast.js, `bites`, or the end of games/cake.js; not sure) is repeated without end; Pip's place [-1.6, 1.65] in sheets-end.js `L(2,-1.6)` is too narrow for a gallop.
 
 ### R23. The hood jumps to the bedpost, and her face is gone for the last words
+Mended in 614007d.
 **RED-C** · rank 2 · Page 13, 18 s, and 24 s to the end, "Slaap lekker, Roodkapje". Tablet, phone, calm.
 
 - See it: `npm run film -- red 13 --full 17.6,18,30`
@@ -223,6 +232,7 @@ Mended in e8272af.
 - Likely cause: sheets-end.js:330–338 (`red.bare`, `things.hood`, no movement) and `here.cover(cast.lumps.red, 0.22)` at `L(8,-0.4)`: too high.
 
 ### R24. The handkerchief is a grey tile
+Mended in 614007d.
 **RED-C** · rank 2 · Page 13, 8.5–13 s, "een zakdoek mee, een grote met een bloemetje". Tablet, phone, calm.
 
 - See it: `npm run film -- red 13 --full 9`
@@ -231,6 +241,7 @@ Mended in e8272af.
 - Likely cause: src/tales/red/handkerchief.js: a flat plate turned away from the light. Bend it, give it some light of its own, 1.5 times as large.
 
 ### R25. Grandmother comes out with her foot in the basket, before the hunter
+Mended in 614007d.
 **RED-C** · rank 2 · Page 10, 22.5–28.5 s, "En daar kwam grootmoeder". Tablet, phone, calm.
 
 - See it: `npm run film -- red 10 --full 24.5`
@@ -248,7 +259,7 @@ Mended in 75b6543.
 - Likely cause: sheets-inside.js:54 `leap(-1.58, -1.5, …)`: he is longer than the bed is free; the table stands at x -0.75 (places/room.js:24, :122). Come from the front, or move the table.
 
 ### R27. The cap floats, turns round, and lets an ear through
-Mended in 75b6543 for the game on page 6. Page 12 is still open.
+Mended in 75b6543 for the game on page 6. Page 12: 614007d.
 **RED-C** · rank 2 · Page 6, 2.6–7.8 s (the game); page 12, 10–12.5 s and 17.5 s. Tablet, phone, calm.
 
 - See it: `npm run film -- red 6 --from 1.8 --to 7.8 --every 0.4 --cols 6 --rows 3 --cell 310`
@@ -278,6 +289,7 @@ Mended in d1a7ddd.
 - Shared: yes.
 
 ### R30. Grandmother sews without needle and thread
+Mended in 614007d.
 **RED-C** · rank 2 · Page 12, 0–6.5 s, "nam naald en draad". Tablet, phone, calm.
 
 - See it: `npm run film -- red 12 --full 1,2.6`
@@ -286,7 +298,7 @@ Mended in d1a7ddd.
 - Likely cause: sheets-end.js:217–235: her place [-0.95, -0.35] with her back to us; the gesture is `cut`; props.js `needle` is 0.3 long and thin as wire.
 
 ### R31. Phone: grandmother is cut in half, or not there at all
-Mended in 75b6543 for page 5. Page 11 is still open.
+Mended in 75b6543 for page 5. Page 11: 614007d; in the close view of the stones game only the edge of her chair shows.
 **RED-B** · rank 2 · Page 5, 1–10 s, while she asks and says "kom maar binnen"; page 11, the whole page. Phone.
 
 - See it: `npm run film -- red 5 --size phone --from 0 --to 11 --every 1 --cols 4 --rows 3 --cell 510`
@@ -358,6 +370,7 @@ Mended in e8272af.
 - Likely cause: src/tales/red/places/house.js:72: a puff of chimney smoke is drawn once at its zero place before the first update (not sure).
 
 ## Continuity card
+As the audit found it; what changed since stands under each finding.
 - **Red:** red hood and cape, red sleeves, cream apron dress, brown plaits with turquoise bands, brown fringe, cream legs, brown-red shoes. About 1.3 times as tall as Pip sitting. Wears hood and cape until page 13, 18 s.
 - **Pip:** orange fox, white cheeks and belly, black socks, teal scarf on every page.
 - **Wolf:** grey, pale chest and tummy, pink cheeks, dark teal ear tips, no scarf. Sitting, taller than Red. Tummy: normal on 3–5, one round after grandmother (5–9), very round after Red (9–10), open on 10–11, sewn on 12, normal from 12 on.

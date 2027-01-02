@@ -4,8 +4,8 @@ import { SEATS } from './places/hall.js';
 
 /** Who sits behind the table, from left to right; the middle chair stays free for her, and the prince stands. */
 const ROW = ['hatter', 'baker', 'tall', 'belle', 'small', 'king', null];
-/** At the wedding the prince sits beside her, and three chairs wait for her stepmother and her sisters. */
-export const WEDDING = Object.freeze([null, 'baker', 'king', 'belle', 'prince', null, null]);
+/** At the wedding the prince sits beside her, and the three chairs by the door wait for her stepmother and her sisters. */
+export const WEDDING = Object.freeze(['baker', 'king', 'prince', 'belle', null, null, null]);
 /** Sits somebody down on chair `i`. @param {ReturnType<typeof import('./cast.js').createCast>} cast */
 export function sit(cast, who, i) {
   const [x, z] = SEATS[i];

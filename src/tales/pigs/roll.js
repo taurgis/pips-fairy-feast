@@ -16,7 +16,7 @@ const CALM = 2.8;
 const WIDE = 1.9;
 const GRASS = 1.35;
 /** So near, the wolf sees it for what he thinks it is. */
-const FRIGHT = 7;
+const FRIGHT = 4.5;
 
 /** @param {import('./set.js').Stage & { theatre: any }} stage */
 export function rollAct({ theatre, cast, places, sound, cut }) {
@@ -44,7 +44,6 @@ export function rollAct({ theatre, cast, places, sound, cut }) {
     phase = 'roll';
     sound('creak');
     sound('boing');
-    go.wolf.put(bend(WOLF_AT) + 0.2, NEAR - WOLF_AT, 0);
   };
 
   /** Once, when it gets there. */
@@ -58,10 +57,12 @@ export function rollAct({ theatre, cast, places, sound, cut }) {
     if (up <= 0.02) rise = power;
   }
 
+  /** How fast it rolls. */
+  const most = () => (theatre.calm ? CALM : FAST);
+
   function roll(dt) {
-    const most = theatre.calm ? CALM : FAST;
     const off = Math.abs(x - bend(s));
-    speed += ((off > GRASS ? most * 0.65 : most) - speed) * Math.min(1, dt * 1.6);
+    speed += ((off > GRASS ? most() * 0.65 : most()) - speed) * Math.min(1, dt * 1.6);
     s += speed * dt;
     let to = want ?? bend(s + 1.2);
     // What it is to take along draws it in.
@@ -99,17 +100,15 @@ export function rollAct({ theatre, cast, places, sound, cut }) {
       wolf.hop(0.35);
       wolf.look(null);
     }
-    if (frightened && !go.wolf.going && !passed.has('flee') && WOLF_AT - s < FRIGHT - 1.3) {
+    if (frightened && !go.wolf.going && !passed.has('flee') && WOLF_AT - s < FRIGHT - 0.6) {
       passed.add('flee');
       wolf.setPose(null);
-      const me = go.wolf.me;
-      me.x = bend(WOLF_AT) + 0.2;
-      me.z = NEAR + s - WOLF_AT;
-      go.wolf.go([[me.x + 2.2, me.z - 0.5], [me.x + 5, me.z - 9]], Math.PI, 6);
+      wolf.feel('sulk');
+      wolf.turned.tail = -0.9;
+      // Down the middle of the road in front of it, faster than it rolls, so that he gets smaller.
+      go.wolf.go([20, 27, 34, 41].map((d) => [bend(d) + 0.2, -d]), Math.PI, most() + 2);
       sound('stomp');
     }
-    // Until he runs he stands on the road, and the road comes.
-    if (!passed.has('flee')) go.wolf.put(bend(WOLF_AT) + 0.2, NEAR + s - WOLF_AT, 0);
     hill.at(s);
     barrel.position.set(x, middle(1) + up, NEAR);
     barrel.parts.set(1, (x - bend(s + 1)) * 0.18, s);
@@ -118,7 +117,9 @@ export function rollAct({ theatre, cast, places, sound, cut }) {
   /** At their own house: the last bit up to the door. */
   function arrive() {
     phase = 'home';
+    hill.leave(cast.scene);
     wolf.group.visible = false;
+    wolf.turned.tail = 0;
     theatre.slant();
     cut('yard', [-0.5, 1.4, 5.8, 3.8], [-0.7, 1.35, 4.2, 3.4]);
     yard.show('brick');
@@ -193,9 +194,9 @@ export function rollAct({ theatre, cast, places, sound, cut }) {
           sound('plank');
           cast.dust(hx, stop, 1.4);
         }
-      } else {
+      } else if (arrived < 0.7) {
         arrived += dt;
-        // It rocks back from the door and lies still.
+        // It rocks back from the door and lies still. From then on the direction may move it.
         const [, hz] = DOOR.out;
         barrel.position.z = hz + 0.45 + Math.sin(Math.min(1, arrived / 0.7) * Math.PI) * 0.3;
         barrel.position.y = middle(1);
@@ -203,6 +204,7 @@ export function rollAct({ theatre, cast, places, sound, cut }) {
     },
     stop() {
       touching = false;
+      hill.leave(cast.scene);
     },
   };
 }
