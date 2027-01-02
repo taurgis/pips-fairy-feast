@@ -142,7 +142,7 @@ Pip has the pumpkin lantern, the spoons and the musicians with him. Source: Perr
 Besides Pip he is the only one in all six. In the first two he is the wolf of the old tale, in the next three he is only there for a moment, so that those tales stay themselves.
 
 1. He swallows two people, and has to say sorry.
-2. He wants to come in without asking, by the door and by the chimney. "First learn to knock!"
+2. He wants to come in without asking, by the door and by the chimney. "First learn to say please!"
 3. "Did you ask?" he says to Goldilocks: he has begun to understand.
 4. He lets the witch out, when she has promised.
 5. Far off, he sings along.

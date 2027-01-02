@@ -1,6 +1,6 @@
 # Hansel and Gretel: the text in Dutch
 
-**Approved by the owner on 2026-12-30, 23:47 UTC.** **Four or five pages longer since 2026-12-31, 10:42 UTC, by the wish of the owner, who read and approved those too.** Change no word of it without asking. It is the version closer to the old tale; an earlier, milder text stands only in the history.
+**Approved by the owner on 2026-12-30, 23:47 UTC.** **Four or five pages longer since 2026-12-31, 10:42 UTC, by the wish of the owner, who read and approved those too.** **Some sentences chosen anew by the owner on 2027-01-02, 13:06 UTC, on pages 1, 2, 10 and 13 (on 13 two sentences); the voice of those pages is read in again.** Change no word of it without asking. It is the version closer to the old tale; an earlier, milder text stands only in the history.
 
 Before each sentence stands who says it: `v` the teller, `hans`, `griet`, `heks` the witch, `eend` the duck, `wolf`. A line between brackets is where the game comes (`docs/tasks/T06-cake.md`). The rhyme "Knibbel, knabbel, knuisje" and its answer "De wind, de wind, het hemelse kind" are the old ones; the answer comes back when the witch is stuck, and that is the joke. The witch is funny and vain, never quietly threatening. The numbers are pieces of their own, in one height.
 
@@ -8,14 +8,14 @@ Before each sentence stands who says it: `v` the teller, `hans`, `griet`, `heks`
 
 ## Page 1
 - `v` Er was eens een arme houthakker. Hij had twee kinderen, Hans en Grietje. Maar brood hadden ze bijna niet meer.
-- `griet` “Wij gaan bessen zoeken”, `v` zei Grietje. `v` En Pip ging mee.
+- `griet` “Wij gaan bessen zoeken”, `v` zei Grietje. `v` En Pip ging mee. Zijn pan pap gaf hij aan papa.
 - `v` Hans liet witte steentjes vallen op het pad.
 - (Lay the pebbles. A number for each.)
 - `v` Eén, twee, drie, vier, vijf, zes.
 - `v` Toen de maan scheen, blonken ze allemaal. Zo vonden ze de weg naar huis.
 
 ## Page 2
-- `v` De volgende dag had Hans geen steentjes meer. Hij strooide kruimels, van zijn laatste stukje brood.
+- `v` De volgende dag gingen ze verder het bos in. Hans had geen steentjes meer. Hij strooide kruimels, van zijn laatste stukje brood.
 - `v` Maar de vogels hadden ook honger. Pik, pik, pik.
 - `hans` “De kruimels zijn weg!”, `v` zei Hans.
 - `griet` “Geef mij maar een hand”, `v` zei Grietje.
@@ -72,7 +72,7 @@ Before each sentence stands who says it: `v` the teller, `hans`, `griet`, `heks`
 
 ## Page 10 (first part of the old page 7)
 - (Turn the key of the cage.)
-- `v` Grietje deed het hok open, en Hans danste eruit. En in de kast stond een kist vol parels. Die mocht mee.
+- `v` Grietje deed het hok open, en Hans danste eruit. En in de kast stond een kist vol parels. Die namen ze mee.
 - `hans` “Die zijn nog mooier dan steentjes”, `v` zei Hans. `v` En hij stopte al zijn zakken vol.
 
 ## Page 11 (second part of the old page 7)
@@ -85,13 +85,13 @@ Before each sentence stands who says it: `v` the teller, `hans`, `griet`, `heks`
 ## Page 12 (new)
 - `v` Aan de overkant blonk er iets in het gras. `hans` “Mijn steentjes!”, `v` riep Hans.
 - (Tap the pebbles of page 1 again, back to the house. A number for each.)
-- `v` Zes, vijf, vier, drie, twee, een.
+- `v` Zes, vijf, vier, drie, twee, één.
 - `v` En daar, achter de bomen, stond hun eigen huis.
 
 ## Page 13, soft and slow (was page 8)
 - `v` Daar stond papa! Hij had overal gezocht.
-- `v` Pip zette zijn pan pap op tafel. En met al die parels hadden ze nooit meer honger.
+- `v` De pan pap van Pip stond nog op tafel. En met al die parels hadden ze nooit meer honger.
 - `v` En de heks? Die riep tot de wolf voorbijkwam. `wolf` “Beloof je dat je nooit meer iemand opeet?”, `v` vroeg hij. `v` Dat beloofde ze. En toen kwam ze eruit, zwart van het roet.
-- `v` Pip kreeg een pompoen, bijna zo groot als hijzelf.
+- `v` Uit de tuin van de heks kreeg Pip een pompoen, bijna zo groot als hijzelf.
 - `v` Slaap lekker, Hans. Slaap lekker, Grietje.
 - `v` En jij ook. Slaap lekker.

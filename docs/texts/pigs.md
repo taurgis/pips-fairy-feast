@@ -1,6 +1,6 @@
 # The three little pigs: the text in Dutch
 
-**Approved by the owner on 2026-12-30, 23:47 UTC.** **Four or five pages longer since 2026-12-31, 10:42 UTC, by the wish of the owner, who read and approved those too.** Change no word of it without asking. It is the version closer to the old tale; an earlier, milder text stands only in the history.
+**Approved by the owner on 2026-12-30, 23:47 UTC.** **Four or five pages longer since 2026-12-31, 10:42 UTC, by the wish of the owner, who read and approved those too.** **Some sentences chosen anew by the owner on 2027-01-02, 13:06 UTC, on pages 9, 10, 11 and 12; the voice of those pages is read in again.** Change no word of it without asking. It is the version closer to the old tale; an earlier, milder text stands only in the history.
 
 Before each sentence stands who says it: `v` the teller, `p1` `p2` `p3` the first, second and third pig, `mama` their mother, `wolf`, `pip`. A line between brackets is where the game comes (`docs/tasks/T04-pigs.md`). The sentence to say along: "Bij de haren op mijn kin: jij komt er niet in!" The question, the answer and the threat come back three times, in the same tune each time.
 
@@ -73,7 +73,7 @@ Before each sentence stands who says it: `v` the teller, `p1` `p2` `p3` the firs
 - `p1` “Goed, om drie uur”, `v` zei het eerste biggetje.
 - `v` En hoe laat gingen de biggetjes? Juist. Veel vroeger!
 - (Turn the carousel.)
-- `v` Ze draaiden in de molen, rond en rond en rond. En ze kochten een ton, om boter in te maken.
+- `v` Ze draaiden in de draaimolen, rond en rond en rond. En ze kochten een ton, om boter in te maken.
 
 ## Page 10 (new)
 - `v` Op de heuvel bleven ze staan. Daar kwam de wolf!
@@ -81,14 +81,14 @@ Before each sentence stands who says it: `v` the teller, `p1` `p2` `p3` the firs
 - (Push the barrel and steer it down the hill.)
 - `v` Rommeldebommeldebom! Daar rolde de ton de heuvel af.
 - `wolf` “Help! Een monster!”, `v` riep de wolf. `v` En hij rende weg, zo hard hij kon.
-- `v` Bonk. Daar lag de ton, precies voor hun eigen deur.
+- `v` Bonk. Daar lag de ton, precies voor hun eigen deur. De wolf kwam voorzichtig kijken.
 - `p1` “Dat was geen monster”, `v` riepen de biggetjes. `p1` “Dat waren wij!”
 - `v` Toen werd de wolf pas echt boos.
 
 ## Page 11 (was page 6)
 - `wolf` “Dan kom ik door de schoorsteen!”, `v` riep de wolf.
 - `v` Stamp, stamp, stamp, ging het op het dak.
-- `p3` “Gauw, een pot water!”, `v` riep het derde biggetje.
+- `p3` “Gauw, de pot op het vuur!”, `v` riep het derde biggetje.
 - (Push the pot under the chimney.)
 - `v` Plons!
 - `wolf` “Heet, heet, heet!”, `v` riep de wolf. `v` En hij vloog de schoorsteen weer uit.
@@ -99,7 +99,7 @@ Before each sentence stands who says it: `v` the teller, `p1` `p2` `p3` the firs
 - `v` Pip gaf hem zijn zakdoek, de grote met het bloemetje. `pip` “Hier. Die is van grootmoeder.”
 - `v` De wolf snoot zijn neus. Het klonk als een trompet.
 - `wolf` “Mag ik nu binnen?”, `v` vroeg hij.
-- `p3` “Nee!”, `v` riepen de drie biggetjes. `p3` “Eerst leren kloppen!”
+- `p3` “Nee!”, `v` riepen de drie biggetjes. `p3` “Eerst leren alsjeblieft zeggen!”
 
 ## Page 13, soft and slow (was page 8)
 - `v` Die nacht lagen er drie biggetjes op een rij, in het huis van steen.

@@ -1,6 +1,6 @@
 # Cinderella and the feast: the text in Dutch
 
-**Approved by the owner on 2026-12-30, 23:47 UTC.** **Four or five pages longer since 2026-12-31, 10:42 UTC, by the wish of the owner, who read and approved those too.** Change no word of it without asking. It is the version closer to the old tale; an earlier, milder text stands only in the history.
+**Approved by the owner on 2026-12-30, 23:47 UTC.** **Four or five pages longer since 2026-12-31, 10:42 UTC, by the wish of the owner, who read and approved those too.** **Some sentences chosen anew by the owner on 2027-01-02, 13:06 UTC, on pages 11 and 12; the voice of those pages is read in again.** Change no word of it without asking. It is the version closer to the old tale; an earlier, milder text stands only in the history.
 
 Before each sentence stands who says it: `v` the teller, `asse` Cinderella, `zus1` and `zus2` her stepsisters, `fee`, `prins`, `gast` somebody who lives in the wood, `wolf`, `pip`. A line between brackets is where the game comes (`docs/tasks/T08-feast.md`). The sentence to say along: "Er is altijd plaats."
 
@@ -28,7 +28,7 @@ Before each sentence stands who says it: `v` the teller, `asse` Cinderella, `zus
 - `pip` “Ik wel!”, `v` zei Pip.
 - `fee` “Dan nu nog muizen”, `v` zei de fee. `fee` “Zes stuks!”
 - (Put down crumbs of cheese: for each, a mouse comes out. A number for each.)
-- `v` Een, twee, drie, vier, vijf, zes.
+- `v` Eén, twee, drie, vier, vijf, zes.
 
 ## Page 4 (second part of the old page 2)
 - (Circles round the pumpkin.)
@@ -55,7 +55,7 @@ Before each sentence stands who says it: `v` the teller, `asse` Cinderella, `zus
 
 ## Page 8 (was page 5)
 - `v` Toen sloeg de klok.
-- (Count along. The numbers one to twelve, each a piece of its own: `v` een, twee, drie, vier, vijf, zes, zeven, acht, negen, tien, elf, twaalf.)
+- (Count along. The numbers one to twelve, each a piece of its own: `v` één, twee, drie, vier, vijf, zes, zeven, acht, negen, tien, elf, twaalf.)
 - `asse` “Ik moet weg!”, `v` riep Assepoester. `v` Ze rende de trap af, en daar bleef een muiltje liggen.
 - `v` De koets was weer een pompoen. De paarden waren weer muizen.
 
@@ -74,12 +74,12 @@ Before each sentence stands who says it: `v` the teller, `asse` Cinderella, `zus
 - `v` Het paste. En uit haar zak haalde ze het andere.
 
 ## Page 11 (first line of the old page 7 and new)
-- `v` Toen was er weer feest: de bruiloft! Het hele bos mocht komen. Er was koek, er was pap, en er was voor iedereen een lepel.
+- `v` Toen was er weer feest: Assepoester en de prins gingen trouwen! Het hele bos mocht komen. Er was koek, er was pap, en er was voor iedereen een lepel.
 - (Lay a spoon at each place.)
 - `v` Pip legde ze zelf op tafel. `pip` “Eén voor jou. En één voor jou. En één voor mij!”
 
 ## Page 12 (rest of the old page 7)
-- `v` De zussen bleven bij de deur staan. `zus1` “Het spijt ons”, `v` zeiden ze.
+- `v` De stiefmoeder en de zussen bleven bij de deur staan. `zus1` “Het spijt ons”, `v` zeiden ze.
 - `asse` “Kom maar binnen”, `v` zei Assepoester. `asse` “Er is altijd plaats.”
 - `v` Klop, klop, klop. Daar stond de wolf, met een strik om. `wolf` “Mag ik alsjeblieft binnen?”
 - `asse` “Er is altijd plaats!”, `v` riep iedereen.

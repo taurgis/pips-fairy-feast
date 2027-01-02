@@ -1,6 +1,6 @@
 # The Bremen town musicians: the text in Dutch
 
-**Approved by the owner on 2026-12-30, 23:47 UTC.** **Four or five pages longer since 2026-12-31, 10:42 UTC, by the wish of the owner, who read and approved those too.** Change no word of it without asking. It is the version closer to the old tale; an earlier, milder text stands only in the history.
+**Approved by the owner on 2026-12-30, 23:47 UTC.** **Four or five pages longer since 2026-12-31, 10:42 UTC, by the wish of the owner, who read and approved those too.** **Some sentences chosen anew by the owner on 2027-01-02, 13:06 UTC, on pages 11 and 12; the voice of those pages is read in again.** Change no word of it without asking. It is the version closer to the old tale; an earlier, milder text stands only in the history.
 
 Before each sentence stands who says it: `v` the teller, `ezel` donkey, `hond` dog, `kat` cat, `haan` cock, `rover` a robber, `pip`. A line between brackets is where the game comes (`docs/tasks/T07-band.md`). The call to shout along: "I-a! Woef! Miauw! Kukeleku!" Every call is a piece of its own, for the child decides when it sounds.
 
@@ -75,14 +75,14 @@ Before each sentence stands who says it: `v` the teller, `ezel` donkey, `hond` d
 - `haan` “Kukeleku!”, `v` riep de haan.
 
 ## Page 11 (first line of the old page 8 and new)
-- `rover` “Er woont een heks!”, `v` hijgde de rover. `rover` “Met lange nagels! Bij de deur staat een man met een tang! Buiten staat een reus! En op het dak roept er een: breng die dief naar mij toe!”
+- `rover` “Er woont een heks!”, `v` hijgde de rover. `rover` “Met lange nagels! Bij de deur staat een man met een tang! In het stro staat een reus! En op het dak roept er een: breng die dief naar mij toe!”
 - (Shine the lantern on four shadows: each turns out to be one of the musicians. A piece for each.)
 - `v` Een heks? Dat was de kat. Een man met een tang? Dat was de hond. Een reus? Dat was de ezel. En die ene op het dak?
 - `haan` “Kukeleku!”
 
 ## Page 12, soft and slow (rest of the old page 8)
 - `v` De rovers kwamen nooit meer terug.
-- `v` En Bremen? Daar zijn ze nooit geraakt. Ze vonden het huisje veel te fijn.
-- `v` Pip kreeg alle lepels van de rovers. `ezel` “En is er ergens feest”, `v` zei de ezel, `ezel` “dan komen wij spelen.”
+- `v` En Bremen? Daar zijn ze nooit aangekomen. Ze vonden het huisje veel te fijn.
+- `v` Pip kreeg alle lepels die de rovers hadden laten liggen. `ezel` “En is er ergens feest”, `v` zei de ezel, `ezel` “dan komen wij spelen.”
 - `v` Heel ver weg zong de wolf nog een liedje mee.
 - `v` Slaap lekker, muzikanten. En jij ook. Slaap lekker.

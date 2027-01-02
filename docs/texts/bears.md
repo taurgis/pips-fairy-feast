@@ -1,6 +1,6 @@
 # Goldilocks and the three bears: the text in Dutch
 
-**Approved by the owner on 2026-12-30, 23:47 UTC.** **Four or five pages longer since 2026-12-31, 10:42 UTC, by the wish of the owner, who read and approved those too.** Change no word of it without asking. It is the version closer to the old tale; an earlier, milder text stands only in the history.
+**Approved by the owner on 2026-12-30, 23:47 UTC.** **Four or five pages longer since 2026-12-31, 10:42 UTC, by the wish of the owner, who read and approved those too.** **Some sentences chosen anew by the owner on 2027-01-02, 13:06 UTC, on page 12; the voice of those pages is read in again.** Change no word of it without asking. It is the version closer to the old tale; an earlier, milder text stands only in the history.
 
 Before each sentence stands who says it: `v` the teller, `b1` the large bear, `b2` the middle one, `b3` the small one, `goud` Goldilocks, `wolf`, `pip`. A line between brackets is where the game comes (`docs/tasks/T05-bears.md`). The sentence to say along: "En deze is net goed." The rows of the bears go from low and gruff to small and high; that is the joke, so say the same words each time.
 
@@ -82,7 +82,7 @@ Before each sentence stands who says it: `v` the teller, `b1` the large bear, `b
 - `v` Hop, uit het bed. Hop, door het raam. En ze rende het bos in, zo hard ze kon.
 
 ## Page 12 (first part of the old page 8)
-- `v` Onder een boom zat de wolf. `wolf` “Had je het gevraagd?”
+- `v` Onder een boom zat de wolf. Hij had alles gezien. `wolf` “Had je het gevraagd?”
 - `goud` “Nee”, `v` zei Goudlokje zacht.
 - `v` Die avond klopte er iemand bij de beren aan. `goud` “Sorry”, `v` zei Goudlokje. `goud` “Ik kom het stoeltje maken.”
 - `v` Pip had zijn hamer al klaar.
