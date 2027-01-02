@@ -48,7 +48,8 @@ src/tales/index.js    the list: id, name, which house. The only file that names 
 src/render/stage/     camera, light, cues, walking, clouds of dust and other small flying things (particles), many of one
                       thing in one drawing (herd), what games share (`kit.js`), warm-up. Knows no tale
 src/render/figures/   Pip, the wolf, people and beasts that more than one tale uses, what they wear and carry; `farm/` the donkey, dog,
-                      cat and cock, with how an animal on four feet and a bird walk
+                      cat and cock, with how an animal on four feet and a bird walk,
+                      and the skin in one piece of an animal on four feet (`farm/hide.js`)
 src/render/acts/      (when two tales need them) the hands that several games use: drag onto, tap in order, hold, draw round
 src/render/scenery.js a sky, a flower and `still`, that the places of a tale share
 src/render/look.js    the richer light over that of the engine, and how much grows and floats on each quality

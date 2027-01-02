@@ -2,7 +2,7 @@
 
 Asked for by the owner on 2027-01-02: better figures in the tales, better made and better moving, from research into how games build bodies and movement. This holds what was found, a trial of six people and a pig, what it costs, and the packages to build it everywhere.
 
-**State:** chosen by the owner on 2027-01-02, for everybody: people, pigs, bears and the other animals. K0, the shared files, is on `develop`. No tale uses the new people yet: Red gets them in K1. Pip is good as he is, eyes included: he is the bar, not a part of the work. The wolf keeps his body.
+**State:** chosen by the owner on 2027-01-02, for everybody: people, pigs, bears and the other animals. K0, the shared files, is on `develop`. The Bremen tale has its new bodies (K5); Red gets the new people in K1. Pip is good as he is, eyes included: he is the bar, not a part of the work. The wolf keeps his body.
 
 Look yourself: `npm run figures -- red new-red father new-father pig new-pig` puts old and new under each other, at rest and walking.
 
@@ -172,7 +172,11 @@ Done when the hands really hold pebbles, bread, the bone and the key, in a row o
 Limbs of the bears as `loft`, with shoulders and a belly that goes on into the leg. Head and fur stay: they are good. They walk on all four and on two legs, so look at both, and at going from one to the other. Goldilocks: child, curls as `strand`; she must get about half as many triangles. She sleeps, so look at her lying down.
 
 ### K5: Bremen
-Robbers: man, in three outlines (broad, thin, small). Donkey, dog, cat: legs and trunk as one `loft` in `farm/frame.js` and `quad.js`; the order of the feet stays as it is. The cock last, and only when he looks poor beside the others. Page 12 on balanced is the tight one. Look at the tower of four: who stands on whom must still fit.
+Done. The three robbers are `person()` with a build of their own (broad, thin, small), their hats, beards and patches sewn on. Donkey, dog and cat have legs, trunk, neck and tail in one piece (`figures/farm/hide.js`), on a second bone in the back so that the rump sways against the chest; the order of the feet stays as it was. The cock stays: he does not look poor beside the others.
+
+- A leg is one `loft` cut in two where it leaves the body, and only the lower part has an ink line, which starts from nothing at the cut. So nothing shows a joint.
+- The clip test of this tale is close in two places: the cat landing on the dog (`BACK.dog` in `tales/band/cast.js`) and the hats of the big and the thin robber as they run. Run it with seeds 1, 2, 7 and 42.
+- Page 12 on balanced is still the tight one for the drawing budget, and pages 7 and 10 on saver are at 40 of 40 calls.
 
 ### K6: the feast
 Cinderella (at home and at the ball), stepmother, two sisters, fairy, prince, king, guests. Long dresses are one cloth to the floor and need no legs when nobody sees them. Guests may be simpler than who speaks. Everybody of the other tales sits at this table: look at all of them sitting, and measure page 4 on saver and page 12 on balanced.
