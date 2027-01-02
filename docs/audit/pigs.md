@@ -31,6 +31,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Wrong: The words say "Ze klommen hoog in de boom". The sitting wolf's head is higher than the two lower pigs, and the tip of his nose is at the green pig's face. He only has to open his mouth. So there is no reason for the trick with the apple.
 - Should be: All three clearly out of his reach: the seats of the two lower pigs at least one pig's height above the tips of his ears (when he sits), the third higher still, among the leaves. He looks steeply up. The camera goes a little higher, or back. The apples of the game then fall from above, which also makes the throw better to see.
 - Likely cause: `spots.js`, `BRANCH`: seat heights .84 and .94, while the wolf is about 1.9 high; `WOLF_HOME` [1.3, .85] is beside the right branch. The branches are in `places/orchard.js` 32-34. `sheets-apples.js` `under()` and `climb()` use the same heights and must go along.
+- Mended in cbc727c: a real apple tree, and the three sit high in its branches, well over the wolf.
 
 ### P4. The wolf comes, and you cannot find him
 **PIG-C** · rank 1 · page 10 `barrel`, 0 to 7 s, sentences 1 and 2; every size.
@@ -39,6 +40,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Wrong: "Daar kwam de wolf!" is the fright of the page. He is about one fiftieth of the picture wide, grey on pale green, his body behind a blue cloth on the washing line. He hardly comes nearer. The pigs look frightened of nothing.
 - Should be: At sentence 2 he comes round the bend in full view in the middle of the road, not behind the washing, at least a fifth of the picture high, and keeps trotting nearer until they jump into the barrel. Or a short closer picture of him before the camera goes back.
 - Likely cause: `sheets-barrel.js` 118-128: `far` is `WOLF_AT` = 25 m down the road (`places/hill.js` line 18), with the washing line (`WASH`) in between.
+- Mended in 03cb61b: a closer look at him as he comes round the bend, with nothing before him.
 
 ### P5. The great flight happens out of sight
 **PIG-C** · rank 1 · page 10, 15 to 20.5 s, sentences 7 to 9; every size.
@@ -47,6 +49,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Wrong: Just as the barrel gets to the wolf a big green frog jumps through the middle of the picture (15.0 to 16.5 s) and takes the eye. The wolf turns to the side, and at 17.5 s he is behind a tree. While the voice says "Help! Een monster!" and "hij rende weg, zo hard hij kon" we look at a barrel on an empty road. This is the joke of the page.
 - Should be: The wolf starts (ears up, all four feet off the ground), turns round and runs away in front of the barrel, down the middle of the road, tail between his legs, growing smaller but in sight until the end of sentence 9. The frog earlier (before 13 s) or not at all.
 - Likely cause: `roll.js` 95-112: he leaves as soon as `WOLF_AT - s < FRIGHT - 1.3`, with a path `[me.x+2.2, ...], [me.x+5, me.z-9]` that goes aside into the trees. Frog: `places/hill.js`, `sights()`, the entry `d: 19`.
+- Mended in 03cb61b: the frog is gone, and he runs off down the middle of the road in sight.
 
 ### P6. The handkerchief does everything by itself
 **PIG-B** · rank 1 · page 12 `wet`, 6.5 to 17 s, sentences 3 to 6; every size.
@@ -84,6 +87,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Wrong: The pigs are still spinning round. A barrel jumps off the stall by itself, grows to nearly twice its size in the air and lands on the grass. Nobody stands at the stall, nobody pays, nobody takes it. That is not buying.
 - Should be: First the ride ends and they tumble off. Then the third pig stands at the stall, lays down a coin (or the turnip they bring), and the three roll the barrel out from behind it. It needs somebody behind the counter; the hen or a goose would do. The barrel has one size.
 - Likely cause: `sheets-fair.js` 58-72: `cast.arc(barrel.position, BOUGHT, 0.8, 1.4)` with a growing scale, started by the sentence and not by the end of the ride.
+- Mended in a9d2a5f: the ride ends first, the third pig lays down a coin, the hen sells, and the barrel is rolled away at one size.
 
 ## Looks unfinished
 
@@ -140,6 +144,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Should be: A trunk that leans and narrows, branches that taper and fork and go into the leaves, leaves also in front of the upper limbs and round the sitting pigs. No white gap.
 - Likely cause: `places/orchard.js`, `appleTree()` 22-40: `rope` of one thickness with a blunt end; the crown is three `canopy` pieces 0.8 behind it (line 52).
 - Shared: no (the `canopy` piece itself is shared and fine).
+- Mended in cbc727c.
 
 ### P16. An apple as big as a head
 **PIG-C** · rank 2 · page 8, 14.5 to 16 s and again about 21 and 27 s, in the game; every size.
@@ -148,6 +153,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Wrong: The pig that plays holds the apple exactly before its face, and it is so large that only the ears stick out. Its laugh and fright are lost. The apples in the tree behind are a quarter of that size.
 - Should be: The apple held out to the side, over the empty air, at arm's length, never over the face. About two thirds of the present size, and the tree's own apples half as big again, so that they are clearly the same fruit. The place to touch may stay as large as it is.
 - Likely cause: `apples.js`: the fruit in line 37 with the scale used while `state === 'held'` and its place at the hand (279-285); the crown's apples are 0.11 in `places/orchard.js` line 37.
+- Mended in cbc727c: a smaller apple, held out to the side.
 
 ### P17. An empty last picture
 **PIG-C** · rank 2 · page 8, 37.25 s to the end, sentence 11; every size. This is the picture that stays until the child turns the page.
@@ -156,6 +162,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Wrong: "En hup, naar huis" and everybody is gone to the left. A tree, two apples, and a piece of the wolf's back in a bush on the right.
 - Should be: The camera goes along to the left with the pigs, who stay in the picture running with Pip, or the page ends on the wolf coming back, sitting down under the empty tree and looking up into it.
 - Likely cause: `sheets-apples.js`, the run home 2.05 to 3.3 s after `down`, to x -9.6, while the `box` stays.
+- Mended in cbc727c: the pigs are seen going home.
 
 ### P18. Pip wears the turnip
 **PIG-A** · rank 2 · page 6 `turnips`, 32.25 s to the end, sentence 11; every size. Last picture of the page.
@@ -210,6 +217,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Wrong: At rest the pigs sit with their hands beside them, and the front rope runs straight up before the first pig's ear and body. At speed (from 17 s) they lie in the air beside the seats, holding nothing, legs away from the board: thrown off rather than having fun. At 21 to 23 s a seat swings into the new barrel.
 - Should be: Two hands on the ropes from the start, one rope at each side of the body, none over the face. At speed they fly out flat as the plan says, but hang by their hands from the ropes, bottoms just off the seat, mouths wide open. The barrel lands outside the circle.
 - Likely cause: `ride.js`, `riding()` 28-47 (arms up .5 and out .8 at rest); ropes in `places/carousel.js` 62-63; `BOUGHT` in `places/fair.js`.
+- Mended in a9d2a5f: a paw on each rope, at rest and flat out, and the barrel stands clear of the seats.
 
 ### P24. With his nose on the wall
 **PIG-B** · rank 2 · page 12, 17.25 s to the end, sentences 7 to 11; every size, calm too. Last picture of the page.
@@ -273,6 +281,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Should be: At the start two left and two right of the barrel with air between them. At the end a row: pig, pig, barrel with Pip looking out of it, pig, each with something clear on its head (a wisp of hay, the shirt as a cap). The wolf stands square, hair up, teeth together, stamping, his face to us.
 - Likely cause: `sheets-barrel.js`: `before` at the top, `after` below it, and 193-219 (`flush`, `angry`, and a look at [0, 1.2, 4], which turns his head down).
 - Taste: partly (the hats). See "Choices" in [`pictures.md`](pictures.md).
+- Mended in e682749: two on each side at the start; at the end pig, pig, the barrel on its end with Pip looking out, pig. A blue cloth, a wisp of hay and the shirt on their heads. The wolf stands square with his hair on end and his teeth bared (`temper.js`).
 
 ### P31. Cut off on a phone
 **PIG-C** · rank 2 · phone only. Page 9, 7 to 10 s (and page 7 all the time): the first pig in the left window is cut in half, and on page 9 it is the one who speaks. Page 2, 22 to 26 s: Pip's ears are off and the third pig, whose house is finished, is gone. Page 6, 17 to 22 s: the three pigs are outside the picture except for a strip of one.
@@ -320,6 +329,16 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Wrong: Flat yellow diamonds without outline circle round the heads. They read as loose confetti or a drawing fault.
 - Should be: Small five-pointed stars with the same dark line as everything else, three to a head, in a tilted ring close above the ears. The party stars of the game already have the right shape.
 - Likely cause: `ride.js` line 79, `OctahedronGeometry(0.14)`, flattened in 178-190.
+- Mended in a9d2a5f.
+
+## Rows of `pictures.md` for this tale
+- X3, mended in ca24b25: on pages 12 and 13 the wolf, and on 13 Pip, sit from the first picture; the other pages were right.
+- X4, mended in a9d2a5f: the dizzy stars are the book's star (P35).
+- X5, mended in bbe68cb: steam, smoke and dust are bumpy clouds (P22).
+- X6, mended in f1627a4 and bbe68cb: the handkerchief and the hammer are handed over (P7, P8).
+- X7: looked at, right already: at the end of page 13 everybody is asleep.
+- X8, mended in cbc727c: the apple tree (P15).
+- X2, not changed: the clock, the shelf and the rug are the room pictures that the tales share.
 
 ## Continuity card
 - **Pip**: orange, teal scarf on every page. Flowered red-white handkerchief on his chest on pages 1 to 12, until he gives it away at 6.5 s of page 12; none after that, and none on page 13 (right). Hay on his head at the end of page 10. Carries nothing away at the end (P8).
