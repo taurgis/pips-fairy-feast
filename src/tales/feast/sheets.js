@@ -243,11 +243,11 @@ export function sheets(S) {
     // pumpkin to coach | mice to horses | old dress to ball gown | slippers | twelve | said | don't forget
     coach() {
       dim(0.3);
-      go.fairy.put(FROM - 2.35, 0.75, 1.2);
+      go.fairy.put(FROM - 2.45, 0.3, 0.75);
       // Side on to the camera, and beside the pumpkin, not before it.
-      go.cinders.put(FROM - 1.6, 1.4, 1.35);
-      // Beside the fairy and not behind: his ears would be hers.
-      go.pip.put(FROM - 3.25, -0.05, 1.3);
+      go.cinders.put(FROM - 1.55, 1.15, 1.35);
+      // On the other side: he would stand in one row with the two of them, or before her slippers.
+      go.pip.put(FROM + 1.85, -0.1, -1.2);
       car.group.visible = true;
       car.grow(0);
       // As large as the game begins, or it would shrink before it swells.
@@ -274,36 +274,37 @@ export function sheets(S) {
         later(L(1, 1.2), () => sound('yip'));
       });
       // The camera is on her before anything happens.
-      later(L(2, -0.9), () => box(FROM - 1.5, 0.95, 3.4, 2.4, [FROM - 1.55, 0.95, 2.6, 3.2]));
+      later(L(2, -0.9), () => box(FROM - 1.9, 0.95, 3.4, 2.4, [FROM - 1.95, 0.95, 2.6, 3.2]));
       // Sparks from her feet upward, and then she stands there in gold.
       [0.1, 0.4, 0.7, 1].forEach((y, i) => {
         later(L(2, i * 0.22), () => {
-          cast.spark([FROM - 1.6, y, 1.55], 9, 0.8);
+          cast.spark([FROM - 1.95, y, 1.3], 9, 0.8);
           sound(`tune${i + 2}`);
         });
       });
       later(L(2, 0.8), () => {
-        cast.cloud.at(FROM - 1.6, 1.45, 7, 1.4, 0.5);
+        cast.cloud.at(FROM - 1.95, 1.2, 7, 1.4, 0.5);
         cinders.group.visible = false;
-        go.belle.put(FROM - 1.6, 1.4, 0.35);
+        go.belle.put(FROM - 1.95, 1.1, 0.15);
         belle.do('twirl');
       });
       // At her feet: she lifts her hem, and there they are.
       later(L(3, -0.2), () => {
-        box(FROM - 1.58, 0.4, 3.4, 2.2, [FROM - 1.58, 0.45, 2.4, 3.1]);
+        box(FROM - 1.95, 0.24, 2.3, 1.4, [FROM - 1.95, 0.28, 1.5, 1.8]);
         belle.do('lift');
-        belle.look([FROM - 1.6, 0, 2.2]);
+        belle.look([FROM - 1.95, 0, 2]);
       });
       for (const plus of [0.6, 1.4, 2.2]) {
         later(L(3, plus), () => {
-          for (const side of [-1, 1]) cast.spark([FROM - 1.57 + side * 0.13, 0.08, 1.6], 5, 0.35);
+          // Beside them, not on them: a spark over glass would hide it.
+          for (const side of [-1, 1]) cast.spark([FROM - 1.92 + side * 0.42, 0.12, 1.25], 2, 0.25);
           sound('clink');
         });
       }
       later(L(4, -0.2), () => {
         belle.look(null);
-        box(FROM - 0.9, 1.1, 5, 3.1, [FROM - 1.55, 1, 3.9, 4.4]);
-        go.belle.go([[FROM - 1.35, 1.4]], -1.6, 0.6);
+        box(FROM - 1.1, 0.85, 5, 3.1, [FROM - 1.75, 0.75, 3.9, 4.4]);
+        go.belle.go([[FROM - 1.8, 1.65]], -1.6, 0.6);
         fairy.do('point');
       });
       later(L(6, -0.1), () => {
@@ -316,8 +317,8 @@ export function sheets(S) {
         belle.do('wave');
       });
       later(L(6, 2.2), () => {
-        cast.spark([FROM - 1.35, 0.8, 1.45], 24, 1.8);
-        cast.cloud.at(FROM - 1.35, 1.5, 7, 1.3, 0.5);
+        cast.spark([FROM - 1.8, 0.8, 1.7], 24, 1.8);
+        cast.cloud.at(FROM - 1.8, 1.75, 7, 1.3, 0.5);
         belle.group.visible = false;
         car.seat(true);
         box(FROM, 1.1, 3.2, 2.6, [FROM, 1.1, 2.6, 3.4]);

@@ -88,7 +88,7 @@ export function belle() {
     height: 1.16,
     dress: GOLD,
     hair: HAIR,
-    shoes: '#d5edf2',
+    shoes: '#86cdf4',
     socks: SKIN,
     gown: true,
     manner: { quick: 0.92, stride: 0.4, out: 0.45 },

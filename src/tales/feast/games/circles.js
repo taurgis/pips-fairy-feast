@@ -39,7 +39,10 @@ export function circlesAct({ theatre, cast, sound }) {
     cast.cloud.at(FROM, ROAD_Z + 0.2, 6, 0.9 + round * 0.2, 0.2);
     // She lifts her feet to let the wheels pass.
     fairy.hop(0.22);
+    // Both hands up, and a step back out of the way of what grows.
     cinders.do('gasp');
+    const { me } = cast.go.cinders;
+    cast.arc(me, { x: me.x - 0.14, y: me.y, z: me.z + 0.04 }, 0.45, 0.04);
     pip.look(middle());
     if (round === ROUNDS) {
       after = 0;
