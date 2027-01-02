@@ -208,6 +208,11 @@ export function createCast(scene, { preset, sound, calm }) {
       floor = null;
       const near = !calm() && Math.hypot(from[0] - x, from[1] - y, from[2] - z) < 1.6;
       seated = { y, high, legs, turn, from: near ? from : null, t: 0 };
+      // Not there yet in this picture.
+      if (near) {
+        position.set(from[0], from[1], from[2]);
+        rotation.set(0, from[3], from[4]);
+      }
       g.sit = true;
       g.curl = 0;
     },

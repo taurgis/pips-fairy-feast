@@ -42,7 +42,6 @@ export function rockAct({ theatre, cast, sound }) {
     cast.breakSmall(true);
     chair.position.set(X, 0, Z);
     chair.rotation.z = 0;
-    goud.group.rotation.z = 0;
     // On the floor between the pieces, her legs out before her.
     cast.seat(X, Z + 0.08, 0.07, 0, -0.75);
     goud.do('gasp');
