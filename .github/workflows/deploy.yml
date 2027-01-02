@@ -54,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [high, balanced, saver, play]
+        part: [high, balanced, saver, play, nothing-a, nothing-b]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -65,14 +65,20 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       # The budget draws every page of every tale, once for each quality: far the longest, so each quality has
-      # a runner of its own. Every other file of tests/e2e goes to `play`, also one that is new.
+      # a runner of its own. The tales that run by doing nothing take nearly as long, as they follow the voice:
+      # three tales on one runner, and every other one, also a new tale, on a second. Every other test of
+      # tests/e2e goes to `play`, also one in a new file.
       - run: |
           run() { node --import pips-engine/testing/register.mjs --test --test-concurrency=1 "$@"; }
-          if [ "${{ matrix.part }}" = play ]; then
-            run $(ls tests/e2e/*.e2e.mjs | grep -v budget)
-          else
-            run --test-name-pattern="on ${{ matrix.part }} stays" tests/e2e/budget.e2e.mjs
-          fi
+          rest=$(ls tests/e2e/*.e2e.mjs | grep -v budget)
+          nothing="^doing nothing brings"
+          first="^doing nothing brings the tale of (red|pigs|bears) "
+          case "${{ matrix.part }}" in
+            play) run --test-skip-pattern="$nothing" $rest ;;
+            nothing-a) run --test-name-pattern="$first" $rest ;;
+            nothing-b) run --test-name-pattern="$nothing" --test-skip-pattern="$first" $rest ;;
+            *) run --test-name-pattern="on ${{ matrix.part }} stays" tests/e2e/budget.e2e.mjs ;;
+          esac
 
   # Every screen on a phone and a tablet: no errors, and nothing that axe refuses. WebKit on Linux is
   # not an iPad, but it is Safari's engine.
