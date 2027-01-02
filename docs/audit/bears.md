@@ -8,7 +8,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 
 ### B1. "She ran into the wood as fast as she could": Goldilocks stands still on the moss, arms folded, to the end
 
-Mended in 58c0ad7.
+Mended in af9cee1.
 **BEAR-B** · rank 1 · p11 upstairs, 24.2–29 s, sentence 13 "En ze rende het bos in, zo hard ze kon". Tablet, phone and calm.
 
 - See it: `npm run film -- bears 11 --from 24.4 --to 29 --every 1.5`
@@ -18,7 +18,7 @@ Mended in 58c0ad7.
 
 ### B2. The blue bowl sinks into the small bear's head and hangs in the air while he turns
 
-Mended in bdcd7aa.
+Mended in a94d9fd.
 **BEAR-B** · rank 1 · p9 home, 13.4 s to the end, "Alles is op!". Tablet, phone, calm.
 
 - See it: `npm run film -- bears 9 --from 14 --to 26 --every 4 --crop 0.42,0.4,0.25,0.4`
@@ -48,7 +48,7 @@ Mended in dc61374.
 
 ### B5. The chair that must be mended stands there whole
 
-Mended in 8babced.
+Mended in d382f5b.
 **BEAR-B** · rank 1 · p12 sorry, 16.1–18.5 s, "stoeltje maken / Pip had zijn hamer al klaar". Tablet, phone, calm.
 
 - See it: `npm run film -- bears 12 --from 16.4 --to 18 --every 0.8 --crop 0.25,0.3,0.45,0.7`
@@ -58,7 +58,7 @@ Mended in 8babced.
 
 ### B6. "There was enough for everyone": three bowls stand on the floor, nobody eats
 
-Mended in 872e2a0.
+Mended in e10940a.
 **BEAR-B** · rank 1 · p13 supper, 12.2–17.5 s. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 13 --from 13 --to 14 --every 1`
@@ -90,7 +90,7 @@ Mended in a7262f1.
 
 ### B7. The blob of porridge sits between Pip's eyes, not on his nose, and is still there when he sleeps
 
-Mended in 872e2a0.
+Mended in e10940a.
 **BEAR-B** · rank 2 · p13 supper, 14.6–29.6 s. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 13 --from 16 --to 24.4 --every 8.4 --crop 0.7,0.3,0.25,0.5`; `npm run film -- bears 13 --from 20.6 --to 24.6 --every 4 --crop 0.5,0.45,0.22,0.45`
@@ -100,7 +100,7 @@ Mended in 872e2a0.
 
 ### B10. "Slaap lekker, Goudlokje": she walks off alone into the dark wood and is never seen asleep
 
-Mended in 1068a21.
+Mended in 3bf2fa2.
 **BEAR-B** · rank 2 · p13 supper, 20.6–29.6 s. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 13 --from 24 --to 27 --every 3`
@@ -121,7 +121,7 @@ Mended in 545daf2.
 
 ### B12. The hammer jumps to about three times its size and floats; nobody holds it
 
-Mended in 8babced.
+Mended in d382f5b.
 **BEAR-B** · rank 2 · p12 sorry, 18.6–24 s (the game). Tablet, phone, calm.
 
 - See it: `npm run film -- bears 12 --from 17.8 --to 20.2 --every 1.2 --crop 0.45,0.15,0.5,0.8`
@@ -131,7 +131,7 @@ Mended in 8babced.
 
 ### B13. The nail stands beside the chair, not in it, and stays standing after three blows
 
-Mended in 8babced.
+Mended in d382f5b.
 **BEAR-B** · rank 2 · p12 sorry, 25–31 s. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 12 --from 26 --to 30 --every 2 --crop 0.38,0.45,0.25,0.5`
@@ -141,7 +141,7 @@ Mended in 8babced.
 
 ### B14. Mending: the small bear's back hides the nail, and Goldilocks sits with the back of her head to us before the big bear
 
-Mended in 8babced.
+Mended in d382f5b.
 **BEAR-B** · rank 2 · p12 sorry, 16–31 s. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 12 --from 21 --to 29 --every 8`
@@ -183,7 +183,7 @@ Mended in 2e9679c.
 
 ### B18. Bowls, chairs and the broken chair are gone for one page
 
-Mended in d17a2e8.
+Mended in 5f9c3cf.
 **BEAR-B** · rank 2 · p10 dream, whole page (the room below is in the picture). Tablet.
 
 - See it: `npm run film -- bears 10 --from 2.5 --to 2.5`
@@ -212,7 +212,7 @@ Mended in 62efb87.
 
 ### B22. Who speaks shows the back of the head
 
-Mended in 421deb6.
+Mended in 8607ff9.
 **BEAR-B** · rank 2 · p11 upstairs: middle bear 6.8–8 s, small bear 9.2–15.5 s; p8: big bear 17.6–18.8 s. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 11 --from 7 --to 12 --every 5 --crop 0.15,0.1,0.75,0.8`
@@ -254,7 +254,7 @@ Mended in 941ae06.
 
 ### B20. The quilt jumps up over her face; the cloud is gone before the last dream is told
 
-Mended in d17a2e8.
+Mended in 5f9c3cf.
 **BEAR-B** · rank 3 · p10 dream, 10.6–17 s. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 10 --from 10.6 --to 13 --every 1.2 --crop 0.52,0.1,0.25,0.4`
@@ -264,7 +264,7 @@ Mended in d17a2e8.
 
 ### B24. The big bear who speaks is seen from the back and cut by the left edge
 
-Mended in 872e2a0.
+Mended in e10940a.
 **BEAR-B** · rank 3 · p13 supper, 0–17 s. Tablet; with --full the button also lies over his head.
 
 - See it: `npm run film -- bears 13 --from 2 --to 10 --every 8`
@@ -284,7 +284,7 @@ Mended in 14736f2 and a393702.
 
 ### B27. The page opens while everybody is still changing pose
 
-Mended in 5270f4b.
+Mended in 1a95889.
 **BEAR-B** · rank 3 · p8 0–0.4 s, p12 0–0.9 s. Tablet, phone, calm; also with --full.
 
 - See it: `npm run film -- bears 8 --from 0 --to 0.4 --every 0.2`; `npm run film -- bears 12 --from 0 --to 0.9 --every 0.3`
@@ -365,9 +365,9 @@ Mended in 9498ff8.
 
 - X1, the portrait in the attic: mended in 7ae49ae, a small bear's drawing of his family.
 - X2, the same things in every house: mended in 83545b2, a honey pot over the fire.
-- X3, figures that drop into place: mended in 5270f4b (B27). The other pages already open in pose.
-- X4, stars: mended in 93bcb98, the shared star, its face to us.
+- X3, figures that drop into place: mended in 1a95889 (B27). The other pages already open in pose.
+- X4, stars: mended in 1706e32, the shared star, its face to us.
 - X5, smoke and steam: this tale already used the cloud with bumps.
-- X6, a present that floats to Pip: mended in b8f24de, the small bear holds the pan out and Pip takes it by the handle.
-- X7, everybody asleep at the end: with 1068a21 (B10) the bears are in bed, the lights go out and Pip lies down.
+- X6, a present that floats to Pip: mended in d62cbe6, the small bear holds the pan out and Pip takes it by the handle.
+- X7, everybody asleep at the end: with 3bf2fa2 (B10) the bears are in bed, the lights go out and Pip lies down.
 - X8, the trees close by: mended in e6f7455 (B15).
