@@ -37,7 +37,7 @@ const glassesShapes = () => [
 export function headOf(head, { skin, skinHex, hair, face, style, braids, bow, bun, glasses, wear, hood, cap }) {
   const { eyes, pupils, shut, glee, brows, mouth, smile, lines } = features(head, { brow: hair ?? '#6b3f2a', ...face });
   const { inked, plain } = details(skin, { ears: !hood, ...face });
-  const [crown, ...locks] = hair ? HAIR[style](hair) : [];
+  const [crown, ...locks] = hair ? (typeof style === 'function' ? style : HAIR[style])(hair) : [];
   // Its chin is warmer than the rest and not darker: the light falls from above, and the face must not go grey there.
   inked.push(skull({ dark: new Color(skinHex).lerp(new Color('#ffdcbc'), 0.7), light: skin.light }, face), ...(crown ? [crown] : []));
   (sparing() ? plain : inked).push(...locks);
