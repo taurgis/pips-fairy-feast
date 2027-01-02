@@ -37,7 +37,7 @@ function at(y) {
   return { y, rx: mix('rx'), rz: mix('rz'), z: mix('z') };
 }
 /** Rings of the trunk from `top` down to `low`, for what is worn on it. */
-const between = (top, low) => [at(top), ...TRUNK.filter((r) => r.y < top - 0.025 && r.y > low + 0.025), at(low)];
+const between = (top, low, near = 0.025) => [at(top), ...TRUNK.filter((r) => r.y < top - near && r.y > low + near), at(low)];
 /** The point at a height and an angle from the middle of the belly, `out` above the fur. */
 const on = (y, a, out) => {
   const r = at(y);
@@ -50,7 +50,7 @@ const front = (y, x = 0) => {
 };
 
 /** A band of cloth all round. */
-const round = (colour, top, low, off = 0.012, thick = 0.008) => sheet(between(top, low), colour, { from: -PI, to: PI, off, thick, around: 28, steps: 2 });
+const round = (colour, top, low, off = 0.012, thick = 0.008) => sheet(between(top, low, 0.01), colour, { from: -PI, to: PI, off, thick, around: 28, steps: 2 });
 
 /** What it wears, on the trunk. */
 function clothes(kind, colour) {
@@ -73,8 +73,8 @@ function clothes(kind, colour) {
     for (const s of [-1, 1]) list.push(ball([s * 0.035, 0.325, at(0.325).z - at(0.325).rz - 0.03], [0.042, 0.032, 0.022], '#f6c3cd', null, [0, 0, s * 0.5]));
   } else if (kind === 'overalls') {
     // Trousers over the seat, a bib in front and two straps over the shoulders.
-    list.push(round(colour, 0.215, -0.065, 0.012));
-    list.push(sheet(between(0.37, 0.2), colour, { from: -0.46, to: 0.46, off: 0.016, thick: 0.01, around: 9, steps: 2 }));
+    list.push(round(colour, 0.215, -0.065, 0.018));
+    list.push(sheet(between(0.37, 0.2), colour, { from: -0.46, to: 0.46, off: 0.022, thick: 0.01, around: 9, steps: 2 }));
     plain.push(block([0, 0.27, front(0.27) + 0.03], [0.1, 0.07, 0.016], '#ffd24d', 0.012, [-0.12, 0, 0]));
     for (const s of [-1, 1]) {
       list.push(rope([on(0.35, s * 0.36, 0.026), on(0.49, s * 0.66, 0.024), on(0.57, s * 1.5, 0.02), on(0.45, s * 2.5, 0.024), on(0.2, s * 2.9, 0.02)], 0.022, colour, 16));
@@ -152,7 +152,7 @@ export function legOf(body, s, { coat, wear, cloth }) {
   if (wear === 'overalls') {
     // The overalls have short trouser legs, turned up at the end.
     const out = (r, more) => ({ ...r, rx: r.rx + more, rz: (r.rz ?? r.rx) + more });
-    parts.push(loft([...rings.slice(0, 4).map((r) => out(r, 0.012)), { y: -0.14, rx: 0.128, rz: 0.134, z: 0.005 }], cloth, { around: 13, steps: 1, least: 7 }));
+    parts.push(loft([...rings.slice(0, 4).map((r) => out(r, 0.012)), { y: -0.14, rx: 0.128, rz: 0.134, z: 0.005 }], cloth, { around: 13, steps: 2, least: 7 }));
     parts.push(loft([{ y: -0.118, rx: 0.132, rz: 0.138 }, { y: -0.13, rx: 0.144, rz: 0.15 }, { y: -0.156, rx: 0.142, rz: 0.148 }, { y: -0.166, rx: 0.115, rz: 0.12 }], '#3b6aa6', { around: 13, steps: 1, least: 7 }));
   }
   thigh.add(solid(parts));
