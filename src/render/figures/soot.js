@@ -4,8 +4,8 @@
  */
 
 import { blob } from 'pips-engine/look/geo.js';
-import { Color, Quaternion, Vector3 } from 'three';
-import { rod, solid } from './shapes.js';
+import { Color, Vector3 } from 'three';
+import { rod, solid, swell } from './shapes.js';
 
 /** The middle and the radii of a head, and of a hand, as `people.js` builds them. */
 const HEAD = { c: [0, 0.36, 0], r: [0.4, 0.38, 0.368] };
@@ -13,7 +13,6 @@ const HAND = { c: [0, -0.19, 0.005], r: [0.073, 0.078, 0.07] };
 const SOOT = new Color('#3f383b');
 /** Where the soot thins out into the skin. */
 const THIN = new Color('#b48f7e');
-const UP = new Vector3(0, 1, 0);
 /** Where the middles of her glasses were, as x and y from the foot of the head, and how far they kept her clean. */
 const LENS = { x: 0.158, y: 0.385, clean: 0.142 };
 
@@ -28,24 +27,10 @@ const thinning = (far) => (x, y, z, nx, ny, nz, out) => out.copy(SOOT).lerp(THIN
 function smudge(on, [x, y, z], wide, seed) {
   const [a, b, c] = on.r;
   const middle = new Vector3(x / a, y / b, z / c).normalize();
-  const turn = new Quaternion().setFromUnitVectors(UP, middle);
   const from = new Vector3();
-  return blob(
-    {
-      c: on.c,
-      r: on.r,
-      seg: [20, 6],
-      shape: (v, u) => {
-        const round = Math.atan2(u.z, u.x);
-        const ragged = 1 + 0.26 * Math.sin(2 * round + seed) + 0.2 * Math.sin(3 * round + 2.3 * seed);
-        // The last row of a ball has half its faces: the one before lies on the edge already.
-        const out = Math.min(1, (Math.acos(u.y) / Math.PI) * 1.2) * wide * ragged;
-        v.set(Math.sin(out) * Math.cos(round), Math.cos(out), Math.sin(out) * Math.sin(round)).applyQuaternion(turn);
-        v.set(v.x * a, v.y * b, v.z * c).multiplyScalar(1.014);
-      },
-    },
-    thinning((px, py, pz) => 0.1 + (from.set((px - on.c[0]) / a, (py - on.c[1]) / b, (pz - on.c[2]) / c).angleTo(middle) / wide) ** 2),
-  );
+  const far = (px, py, pz) => 0.1 + (from.set((px - on.c[0]) / a, (py - on.c[1]) / b, (pz - on.c[2]) / c).angleTo(middle) / wide) ** 2;
+  const ragged = (round) => 1 + 0.26 * Math.sin(2 * round + seed) + 0.2 * Math.sin(3 * round + 2.3 * seed);
+  return swell(on, [x, y, z], wide, () => 1.014, thinning(far), ragged);
 }
 
 /** The soot above and beside one eye, with the clean ring where her glasses were. `s` is the side. */

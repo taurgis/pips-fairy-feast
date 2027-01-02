@@ -6,15 +6,29 @@
 
 import { Color } from 'three';
 import { collar, hips, neck, sleeves } from './clothes.js';
-import { person } from './people.js';
-import { ball, flat, loop, plank, rod, rope, solid } from './shapes.js';
+import { glow, person } from './people.js';
+import { ball, flat, loop, plank, rod, rope, solid, swell } from './shapes.js';
 import { sootOnHands, sootOnHead } from './soot.js';
 
 const HAIR = '#6b3f22';
 
-/** Cheeks as round as apples, for who has a mouth full; they show only then. */
-function fullCheeks(head, skin) {
-  const cheeks = solid([1, -1].flatMap((s) => [ball([s * 0.235, 0.24, 0.29], [0.135, 0.125, 0.12], skin), flat([s * 0.285, 0.235, 0.395], [0.06, 0.04, 0.012], '#f39a8b', [0, s * 0.55, 0])]));
+/** The middle and the radii of a head as `people.js` builds it. */
+const HEAD = { c: [0, 0.36, 0], r: [0.4, 0.38, 0.368] };
+
+/**
+ * Cheeks as round as apples, for who has a mouth full; they show only then. They swell out of the face
+ * itself, painted as the head is, with no line and no seam.
+ */
+function fullCheeks(head) {
+  const { dark, light } = glow('#ffdcbf');
+  const skin = (x, y, z, nx, ny, nz, out) => out.copy(dark).lerp(light, Math.min(1, Math.max(0, 0.55 * ((y + 0.02) / 0.76) + 0.45 * (ny * 0.5 + 0.5))));
+  const cheeks = solid(
+    [],
+    [1, -1].flatMap((s) => [
+      swell(HEAD, [s * 0.25, -0.14, 0.25], 0.62, (k) => 0.97 + 0.285 * (1 - k * k) ** 1.6, skin),
+      flat([s * 0.3, 0.2, 0.364], [0.062, 0.04, 0.016], '#f39a8b', [0.2, s * 0.62, 0]),
+    ]),
+  );
   head.add(cheeks);
   return cheeks;
 }
@@ -69,7 +83,7 @@ export function hans() {
         return pocket;
       });
       legs[0].shin.add(patch([0, -0.04, 0.078], 0.09, 0.09, '#b9825a'));
-      return { cheeks: fullCheeks(head, '#ffd9b8'), pocketLeft: left, pocketRight: right };
+      return { cheeks: fullCheeks(head), pocketLeft: left, pocketRight: right };
     },
   });
 }
@@ -133,7 +147,7 @@ export function gretel() {
       skirt.add(solid([ball([0, 0.37, 0], [0.47, 0.42, 0.4], dress, bell), ball([0, 0.37, 0.07], [0.25, 0.4, 0.4], apron, bell)]));
       skirt.add(solid([rope(waist, 0.022, '#c9573f', 24)]));
       arms[0].fore.add(patch([0, -0.03, 0.09], 0.085, 0.085, '#c9734a'));
-      return { cheeks: fullCheeks(head, '#ffdcbf') };
+      return { cheeks: fullCheeks(head) };
     },
   });
 }

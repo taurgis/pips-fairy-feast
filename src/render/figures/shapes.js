@@ -1,6 +1,6 @@
 /** @file Small helpers that make things from the shapes of pips-engine: a part with its ink line, a soft shadow. */
 
-import { Group, Mesh } from 'three';
+import { Group, Mesh, Quaternion, Vector3 } from 'three';
 import { contactShade } from 'pips-engine/look/contact.js';
 import { blob, box, cyl, merge, ring, slab, soft, tube } from 'pips-engine/look/geo.js';
 import { actorInk, plainMaterial } from 'pips-engine/look/materials.js';
@@ -72,6 +72,34 @@ export function rope(path, r, colour, steps = 10) {
     radius: typeof r === 'function' ? r : () => r,
     color: (t, a, out) => out.set(colour).multiplyScalar(0.82 + 0.18 * Math.sin(a)),
   });
+}
+
+const UP = new Vector3(0, 1, 0);
+/**
+ * A patch that lies on a ball or an egg and may stand out from it: a smudge, a full cheek. `at` is where
+ * its middle is, seen from the middle of `on`; `wide` is an angle; `lift` says how far out a point is,
+ * from 1 on the skin, by how near the edge it is (0 to 1); `edge` makes the outline uneven.
+ * @param {{ c: number[], r: number[] }} on @param {number[]} at @param {number} wide
+ * @param {(k: number) => number} lift @param {any} spec see `paint` @param {(round: number) => number} [edge]
+ */
+export function swell({ c, r }, [x, y, z], wide, lift, spec, edge = () => 1) {
+  const turn = new Quaternion().setFromUnitVectors(UP, new Vector3(x / r[0], y / r[1], z / r[2]).normalize());
+  return blob(
+    {
+      c,
+      r,
+      seg: [20, 6],
+      shape: (v, u) => {
+        const about = Math.atan2(u.z, u.x);
+        // The last row of a ball has half its faces: the one before lies on the edge already.
+        const k = Math.min(1, (Math.acos(u.y) / Math.PI) * 1.2);
+        const out = k * wide * edge(about);
+        v.set(Math.sin(out) * Math.cos(about), Math.cos(out), Math.sin(out) * Math.sin(about)).applyQuaternion(turn);
+        v.set(v.x * r[0], v.y * r[1], v.z * r[2]).multiplyScalar(lift(k));
+      },
+    },
+    spec,
+  );
 }
 
 /** The shapes in `inked` get an ink line, those in `plain` do not. */
