@@ -3,14 +3,15 @@
  * splinters. Each kind is one instanced picture.
  */
 
-import { BoxGeometry, InstancedMesh, MeshBasicMaterial, Object3D, OctahedronGeometry } from 'three';
+import { BoxGeometry, InstancedMesh, MeshBasicMaterial, Object3D } from 'three';
 import { cloudShape } from '../../render/cloud.js';
+import { starShape } from '../../render/stage/particles.js';
 
 /**
  * @param {import('three').Object3D} scene @param {import('three').BufferGeometry} shape
- * @param {{ colour: string, n: number, opacity?: number, spin?: boolean, swell?: boolean }} kind
+ * @param {{ colour: string, n: number, opacity?: number, spin?: boolean, turn?: boolean, swell?: boolean }} kind
  */
-function pool(scene, shape, { colour, n, opacity = 1, spin = false, swell = false }) {
+function pool(scene, shape, { colour, n, opacity = 1, spin = false, turn = false, swell = false }) {
   const material = new MeshBasicMaterial({ color: colour, vertexColors: Boolean(shape.getAttribute('color')), toneMapped: false, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
   const mesh = new InstancedMesh(shape, material, n);
   mesh.frustumCulled = false;
@@ -45,6 +46,8 @@ function pool(scene, shape, { colour, n, opacity = 1, spin = false, swell = fals
         const k = Math.sin(Math.PI * Math.min(1, 0.12 + q.t * 0.88));
         at.scale.setScalar(q.size * (swell ? 0.5 + q.t * 0.8 : 1) * k);
         if (spin) at.rotation.set(q.t * 5 + live, q.t * 7, 0);
+        // A flat one turns with its face to us, or it would vanish edge on.
+        if (turn) at.rotation.set(0, 0, q.t * 4 + live);
         at.updateMatrix();
         mesh.setMatrixAt(live, at.matrix);
         live += 1;
@@ -60,7 +63,7 @@ function pool(scene, shape, { colour, n, opacity = 1, spin = false, swell = fals
 export function createFx(scene) {
   const steam = pool(scene, cloudShape(1), { colour: '#ffffff', n: 48, opacity: 0.42, swell: true });
   const dust = pool(scene, cloudShape(1), { colour: '#fff1d8', n: 30, opacity: 0.85, swell: true });
-  const stars = pool(scene, new OctahedronGeometry(1), { colour: '#ffd24d', n: 40, spin: true });
+  const stars = pool(scene, starShape(1), { colour: '#ffd24d', n: 40, turn: true });
   const chips = pool(scene, new BoxGeometry(1, 0.35, 0.3), { colour: '#c78a52', n: 16, spin: true });
   const all = [steam, dust, stars, chips];
   const rnd = (a, b) => a + Math.random() * (b - a);

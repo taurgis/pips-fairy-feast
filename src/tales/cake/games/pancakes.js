@@ -11,6 +11,10 @@ import { clamp, spot, TAP, timers, shows } from '../../../render/stage/kit.js';
 /** Where the pan is held for the game, large and in the middle. */
 const PAN = Object.freeze([0.15, 1.28, 0.75]);
 const SIZE = 1.75;
+/** The second one: about as wide as his hair, so that it goes through the window of the cage. */
+const BERET = 1.35;
+/** The top of his hair, in his head. */
+const CROWN = Object.freeze([0.02, 0.81, -0.02]);
 /** How high a pancake lies in the pan. */
 const IN_PAN = 0.14;
 
@@ -82,30 +86,18 @@ export function pancakesAct({ theatre, cast, sound, shut }) {
         free();
       });
     } else if (which === 1) {
-      // In front of the window of his cage first, and then down through it onto his head.
+      // In front of the window of his cage first, and then in through it onto the top of his hair.
       const before = [PEN.x + 0.05, 1.95, 0.45];
       fly(cake, before, Math.min(0.7, up), 1, 0.7, () => {
         sound('turn');
-        const head = [PEN.x + 0.04, 1.42, PEN.z + 0.18];
-        cast.arc(cake.position, { x: head[0], y: head[1], z: head[2] }, 0.35, 0.05, (k) => {
-          cake.rotation.x = 0.45 * k;
-          cake.scale.setScalar(SIZE + k * 0.3);
-          if (k < 1) return;
-          flap(head);
-          hans.do('gasp');
-          sound('giggle');
-          pip.setPose('cheer');
-          clock.later(0.7, () => hans.do('eat'));
-          clock.later(1.5, () => {
-            sound('munch');
-            cast.arc(cake.scale, { x: 0.01, y: 0.01, z: 0.01 }, 0.8, 0, (s) => {
-              cake.visible = s < 1;
-            }, true);
-            pip.setPose(null);
-          });
-          free();
+        hans.group.updateMatrixWorld(true);
+        const crown = hans.head.localToWorld(hans.group.position.clone().set(...CROWN));
+        cast.arc(cake.position, { x: crown.x, y: crown.y, z: crown.z }, 0.35, 0.18, (k) => {
+          cake.rotation.x = 0.18 * k;
+          if (k >= 1) onHead(cake, free);
         });
       });
+      cast.arc(cake.scale, { x: BERET, y: BERET, z: BERET }, 0.7, 0, undefined, true);
     } else {
       // Up, out of the picture, and nothing comes down for a while.
       theatre.box(0.1, 2, 7, 4.2, [-0.4, 2.2, 6.6, 6.2]);
@@ -129,6 +121,28 @@ export function pancakesAct({ theatre, cast, sound, shut }) {
     }
   }
 
+  /** On his head like a beret, and it moves with him until he eats it. */
+  function onHead(cake, free) {
+    const worn = cake.scale.x / hans.head.getWorldScale(hans.group.position.clone()).x;
+    hans.head.add(cake);
+    cake.position.set(...CROWN);
+    cake.rotation.set(0.18, 0, 0.2);
+    cake.scale.setScalar(worn);
+    flap([hans.group.position.x, 1.5, hans.group.position.z]);
+    hans.do('gasp');
+    sound('giggle');
+    pip.setPose('cheer');
+    clock.later(0.7, () => hans.do('eat'));
+    clock.later(1.5, () => {
+      sound('munch');
+      cast.arc(cake.scale, { x: 0.01, y: 0.01, z: 0.01 }, 0.8, 0, (s) => {
+        cake.visible = s < 1;
+      }, true);
+      pip.setPose(null);
+    });
+    free();
+  }
+
   function onHat(cake) {
     // On her hat, a little to one side, and it stays there when she moves.
     witch.hat.add(cake);
@@ -146,12 +160,15 @@ export function pancakesAct({ theatre, cast, sound, shut }) {
       witch.want = { upRx: 2.3, elR: 1.6, headR: 0.15 };
     });
     clock.later(0.9, () => {
-      const drop = items.syrup;
-      witch.head.add(drop);
-      drop.visible = true;
-      drop.position.set(0.02, 0.27, 0.56);
-      drop.scale.setScalar(0.3);
-      cast.arc(drop.scale, { x: 1.5, y: 1.8, z: 1.5 }, 1, 0, undefined, true);
+      // From the pancake over the brim of her hat, to drip in front of her glasses.
+      const { run, drop } = items.syrup.userData;
+      witch.hat.add(items.syrup);
+      items.syrup.visible = true;
+      items.syrup.position.set(0.15, 0.01, 0.55);
+      run.scale.set(1, 0.05, 0.05);
+      drop.scale.setScalar(0.01);
+      cast.arc(run.scale, { x: 1, y: 1, z: 1 }, 0.6, 0, undefined, true);
+      clock.later(0.6, () => cast.arc(drop.scale, { x: 1.5, y: 1.8, z: 1.5 }, 1, 0, undefined, true));
       sound('soft');
       hans.do('laugh');
       gretel.do('hush');

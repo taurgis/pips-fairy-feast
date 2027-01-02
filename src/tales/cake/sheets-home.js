@@ -14,7 +14,7 @@ export const CROSS = Object.freeze({
   bank: [-1.25, NEAR - 0.35],
   there: [1.05, FAR + 0.5],
   // Whoever waits stands left of the way the duck swims, so nobody hides it.
-  wait: { gretel: [-1.55, NEAR + 0.25], hans: [-2.5, NEAR + 0.6], pip: [-3.35, NEAR + 1.3] },
+  wait: { gretel: [-1.55, NEAR + 0.25], hans: [-2.5, NEAR + 0.6], pip: [-3.65, NEAR + 1.4] },
   landed: { gretel: [1.25, FAR - 0.7], hans: [2.4, FAR - 0.45], pip: [0.05, FAR - 0.8] },
 });
 /** The pebbles as they are met on the way home: the last one laid comes first. */
@@ -72,17 +72,17 @@ export function homeSheets(S) {
       const { path } = places;
       path.reset('dawn');
       dim(0.12);
-      const start = along(Math.min(LONG, HOMEWARD[0] + 0.9));
+      const start = along(Math.min(LONG, HOMEWARD[0] + 0.5));
       go.hans.put(start[0], start[1], -1.9);
-      go.gretel.put(start[0] + 1.05, start[1] + 0.25, -1.9);
-      go.pip.put(start[0] + 1.95, start[1] - 0.35, -1.9);
+      go.gretel.put(start[0] + 0.95, start[1] + 0.25, -1.9);
+      go.pip.put(start[0] + 1.75, start[1] - 0.35, -1.9);
       stones.slice(0, 6).forEach((stone, i) => {
         const [x, z] = along(HOMEWARD[i]);
         stone.group.visible = true;
         stone.group.position.set(x, 0, z);
         stone.shine(0);
       });
-      box(1.5, 0.95, 6, 3.5, [1.75, 0.95, 4.8, 5.2]);
+      box(2.1, 0.95, 6.4, 3.5, [2.5, 0.95, 5, 5.4]);
       later(L(0, 0.5), () => {
         stones[0].shine(1);
         sound('tune5');

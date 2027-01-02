@@ -1,16 +1,37 @@
 /**
- * @file The little bone: push it through the bars. Her fingers already feel about in the air; she feels it
- * with her nose close, measures it with a ruler, tastes it and knocks on it, while Hansel grins behind it
- * with a pancake.
+ * @file The little bone: push it through the bars. Hansel holds it by one end all the time. Her fingers
+ * already feel about in the air; she feels it with her nose close, measures it with a ruler, tastes it and
+ * knocks on it, while Hansel laughs behind it.
  */
 
+import { Vector3 } from 'three';
 import { PEN } from '../sheets-house.js';
 import { clamp, spot, TAP, timers, shows } from '../../../render/stage/kit.js';
 
 /** Where the bone is at first, just inside the bars, and where her fingers find it. */
 const FROM = Object.freeze([PEN.x + 0.5, 1.05, -0.3]);
 const TO = Object.freeze([-2.45, 1.12, 0.2]);
-const SIZE = 1.5;
+export const SIZE = 1.5;
+/** Half its length, less the little that his fist is round. */
+const HALF = 0.28;
+const ALONG = new Vector3(1, 0, 0);
+const palm = new Vector3();
+const way = new Vector3();
+
+/** His left arm as far out as the bone has come: 0 drawn in, 1 stretched. */
+export const holds = (k) => ({ upLx: 0.55 + k * 0.85, elL: 1.5 - k * 1.3 });
+
+/**
+ * The bone with one end in his hand and the other towards her.
+ * @param {any} who Hansel @param {import('three').Object3D} bone
+ */
+export function inHand(who, bone) {
+  who.group.updateMatrixWorld(true);
+  who.hand.getWorldPosition(palm);
+  way.set(TO[0], TO[1], TO[2]).sub(palm).normalize();
+  bone.position.copy(palm).addScaledVector(way, HALF);
+  bone.quaternion.setFromUnitVectors(ALONG, way);
+}
 
 /** @param {import('../set.js').Stage} stage */
 export function boneAct({ theatre, cast, sound }) {
@@ -18,7 +39,6 @@ export function boneAct({ theatre, cast, sound }) {
   const { items, fx } = cast;
   const clock = timers();
   const { bone, ruler } = items;
-  const cake = items.cakes[0];
   let k = 0;
   let shown = 0;
   let pushed = false;
@@ -28,6 +48,8 @@ export function boneAct({ theatre, cast, sound }) {
   let taps = 0;
 
   const at = (v) => [FROM[0] + (TO[0] - FROM[0]) * v, FROM[1] + (TO[1] - FROM[1]) * v, FROM[2] + (TO[2] - FROM[2]) * v];
+  /** Where the bone is on the screen, for the finger. */
+  const where = () => bone.position.toArray();
   const knock = () => {
     sound('knock');
     fx.spark(at(1), 3);
@@ -41,11 +63,11 @@ export function boneAct({ theatre, cast, sound }) {
     k = 1;
     finger = null;
     sound('click');
-    witch.want = { pitch: 0.45, upRx: 1.35, elR: 0.5, upLx: 1.1, elL: 0.9, headP: 0.15 };
+    witch.want = { pitch: 0.3, upRx: 1.35, elR: 0.5, upLx: 1.1, elL: 0.9, headP: 0.05 };
     pip.setPose(null);
     clock.later(0.5, () => {
       ruler.visible = true;
-      ruler.position.set(TO[0] - 0.3, TO[1] + 0.12, TO[2] + 0.12);
+      ruler.position.set(TO[0] - 0.34, TO[1] - 0.16, TO[2] + 0.12);
       ruler.scale.setScalar(1.2);
       sound('scrape');
       witch.do('nod');
@@ -55,12 +77,6 @@ export function boneAct({ theatre, cast, sound }) {
       ruler.visible = false;
       witch.do('eat');
       sound('munch');
-      // Behind the bone, a pancake comes out.
-      cast.hold('hans', cake, [0.05, -0.02, 0.14]);
-      cake.scale.setScalar(0.8);
-      cake.rotation.x = 1.3;
-      hans.want = { upRx: 0.9, elR: 1.6 };
-      hans.do('eat');
     });
     clock.later(2.4, () => {
       witch.do('point');
@@ -81,10 +97,6 @@ export function boneAct({ theatre, cast, sound }) {
     },
     start() {
       theatre.box(-2.35, 1.2, 3.7, 2.7, [-2.4, 1.25, 3, 3.6]);
-      bone.visible = true;
-      cast.drop(bone, at(0));
-      bone.scale.setScalar(SIZE);
-      hans.want = { upRx: 1.2, elR: 0.2 };
       hans.look(at(1));
       pip.look(at(0));
     },
@@ -92,7 +104,7 @@ export function boneAct({ theatre, cast, sound }) {
     touch(px, py, down) {
       if (pushed) return false;
       if (down) {
-        const hit = theatre.nearest([{ what: 'bone', at: at(k), r: 1.1, run() {} }], px, py);
+        const hit = theatre.nearest([{ what: 'bone', at: where(), r: 1.1, run() {} }], px, py);
         if (!hit) return false;
         const a = theatre.onScreen(...at(0));
         const b = theatre.onScreen(...at(1));
@@ -131,12 +143,12 @@ export function boneAct({ theatre, cast, sound }) {
     },
     coach() {
       if (pushed || finger) return null;
-      const from = spot(theatre, at(k), 0.4);
+      const from = spot(theatre, where(), 0.4);
       const to = theatre.onScreen(...at(1));
       return { kind: 'drag', at: [from], to: { x: to.x, y: to.y } };
     },
     help() {
-      shows(pip, at(k), sound);
+      shows(pip, where(), sound);
       shown = 0.8;
     },
     update(dt) {
@@ -146,19 +158,18 @@ export function boneAct({ theatre, cast, sound }) {
       if (after >= 0) after += dt;
       if (ruler.visible) ruler.rotation.z = Math.sin(time * 6) * 0.06;
       if (pushed) {
-        bone.position.set(...at(1));
+        hans.want = holds(1);
         return;
       }
       // Her fingers feel about in the air, and the bone nudges towards them.
       const feel = theatre.calm ? 0 : Math.sin(time * 5);
       witch.want = { pitch: 0.3, upRx: 1.3 + feel * 0.22, elR: 0.7 - feel * 0.25, upLx: 0.5 };
       const asks = finger || theatre.calm ? 0 : Math.max(0, Math.sin(time * 3.4)) * 0.09 + shown * 0.2;
-      bone.position.set(...at(clamp(k + asks)));
+      hans.want = holds(clamp(k + asks));
     },
     stop() {
       clock.clear();
       finger = null;
-      hans.want = {};
       witch.want = {};
     },
   };

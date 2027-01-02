@@ -101,6 +101,8 @@ Mended in 447254b.
 - Likely cause: src/tales/feast/sheets-end.js `sleep()` `pip.setPose('tired')`: this pose of pips-engine does not bring the tail to the nose; give this page its own tail curl or extend the pose. Lantern: places/night.js line 20 `LANTERN` [0.75, 0, 1.4] against the lying place PIP_AT + [0.05, 0.35]: move it about 0.6 to the right.
 - Shared: yes (the sleeping pose comes from pips-engine; the lantern is of this tale)
 
+The tail is mended in 63dbb1e: the sleeping pose of pips-engine 0.53.0 draws it over his nose. The lantern is a matter of this tale.
+
 ### F11. "We are sorry": nobody is sorry
 **FEAST-D** · rank 1 · p12 door, 0 to 6 s, sentences 1 to 3. Tablet, phone and calm.
 

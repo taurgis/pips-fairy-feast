@@ -15,6 +15,8 @@ import { puffs, walker } from '../../render/stage/walk.js';
 import { basket as makeBasket } from './places/parts.js';
 import { cakeProps, RADIUS } from './cake-props.js';
 import { flutter } from './flutter.js';
+import { fourQuestions } from './four.js';
+import { picked } from './picked.js';
 import { bees, hungHood, knife, slipper, stones, tallFlowers } from './game-props.js';
 import { rugBump } from './rug-bump.js';
 import { bottle, capShapes, fallingCap, hanky, hunter as makeHunter, needle, posy, scissors } from './props.js';
@@ -50,6 +52,7 @@ export function createCast(scene, { preset, sound, calm }) {
   const actors = { pip, wolf, red, mother: mam, grandma, hunter };
   for (const actor of Object.values(actors)) scene.add(actor.group);
 
+  const four = fourQuestions(scene, wolf);
   const basket = makeBasket();
   const cakeSet = cakeProps();
   const plate = cakeSet.object;
@@ -236,52 +239,7 @@ export function createCast(scene, { preset, sound, calm }) {
     }
   }
 
-  const hand = new Vector3();
-  const bag = new Vector3();
-  /** @param {any} flower @param {number} dt */
-  function fly(flower, dt) {
-    const u = flower.userData;
-    if (u.wait) {
-      u.wait -= dt;
-      if (u.wait <= 0) {
-        u.wait = 0;
-        u.gone = 0.001;
-        sound('pop');
-      }
-      return;
-    }
-    if (!u.gone || u.away) return;
-    u.gone += dt;
-    red.arms[1].hand.getWorldPosition(hand);
-    if (basket.visible) basket.getWorldPosition(bag);
-    else red.head.getWorldPosition(bag);
-    const stay = u.slow ? 1.05 : 0;
-    const a = u.slow ? ease(u.gone / 0.22) : 0;
-    const b = ease((u.gone - stay) / 0.6);
-    const x = u.x + (hand.x - u.x) * a;
-    const y = (hand.y - 0.24) * a;
-    const z = u.z + (hand.z + 0.06 - u.z) * a;
-    flower.position.set(x + (bag.x - x) * b, y + (bag.y - y) * b + Math.sin(b * Math.PI) * 0.5, z + (bag.z - z) * b);
-    flower.scale.setScalar(1 - b * 0.6);
-    flower.rotation.z = b * 2.2 + (u.slow ? -0.25 * a * (1 - b) : 0);
-    if (u.gone >= stay + 0.6) {
-      u.away = true;
-      show(flower, false);
-      red.hop(0.03);
-    }
-  }
-
-  /** The flowers back where they grow. @param {any[]} flowers */
-  function regrow(flowers) {
-    for (const f of flowers) {
-      const u = f.userData;
-      u.x ??= f.position.x;
-      u.z ??= f.position.z;
-      Object.assign(u, { gone: 0, wait: 0, away: false });
-      show(f, true);
-      f.position.set(u.x, 0, u.z);
-    }
-  }
+  const { fly, regrow } = picked({ red, basket, sound });
 
   return {
     actors,
@@ -290,6 +248,7 @@ export function createCast(scene, { preset, sound, calm }) {
     basket,
     plate,
     lumps: LUMPS,
+    four,
     sneeze,
     things,
     arc,
@@ -336,9 +295,10 @@ export function createCast(scene, { preset, sound, calm }) {
         fox.look(null);
       }
       wolf.cap(false);
+      four.reset();
       wolf.belly.set(0);
       wolf.belly.seam(false);
-      Object.assign(wolf.turned, { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0 });
+      Object.assign(wolf.turned, { headX: 0, headY: 0, headZ: 0, earL: 0, earR: 0, neck: 0 });
       wolf.gape(false);
       wolf.doze(false);
       wolf.lie(false, true);
@@ -366,6 +326,7 @@ export function createCast(scene, { preset, sound, calm }) {
     update(dt, flowers = []) {
       for (const [who, w] of Object.entries(go)) if (actors[who].group.visible) w.update(dt, calm());
       for (const actor of Object.values(actors)) if (actor.group.visible) actor.update(dt);
+      four.update(dt, calm());
       // A fox that comes down from a leap sends up dust.
       for (const fox of [pip, wolf]) {
         if (fox.landed !== landed.get(fox)) {

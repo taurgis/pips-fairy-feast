@@ -1,5 +1,5 @@
 /**
- * @file The house of cake in its clearing: a roof of biscuits, a door that opens, and three pieces that come
+ * @file The house of cake in its clearing: a roof of biscuits, a door that opens, and pieces that come
  * off. Flowers at its feet, the deep wood round it.
  */
 
@@ -32,9 +32,9 @@ export function sweet() {
   const house = cakeHouse();
   house.group.position.z = HOME_Z;
   g.add(house.group);
-  const { door, shutter, knob, tile } = house;
+  const { door, shutter, knob, tile, morsels } = house;
   /** Where the loose pieces sit, to put them back. */
-  const home = [tile, shutter, knob].map((piece) => ({ piece, parent: piece.parent, at: piece.position.clone(), turn: piece.rotation.clone(), size: piece.scale.clone() }));
+  const home = [tile, shutter, knob, morsels.gretel.piece, morsels.hans.piece].map((piece) => ({ piece, parent: piece.parent, at: piece.position.clone(), turn: piece.rotation.clone(), size: piece.scale.clone() }));
   return {
     group: g,
     land,
@@ -51,10 +51,12 @@ export function sweet() {
         piece.scale.copy(size);
         piece.visible = true;
       }
+      for (const { gap } of Object.values(morsels)) gap.visible = false;
     },
     /** What was eaten on the page before is gone. */
     eaten() {
       for (const { piece } of home) piece.visible = false;
+      for (const { gap } of Object.values(morsels)) gap.visible = true;
     },
     update(t, calm) {
       land.update(t, calm);
