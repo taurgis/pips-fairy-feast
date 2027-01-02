@@ -190,11 +190,7 @@ export function lateSheets(S) {
       home.covers.b3.flatly.visible = false;
       home.covers.b3.hump.visible = true;
       // Downstairs it is still as they found it.
-      cast.set(1);
-      things.bowls.b1.userData.left(0.6);
-      things.bowls.b2.userData.left(0.55);
-      things.bowls.b3.userData.left(0);
-      cast.seats('broken');
+      cast.showLeft();
       for (const who of BEARIES) {
         go[who].put(...DREAMERS[who], 0);
         bears[who].look([BEDS.b3.x, ROOM.up + 1, 0]);

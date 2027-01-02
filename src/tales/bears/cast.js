@@ -12,7 +12,7 @@ import { createWolf } from '../../render/figures/wolf.js';
 import { CLOTH } from '../../render/figures/wolf-cloth.js';
 import { walker } from '../../render/stage/walk.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
-import { breakSmall, seats } from './chairs.js';
+import { breakSmall, leftBehind, seats } from './chairs.js';
 import { createFx } from './fx.js';
 import { bird, blob, cheeks, dreamCloud, icicle, moss } from './props.js';
 import { BEDS, BOWLS, CHAIRS, ROOM } from './places/home.js';
@@ -74,8 +74,9 @@ export function createCast(scene, { preset, sound, calm }) {
     dream: dreamCloud(),
     blob: blob(),
     pan: pan(),
+    left: leftBehind(BOWLS, { b1: 0.6, b2: 0.55, b3: 0 }),
   };
-  const loose = [...Object.values(things.bowls), ...Object.values(things.cups), ...Object.values(things.chairs), ...['spoon', 'hammer', 'nail', 'screw', 'pot', 'ladle', 'slipper', 'moth', 'patch', 'moss', 'icicle', 'cheeks', 'moustache', 'bird', 'dream', 'blob', 'pan'].map((name) => things[name])];
+  const loose = [...Object.values(things.bowls), ...Object.values(things.cups), ...Object.values(things.chairs), ...['spoon', 'hammer', 'nail', 'screw', 'pot', 'ladle', 'slipper', 'moth', 'patch', 'moss', 'icicle', 'cheeks', 'moustache', 'bird', 'dream', 'blob', 'pan', 'left'].map((name) => things[name])];
   for (const thing of loose) scene.add(thing);
 
   const sitting = new Set();
@@ -192,6 +193,8 @@ export function createCast(scene, { preset, sound, calm }) {
     things,
     arc,
     set,
+    /** The room below as they found it, for a page that only looks at it. */
+    showLeft: () => (things.left.visible = true),
     seats: (small = 'whole') => seats(things, small),
     tuck,
     /** Puts every loose thing away, for another place in the middle of a page. */

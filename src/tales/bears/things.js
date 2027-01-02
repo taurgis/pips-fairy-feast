@@ -17,8 +17,8 @@ const PORRIDGE = '#f1dca6';
 const DOTS = Object.freeze({ b1: 3, b2: 2, b3: 1 });
 const WOOD = { b1: '#8d5a35', b2: '#a86f45', b3: '#c78a52' };
 
-/** A bowl in its owner's colour, with porridge that can be eaten away. @param {'b1'|'b2'|'b3'} who */
-export function bowl(who) {
+/** The loose parts of a bowl, before they are made into one picture. @param {'b1'|'b2'|'b3'} who */
+export function bowlParts(who) {
   const r = BOWL[who];
   const h = r * 0.72;
   const g = new Group();
@@ -35,20 +35,24 @@ export function bowl(who) {
   ));
   const fill = placed(solid([], [ball([0, 0, 0], [r * 0.9, r * 0.17, r * 0.9], PORRIDGE), flat([r * 0.25, r * 0.16, r * 0.2], [r * 0.16, r * 0.03, r * 0.16], '#e2a43b')]), 0, h - r * 0.08, 0);
   g.add(fill);
+  return { g, fill, h, r };
+}
+
+/** How much porridge is left in a baked bowl, 0 to 1. */
+export function fillTo(porridge, h, r, k) {
+  show(porridge, k > 0.02);
+  if (k <= 0.02) return;
+  porridge.position.y = h - r * 0.08 - (1 - k) * h * 0.55;
+  porridge.scale.set(0.45 + 0.55 * k, 1, 0.45 + 0.55 * k);
+}
+
+/** A bowl in its owner's colour, with porridge that can be eaten away. @param {'b1'|'b2'|'b3'} who */
+export function bowl(who) {
+  const { g, fill, h, r } = bowlParts(who);
   // One picture for bowl and porridge: each of them apart would cost four times as much to draw.
   const made = bake(g);
   const porridge = made.bone(fill);
-  made.object.userData = {
-    high: h,
-    r,
-    /** How much is left, 0 to 1. */
-    left(k) {
-      show(porridge, k > 0.02);
-      if (k <= 0.02) return;
-      porridge.position.y = h - r * 0.08 - (1 - k) * h * 0.55;
-      porridge.scale.set(0.45 + 0.55 * k, 1, 0.45 + 0.55 * k);
-    },
-  };
+  made.object.userData = { high: h, r, left: (k) => fillTo(porridge, h, r, k) };
   return made.object;
 }
 
@@ -66,8 +70,8 @@ export function spoon(long = 0.42, colour = '#c78a52') {
   return g;
 }
 
-/** A chair for one of them. The smallest is made of loose parts, so that it can come to pieces. */
-export function chair(who) {
+/** The loose parts of a chair, before they are made into one picture. @param {'b1'|'b2'|'b3'} who */
+export function chairParts(who) {
   const [h, w] = [SEAT[who], WIDE[who]];
   const wood = WOOD[who];
   const t = who === 'b1' ? 0.1 : who === 'b2' ? 0.085 : 0.07;
@@ -91,6 +95,12 @@ export function chair(who) {
     // A heart in the top rail, or one knob each.
     flat([0, h * 0.82, t * 0.45], [t * 0.45, t * 0.45, 0.012], '#fff0d6'),
   ], 0, h, -w * 0.36);
+  return { g, legs, seat, back, h, w };
+}
+
+/** A chair for one of them. The smallest is made of loose parts, so that it can come to pieces. */
+export function chair(who) {
+  const { g, legs, seat, back, h, w } = chairParts(who);
   // One picture that can still fall apart: every part is a bone of it.
   const made = bake(g);
   made.object.userData = { legs: legs.map((leg) => made.bone(leg)), seat: made.bone(seat), back: made.bone(back), h, w };
