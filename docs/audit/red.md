@@ -24,6 +24,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Shared: yes (people.js), or mended for the hunter alone in props.js.
 
 ### R3. The inside of his mouth comes out through the top of his snout
+Mended in d1a7ddd.
+
 **FIG** · rank 1 · Page 9, 31.35–31.40 s, when the big mouth of "wat heb je een grote mond" shuts. Tablet (calm shows him from the front there).
 
 - See it: `npm run film -- red 9 --full 31.4`
@@ -74,6 +76,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/red/games/cake.js hands out all pieces; src/tales/red/cast.js:203–206 hides the plate when it is empty. Nothing in sheets-end.js hangs on `L(10)` but the camera.
 
 ### R9. "Something is moving": nothing moves
+Mended in d1a7ddd (the bumps and the rocking head). The hunter cut by the edge and his pointing are in the tale's own package.
+
 **FIG** · rank 1 · Page 10, 10.4–12.6 s, "Er beweegt iets". Tablet, phone, calm.
 
 - See it: `npm run film -- red 10 --from 10.4 --to 12.6 --every 0.2 --cols 4 --rows 3 --cell 440`
@@ -109,6 +113,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 ## Looks unfinished
 
 ### R13. Three big stones, and his tummy stays slim
+Mended in d1a7ddd for the tummy: fuller with each stone, round stones in the fur, a flat opening. Red bringing the stones and the camera are in the tale's own package.
+
 **FIG** · rank 2 · Page 11, 8–20 s, "Toen wilde de wolf opstaan. Maar plof!" Tablet, phone, calm.
 
 - See it: `npm run film -- red 11 --full 2,19`
@@ -243,6 +249,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Taste: partly. See "Choices" in [`pictures.md`](pictures.md).
 
 ### R29. A row of grey rivets on his flank
+Mended in d1a7ddd.
+
 **FIG** · rank 2 · Page 5, 12–18 s, and pages 6, 9 and 10 whenever his full tummy is seen from the side. Tablet, phone, calm.
 
 - See it: `npm run film -- red 5 --full 14.95`

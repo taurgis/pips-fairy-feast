@@ -91,7 +91,8 @@ export function towerAct(stage) {
     if (placed === CLIMB.length) {
       clock.later(0.3, () => {
         /** @type {any} */ (actors.cock).do('flap');
-        pip.setPose('cheer');
+        pip.hop(0.14);
+        pip.poke(1);
       });
       clock.later(2.4, roll);
     }
