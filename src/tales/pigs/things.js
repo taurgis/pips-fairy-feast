@@ -3,7 +3,7 @@
 import { Group, Mesh, MeshBasicMaterial, CircleGeometry } from 'three';
 import { ball, block, loop, rod, rope, solid } from '../../render/figures/shapes.js';
 import { BRICKS } from './houses/brick.js';
-import { kerchief } from './wolf-tricks.js';
+import { kerchief } from '../../render/figures/wolf-cloth.js';
 
 /** A black pot with two ears, full of water. */
 export function pot() {

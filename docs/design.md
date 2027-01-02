@@ -15,7 +15,7 @@ All tales happen in the same wood. Every house is a tale. What Pip is given in o
 | 5 | The Bremen town musicians | the pumpkin | the stolen spoons, and music for the feast |
 | 6 | Cinderella | the pumpkin lantern, the spoons, the musicians | the feast for the whole wood |
 
-**The same wolf** plays in all six. He begins as the wolf of the old tale, who takes without asking, and ends as a guest who knocks and says please. So six tales become one story, and the fear goes without a word about it. Every tale also stands on its own: who skips one misses nothing that is needed.
+**The same wolf** plays in all six. He begins as the wolf of the old tale, who takes without asking, is given the handkerchief in the second tale and wears it from then on, also in the wood, and ends as a guest who knocks and says please. So six tales become one story, and the fear goes without a word about it. Every tale also stands on its own: who skips one misses nothing that is needed.
 
 Page by page: [`tales.md`](tales.md).
 

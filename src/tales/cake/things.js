@@ -1,6 +1,6 @@
 /**
  * @file The small things of this tale that somebody holds, lays down or carries: pebbles and the moon, bread
- * and crumbs, the pan and its pancakes, the bone, the old woman's ruler, pearls, the porridge pan, the handkerchief and the
+ * and crumbs, the pan and its pancakes, the bone, the old woman's ruler, pearls, the porridge pan, a cloth and the
  * pumpkin. All of one colour each, so that they are cheap, and each can be told by its shape.
  */
 
@@ -130,7 +130,7 @@ export function porridge() {
   ]);
 }
 
-/** Grandmother's handkerchief, held out to catch what falls: white with a red hem, its four corners up. */
+/** A kitchen cloth, held out to catch what falls: white with a wide blue hem, its four corners up. The handkerchief is the wolf's. */
 export function cloth() {
   const bowl = (high, colour, wide) => ball([0, high, 0], [wide, 0.1, wide], colour, (v, u) => {
     // Hollow, and highest at the corners.
@@ -139,7 +139,7 @@ export function cloth() {
     v.multiplyScalar(1 + 0.2 * corner * out);
     v.y = high + (out ** 3) * (0.1 + 0.1 * corner) + (u.y < 0 ? -0.012 : 0);
   }, null, [32, 12]);
-  return solid([bowl(0.02, '#e2455a', 0.3)], [bowl(0.033, '#fffdf4', 0.262)]);
+  return solid([bowl(0.02, '#4f86b5', 0.3)], [bowl(0.033, '#fffdf4', 0.235)]);
 }
 
 /** A thick pile of one kind of blanket of leaves: many leaves in one mound, its foot at the origin. */

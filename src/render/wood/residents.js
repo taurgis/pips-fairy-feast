@@ -5,14 +5,18 @@ import { butterflies } from 'pips-engine/world/life/butterflies.js';
 import { owl } from 'pips-engine/world/life/owls.js';
 import { rod, shadow, solid } from '../figures/shapes.js';
 import { createWolf } from '../figures/wolf.js';
+import { CLOTH, tie } from '../figures/wolf-cloth.js';
 import { piggies } from './piggies.js';
 
 const STUMP = 0.55;
+/** From above his head hides most of the handkerchief: it is larger here. */
+const WORN = 1.5;
 
 /** @param {{ preset: 'saver'|'balanced'|'high', sound(name: string): void, calm(): boolean }} world */
 export function residents({ preset, sound, calm }) {
   const group = new Group();
-  const wolf = createWolf({ preset, plain: true });
+  const wolf = createWolf({ preset, plain: true, more: CLOTH });
+  tie(wolf, false);
   wolf.group.scale.setScalar(1.25);
   wolf.group.add(shadow(0.42, 0.5));
   const stump = solid([
@@ -34,6 +38,8 @@ export function residents({ preset, sound, calm }) {
     group,
     wolf,
     pigs,
+    /** Once he was given the handkerchief, he wears it here too. @param {boolean} on */
+    given: (on) => tie(wolf, on, WORN),
     /** @param {import('./layout.js').Layout} layout */
     place(layout) {
       stump.position.set(layout.owl[0], 0, layout.owl[1]);

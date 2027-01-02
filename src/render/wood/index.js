@@ -228,6 +228,7 @@ export function createWood(theatre, { sound }) {
      */
     set({ houses: looks, things, light }) {
       carry(pip.bones, things);
+      live.given(looks.pigs === 'after');
       if (light === shown.light && Object.keys(looks).every((id) => looks[id] === shown.looks[id])) return;
       shown = { looks: { ...looks }, light };
       if (name) build();

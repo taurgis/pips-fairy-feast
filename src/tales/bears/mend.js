@@ -88,7 +88,7 @@ export function mendAct({ theatre, cast, sound }) {
       theatre.box(X + 0.15, 0.95, 3.8, 2.4, [X - 0.1, 1.05, 4.4, 3]);
       chair.position.set(X, 0, Z);
       chair.rotation.z = 0.13;
-      cast.carries(['hanky']);
+      cast.carries([]);
       hammer.visible = true;
       nail.visible = true;
       stand();
@@ -155,7 +155,7 @@ export function mendAct({ theatre, cast, sound }) {
           goud.asleep = false;
           goud.want = { upLz: 0.3, upRz: 0.3 };
           hammer.visible = false;
-          cast.carries(['hanky', 'hammer']);
+          cast.carries(['hammer']);
         }
       }
     },

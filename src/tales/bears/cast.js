@@ -9,6 +9,7 @@ import { bear, BEARS } from '../../render/figures/bear.js';
 import { goldilocks, GOUD_SIZE } from '../../render/figures/goldilocks.js';
 import { ease, setDetail, shadow } from '../../render/figures/shapes.js';
 import { createWolf } from '../../render/figures/wolf.js';
+import { CLOTH } from '../../render/figures/wolf-cloth.js';
 import { walker } from '../../render/stage/walk.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
 import { createFx } from './fx.js';
@@ -32,7 +33,7 @@ export function createCast(scene, { preset, sound, calm }) {
   const pip = createPip({ preset, steady: true, travel: TRAVEL, extras: CARRIED });
   pip.group.scale.setScalar(1.05);
   pip.group.add(shadow(0.42, 0.5));
-  const wolf = createWolf({ preset, restless: true });
+  const wolf = createWolf({ preset, more: CLOTH, restless: true });
   wolf.group.add(shadow(0.42, 0.5));
   wolf.group.scale.setScalar(WOLF_SIZE);
   // The large one is large on the picture too: with fewer faces his head and back show edges.
@@ -315,7 +316,7 @@ export function createCast(scene, { preset, sound, calm }) {
         thing.rotation.set(0, 0, 0);
         thing.scale.setScalar(1);
       }
-      carry(pip.bones, ['hanky', 'hammer']);
+      carry(pip.bones, ['hammer']);
     },
     setCalm(value) {
       pip.setCalm(value);
