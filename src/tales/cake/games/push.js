@@ -9,7 +9,7 @@ import { OVEN } from '../places/kitchen.js';
 import { AT_OVEN, BENT, SHOE } from '../sheets-kitchen.js';
 import { clamp, spot, TAP, timers, shows } from '../../../render/stage/kit.js';
 
-const BEHIND = Object.freeze([AT_OVEN.x - 0.2, 0.95, AT_OVEN.z + 0.22]);
+const BEHIND = Object.freeze([AT_OVEN.x - 0.2, 0.95, AT_OVEN.z + 0.25]);
 /** How deep she goes. */
 const IN = OVEN.z + 0.25;
 
@@ -90,8 +90,8 @@ export function pushAct({ theatre, cast, places, sound, shut }) {
     const tip = clamp(t / 0.5);
     const back = t > 1.55 && t < 2.6 ? Math.sin(clamp((t - 1.55) / 1.05) * Math.PI) : 0;
     const gone = clamp((t - 2.6) / 0.45);
-    const pitch = lerp(lerp(1.35, 1.95, tip) - back * 0.5, 2.6, gone);
-    const z = lerp(lerp(AT_OVEN.z, OVEN.z + 1.2, tip) + back * 0.14, IN, gone);
+    const pitch = lerp(lerp(1.1, 1.95, tip) - back * 0.5, 2.6, gone);
+    const z = lerp(lerp(AT_OVEN.z, OVEN.z + 0.85, tip) + back * 0.14, IN, gone);
     const y = lerp(lerp(0, 0.28, tip) - back * 0.12, 0.62, gone);
     go.witch.me.z = z;
     go.witch.me.y = y;
@@ -124,9 +124,9 @@ export function pushAct({ theatre, cast, places, sound, shut }) {
       return after >= 5.3;
     },
     start() {
-      theatre.box(1.85, 1.3, 4.2, 3, [2.15, 1.35, 3.4, 3.9]);
-      go.gretel.go([[1.35, AT_OVEN.z + 0.35]], 1.5, 1.5);
-      go.pip.go([[0.1, AT_OVEN.z + 1.3]], 1.3, 1.5);
+      theatre.box(1.85, 1.3, 4.2, 3, [1.9, 1.35, 3.9, 4.2]);
+      go.gretel.go([[1.5, OVEN.z + 1.4]], 2.1, 1.5);
+      go.pip.go([[-0.25, OVEN.z + 3.15]], 1.5, 1.5);
       gretel.look(BEHIND.slice());
       pip.look(BEHIND.slice());
     },
@@ -134,7 +134,7 @@ export function pushAct({ theatre, cast, places, sound, shut }) {
     touch(px, py, down) {
       if (pushed) return false;
       if (down) {
-        const hit = theatre.nearest([{ what: 'witch', at: BEHIND.slice(), r: 1.4, run() {} }, { what: 'gretel', at: [1.35, 1, AT_OVEN.z + 0.35], r: 0.8, run() {} }], px, py);
+        const hit = theatre.nearest([{ what: 'witch', at: BEHIND.slice(), r: 1.4, run() {} }, { what: 'gretel', at: [1.5, 1, OVEN.z + 1.4], r: 0.8, run() {} }], px, py);
         if (!hit) return false;
         finger = { x: px, y: py };
         witch.want = { ...witch.want, hipY: -0.08 };
@@ -179,7 +179,7 @@ export function pushAct({ theatre, cast, places, sound, shut }) {
       const wobble = theatre.calm ? 0 : Math.sin(time * 6) * (0.07 + (shown > 0 ? 0.07 : 0));
       go.witch.me.x = AT_OVEN.x;
       go.witch.me.turn = BENT;
-      witch.want = { pitch: 1.35 + wobble * 0.5, headP: -0.45, roll: wobble, hipX: wobble * 0.6, upLx: 1.5, upRx: 1.5, elL: 0.3, elR: 0.3 };
+      witch.want = { pitch: 1.1 + wobble * 0.5, headP: -0.45, roll: wobble, hipX: wobble * 0.6, upLx: 2.2, upRx: 2.2, elL: 0.15, elR: 0.15 };
     },
     stop() {
       clock.clear();

@@ -6,7 +6,7 @@
 
 import { AdditiveBlending, CircleGeometry, Color, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, SRGBColorSpace } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ball, block, flat, loop, rod, solid } from '../../render/figures/shapes.js';
+import { ball, block, flat, loop, rod, rope, solid } from '../../render/figures/shapes.js';
 
 /** A soft round light: what glows in the moonshine. */
 function halo(radius, colour) {
@@ -114,9 +114,20 @@ export function plate() {
   return solid([rod([0, -0.02, 0], 0.38, 0.04, '#dfeaf0', { top: 0.42, sides: 22 }), loop([0, 0, 0], 0.4, 0.022, '#7fa8c9', { rot: [Math.PI / 2, 0, 0] })]);
 }
 
-/** A thick drop of syrup, hanging from its own top. */
+/**
+ * Syrup off the pancake on her hat: a run from its edge over the brim, and a thick drop that hangs from the
+ * brim. Its origin is where the drop hangs; `userData.run` starts at its own top, so that it grows downward.
+ */
 export function syrup() {
-  return solid([ball([0, -0.05, 0], [0.04, 0.06, 0.04], '#c9761f'), ball([0, 0, 0], [0.02, 0.045, 0.02], '#d98a2a')]);
+  const g = new Group();
+  const top = [-0.02, 0.4, -0.2];
+  const run = solid([rope([[0, 0, 0], [0.005, -0.28, 0.06], [0.01, -0.37, 0.14], [0.02, -0.4, 0.2]], () => 0.022, '#c9761f', 10)]);
+  run.position.set(top[0], top[1], top[2]);
+  const drop = solid([ball([0, -0.05, 0], [0.04, 0.06, 0.04], '#c9761f'), ball([0, 0, 0], [0.02, 0.045, 0.02], '#d98a2a')]);
+  g.add(run, drop);
+  g.userData.run = run;
+  g.userData.drop = drop;
+  return g;
 }
 
 /** A little bone, lying along x. */

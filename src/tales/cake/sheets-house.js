@@ -143,11 +143,13 @@ export function houseSheets(S) {
       later(L(4, -0.2), () => {
         cut('kitchen', [-0.4, 1.3, 6.4, 3.5], [-0.6, 1.3, 4.3, 4.4]);
         kitchen.reset();
+        // The lock comes with the morning, when he is in.
+        kitchen.lock.object.visible = false;
         for (const who of children) who.look(null);
         go.hans.put(-1.05, 0.45, 0.35);
         go.gretel.put(1.1, 0.4, -0.35);
         go.pip.put(2.3, 1.1, -0.8);
-        go.witch.put(-2.4, 0.2, 0.7);
+        go.witch.put(-2.6, 0.15, 0.7);
         items.cakes.forEach((cake, i) => cast.drop(cake, [TABLE.x - 0.05 * i, TABLE.top + 0.06 + i * 0.065, TABLE.z]));
         later(L(4, 0.6), () => {
           hans.do('eat');
@@ -161,6 +163,7 @@ export function houseSheets(S) {
       later(L(5, -0.2), () => {
         kitchen.reset();
         kitchen.cage.door.rotation.y = -1.9;
+        kitchen.lock.object.visible = false;
         for (const cake of items.cakes) cake.visible = false;
         cut('kitchen', [-1.7, 1.35, 5.4, 3.4], [-1.7, 1.35, 4.8, 4.4]);
         dim(0);
@@ -175,7 +178,17 @@ export function houseSheets(S) {
         pip.setPose('oops');
         later(L(5, 0.5), () => {
           swing(kitchen.cage.door.rotation, 0, 0.6);
-          later(L(5, 1.1), () => sound('clink'));
+          later(L(5, 1.2), () => {
+            // Out of her hand onto the door, and there it stays until Gretel opens it.
+            const { object, at } = kitchen.lock;
+            witch.do('give');
+            witch.group.updateMatrixWorld(true);
+            witch.hand.getWorldPosition(object.position);
+            object.visible = true;
+            cast.arc(object.position, { x: at[0], y: at[1], z: at[2] }, 0.4, 0.15, (k) => {
+              if (k >= 1) sound('clink');
+            });
+          });
         });
       });
       later(L(6, -0.2), () => {

@@ -8,6 +8,7 @@ import { bake } from '../../../render/figures/bake.js';
 import { ball, flat, placed, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { createRoom } from '../../../render/room/room.js';
 import { reseed, rnd } from '../../../render/scenery.js';
+import { lock } from './lock.js';
 
 const BACK = -2.6;
 /** Where things stand: `[x, z]`. */
@@ -235,17 +236,21 @@ export function kitchen(lamp) {
   const furniture = bake(treasure);
   const lid = furniture.bone(ch.lid);
   const doors = cup.doors.map(furniture.bone);
-  g.add(o.object, c.object, stove(), table(), furniture.object);
+  // On the door, and before it: it stays behind when the door swings.
+  const locks = lock([CAGE.x + 0.7, 1.12, CAGE.z + CAGE.deep / 2 + 0.14]);
+  g.add(o.object, c.object, locks.object, stove(), table(), furniture.object);
   return {
     group: g,
     oven: o,
     cage: c,
+    lock: locks,
     chest: { lid },
     cupboard: { doors },
     painted,
     reset() {
       o.door.rotation.y = -2.1;
       c.door.rotation.y = 0;
+      locks.reset();
       lid.rotation.x = 0;
       for (const door of doors) door.rotation.y = 0;
       painted.light(0.12, 0.5);

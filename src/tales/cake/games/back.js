@@ -57,7 +57,8 @@ export function backAct({ theatre, cast, sound }) {
     sound(NOTES[i]);
     go.hans.go([[x + 0.3, z + 0.02]], -1.7, 1.9);
     go.gretel.go([[x + 1.15, z + 0.3]], -1.7, 1.75);
-    go.pip.go([[x + 2.5, z + 0.5]], -1.8, 2.1);
+    // Pip only walks on, never back: turning round would swing his tail into Gretel.
+    if (x + 2.65 < pip.group.position.x) go.pip.go([[x + 2.65, z + 0.55]], -1.8, 2.1);
     pip.setPose(null);
   }
 
