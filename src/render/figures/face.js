@@ -189,7 +189,11 @@ export const HAIR = {
       lock([s * 0.1, 1.25], [s * 1.55, 0.14], 0.1, hair),
       // One thin lock that got away, before the ear.
       lock([s * 1.12, 0.36], [s * 1.2, -0.28], 0.034, hair, { lift: 0.016, arch: 0 }),
+      // Behind, it is drawn up into the bun in strands: one smooth ball of hair looks like a helmet.
+      lock([s * 1.75, 0.12], [s * 2.75, 1.08], 0.07, hair, { lift: 0.045, arch: 0.06 }),
+      lock([s * 2.35, -0.3], [s * 2.98, 0.95], 0.075, hair, { lift: 0.045, arch: 0.06 }),
     ]),
+    lock([PI, -0.42], [PI, 0.85], 0.06, hair, { lift: 0.045, arch: 0 }),
   ],
   /** A boy's: short and thick, falling over the forehead to one side, with one end that stands up behind. */
   tousled: (hair) => [

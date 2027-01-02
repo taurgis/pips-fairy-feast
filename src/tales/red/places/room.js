@@ -1,12 +1,14 @@
 /** @file Grandmother's room: the bed, the lamp, the window with the night, and the wardrobe. */
 
-import { AdditiveBlending, CanvasTexture, Group, Mesh, MeshBasicMaterial, SphereGeometry, Sprite, SpriteMaterial } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import {
+  AdditiveBlending, CanvasTexture, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, SphereGeometry, Sprite, SpriteMaterial,
+} from 'three';
 import { bake } from '../../../render/figures/bake.js';
 import { ball, block, ease, loop, placed, rod, solid, sparing } from '../../../render/figures/shapes.js';
 import { drape, quilt } from '../../../render/room/quilt.js';
 import { createRoom } from '../../../render/room/room.js';
 import { RUG } from '../rug-bump.js';
+import { DAY, EVENING, outside, wash } from './outside.js';
 import { backdrop, still } from './parts.js';
 
 const BACK = -3.2;
@@ -39,11 +41,15 @@ export function room(light) {
     ],
   });
   g.add(painted.group);
-  const strip = [block([0, 1.27, -3.13], [28, 0.1, 0.16], '#a8703f', 0.03), block([0, 1.2, -3.15], [28, 0.05, 0.1], '#8d5630', 0.02)];
+  // The rail of the wall stops at the frame of the front door.
+  const strip = [[-14, DOOR - 0.76], [DOOR + 0.76, 14]].flatMap(([from, to]) => [
+    block([(from + to) / 2, 1.27, -3.13], [to - from, 0.1, 0.16], '#a8703f', 0.03),
+    block([(from + to) / 2, 1.2, -3.15], [to - from, 0.05, 0.1], '#8d5630', 0.02),
+  ]);
   for (const x of [-5.7, 0.05, 7.1]) strip.push(block([x, 4, -3.12], [0.3, 8, 0.18], '#a8703f', 0.04));
   // Window
   const sky = {
-    day: backdrop(1.9, 1.75, ['#8fd0ee', '#c5e9f2', '#eaf5dc'], -3.12, 1.75),
+    day: backdrop(1.9, 1.75, DAY, -3.12, 1.75),
     night: backdrop(1.9, 1.75, ['#16264f', '#27407a', '#4d5f9c'], -3.115, 1.75),
   };
   const pane = new Group();
@@ -55,9 +61,7 @@ export function room(light) {
   }
   const stars = new Group();
   pane.add(stars);
-  // The stars are two pictures, which twinkle against each other.
-  const starMats = [0, 1].map(() => new MeshBasicMaterial({ color: '#fff6cf', toneMapped: false, transparent: true }));
-  const places = [
+  const where = [
     [-0.6, 3.15, 0.045],
     [-0.25, 2.6, 0.03],
     [-0.72, 2.35, 0.03],
@@ -66,16 +70,21 @@ export function room(light) {
     [0.75, 2.6, 0.04],
     [0.72, 3.25, 0.028],
   ];
-  for (const [half, material] of starMats.entries()) {
-    const balls = places.filter((_, i) => i % 2 === half).map(([x, y, r]) => new SphereGeometry(r, 8, 6).translate(x, y, -3.08));
-    stars.add(new Mesh(mergeGeometries(balls), material));
-  }
+  // One picture for all of them, so that they can come out one by one and twinkle.
+  const twinkle = new InstancedMesh(new SphereGeometry(1, 8, 6), new MeshBasicMaterial({ color: '#fff6cf', toneMapped: false }), where.length);
+  twinkle.frustumCulled = false;
+  stars.add(twinkle);
+  const spot = new Matrix4();
+  // In their places from the start: a star left unplaced is a ball as tall as the room.
+  where.forEach(([x, y, r], i) => twinkle.setMatrixAt(i, spot.makeScale(r, r, r).setPosition(x, y, -3.08)));
+  /** How many are out, the moon last, and whether they are coming. */
+  let shown = where.length + 1;
+  let rising = false;
   const moon = new Mesh(
     new SphereGeometry(0.21, 20, 14),
     new MeshBasicMaterial({ color: '#fff1b8', toneMapped: false }),
   );
   moon.position.set(0.35, 2.9, -3.08);
-  moon.scale.z = 0.1;
   stars.add(moon);
   const win = [
     block([0, 3.55, -3.02], [2.15, 0.16, 0.16], '#fff6e4', 0.04),
@@ -197,8 +206,7 @@ export function room(light) {
     block([DOOR, 2.92, -3.02], [1.52, 0.18, 0.18], '#8d5630', 0.05),
     block([DOOR, 0.03, -2.86], [1.5, 0.06, 0.5], '#a9aca0', 0.02),
   );
-  const outdoors = backdrop(1.2, 2.82, ['#7fb86a', '#a9d98a', '#cfe9f2', '#9fd3ee'], -3.09, 0.02);
-  outdoors.renderOrder = -2;
+  const outdoors = outside();
   outdoors.position.x = DOOR;
   g.add(outdoors);
   const way = new Group();
@@ -293,6 +301,15 @@ export function room(light) {
     get down() {
       return (1 - bed.scale.y) * 1.05;
     },
+    /** A pink sky behind the window, before it grows dark. @param {boolean} on */
+    evening(on) {
+      wash(sky.day.geometry, on ? EVENING : DAY);
+    },
+    /** All the stars and the moon (1), none (0), or one after another ('rise'). @param {0 | 1 | 'rise'} v */
+    stars(v) {
+      rising = v === 'rise';
+      shown = v === 1 ? where.length + 1 : 0;
+    },
     dim(v) {
       glowTo = v;
       if (v === 1) glowNow = 1;
@@ -332,9 +349,17 @@ export function room(light) {
       sky.night.material.transparent = true;
       sky.night.material.opacity = night;
       stars.visible = night > 0.4;
-      starMats.forEach((material, i) => {
-        material.opacity = calm ? 1 : 0.75 + Math.sin(t * 1.7 + i * 3.1) * 0.25;
-      });
+      if (rising) shown = Math.min(where.length + 1, shown + dt * 4);
+      if (stars.visible) {
+        where.forEach(([x, y, r], i) => {
+          const size = r * Math.min(1, Math.max(0, shown - i)) * (calm ? 1 : 0.85 + Math.sin(t * 1.7 + i * 2.3) * 0.2);
+          twinkle.setMatrixAt(i, spot.makeScale(size, size, size).setPosition(x, y, -3.08));
+        });
+        twinkle.instanceMatrix.needsUpdate = true;
+        const up = Math.min(1, Math.max(0, shown - where.length));
+        moon.visible = up > 0;
+        moon.scale.set(up, up, up * 0.1);
+      }
       glowNow += (glowTo - glowNow) * (1 - Math.exp(-dt * 0.7));
       painted.light(night, glowNow * night);
       light.intensity = glowNow * night * 11 * (calm ? 1 : 1 + Math.sin(t * 5) * 0.02);

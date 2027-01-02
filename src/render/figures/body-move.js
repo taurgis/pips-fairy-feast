@@ -102,7 +102,9 @@ export function flesh(b) {
         const knee = shin.rotation.x;
         const lean = at.pitch * 0.3;
         // In a step there is room for the knee inside the skirt, and it only gives; who sits has it over her lap.
-        const room = b.wide ? 0.3 : 0.42 + 0.58 * clamp((-hip - 0.55) / 0.5, 0, 1);
+        // A short one already reaches out over the lap when it is lifted a little, and would stand up if it went on.
+        const lap = clamp((-hip - 0.55) / 0.5, 0, 1) * (b.brief ? 1 - 0.85 * self.seated : 1);
+        const room = b.wide ? 0.3 : 0.42 + 0.58 * lap;
         // The cloth hangs, and is late; but a knee that comes forward takes it along at once.
         const ahead = pull(o.upper, hip * 0.55 * room + back - lean - at.hem * 0.5, 2, 0.45, dt);
         d.upper.rotation.x = min(ahead, hip * 0.82 * room - lean * 0.5);
