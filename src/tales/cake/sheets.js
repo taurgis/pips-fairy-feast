@@ -164,7 +164,7 @@ export function sheets(S) {
       go.hans.put(-2.6, 0.9, 1.45);
       go.gretel.put(-3.75, 1.05, 1.45);
       go.pip.put(-5.15, 1.25, 1.45);
-      box(-0.6, 1.1, 6.4, 3.2, [-0.8, 1.15, 4.3, 4]);
+      box(-0.6, 1.1, 6.4, 3.2, [-0.6, 1.15, 4.8, 4.5]);
       go.hans.go([[-0.9, 0.9], [0.95, 0.85]], 1, 0.7);
       go.gretel.go([[-2, 1.05], [-0.55, 1.05]], 1.2, 0.7);
       // Pip stays behind: the crumbs and later the birds are in front of him.
@@ -217,13 +217,14 @@ export function sheets(S) {
         pip.setPose('oops');
         // Steeply up and away to the left, over Pip's head.
         eaters.forEach((bird, i) => bird.fly([-4.6 - i * 0.5, 5.2 + i * 0.3, 1.7], 1.6));
-        box(0, 1.15, 5.4, 3, [-0.1, 1.2, 3.8, 3.8]);
+        box(0, 1.15, 5.4, 3, [0.28, 1.2, 3.4, 3.4]);
       });
       later(L(6, -0.3), () => {
         pip.setPose(null);
         // Near enough for their hands to meet, both turned a little to one another.
         go.gretel.go([[-0.36, 0.85]], 0.2, 0.9);
-        go.hans.face(-0.2);
+        // He steps a little forward too: then the hands overlap for the eye without touching.
+        go.hans.go([[0.72, 1.16]], -0.2, 0.6);
         hans.look([-0.36, 0.8, 2]);
         gretel.look([0.6, 0.85, 2]);
       });
@@ -234,7 +235,7 @@ export function sheets(S) {
       }));
       // Off together, slowly, hand in hand.
       later(L(7, 0.9), () => {
-        go.hans.go([[0.95, 1.3]], 0, 0.35);
+        go.hans.go([[0.72, 1.58]], 0, 0.35);
         go.gretel.go([[-0.36, 1.3]], 0, 0.35);
         hans.look([-0.36, 0.8, 2.45]);
         gretel.look([0.6, 0.85, 2.45]);
