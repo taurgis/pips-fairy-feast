@@ -141,6 +141,8 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
   const items = {
     slipper: props.slipper(),
     other: props.slipper(),
+    cushion: props.cushion(),
+    shoes: many(2, props.oldShoe),
     leaves: many(12, props.goldLeaf),
     cheese: props.cheese(),
     crumbs: many(6, props.crumb),
@@ -159,7 +161,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
     spoons: many(9, props.spoon),
     bows: [props.bow('#e2455a')],
   };
-  const loose = [items.slipper, items.other, ...items.leaves, items.cheese, ...items.crumbs, items.comb, items.candle, items.nest.group, items.broom, items.brush, items.iron, items.fiddle, items.fiddleBow, ...items.oranges, items.dish, ...items.plates, ...items.glasses, ...items.spoons, ...items.bows];
+  const loose = [items.slipper, items.other, items.cushion, ...items.shoes, ...items.leaves, items.cheese, ...items.crumbs, items.comb, items.candle, items.nest.group, items.broom, items.brush, items.iron, items.fiddle, items.fiddleBow, ...items.oranges, items.dish, ...items.plates, ...items.glasses, ...items.spoons, ...items.bows];
   for (const thing of loose) scene.add(thing);
   for (const alike of [items.leaves, items.crumbs, items.oranges, items.plates, items.glasses, items.spoons]) herd(scene, alike);
 
@@ -283,8 +285,15 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
         thing.scale.setScalar(1);
       }
       items.nest.head.rotation.set(0, 0, 0);
-      // Her slipper is on again.
+      // Her slipper is on again, and in the morning her brown shoes.
       show(actors.belle.bare, false);
+      for (const one of [actors.cinders.glassL, actors.cinders.glassR, actors.small.bare]) show(one, false);
+      // Their legs were out from under their gowns when they fell.
+      for (const { thigh } of [...actors.tall.legs, ...actors.small.legs]) {
+        if (thigh.userData.y === undefined) continue;
+        thigh.position.set(thigh.userData.x, thigh.userData.y, 0);
+        thigh.scale.setScalar(1);
+      }
       // What a game did to the sisters' hair and bow.
       actors.tall.tower1.scale.set(1, 1, 1);
       actors.tall.tower2.rotation.z = 0;
