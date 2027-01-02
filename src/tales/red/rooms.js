@@ -14,12 +14,23 @@ export const TWO = 1.22;
 /** In the doorway, and a step inside it. */
 export const DOORWAY = [DOOR, -2.95];
 export const INSIDE = [DOOR - 0.35, -1.6];
+/** Grandmother in her chair: x, z, which way, and how high. */
+export const CHAIR = [2.9, -0.68, -0.4, 0.02];
 
 /** @param {import('./set.js').Toolbox} S */
 export function inRoom(S) {
   const { go, wolf, red, basket, places, cast } = S;
   const { belly } = wolf;
   const here = places.room;
+  /** The basket out of anybody's hand, upright at a place. Its round bottom reaches 18 cm under its middle. */
+  function stand(at, turn) {
+    red.held = null;
+    basket.removeFromParent();
+    red.group.parent.add(basket);
+    basket.position.set(at[0], at[1], at[2]);
+    basket.rotation.set(0, turn, 0);
+    basket.visible = true;
+  }
   return {
     inBed(capped) {
       go.wolf.put(BED[0], BED[1], BED[2], BED[3]);
@@ -42,14 +53,9 @@ export function inRoom(S) {
     },
     /** The basket that Little Red Riding Hood let go of, with the three flowers still in it. */
     dropped() {
-      red.held = null;
+      stand([-0.45, 0.2, 0.95], 0.5);
       for (const i of [0, 1, 2]) basket.flower(i);
-      basket.removeFromParent();
-      red.group.parent.add(basket);
-      // Its round bottom reaches 18 cm under its own middle: it stands on the rug, not in it.
-      basket.position.set(-0.45, 0.2, 0.95);
-      // The hand had turned it with her arm; on the floor it stands upright.
-      basket.rotation.set(0, 0.5, 0);
     },
+    stand,
   };
 }

@@ -13,6 +13,16 @@ export const RADIUS = 0.5;
 const drawn = (shapes) => (sparing() ? solid([], shapes) : solid(shapes));
 const TAU = Math.PI * 2;
 
+/** On the lightest quality a baked thing on the floor or the table loses its ink line: one draw call less. */
+export function unlined(object) {
+  if (sparing()) {
+    object.traverse((one) => {
+      if (one.name.endsWith(' ink')) one.visible = false;
+    });
+  }
+  return object;
+}
+
 /** A layer of a wedge: the round edge, the top and bottom, and the two faces where it was cut. */
 function layer(a0, a1, y, high, r, colour) {
   const wide = a1 - a0;

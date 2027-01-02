@@ -28,7 +28,7 @@ On a machine with four cores and no graphics card a take takes about twenty seco
 **A short line on its own** is said while a page waits (`story.aside`): who looks out of a house asks who that is, from `public/voice/<tale>/<language>/los/`. It is said only when nothing else is being read, and the page goes on afterwards.
 
 ## English and French
-The scripts are in `reference/voice/west/`. Same voice model, same parts, same pauses for the games; the Dutch scripts stay as they were. Copy `record.py` and `build.py` to a working folder with `vox/`, `whisper/` and `ref/` (the two examples).
+The scripts are in `reference/voice/west/`. Same voice model, same parts, same pauses for the games; the Dutch scripts stay as they were. Copy `record.py` and `build.py` to a working folder with `vox/`, `whisper/` and `ref/` (the two examples). Two helpers for what stays wrong: `redo.py` records more takes of one piece, `group.py` says several single words in one breath and cuts them apart.
 
 1. **The text:** the owner left it to Claude to check the English and French texts and to let the voice go online without hearing it first, for these two languages (2027-01-02). They listen in the game.
 2. **Pieces:** `node --import pips-engine/testing/register.mjs docs/reference/voice/west/pieces.mjs en <working folder>`. A piece ends where the voice waits for a game.
