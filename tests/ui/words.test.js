@@ -25,3 +25,11 @@ test('no part holds much more than the longest page of the trial, and no tag is 
     });
   }
 });
+
+test('in French a sentence in quotation marks starts a part like any other', () => {
+  setLocale('fr');
+  const lines = RED.pages[8].lines.map(([who, key]) => /** @type {[string, string]} */ ([who, t(key)]));
+  setLocale('nl');
+  // Page 9 is nearly all talk, and was shown as one long block and a short one.
+  assert.deepEqual(parts(lines), [0, 7]);
+});
