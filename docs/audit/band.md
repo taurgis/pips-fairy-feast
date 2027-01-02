@@ -32,6 +32,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: sheets-house.js `window()` lines 93 to 153: only cock, donkey and dog are put down; `cat` and `pip` have no `put` at all.
 
 ### M4. The lute stands by itself and nobody plays
+
+Mended in 686dcc7.
 **BAND-A** · rank 1 · page 3 (practise), 2 to 28 s, sentences 2 and 3 ("De ezel speelde op de luit. De hond sloeg op de trommel") and the whole game; tablet, phone, calm.
 
 - See it: `npm run film -- band 3 --full 3.3,5.4`
@@ -82,6 +84,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Taste: yes (whether Pip stays the fourth shadow) See "Choices" in [`pictures.md`](pictures.md).
 
 ### M10. The cat floats up to her branch
+
+Mended in 686dcc7.
 **BAND-A** · rank 1 · page 4 (night), 6.45 to 7.2 s, sentence 3 ("De kat kroop op een tak"); tablet; phone 7.0 s she hangs above the branch.
 
 - See it: `npm run film -- band 4 --full 6.5,6.7` (or --from 6.3 --to 7.4 --every 0.1)
@@ -90,6 +94,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: sheets-road.js `night()` lines 199 to 211: only `cast.arc` on the position, no gesture of the legs; `go.cat.face(-0.5)` turns her away from where she is going.
 
 ### M11. "Niets" is said while the light shines in the middle of the picture
+
+Mended in 686dcc7.
 **BAND-A** · rank 1 · page 4 (night), 0 to 25 s, sentences 5 to 8 ("Hij keek naar links. Niets...") and the looking game; tablet, phone, calm.
 
 - See it: `npm run film -- band 4 --full 0.5,12.6`
@@ -108,6 +114,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: sheets-house.js line 222: path [[0.85,-2.75],[1.85,-2.1],[1.85,-1.3],[3.3,-1.3],...]; the leaf of `yard.door()` (places/yard.js) stands across it between x 1.9 and 2.6; TOWER in spots/tower is before the same opening.
 
 ### M13. Pip's leap of joy goes into others
+
+Mended in 686dcc7. One leap is left, on page 1; elsewhere Pip is glad on the spot.
 **BAND-A** · rank 2 · page 2 (38 to 46.5 s, head and chest in the rump of the donkey, and he is half hidden behind the donkey from 2 s on); page 7 (25 to 28 s, muzzle and forelegs in stump and pumpkin); page 11 (20 to 28.5 s, tail across the mouth and flower of the donkey); page 12 (10 to 12.5 s, over the pumpkin)
 
 - See it: `npm run film -- band 2 --full 40.5` and `npm run film -- band 7 --full 26.4` and `npm run film -- band 11 --full 20.5`
@@ -166,6 +174,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: games/tower.js `update()` lines 280 to 287: the held one is pulled to depth TOWER.z, the same as the donkey. The flight by tap (`fly`) has a bow in front; the drag has not.
 
 ### M20. The beam of the cock's look is a hard lampshade
+
+Mended in 686dcc7.
 **BAND-A** · rank 2 · page 4 (night), 10.5 to 33 s, the looking game; tablet, phone, calm.
 
 - See it: `npm run film -- band 4 --full 12.6,16`
@@ -175,6 +185,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Taste: yes (light) See "Choices" in [`pictures.md`](pictures.md).
 
 ### M21. Big coloured notes cover the faces of who makes the music
+
+Mended in 686dcc7.
 **BAND-A** · rank 2 · page 3 (5 to 6 s dog, 11 to 12 s donkey); page 7 (7.5 to 10 s dog, cat and cock); page 12 (21.5 to 23.5 s, white notes on the nose of the wolf)
 
 - See it: `npm run film -- band 3 --full 5.4` and `npm run film -- band 7 --full 9.5` and `npm run film -- band 12 --full 22`
@@ -225,6 +237,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: sheets-night.js lines 91 to 92 (`light(1, 0.12)`, `dim(0.72)`) and 109 to 114; `gleamAt` in cast.js line 215 puts one flat shape at [0, 0.118, 0.168] before the head.
 
 ### M27. Pip sits in a stone, and blue slivers hang in the air
+
+Mended in 686dcc7 for the stone. The slivers are not mended: two cells of the shared picture of the land overlap (`src/render/land/cells.js`), which is not a file of this tale.
 **BAND-A** · rank 2 · page 4 (night), from 5 s, and page 5 (0 to 5 s) for the slivers; tablet, phone, calm.
 
 - See it: `npm run film -- band 4 --full 16,22.5`
@@ -234,6 +248,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Shared: slivers: not sure.
 
 ### M28. Birds come out of nothing, with the nest stuck to their feet
+
+Mended in 686dcc7.
 **BAND-A** · rank 2 · page 3 (practise), 9.9 to 12 s, in the game; tablet, phone.
 
 - See it: `npm run film -- band 3 --from 9.6 --to 12 --every 0.15 --crop 0,0,0.5,0.4`
@@ -242,6 +258,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: games/practise.js `leave()` lines 57 to 65: dropped at [-3.9, 2.3, -1.6], where no tree is, and one arc. Nest and bird are one solid in things.js `chick()` (from line 141), so wings and nest cannot move.
 
 ### M29. Pip's flower starts in the air and falls out of the picture
+
+Mended in 686dcc7.
 **BAND-A** · rank 2 · page 3 (practise), 16.45 to 28 s, end of the game; tablet, phone, calm.
 
 - See it: `npm run film -- band 3 --full 16.5,22`
