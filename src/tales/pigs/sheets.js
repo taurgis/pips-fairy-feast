@@ -91,9 +91,16 @@ export function sheets(S) {
     // straw by lunch | wood by supper | and stone? | took and took | one more stone | and one more | and one more
     building() {
       places.clearing.mode('built');
+      // Only up to the sills: it took and it took.
+      const { brick } = places.clearing;
+      brick.stage('low', true);
       // Two short: the last of the row is there already.
-      places.clearing.brick.laid(0, true);
-      places.clearing.brick.paws(0, false);
+      brick.laid(0, true);
+      brick.paws(0, false);
+      const sweat = () => {
+        const { x, z } = p3.group.position;
+        for (const side of [-1, 1]) cast.fx.drops.emit({ at: [x + side * 0.3, 1, z + 0.2], speed: [side * 0.7, 1.3, 0.1], size: 1.1, long: 0.7, gravity: 5 });
+      };
       go.p1.put(-2.75, 0.2, 0.1);
       go.p2.put(-0.1, 0.15, 0.05);
       go.p3.put(1.75, 0.35, 0.85);
@@ -107,6 +114,14 @@ export function sheets(S) {
       later(L(2, -0.3), () => {
         box(3.2, 1.1, 5, 3.2, [3.35, 1.1, 4.4, 3.2]);
         p3.do('wipe');
+      });
+      later(L(2, 0.4), sweat);
+      later(L(2, 1.1), sweat);
+      // One more course and one more, until only the last one is open.
+      later(L(3, -0.2), () => {
+        brick.stage('walls');
+        sound('clink');
+        for (const x of [2.1, 2.8, 3.5]) cast.dust(x, -0.65, 0.5, 0.9);
       });
       later(L(3, 0.1), () => p3.do('push'));
       // After the last brick.

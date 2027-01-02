@@ -28,7 +28,7 @@ const BIG_FLY = 1.1;
 const TEASE = 0.9;
 /** The first has both hands round the stalks; the next ones their arms round the middle of the one before. */
 const STALKS = { upLx: 1.85, upRx: 1.85, upLz: -0.2, upRz: -0.2, elL: 0.15, elR: 0.15 };
-const WAIST = { upLx: 1.35, upRx: 1.35, upLz: 0.1, upRz: 0.1, elL: 0.75, elR: 0.75 };
+const WAIST = { upLx: 1.25, upRx: 1.25, upLz: 0.1, upRz: 0.1, elL: 0.85, elR: 0.85 };
 
 const clamp = (v) => Math.min(1, Math.max(0, v));
 
@@ -189,7 +189,8 @@ export function pullAct({ theatre, cast, places, sound }) {
         go.pip.hold('gather', 0.45 + 0.4 * shown);
       } else {
         actors[who].want = {
-          pitch: -0.14 - 0.26 * shown,
+          // The first leans back less: his head would meet the chest behind him.
+          pitch: i === 0 ? -0.08 - 0.18 * shown : -0.14 - 0.26 * shown,
           ...(i === 0 ? STALKS : WAIST),
           worry: shown,
           lids: 0.45 * shown,

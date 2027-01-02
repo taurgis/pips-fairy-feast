@@ -59,8 +59,13 @@ export function brickSheets(S) {
         house.door(true);
         sound('door');
       });
-      later(L(2, -0.2), () => go.p1.go([[DOOR.in[0], DOOR.in[1]]], 3.14, 1.8));
-      later(L(2, 0.7), () => go.p2.go([[-1.3, 0.45], [DOOR.in[0], DOOR.in[1]]], 3.14, 1.8));
+      // Heads down through the door: the third is at the window right above it.
+      const inAt = (who, way) => {
+        cast.actors[who].want = { pitch: 0.4, headP: 0.35, hipY: -0.07 };
+        go[who].go(way, 3.14, 1.8);
+      };
+      later(L(2, -0.2), () => inAt('p1', [[DOOR.in[0], DOOR.in[1]]]));
+      later(L(2, 0.7), () => inAt('p2', [[-1.3, 0.45], [DOOR.in[0], DOOR.in[1]]]));
       later(L(2, 0.5), () => {
         go.wolf.go([[3.8, -0.65], [2.05, 0.55]], -1.5, 1.9);
         box(0.5, 1.35, 7.5, 3.9, [0.7, 1.35, 6.5, 3.9]);
@@ -73,7 +78,10 @@ export function brickSheets(S) {
       });
       later(L(2, 2.9), () => {
         atWindows();
-        [p1, p2].forEach((p) => p.hop(0.08));
+        [p1, p2].forEach((p) => {
+          p.want = {};
+          p.hop(0.08);
+        });
       });
       later(L(3, 0.1), () => pigs.forEach((p) => p.look([1, 1.3, 6])));
       later(L(3, -0.1), () => {

@@ -7,7 +7,8 @@ import { Group } from 'three';
 import { cottage } from '../../../render/wood/houses/parts.js';
 import { shingles } from '../../../render/wood/houses/roofs.js';
 import { block, rod, shadow } from '../../../render/figures/shapes.js';
-import { BRICKS, brickHouse, gapShadows } from '../houses/brick.js';
+import { BRICKS, brickHouse } from '../houses/brick.js';
+import { site } from './site.js';
 import { strawHouse } from '../houses/straw.js';
 import { timberHouse } from '../houses/timber.js';
 import { createLand } from '../../../render/land/land.js';
@@ -82,7 +83,7 @@ export function clearing() {
 
   // Page 2: what became of them.
   const built = new Group();
-  const houses = [strawHouse(), timberHouse(), brickHouse()];
+  const houses = [strawHouse(), timberHouse(), brickHouse({ staged: true })];
   houses.forEach((h, i) => {
     const at = new Group();
     at.position.set(PLOTS[i][0], 0, PLOTS[i][1]);
@@ -91,8 +92,7 @@ export function clearing() {
     built.add(at);
   });
   const brick = /** @type {ReturnType<typeof brickHouse>} */ (houses[2]);
-  brick.object.add(still(gapShadows()));
-  built.add(still([block([4.45, 0.08, -0.1], [0.5, 0.16, 0.35], '#c4604a', 0.02), block([4.5, 0.22, -0.1], [0.32, 0.12, 0.2], '#b9553f', 0.02)]));
+  built.add(still(site()));
   g.add(built);
   const fly = flutterers();
   g.add(fly.object);
