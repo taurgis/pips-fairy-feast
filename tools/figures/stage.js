@@ -77,9 +77,9 @@ const count = (group) => {
 /**
  * One row: front, turned, side and back at rest, then `steps` pictures of one movement.
  * @param {string} name
- * @param {{ act: string, steps: number, every: number, cell: number, calm: boolean }} ask
+ * @param {{ act: string, steps: number, every: number, cell: number, calm: boolean, turn: number }} ask
  */
-function row(name, { act, steps, every, cell, calm }) {
+function row(name, { act, steps, every, cell, calm, turn }) {
   const figure = CAST[name]();
   if (calm) figure.calm = true;
   engine.scene.add(figure.group);
@@ -97,10 +97,10 @@ function row(name, { act, steps, every, cell, calm }) {
   const ink = sheet.getContext('2d');
   let at = 0;
   const tall = { top: 2 };
-  const shoot = (turn, x = 0) => {
+  const shoot = (yaw, x = 0) => {
     const high = tall.top * 1.25; // room to jump
     const far = high / 2 / Math.tan(Math.PI / 12);
-    engine.camera.position.set(x + Math.sin(turn) * far, high * 0.6, Math.cos(turn) * far);
+    engine.camera.position.set(x + Math.sin(yaw) * far, high * 0.6, Math.cos(yaw) * far);
     engine.camera.lookAt(x, high * 0.44, 0);
     engine.renderer.render(engine.scene, engine.camera);
     ink.drawImage(canvas, at * cell, 0, cell, sheet.height);
@@ -109,7 +109,7 @@ function row(name, { act, steps, every, cell, calm }) {
   walk.put(0, 0, 0);
   run(0.6);
   tall.top = new Box3().setFromObject(figure.group, true).max.y;
-  for (const turn of [0, 0.7, Math.PI / 2, Math.PI]) shoot(turn);
+  for (const side of [0, 0.7, Math.PI / 2, Math.PI]) shoot(side);
   if (act === 'walk') {
     walk.put(-2, 0, Math.PI / 2);
     walk.go([[8, 0]], 0);
@@ -118,7 +118,7 @@ function row(name, { act, steps, every, cell, calm }) {
   else figure.do(act);
   for (let i = 0; i < steps; i++) {
     run(every);
-    shoot(0, figure.group.position.x);
+    shoot(turn, figure.group.position.x);
   }
   engine.scene.remove(figure.group);
   return { ...cost, picture: sheet.toDataURL('image/png') };

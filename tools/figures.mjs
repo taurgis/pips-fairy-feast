@@ -7,6 +7,7 @@
  *   npm run figures -- red new-red                two of them under each other
  *   npm run figures -- new-hans --act jump --every 0.1 --steps 10
  *   npm run figures -- new-hans --act sit --calm
+ *   npm run figures -- new-hans --act sit --turn 90    the movement seen from the side
  *   npm run figures -- new-red --quality saver    high (else), balanced or saver
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -21,6 +22,7 @@ const { values: ask, positionals: wanted } = parseArgs({
     act: text('walk'),
     steps: text('6'),
     every: text('0.14'),
+    turn: text('0'),
     cell: text('200'),
     quality: text('high'),
     out: text('film/figures.png'),
@@ -45,7 +47,7 @@ try {
   for (const name of wanted.length ? wanted : names) {
     const row = await page.evaluate(([who, how]) => window['figures'].row(who, how), [
       name,
-      { act: ask.act, steps: Number(ask.steps), every: Number(ask.every), cell, calm: ask.calm },
+      { act: ask.act, steps: Number(ask.steps), every: Number(ask.every), cell, calm: ask.calm, turn: (Number(ask.turn) * Math.PI) / 180 },
     ]);
     console.log(`${name.padEnd(16)} ${row.triangles} triangles, ${row.meshes} meshes, ${row.bones} bones (${ask.quality})`);
     rows.push(row.picture);
