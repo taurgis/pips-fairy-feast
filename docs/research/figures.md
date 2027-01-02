@@ -123,7 +123,7 @@ Room that is left. Limits: balanced 60 calls and 100,000 triangles, saver 40 and
 | Where | Fullest page | Remark |
 | --- | --- | --- |
 | The wood, saver | 39,733 | **Keep the old pigs there**, or take something out of the distance first |
-| Red, with the three new people | balanced 90,300; saver page 12: 40 calls, 35,400 | fits; no call to spare |
+| Red, with its four new people | balanced page 12: 54 calls, 97,000; saver page 12: 40 calls, 37,700 | fits; no call to spare on saver |
 | Pigs, balanced | page 11: 99,200; 10: 96,300; 5: 95,300 | new pigs add 60 each: measure |
 | Bears, balanced | page 12: 86,700 | Goldilocks alone is 20,600: a new one should be about 10,000 |
 | Cake, balanced | page 7: 88,500 | fits |
