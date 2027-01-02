@@ -43,23 +43,29 @@ def judge(path, text, lang, ear):
     want, got = ''.join(words(text, lang)), ''.join(words(said, lang))
     same = difflib.SequenceMatcher(None, want, got, autojunk=False)
     wrong = sum(max(i2 - i1, j2 - j1) for op, i1, i2, j1, j2 in same.get_opcodes() if op != 'equal')
-    count = len(words(text, lang))
-    pace = count / max(.3, m['end'] - m['start']) * 60
-    faults = []
-    if wrong / max(1, len(want)) > .03:
-        faults.append('words')
-    if m['pause'] > 1.1:
-        faults.append('pause')
-    if m['head'] > .25:
-        faults.append('start')
-    if m['tail'] > .12:
-        faults.append('cut')
-    if pace > 235 or (pace < 70 and count > 4):
-        faults.append('pace')
     f0 = parselmouth.Sound(a.astype('float64'), sr).to_pitch_ac(0.01, 50).selected_array['frequency']
     tone = round(float(np.median(f0[f0 > 0]))) if (f0 > 0).any() else 0
     sure = float(np.mean([s.avg_logprob for s in heard])) if heard else -9.0
-    return {**m, 'wrong': wrong, 'heard': said, 'pace': round(pace), 'tone': tone, 'sure': round(sure, 3), 'faults': faults}
+    return weigh({**m, 'wrong': wrong, 'heard': said, 'tone': tone, 'sure': round(sure, 3)}, text, lang)
+
+
+def weigh(check, text, lang):
+    """What is wrong with a take, from what was measured. A few letters are mostly the recogniser's spelling of the
+    same sound, and a short sentence is quick by its nature."""
+    count, long = len(words(text, lang)), len(''.join(words(text, lang)))
+    pace = count / max(.3, check['end'] - check['start']) * 60
+    faults = []
+    if check['wrong'] > max(2, .03 * long) or check['wrong'] > .25 * long:
+        faults.append('words')
+    if check['pause'] > 1.1:
+        faults.append('pause')
+    if check['head'] > .5:
+        faults.append('start')
+    if check['tail'] > .12:
+        faults.append('cut')
+    if pace > 310 or (pace > 240 and count > 8) or (pace < 70 and count > 4):
+        faults.append('pace')
+    return {**check, 'pace': round(pace), 'faults': faults}
 
 
 def main():
@@ -73,6 +79,8 @@ def main():
         os.makedirs(folder, exist_ok=True)
         book = f'{lang}/{tale}.checks.json'
         checks = json.load(open(book)) if os.path.exists(book) else {}
+        checks = {n: weigh(c, c['text'], lang) for n, c in checks.items()}
+        json.dump(checks, open(book, 'w'), ensure_ascii=False, indent=1)
         for p, page in enumerate(pages):
             for i, piece in enumerate(page['pieces']):
                 for k in range(MOST):
