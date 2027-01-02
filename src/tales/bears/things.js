@@ -161,6 +161,15 @@ export function ladle() {
   return g;
 }
 
+/** The pan that Pip gets, as it hangs on him afterwards (render/wood/items.js); its middle is at `[0, 0, 0]`. */
+export function pan() {
+  return solid([
+    rod([0, 0, 0], 0.1, 0.12, '#3d5a63', { top: 0.11 }),
+    ball([0, 0.06, 0], [0.095, 0.025, 0.095], '#fff3df'),
+    rod([0, 0.03, 0.16], 0.02, 0.16, '#3d5a63', { axis: 'z' }),
+  ]);
+}
+
 /** A slipper seen from the side, with a fur edge, and the moth that looks back through the keyhole. */
 export function slipper() {
   const g = new Group();

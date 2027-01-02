@@ -105,7 +105,7 @@ export function stirAct({ theatre, cast, sound }) {
     Object.keys(EATERS).forEach((who, i) => {
       // Still on its way, or put away again: the meal is over.
       const b = bowlOf(who);
-      if (after < 0.62 + i * 0.15 || !b.visible) return;
+      if (after < 0.62 + i * 0.15 || !b.visible || b.userData.down) return;
       const actor = actors[who];
       actor.want = who === 'goud' ? { upLx: 1, upRx: 1, elL: 1.4, elR: 1.4, mouth: 0.5 } : HOLDS;
       const sip = theatre.calm ? 0.6 : 0.5 - 0.5 * Math.cos(time * 4 + i * 1.7);

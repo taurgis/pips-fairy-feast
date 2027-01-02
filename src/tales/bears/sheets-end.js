@@ -156,15 +156,10 @@ export function lastSheets(S) {
         b1.look([POT[0], 0.6, POT[2]]);
         b1.do('point');
       });
-      later(L(3, -0.1), () => {
-        cast.carries(['porridge']);
-        sound('pop');
-        pip.hop(0.2);
-        cast.fx.stars([2.2, 1.1, 0.7], 10);
-      });
-      later(L(3, 1.2), () => sound('yip'));
+      // The small bear holds it out to him, and he takes it.
+      later(L(3, -0.3), () => cast.give());
       // Upstairs they sleep, one in each bed.
-      later(L(4, -0.6), () => {
+      later(L(4, 0.1), () => {
         cut('home', [0.05, ROOM.up + 1.05, 7.7, 3], [-0.25, ROOM.up + 1.05, 6.6, 3.4]);
         home.attic(true);
         // The bowls stay downstairs: with them gone nobody goes on eating.

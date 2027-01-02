@@ -16,7 +16,8 @@ import { breakSmall, seats } from './chairs.js';
 import { createFx } from './fx.js';
 import { bird, blob, cheeks, dreamCloud, icicle, moss } from './props.js';
 import { BEDS, BOWLS, CHAIRS, ROOM } from './places/home.js';
-import { bowl, chair, hammer, ladle, moth, moustache, nail, patch, pot, screw, slipper, spoon } from './things.js';
+import { createGift } from './gift.js';
+import { bowl, chair, hammer, ladle, moth, moustache, nail, pan, patch, pot, screw, slipper, spoon } from './things.js';
 import { inPaw } from './mend.js';
 import { createVeil } from './veil.js';
 
@@ -72,8 +73,9 @@ export function createCast(scene, { preset, sound, calm }) {
     bird: bird(),
     dream: dreamCloud(),
     blob: blob(),
+    pan: pan(),
   };
-  const loose = [...Object.values(things.bowls), ...Object.values(things.cups), ...Object.values(things.chairs), ...['spoon', 'hammer', 'nail', 'screw', 'pot', 'ladle', 'slipper', 'moth', 'patch', 'moss', 'icicle', 'cheeks', 'moustache', 'bird', 'dream', 'blob'].map((name) => things[name])];
+  const loose = [...Object.values(things.bowls), ...Object.values(things.cups), ...Object.values(things.chairs), ...['spoon', 'hammer', 'nail', 'screw', 'pot', 'ladle', 'slipper', 'moth', 'patch', 'moss', 'icicle', 'cheeks', 'moustache', 'bird', 'dream', 'blob', 'pan'].map((name) => things[name])];
   for (const thing of loose) scene.add(thing);
 
   const sitting = new Set();
@@ -179,7 +181,9 @@ export function createCast(scene, { preset, sound, calm }) {
     sleeper.settle();
   }
 
-  return {
+  /** @type {ReturnType<typeof createGift> | null} */
+  let gift = null;
+  const api = {
     scene,
     actors,
     go,
@@ -264,6 +268,7 @@ export function createCast(scene, { preset, sound, calm }) {
       seated = null;
       floor = null;
       held.length = 0;
+      gift.clear();
       go.pip.hold(null);
       go.wolf.hold(null);
       for (const [who, actor] of Object.entries(actors)) {
@@ -374,6 +379,11 @@ export function createCast(scene, { preset, sound, calm }) {
       }
       arcs = arcs.filter((a) => a.t < a.long);
       fx.update(dt);
+      gift.update(dt);
     },
+    /** The small bear gives Pip the pan of porridge. */
+    give: () => gift.begin(),
   };
+  gift = createGift(api);
+  return api;
 }
