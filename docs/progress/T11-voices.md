@@ -1,6 +1,6 @@
 # T11: the tales in English and French
 
-Status: under way. French text of all tales and screens, polished English. Recorded and in the game: Little Red Riding Hood in French.
+Status: under way. French text of all tales and screens, polished English. Recorded and in the game: Little Red Riding Hood and the three little pigs in French.
 
 Asked by the owner on 2027-01-02. They chose the two voices, left the check of the texts to Claude, and allowed these voices to go online without hearing them first.
 
