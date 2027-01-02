@@ -103,12 +103,12 @@ export function stirAct({ theatre, cast, sound }) {
   /** Everybody eats: the bowls go with their paws, and up to their mouths. */
   function eat(dt) {
     Object.keys(EATERS).forEach((who, i) => {
-      // Still on its way.
-      if (after < 0.62 + i * 0.15) return;
+      // Still on its way, or put away again: the meal is over.
+      const b = bowlOf(who);
+      if (after < 0.62 + i * 0.15 || !b.visible) return;
       const actor = actors[who];
       actor.want = who === 'goud' ? { upLx: 1, upRx: 1, elL: 1.4, elR: 1.4, mouth: 0.5 } : HOLDS;
       const sip = theatre.calm ? 0.6 : 0.5 - 0.5 * Math.cos(time * 4 + i * 1.7);
-      const b = bowlOf(who);
       const to = held(who, sip);
       const k = Math.min(1, dt * 14);
       b.position.set(b.position.x + (to.x - b.position.x) * k, b.position.y + (to.y - b.position.y) * k, b.position.z + (to.z - b.position.z) * k);
@@ -116,7 +116,7 @@ export function stirAct({ theatre, cast, sound }) {
       b.userData.left(Math.max(0.3, 1 - (after - 1) * 0.12));
     });
     // Pip puts his nose to his.
-    if (after > 1.4) {
+    if (after > 1.4 && cups.pip.visible) {
       pip.look([PIPS[0], 0.05, PIPS[2]]);
       slurp -= dt;
       if (slurp <= 0) {

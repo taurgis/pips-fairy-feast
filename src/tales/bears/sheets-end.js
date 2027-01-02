@@ -8,6 +8,7 @@ import { DOOR } from './places/front.js';
 import { ROOM } from './places/home.js';
 import { LANE, TREE } from './places/path.js';
 import { MEND, takeHammer, unmended } from './mend.js';
+import { IN_WINDOW } from './places/cottage.js';
 import { POT } from './stir.js';
 import { SEAT } from './things.js';
 
@@ -164,6 +165,9 @@ export function lastSheets(S) {
       later(L(4, -0.6), () => {
         cut('home', [0.05, ROOM.up + 1.05, 7.7, 3], [-0.25, ROOM.up + 1.05, 6.6, 3.4]);
         home.attic(true);
+        // The bowls stay downstairs: with them gone nobody goes on eating.
+        for (const b of [...Object.values(things.cups), ...BEARIES.map((w) => things.bowls[w])]) b.visible = false;
+        for (const who of [goud, b1, b2, b3]) who.want = {};
         for (const who of BEARIES) {
           cast.tuck(who);
           home.covers[who].hump.visible = true;
@@ -175,28 +179,35 @@ export function lastSheets(S) {
         cast.sit('pip');
         sound('snore');
       });
-      // Goldilocks goes home, waving.
+      // Goldilocks is home, in her own little house close by: she waves from the window.
       later(L(5, -0.5), () => {
-        cut('front', [0.6, 1.9, 6.2, 4.3], [0.3, 1.9, 4.2, 4.4]);
+        cut('front', [1.5, 1.6, 7.4, 4.2], [2.2, 1.6, 6.9, 4.4]);
         cast.stash();
         front.night(true);
         front.door(0, true);
+        front.cottage(true);
         for (const who of BEARIES) bears[who].group.visible = false;
         go.pip.put(1.6, 0.5, -0.7);
         cast.sit('pip');
-        go.goud.put(0, 0.35, -1.2);
+        pip.look([IN_WINDOW[0], 1.3, IN_WINDOW[2]]);
+        go.goud.put(IN_WINDOW[0], IN_WINDOW[2], -0.2, IN_WINDOW[1]);
         goud.do('wave');
-        go.goud.go([[-2.6, 1.35], [-5.5, 2]], -1.6, 0.7);
       });
+      later(L(5, 1.4), () => goud.do('wave'));
       later(L(6, -0.1), () => {
         pip.look([0, 1.4, 6]);
         pip.poke(1);
       });
-      later(L(7, 0.3), () => {
-        // The lamps go out, and he sleeps too.
-        front.lights(false);
+      later(L(6, 0.7), () => {
+        // He lies down, and his eyes fall shut.
         pip.look(null);
         pip.setPose('tired');
+      });
+      later(L(7, 0.1), () => {
+        // The lamps go out, hers too: she is in bed, and he sleeps.
+        front.cottage(false);
+        front.lights(false);
+        goud.group.visible = false;
         sound('snore');
       });
     },
