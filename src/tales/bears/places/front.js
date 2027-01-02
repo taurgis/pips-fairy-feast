@@ -179,6 +179,16 @@ function chair() {
   return g;
 }
 
+/**
+ * The same house seen from the path, as one thing that does not move: to be put small between the trees.
+ */
+export function farHouse() {
+  const { frame, hinge } = doorway();
+  const g = still([...walls(), ...roof(), ...frame, ...windowAt(WINDOW, 0.72, 0.7, true), ...gableWindow().frame]);
+  g.add(hinge);
+  return g;
+}
+
 export function front() {
   reseed(211);
   const g = new Group();

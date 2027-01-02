@@ -7,7 +7,7 @@
 import { BEARIES } from './cast.js';
 import { BEDS, BOWLS, CHAIRS, ROOM } from './places/home.js';
 import { DOOR, WINDOW } from './places/front.js';
-import { LANE } from './places/path.js';
+import { HUT, LANE } from './places/path.js';
 import { SEAT } from './things.js';
 
 /** Where the bears stand behind their table, and where Pip sits in the kitchen. */
@@ -88,6 +88,7 @@ export function sheets(S) {
       go.goud.put(-3.6, LANE, 1.57);
       go.pip.put(4.4, LANE + 0.15, -1.57);
       box(0, 1.05, 6.6, 3, [-0.1, 1.05, 3.8, 3.2]);
+      places.path.hut(true);
       later(L(0, -0.3), () => {
         go.goud.go([[-0.85, LANE]], 1.1, 0.95);
         go.pip.go([[0.65, LANE + 0.1]], -1.2, 1.6);
@@ -106,14 +107,21 @@ export function sheets(S) {
         goud.hop(0.05);
         sound('soft');
       });
+      // There is the house: her arm out at it, both heads to it, and then they go that way.
       later(L(2, -0.5), () => {
-        goud.want = { upLz: 0.3, upRz: 0.3 };
-        goud.look([6, 1.8, -2]);
-        pip.look([6, 1.8, -2]);
-        goud.do('point');
-        box(0.6, 1.2, 7, 3.2, [0.1, 1.15, 3.8, 3.4]);
+        // Her left arm is the one on the side of the house, seen from the front.
+        go.goud.face(0.5);
+        goud.want = { upLz: 2.1, upRz: 0.3, upLx: 0.2, brow: 0.6, mouth: 0.3 };
+        goud.look([HUT[0], 1, HUT[1]]);
+        pip.look([HUT[0], 1, HUT[1]]);
+        box(0.7, 1.15, 7, 3.2, [0.6, 1.2, 4.2, 3.5]);
       });
       later(L(2, 0.6), () => goud.hop(0.18));
+      later(L(2, 2), () => {
+        goud.want = { upLz: 0.3, upRz: 0.3 };
+        go.goud.go([[1.7, 0.3]], 1.4, 1);
+        go.pip.go([[2.7, 0.5]], 1.6, 1);
+      });
     },
 
     // through the window | through the keyhole | three bowls | three chairs | porridge | whose | asked Pip
