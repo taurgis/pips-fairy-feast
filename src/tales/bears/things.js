@@ -161,13 +161,17 @@ export function ladle() {
   return g;
 }
 
-/** A slipper that can be pulled long, and the moth that looks back through the keyhole. */
+/** A slipper seen from the side, with a fur edge, and the moth that looks back through the keyhole. */
 export function slipper() {
   const g = new Group();
   const sole = solid([
-    ball([0.2, 0.08, 0], [0.3, 0.09, 0.14], '#c9455a'),
-    ball([0.34, 0.12, 0], [0.16, 0.1, 0.13], '#d9566f'),
-    loop([-0.02, 0.14, 0], 0.09, 0.03, '#fff6e4', { rot: [Math.PI / 2, 0, 0], seg: [5, 16] }),
+    block([0.03, 0.035, 0], [0.74, 0.07, 0.3], '#fff3dc', 0.035),
+    ball([0.17, 0.12, 0], [0.24, 0.14, 0.155], '#4a82c4'),
+    ball([-0.08, 0.09, 0], [0.24, 0.07, 0.15], '#4a82c4'),
+    ball([-0.25, 0.13, 0], [0.09, 0.1, 0.15], '#4a82c4'),
+    // The dark of the inside, and fur round the opening.
+    ball([-0.12, 0.15, 0], [0.15, 0.03, 0.11], '#22395f'),
+    loop([-0.12, 0.165, 0], 0.135, 0.04, '#fffdf6', { rot: [Math.PI / 2, 0, 0], seg: [6, 18] }),
   ]);
   g.add(sole);
   g.userData = { sole };
