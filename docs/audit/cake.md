@@ -9,6 +9,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 ### C1. The witch comes through a closed door
 **CAKE-C** · rank 1 · page 13 (feast), 21.3–21.7 s, "En toen kwam ze eruit, zwart van het roet" (just before it). Tablet, phone, calm.
 
+Mended in 7feb893.
+
 - See it: `npm run film -- cake 13 --from 21.3 --to 21.7 --every 0.2 --crop 0.2,0.1,0.45,0.9`
 - Wrong: The door is still shut, but the brim of her hat, her glasses and her nose already poke out through the wood.
 - Should be: Nothing of her to be seen until the door is at least half open. Then she steps out of the dark doorway.
