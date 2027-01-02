@@ -290,8 +290,15 @@ export function lateSheets(S) {
         goud.spot.visible = true;
         goud.hop(0.25);
       });
-      later(L(12, 0.2), () => {
-        go.goud.go([[3.2, 0.3], [8, 0.6]], 1.57, 1.7);
+      // Up again, one look and a wave back, and off she runs: only once she has landed.
+      later(L(11, 2.9), () => {
+        go.goud.face(-0.25);
+        goud.look([-0.6, 1, 4]);
+        goud.do('wave');
+      });
+      later(Math.max(L(12, 0.2), L(11, 3.75)), () => {
+        goud.look(null);
+        go.goud.go([[3.2, 0.3], [8, 0.6]], 1.57, 2.6);
         pip.look([8, 0.8, 0.6]);
         box(1.3, 1.6, 7.4, 3.8, [1.4, 1.5, 5.6, 4]);
       });
