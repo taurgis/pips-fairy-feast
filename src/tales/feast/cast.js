@@ -8,15 +8,6 @@ import { createPip } from 'pips-engine/fox/Pip.js';
 import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
 import { CircleGeometry, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
 import { show } from '../../render/figures/bake.js';
-import { bear, BEARS } from '../../render/figures/bear.js';
-import { father, gretel, hans } from '../../render/figures/cake-people.js';
-import { cat } from '../../render/figures/farm/cat.js';
-import { dog } from '../../render/figures/farm/dog.js';
-import { donkey } from '../../render/figures/farm/donkey.js';
-import { rooster } from '../../render/figures/farm/rooster.js';
-import { goldilocks } from '../../render/figures/goldilocks.js';
-import { grandmother, redHood } from '../../render/figures/people.js';
-import { pig, PIGS } from '../../render/figures/pig.js';
 import { ease, setDetail, shadow } from '../../render/figures/shapes.js';
 import { actorInk } from 'pips-engine/look/materials.js';
 import { createWolf } from '../../render/figures/wolf.js';
@@ -33,33 +24,11 @@ import { fairy, folk, king, prince } from './court.js';
 import { belle, cinders, small, stepmother, tall } from './figures.js';
 import { createChoir } from './choir.js';
 import { beast } from './gait.js';
+import { GUESTS, translate, WORDS } from './guests.js';
 import * as props from './props.js';
+import { sticking } from './stick.js';
 
 const PACE = { pip: 1.8, wolf: 1.4, prince: 1.1, fairy: 0.7, king: 0.9 };
-/** Who comes along out of each tale that was read: their names and how each is made. */
-const GUESTS = Object.freeze({
-  red: { hood: redHood, gran: () => grandmother() },
-  pigs: { pig1: () => pig(PIGS[0]), pig2: () => pig(PIGS[1]), pig3: () => pig(PIGS[2]) },
-  bears: { bigbear: () => bear(BEARS.b1), mumbear: () => bear(BEARS.b2), babybear: () => bear(BEARS.b3), goldie: goldilocks },
-  cake: { hans, gretel, father },
-  band: { donkey, hound: dog, cat, rooster },
-});
-/**
- * What the tale asks of everybody, in the words of each kind of guest. People know all of it; a beast answers
- * with what comes nearest, and does nothing where it has nothing.
- */
-const PIG = { wave: 'wave', nod: 'nod', laugh: 'laugh', point: 'point', yawn: 'yawn', shake: 'no', gasp: 'squeal', big: 'cheer', jump: 'cheer', twirl: 'cheer' };
-const BEAR = { ...PIG, gasp: 'startle' };
-const BEAST = { nod: 'nod', shake: 'shake', yawn: 'yawn', gasp: 'gasp', wave: 'joy', laugh: 'joy', big: 'joy', jump: 'joy', twirl: 'joy' };
-const BIRD = { nod: 'nod', shake: 'shake', gasp: 'gasp', wave: 'flap', laugh: 'joy', big: 'joy', jump: 'flap', twirl: 'flap' };
-const WORDS = Object.freeze({ pig1: PIG, pig2: PIG, pig3: PIG, bigbear: BEAR, mumbear: BEAR, babybear: BEAR, donkey: BEAST, hound: BEAST, cat: BEAST, rooster: BIRD });
-/** @param {any} actor @param {Record<string, string>} words */
-function translate(actor, words) {
-  const own = actor.do.bind(actor);
-  actor.do = (name, more) => {
-    if (words[name]) own(words[name], more);
-  };
-}
 /**
  * A long table of people is a lot to draw: on each quality they are made with fewer faces than a person alone,
  * and who only sits at the back with fewer still.
@@ -212,6 +181,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
 
   let arcs = [];
   const clock = timers();
+  const stuck = sticking();
   /** What a game poses by hand, after everybody has moved. @type {(() => void) | null} */
   let posing = null;
   /** Who is meant by `guest` in the words of the story. */
@@ -259,6 +229,8 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
     spark,
     cloud,
     arc,
+    /** What is stuck on somebody. */
+    stuck,
     /** A beast that was tapped lifts its knees for a moment. @param {ReturnType<typeof beast>} one */
     perk(one) {
       one.set({ prance: 1 });
@@ -294,6 +266,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
       for (const one of Object.values(fx)) one.clear();
       cloud.clear();
       arcs = [];
+      stuck.clear();
       clock.clear();
       posing = null;
       guest = 'pip';
@@ -390,6 +363,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
         a.also?.(k);
       }
       arcs = arcs.filter((a) => a.t < a.long);
+      stuck.update();
       clock.update(dt);
       for (const one of Object.values(fx)) one.update(dt);
       cloud.update(dt);

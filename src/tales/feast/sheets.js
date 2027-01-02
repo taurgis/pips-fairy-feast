@@ -27,18 +27,18 @@ export function sheets(S) {
 
   /**
    * One of the sisters turns sideways at the door and shuffles through it.
-   * @param {'tall'|'small'} who @param {() => void} along what else moves meanwhile
+   * @param {'tall'|'small'} who
    */
-  function through(who, along) {
+  function through(who) {
     const { me } = go[who];
     const from = me.z;
     let k = 0;
     cast.posed((dt) => {
-      along();
       k = Math.min(1, k + dt);
       me.turn += (Math.PI / 2 - me.turn) * Math.min(1, dt * 10);
       go[who].carried(DOORWAY.x, 0, from - Math.max(0, k - 0.25) * 1.75);
       if (k === 1) cast.actors[who].group.visible = false;
+      if (k > 0.5) places.chamber.leave(who);
     });
   }
 
@@ -125,7 +125,8 @@ export function sheets(S) {
       go.tall.put(t[0], t[1], 0.55);
       go.small.put(s[0], s[1], -0.55);
       go.cinders.put(0, -1, 0.15);
-      go.pip.put(-2.5, 0.5, 1);
+      // Near enough to the middle that a phone holds all of him.
+      go.pip.put(-1.75, 0.25, 1.15);
       cast.carries(['lantern']);
       cast.hold('cinders', items.comb, [0, -0.02, 0.08]);
       box(0, 1.35, 6.2, 3.3, [0, 1.35, 3.9, 4.2]);
@@ -144,7 +145,7 @@ export function sheets(S) {
       });
       later(L(4, -0.2), () => {
         go.cinders.go([[0, -0.2]], 0, 0.9);
-        box(0, 1.2, 5, 3.1, [0, 1.1, 3.2, 3.8]);
+        box(0, 1.2, 5, 3.1, [-0.15, 1.15, 3.75, 4]);
         cinders.do('give');
       });
       later(L(6, -0.1), () => {
@@ -176,21 +177,11 @@ export function sheets(S) {
           who.do('gasp');
           sound('boing');
         };
-        // What went into her hair goes along with it.
-        const hung = [items.comb, items.candle, items.nest.group].filter((one) => one.visible).map((one) => [one, one.position.clone().sub(go.tall.me)]);
-        const along = () => {
-          const { me } = go.tall;
-          for (const [one, off] of hung) {
-            one.position.set(me.x + off.x, off.y, me.z + off.z);
-            one.visible = cast.actors.tall.group.visible;
-          }
-        };
-        cast.posed(along);
         later(L(8, 1.7), bump(small));
-        later(L(8, 2.2), () => through('small', along));
+        later(L(8, 2.2), () => through('small'));
         later(L(8, 3), () => go.tall.go([front], Math.PI, 1.5));
         later(L(8, 3.8), bump(tall));
-        later(L(8, 4.3), () => through('tall', along));
+        later(L(8, 4.3), () => through('tall'));
       });
     },
 
@@ -334,6 +325,8 @@ export function sheets(S) {
         box(FROM, 1.1, 3.2, 2.6, [FROM, 1.1, 2.6, 3.4]);
         sound('tune5');
       });
+      // Close to the window: there she is, and she looks at us.
+      later(L(6, 2.9), () => box(FROM - 0.05, 1.25, 2.5, 1.9, [FROM - 0.05, 1.25, 2, 2.4]));
     },
 
     // through the wood | who is that? | they whispered | nobody knew

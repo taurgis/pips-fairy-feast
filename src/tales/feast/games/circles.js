@@ -68,6 +68,8 @@ export function circlesAct({ theatre, cast, sound }) {
       theatre.box(FROM - 0.4, 1.1, 5.2, 3.2, [FROM - 0.5, 1.1, 3.6, 4.4]);
       fairy.look(middle());
       cinders.look(middle());
+      // Nobody in it yet. Only here: this goes on after the game, and the page puts her in it later.
+      car.seat(false);
     },
     touch(px, py, down) {
       if (round >= ROUNDS) return false;
@@ -115,7 +117,6 @@ export function circlesAct({ theatre, cast, sound }) {
       if (after >= 0) after += dt;
       shown += (round - shown) * Math.min(1, dt * 3.5);
       car.grow(shown > ROUNDS - 0.01 ? ROUNDS : shown);
-      car.seat(false);
       // The pumpkin rocks on its stalk and asks, and swells along with the finger.
       const want = round < ROUNDS && !theatre.calm ? Math.sin(t * 5) * 0.06 : 0;
       car.group.rotation.z = want;
