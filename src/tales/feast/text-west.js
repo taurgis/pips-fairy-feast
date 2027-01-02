@@ -84,7 +84,7 @@ export default {
     shoe_5: '« J’ai trop d’orteils ! »',
     fits_1: 'Une sœur poussa.',
     fits_2: 'L’autre sœur tira.',
-    fits_3: 'Mais elle n’allait pas.',
+    fits_3: 'Mais la pantoufle n’allait pas.',
     fits_4: '« Je peux essayer ? »',
     fits_5: 'demanda Cendrillon.',
     fits_6: '« Toi ? »',

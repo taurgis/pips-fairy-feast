@@ -8,8 +8,8 @@ const BOOK = {
     next: 'Next page', anew: 'From the beginning', picture: 'The picture of the story. Tap the figures.',
   },
   fr: {
-    home: 'Vers le bois', play: 'Écouter ou arrêter', back: 'Page d’avant',
-    next: 'Page suivante', anew: 'Recommencer', picture: 'Le dessin de l’histoire. Touche les personnages.',
+    home: 'Retour au bois', play: 'Écouter ou arrêter', back: 'Page précédente',
+    next: 'Page suivante', anew: 'Recommencer', picture: 'L’image de l’histoire. Touche les personnages.',
   },
   nl: {
     home: 'Naar het bos', play: 'Voorlezen of stoppen', back: 'Vorig blad',

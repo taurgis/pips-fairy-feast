@@ -9,8 +9,8 @@ registerMessages('wood', {
     sniff: 'Pip sniffs at the door…', picture: 'The wood with its six houses. Tap a house.',
   },
   fr: {
-    home: 'Au début', listen: 'Lis-moi', self: 'Je lis tout seul', sound: 'Son', lit: 'la lumière est allumée', read: 'déjà lu', asleep: 'pas encore prêt',
-    soon: 'Chut… ils dorment encore. Cette histoire viendra plus tard.', offline: 'Cette maison a besoin d’Internet une fois.',
+    home: 'Au début', listen: 'Lis-moi', self: 'Je lis moi-même', sound: 'Son', lit: 'la lumière est allumée', read: 'déjà lu', asleep: 'pas encore prêt',
+    soon: 'Chut… ils dorment encore. Cette histoire viendra plus tard.', offline: 'Il faut Internet une première fois pour cette maison.',
     sniff: 'Pip renifle à la porte…', picture: 'Le bois et ses six maisons. Touche une maison.',
   },
   nl: {
