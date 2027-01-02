@@ -64,7 +64,7 @@ Most of rank 1 is one of these. Do them the same way in every tale.
 ### Shared
 | Package | Findings | Where | Remarks |
 | --- | --- | --- | --- |
-| **FIG** figures | R3, R9, R13, R17, R29, R35 (arms), P6 (the cloth hangs in folds), C12, C15 (cheeks), C36, M23, M37 | `src/render/figures/`: `jaw`, `belly`, `gestures`, `people`, `wolf-cloth`, `cake-people`, `pumpkin`, `farm/donkey` | First. Look at every tale that uses the figure, before and after. C12 is shown to the owner |
+| **FIG** figures | R3, R9, R13, R17, R29, R35 (arms), P6 (the cloth hangs in folds), C12, C15 (cheeks), C36, M23, M37 | `src/render/figures/`: `jaw`, `belly`, `gestures`, `people`, `wolf-cloth`, `cake-people`, `pumpkin`, `farm/donkey` | First. Look at every tale that uses the figure, before and after |
 | **BOOK** book, light, particles | B28, P32 with B21, R20, B15 (the flower clump), X4 (a star and a round spark) | `src/core/reader.js`, `src/ui/book/`, `src/render/look.js`, `src/render/land/`, `src/render/stage/particles.js` | R20 changes every page: shown to the owner first |
 | **ENGINE** pips-engine | C6 with F10 (the tail comes round to the nose), M14 (glad in the calm version is not a frozen crouch) | pips-engine `src/fox/`, by pull request there; then the pin here | **Suits every Pip game** that lets him sleep or be glad. Looks change: shown to the owner first |
 
@@ -134,8 +134,8 @@ These change the taste of a page more than they mend it. What stands here holds 
 | Finding | What is done | |
 | --- | --- | --- |
 | B10 where Goldilocks sleeps | A small lit house close by, where she waves from the window and the light goes out | chosen by the owner, 2027-01-02 |
-| F15 the magic that breaks | In the hall only her gown loses something at each stroke. The coach changes once, outside, before the castle | asked |
-| C12 the witch with soot | Large smudges on face and hands, with clean rings where her glasses were. Never one even dark skin | asked |
+| F15 the magic that breaks | In the hall only her gown loses something at each stroke. The coach changes once, outside, before the castle | chosen by the owner, 2027-01-02 |
+| C12 the witch with soot | Large smudges on face and hands, with clean rings where her glasses were. Never one even dark skin | chosen by the owner, 2027-01-02 |
 | R4 the four questions | Ears, eyes, hands and mouth really grow, one by one, funny and not frightening | shown to the owner |
 | F14 the last page | Starts outside, with lit castle windows, shadows that dance behind them, and Pip and the wolf who come down the path | shown to the owner |
 | R20, C6, F10, M14 | Shade on the faces; Pip's sleep and his calm gladness | shown to the owner |
