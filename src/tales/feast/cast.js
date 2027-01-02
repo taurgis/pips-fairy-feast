@@ -14,7 +14,7 @@ import { createWolf } from '../../render/figures/wolf.js';
 import { CLOTH, tie } from '../../render/figures/wolf-cloth.js';
 import { herd } from '../../render/stage/herd.js';
 import { timers } from '../../render/stage/kit.js';
-import { leafShape, noteShape, pool } from '../../render/stage/particles.js';
+import { leafShape, noteShape, pool, sparkShape } from '../../render/stage/particles.js';
 import { puffs, walker } from '../../render/stage/walk.js';
 import { createWaltz } from './waltz.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
@@ -161,7 +161,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
   for (const alike of [items.crumbs, items.oranges, items.plates, items.glasses, items.spoons]) herd(scene, alike);
 
   const fx = {
-    sparks: pool(scene, new CircleGeometry(0.045, 7), { colours: ['#fff6b0', '#ffd24d', '#ffffff'], n: 90 }),
+    sparks: pool(scene, sparkShape(0.045), { colours: ['#fff6b0', '#ffd24d', '#ffffff'], n: 90 }),
     notes: pool(scene, noteShape(), { colours: ['#b8404a', '#3f6fd6', '#3f8f5a'], n: 16, upright: true }),
     petals: pool(scene, leafShape(), { colours: ['#ff8ea3', '#ffd24d', '#7fc8ff', '#ffffff'], n: 60, spin: true, floor: true }),
     drops: pool(scene, new CircleGeometry(0.025, 7), { colours: ['#ff9b2e', '#ffc04d'], n: 30 }),
