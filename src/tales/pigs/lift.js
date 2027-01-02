@@ -8,8 +8,8 @@ import { START, WEIGHTS } from './spots.js';
 
 const KINDS = Object.freeze({
   /** How high it can go, how high it goes by itself, how fast it follows, how it falls, and when it counts. */
-  straw: { most: 1.7, own: 1.0, pull: 14, damp: 7, fall: 1.1, counts: 0.55, pig: 'p1', sound: 'straw', feels: 'laugh', cry: 'giggle' },
-  wood: { most: 1.2, own: 0.7, pull: 4.2, damp: 1.6, fall: 6, counts: 0.4, pig: 'p2', sound: 'plank', feels: 'push', cry: 'oink' },
+  straw: { most: 1.3, own: 0.85, pull: 14, damp: 7, fall: 1.1, counts: 0.55, pig: 'p1', sound: 'straw', feels: 'laugh', cry: 'giggle' },
+  wood: { most: 0.9, own: 0.6, pull: 4.2, damp: 1.6, fall: 6, counts: 0.4, pig: 'p2', sound: 'plank', feels: 'push', cry: 'oink' },
   stone: { most: 0.55, own: 0.4, pull: 3, damp: 3, fall: 11, counts: 0.2, pig: 'p3', sound: 'thud', feels: 'wipe', cry: 'grunt' },
 });
 const NAMES = /** @type {(keyof typeof KINDS)[]} */ (Object.keys(KINDS));
@@ -35,6 +35,8 @@ export function liftAct({ theatre, cast, sound }) {
   /** How long Pip has been showing it, or -1 when he has done. */
   let show = 0;
   let panted = 0;
+  /** All three were lifted and lie still: from then on the story has them. */
+  let rested = false;
   const { pip, p1, p3 } = actors;
 
   const rest = (name) => WEIGHTS[name];
@@ -151,7 +153,7 @@ export function liftAct({ theatre, cast, sound }) {
       return party <= 0 && NAMES.every((name) => items[name].counted && !items[name].up && items[name].h === 0);
     },
     start() {
-      theatre.box(0.1, 1.15, 6.4, 3.4, [0, 1.05, 4.9, 3]);
+      theatre.box(0.1, 1, 6.4, 3.6, [0, 0.9, 5.4, 3.4]);
       toStone(true);
     },
     /** @param {number} px @param {number} py @param {boolean} down */
@@ -222,7 +224,7 @@ export function liftAct({ theatre, cast, sound }) {
         hinted = null;
         actors.pip.setPose(null);
       }
-      for (const name of NAMES) {
+      for (const name of rested ? [] : NAMES) {
         const kind = KINDS[name];
         const item = items[name];
         const thing = things[name];
@@ -256,6 +258,7 @@ export function liftAct({ theatre, cast, sound }) {
         // Wood hangs behind, so one end trails.
         thing.rotation.z = name === 'wood' ? Math.max(-0.5, Math.min(0.5, -item.v * 0.22 + Math.sin(time * 3.4) * 0.22 * Math.min(1, item.h * 2))) : float * 1.5;
       }
+      rested ||= this.done;
       heavy(dt);
       if (show < 0 && panted === 0 && !cast.go.pip.going && !cast.sitting('pip')) cast.sit('pip');
     },

@@ -7,9 +7,9 @@ import { HOUSE } from './places/yard.js';
 const [hx, hz] = HOUSE;
 
 /** Page 1: the pigs in front of the heaps, mother to the left, Pip to the right. */
-export const START = Object.freeze({ p1: [-1.05, 0.35], p2: [-0.05, 0.45], p3: [0.95, 0.35], mama: [-2.15, 0.25], pip: [1.95, 0.75] });
+export const START = Object.freeze({ p1: [-1.05, 0.35], p2: [-0.05, 0.45], p3: [0.95, 0.35], mama: [-2.15, 0.25], pip: [2.2, 0.65] });
 /** Where each of the three lifted things lies. */
-export const WEIGHTS = Object.freeze({ straw: [-1.4, 0.14, 1.5], wood: [0.05, 0.13, 1.7], stone: [1.5, 0.2, 1.5] });
+export const WEIGHTS = Object.freeze({ straw: [-1.4, 0.12, 1.75], wood: [0.05, 0.11, 1.85], stone: [1.4, 0.17, 1.75] });
 /** Page 2: where Pip takes a brick, and where the three go. */
 export const PILE = Object.freeze({ pip: [4.55, 0.45], turn: -0.85 });
 export const WALL = Object.freeze(GAPS.map(([x, y]) => [PLOTS[2][0] + x * SMALL, y * SMALL, PLOTS[2][1] + 0.68 * SMALL]));

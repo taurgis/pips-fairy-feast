@@ -4,6 +4,7 @@
  * for its sentences.
  */
 
+import { takesUp } from './bundles.js';
 import { HOUSE } from './places/yard.js';
 import { DOOR, INSIDE, LOOSE, PILE, START, WEIGHTS } from './spots.js';
 
@@ -48,7 +49,7 @@ export function sheets(S) {
         S.things[name].visible = true;
         S.things[name].position.set(at[0], at[1], at[2]);
         // Large enough for a small finger.
-        S.things[name].scale.setScalar(1.25);
+        S.things[name].scale.setScalar(1.05);
       }
       go.mama.put(START.mama[0], START.mama[1], 0.9);
       go.p1.put(START.p1[0], START.p1[1], -0.35);
@@ -57,7 +58,7 @@ export function sheets(S) {
       go.pip.put(START.pip[0], START.pip[1], -1.1);
       cast.sit('pip');
       // Upright, everybody stays in one closer picture, mother to Pip.
-      const all = [-0.05, 1.05, 5.4, 3.2];
+      const all = [0, 0.95, 5.5, 3.3];
       box(0.2, 1.0, 7.2, 3.7, all);
       pigs.forEach((p, i) => later(L(0, 0.5 + i * 0.35), () => p.hop(0.14)));
       later(L(1, 0.2), () => {
@@ -72,17 +73,19 @@ export function sheets(S) {
       });
       later(L(4, -0.1), () => mama.do('point'));
       later(L(4, 0.6), () => p1.do('shiver'));
-      // After the lifting: each takes what he chose, and mother waves them off.
-      later(L(5, -0.3), () => {
+      // After the lifting: each takes up what he chose, as he says so, and mother waves them off.
+      later(L(5, -0.4), () => {
         look(null);
         box(0.2, 1.0, 7.2, 3.7, all);
-        p1.do('cheer');
       });
-      later(L(5, 0.8), () => go.p1.go([[-1.2, 0.15]], 0.2, 1.1));
-      later(L(8, -0.1), () => p2.do('cheer'));
-      later(L(8, 0.8), () => go.p2.go([[0, 0.05]], 0, 1));
-      later(L(10, -0.1), () => p3.do('cheer'));
-      later(L(10, 0.8), () => go.p3.go([[1.1, 0.2]], -0.2, 1));
+      takesUp(S, L(5, -0.4), 'straw', 'p1', 0.15);
+      takesUp(S, L(8, -0.4), 'wood', 'p2', -0.15);
+      takesUp(S, L(10, -0.4), 'stone', 'p3', -0.35);
+      later(L(11, 0.2), () => {
+        pigs.forEach((p) => {
+          p.want = { ...p.want, headP: -0.2 };
+        });
+      });
       later(L(11, 0.2), () => mama.do('wave'));
     },
     // straw by lunch | wood by supper | and stone? | took and took | one more stone | and one more | and one more
