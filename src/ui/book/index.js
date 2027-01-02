@@ -15,6 +15,9 @@ import { parts, rows } from './words.js';
 /** The letter is never smaller than this, and at its largest on a phone and on a tablet. */
 const LETTER = { least: 15, phone: 27, wide: 34 };
 
+/** How long the button to begin again stays. A timer and not the fade alone: calm mode has no animations. */
+const ANEW_STAYS = 6500;
+
 /**
  * @param {HTMLElement} root
  * @param {{ home(): void, next(): void, back(): void, play(): void, anew(): void, word(i: number): void }} on
@@ -34,6 +37,7 @@ export function createBook(root, on, end) {
   const anew = button('anew', 'anew', 'again', on.anew);
   anew.append(anewLabel);
   anew.hidden = true;
+  let leaving = 0;
 
   const page = el('section', { class: 'book-page' }, [nav, text, end.node, back, next]);
   root.append(page, anew);
@@ -148,8 +152,13 @@ export function createBook(root, on, end) {
     sync,
     /** The button to begin again, for who opened a tale where they had stopped. @param {boolean} there */
     anew(there) {
+      clearTimeout(leaving);
       anew.hidden = !there;
-      if (there) rest.wait([anew], { card: true });
+      if (!there) return;
+      rest.wait([anew], { card: true });
+      leaving = window.setTimeout(() => {
+        anew.hidden = true;
+      }, ANEW_STAYS);
     },
     /**
      * @param {{ lines: [string, string][], all: [string, string][][], index: number, voiced: boolean }} next_
