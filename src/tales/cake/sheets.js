@@ -61,7 +61,7 @@ export function sheets(S) {
       later(L(13, -0.35), () => {
         hans.want = {};
         stones[7].group.visible = false;
-        path.land.light('night');
+        path.land.drift('night');
         dim(0.42);
         sound('soft');
         items.moon.visible = true;
@@ -161,7 +161,7 @@ export function sheets(S) {
       go.gretel.go([[-0.8, 1.1], SLEEP.gretel], -0.15, 1.2);
       go.pip.go([[-1, 1.7], SLEEP.pip], -0.5, 1.4);
       later(L(0, 1), () => {
-        wood.land.light('night');
+        wood.land.drift('night');
         dim(0.4);
       });
       later(L(1), () => gretel.do('point'));
@@ -201,7 +201,7 @@ export function sheets(S) {
       // After the game of the bells.
       later(L(2, -0.3), () => {
         box(0, 1.3, 6, 3.4, [0.05, 1.35, 6, 5]);
-        wood.land.light('day');
+        wood.land.drift('day');
         white.face(-0.2);
         hans.do('hush');
       });

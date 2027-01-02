@@ -239,7 +239,9 @@ export function lateSheets(S) {
         cast.sound('boing');
         goud.spot.visible = false;
         cast.seat(BEDS.b3.x + 0.1, -0.45, BEDS.b3.high, up, -0.4);
+        // She has thrown it back: it lies flat under her.
         home.covers.b3.hump.visible = false;
+        home.covers.b3.flatly.visible = true;
         // Such a fright: eyes wide, mouth open, hands up, and for a moment she holds quite still.
         goud.want = { wide: 1.3, brow: 1.2, mouth: 1, upLx: 1.6, upRx: 1.6, elL: 1.6, elR: 1.6, upLz: 1.4, upRz: 1.4, twL: 0.6, twR: 0.6 };
       });

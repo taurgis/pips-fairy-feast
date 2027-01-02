@@ -27,7 +27,7 @@ import { puffs, walker } from '../../render/stage/walk.js';
 import { createWaltz } from './waltz.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
 import { beasts } from './beasts.js';
-import { coach } from './coach.js';
+import { COACH_SIZE, coach } from './coach.js';
 import { fairy, folk, king, prince } from './court.js';
 import { belle, cinders, small, stepmother, tall } from './figures.js';
 import { createChoir } from './choir.js';
@@ -328,6 +328,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
       car.group.visible = false;
       car.group.position.set(0, 0, 0);
       car.group.rotation.set(0, 0, 0);
+      car.group.scale.setScalar(COACH_SIZE);
       car.grow(3);
       car.open(0);
       for (const w of Object.values(go)) w.hold(null);

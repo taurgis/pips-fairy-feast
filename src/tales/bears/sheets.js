@@ -58,7 +58,8 @@ export function sheets(S) {
         cast.arc(things.spoon.position, { x: AT_TABLE.b3[0], y: 1.2, z: -0.65 }, 0.6, 0);
       });
       later(L(2, -0.1), () => {
-        things.spoon.visible = false;
+        // Back into the bowl with it.
+        cast.arc(things.spoon.position, { x: BOWLS.b3[0], y: BOWLS.b3[1] + 0.12, z: BOWLS.b3[2] }, 0.3, 0.25);
         b3.hop(0.22);
         b3.do('fan');
         sound('squeak');

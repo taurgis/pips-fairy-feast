@@ -112,7 +112,6 @@ export function orangesAct({ theatre, cast, sound }) {
     start() {
       laid();
       // She is on her chair between her sisters, and the prince has stepped aside.
-      theatre.cut();
       sit(cast, 'belle', 3);
       // He and Pip stand wholly in the picture on a tablet, or wholly out of it on a phone.
       cast.go.prince.put(2.2, 1.1, -0.7);

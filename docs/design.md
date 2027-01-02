@@ -98,7 +98,7 @@ While the voice speaks, effects step back and the music goes on very softly. The
 - **Name:** `PIP’S` small over `FAIRY FEAST` large, cream letters with an ink edge and a yellow line, with one letter that is a thing of this game. **Icon:** Pip with one thing of this game on a flat ground of its own; taken are `#173f45`, `#8fd0c2`, `#353c82`, `#1d6f91`, `#c6e9fb`, `#ffc53d`, `#7a4b9d` and `#f5b5c4`. Chosen by the owner (T10): the A of FEAST is a house with a red roof, and the icon is Pip in Little Red Riding Hood's cape on green `#3f7d46`.
 - **Languages:** the sixteen of the engine, for the buttons and for the tales. The voice at first only in Dutch: in the other languages it is a book to read oneself, or together. "Read to me" is not offered there.
 - The names of the tales are those that children in that country know.
-- Calm motion: no hopping arrival, no dust, the camera stands still, everybody still does what the story says.
+- Calm motion: no hopping arrival, no dust, the camera never glides: it stands still and jumps only when the story leaves the picture. Everybody still does what the story says.
 
 ## 9. Open for the owner
 Build it as written, and show it with pictures when it is there.

@@ -57,7 +57,9 @@ export function pushAct({ theatre, cast, places, sound, shut }) {
       cast.cloud.at(AT_OVEN.x, OVEN.z + 1.1, 7, 1.1, 0.9, 1.4);
     });
     clock.later(3.05, () => {
-      witch.group.visible = false;
+      // Out of sight, but her hat still lies there: it is drawn with her.
+      show(witch.body, false);
+      witch.spot.visible = false;
       cast.posed(null);
       cast.arc(kitchen.oven.door.rotation, { x: 0, y: 0, z: 0 }, 0.28, 0, undefined, true);
     });

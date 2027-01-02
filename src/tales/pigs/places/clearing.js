@@ -6,8 +6,8 @@
 import { Group } from 'three';
 import { cottage } from '../../../render/wood/houses/parts.js';
 import { shingles } from '../../../render/wood/houses/roofs.js';
-import { ball, block, rod, shadow } from '../../../render/figures/shapes.js';
-import { brickHouse, gapShadows } from '../houses/brick.js';
+import { block, rod, shadow } from '../../../render/figures/shapes.js';
+import { BRICKS, brickHouse, gapShadows } from '../houses/brick.js';
 import { strawHouse } from '../houses/straw.js';
 import { timberHouse } from '../houses/timber.js';
 import { createLand } from '../../../render/land/land.js';
@@ -40,8 +40,12 @@ function heaps() {
       );
     }
   }
-  for (const [dx, y, dz, r] of [[-0.42, 0.2, 0.05, 0.27], [0.02, 0.22, 0.15, 0.3], [0.45, 0.18, 0, 0.25], [-0.2, 0.55, 0, 0.24], [0.24, 0.53, 0.02, 0.22], [0.02, 0.82, 0, 0.18]]) {
-    inked.push(ball([cx + dx, y, cz + dz], [r, r * 0.76, r * 0.85], (dx + y) % 0.5 > 0.2 ? '#aeb4bd' : '#979ea9'));
+  // Bricks, as his house is made of, one over the joint of the two below.
+  for (const [row, count] of [[0, 3], [1, 3], [2, 2], [3, 2], [4, 1]]) {
+    for (let i = 0; i < count; i += 1) {
+      const x = cx + (i - (count - 1) / 2) * 0.43 + (row === 1 ? 0.1 : row === 3 ? -0.08 : 0);
+      inked.push(block([x, 0.1 + row * 0.19, cz + rnd(-0.03, 0.03)], [0.41, 0.18, 0.46], BRICKS[(i + row) % BRICKS.length], 0.035, [0, rnd(-0.06, 0.06), 0]));
+    }
   }
   return inked;
 }

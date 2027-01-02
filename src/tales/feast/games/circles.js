@@ -4,11 +4,14 @@
  */
 
 import { shows, spot, timers } from '../../../render/stage/kit.js';
+import { COACH_SIZE } from '../coach.js';
 import { FROM, ROAD_Z } from '../places/road.js';
 import { finger } from './finger.js';
 
 const ROUNDS = 3;
 const FULL = Math.PI * 2;
+/** How large the pumpkin is before the first round. */
+export const SMALL = COACH_SIZE * 0.62;
 /** How large the pumpkin is at each round, from the ground to the top. */
 const HIGH = [0.5, 0.75, 1, 1.2];
 
@@ -116,7 +119,7 @@ export function circlesAct({ theatre, cast, sound }) {
       // The pumpkin rocks on its stalk and asks, and swells along with the finger.
       const want = round < ROUNDS && !theatre.calm ? Math.sin(t * 5) * 0.06 : 0;
       car.group.rotation.z = want;
-      car.group.scale.setScalar(2.1 * (0.62 + (Math.min(ROUNDS, turned) / ROUNDS) * 0.38));
+      car.group.scale.setScalar(SMALL + (Math.min(ROUNDS, turned) / ROUNDS) * (COACH_SIZE - SMALL));
       hinted = Math.max(0, hinted - dt);
       if (round < ROUNDS && (t % 0.5 < dt || hinted > 0.8)) {
         const a = t * 2.4;

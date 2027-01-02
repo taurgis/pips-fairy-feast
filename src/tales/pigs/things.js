@@ -2,6 +2,7 @@
 
 import { Group, Mesh, MeshBasicMaterial, CircleGeometry } from 'three';
 import { ball, block, loop, rod, rope, solid } from '../../render/figures/shapes.js';
+import { BRICKS } from './houses/brick.js';
 import { kerchief } from './wolf-tricks.js';
 
 /** A black pot with two ears, full of water. */
@@ -89,7 +90,7 @@ export function hammer() {
   return g;
 }
 
-/** A sheaf of straw, a plank and a stone: what "What is heavy?" lifts. */
+/** A sheaf of straw, a plank and a few bricks: what "What is heavy?" lifts. */
 export function weights() {
   const straw = new Group();
   // Tied in the middle, and fanning out to both ends.
@@ -113,12 +114,10 @@ export function weights() {
     ball([0.22, -0.03, 0.12], [0.035, 0.022, 0.012], '#7f5130'),
   ]));
   const stone = new Group();
+  // Five bricks, with a rope round them to lift them by.
   stone.add(solid([
-    ball([0, 0, 0], [0.4, 0.27, 0.32], '#9aa1ac', (v, u) => {
-      v.multiplyScalar(1 + Math.sin(u.x * 5 + u.y * 3) * 0.06 + Math.sin(u.z * 7) * 0.04);
-      if (u.y < -0.6) v.y = -0.6 * 0.27;
-    }),
-    ball([-0.12, 0.2, 0.16], [0.09, 0.04, 0.07], '#b9bfc8'),
+    ...[[-0.2, -0.1, 0], [0.2, -0.1, 1], [-0.27, 0.085, 2], [0.27, 0.085, 3], [0, 0.085, 0]].map(([x, y, c]) => block([x, y, 0], [y < 0 ? 0.39 : 0.26, 0.175, 0.4], BRICKS[c], 0.03)),
+    block([0, -0.005, 0], [0.07, 0.4, 0.43], '#e3c08a', 0.02),
   ]));
   return { straw, wood, stone };
 }

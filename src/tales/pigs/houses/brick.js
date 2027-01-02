@@ -10,7 +10,7 @@ import { still } from '../places/parts.js';
 import { ball, block, board_, flat, rod, solid } from './boards.js';
 
 const MORTAR = '#ead0b8';
-const BRICKS = ['#c4604a', '#b9553f', '#cc6a52', '#b45a46'];
+export const BRICKS = ['#c4604a', '#b9553f', '#cc6a52', '#b45a46'];
 const DARK = '#3b2620';
 const WOOD = '#8d5a35';
 

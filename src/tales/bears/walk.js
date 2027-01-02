@@ -121,12 +121,25 @@ export function walkAct({ theatre, cast, places, sound }) {
     const mid = (x('b1') + x('b2')) / 2 + 0.35;
     const span = x('b2') - x('b1');
     theatre.box(mid, 0.95, Math.max(6.8, span + 2.9), 3, [mid, 1.7, Math.max(5.9, span + 2.5), 3.2]);
-    if (!things.bird.visible) return;
+    if (!things.bird.visible || done) return;
     beat = Math.max(0, beat - dt);
     things.bird.position.set(x('b2') + 0.75, 1.75 + Math.sin(beat * 16) * 0.18 + (theatre.calm ? 0 : Math.sin(clock * 3) * 0.05), LANE - 0.2);
     const flap = theatre.calm ? 0.2 : Math.sin(clock * (moving.size ? 18 : 6)) * 0.8;
     things.bird.userData.wings.forEach((wing, i) => {
       wing.rotation.x = (i ? -1 : 1) * flap;
+    });
+  }
+
+  /** The walk is done: the bird flies up and off over the trees. */
+  function away() {
+    const { bird } = things;
+    if (!bird.visible) return;
+    const from = bird.position;
+    cast.arc(from, { x: from.x + 3.5, y: 5.6, z: from.z - 0.6 }, 1.5, 0, (k) => {
+      bird.userData.wings.forEach((wing, i) => {
+        wing.rotation.x = (i ? -1 : 1) * (theatre.calm ? 0.2 : Math.sin(k * 30) * 0.8);
+      });
+      if (k >= 1) bird.visible = false;
     });
   }
 
@@ -155,7 +168,7 @@ export function walkAct({ theatre, cast, places, sound }) {
     held.clear();
     for (const who of WHO) walk(who, false);
     if (carried) putDown();
-    things.bird.visible = false;
+    away();
     // One foot up.
     for (const who of WHO) actors[who].want = { upRx: 0.9, elR: 0.7 };
   }
@@ -237,7 +250,8 @@ export function walkAct({ theatre, cast, places, sound }) {
         if ((wants.has(lead) || wants.has('b3')) && x('b2') - (carried ? x('b1') + CLOSE : x('b3')) < 1.5) wants.add('b2');
         for (const who of WHO) walk(who, wants.has(who) && x('b2') < END && !((carried || swing) && who === 'b3'));
         rest = counted.size === 3 && !down && !paces.size ? rest + dt : 0;
-        if (rest > 0.4) finish();
+        // At the end of the road a finger that stays, or taps on and on, has nothing left to do.
+        if (rest > 0.4 || (counted.size === 3 && x('b2') >= END)) finish();
       }
       carry(dt);
       steps();

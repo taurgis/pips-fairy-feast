@@ -14,6 +14,7 @@ const REST = Object.freeze([0.3, 0.98, 0.3]);
 const LINE = Object.freeze({ b1: 1, b2: 2, b3: 3 });
 const WHO = /** @type {const} */ (['b1', 'b2', 'b3']);
 const above = (who) => [BOWLS[who][0], BOWLS[who][1] + 0.26, BOWLS[who][2]];
+const EATEN = Object.freeze([BOWLS.b3[0], BOWLS.b3[1] + 0.12, BOWLS.b3[2]]);
 /** The way the handle of the spoon runs from its bowl, and how long it is at its own size. */
 const HANDLE = new Vector3(0.8, 0.68, 0).normalize();
 const LONG = 0.44;
@@ -150,7 +151,8 @@ export function tasteAct({ theatre, cast, sound }) {
       }
       if (b.t > 1.2) end();
     } else {
-      move(mouth(), REST, clamp((b.t - 0.3) / 0.4), 0.3);
+      // Nothing is left: the spoon goes back into the bowl, and stays there.
+      move(mouth(), EATEN, clamp((b.t - 0.3) / 0.4), 0.3);
       const c = chair();
       if (!go.goud.going && b.hop === undefined) {
         b.hop = b.t;
@@ -248,7 +250,6 @@ export function tasteAct({ theatre, cast, sound }) {
         spoon.position.set(REST[0], REST[1] + k * 0.14, REST[2]);
         spoon.rotation.set(0, 0, theatre.calm ? 0 : Math.sin(time * 3.2) * 0.14);
       } else if (held) spoon.rotation.set(0, 0, 0);
-      if (done) spoon.visible = false;
       if (things.cheeks.visible) {
         const k = 1 + (theatre.calm ? 0 : Math.sin(time * 14) * 0.08);
         things.cheeks.children.forEach((cheek, i) => {

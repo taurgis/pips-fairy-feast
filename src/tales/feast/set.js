@@ -149,7 +149,6 @@ export function createSet(theatre, sound, kept = { read: [], face: [] }) {
     cast.coach.group.visible = false;
     for (const fx of Object.values(cast.fx)) fx.clear();
     goes(name);
-    theatre.cut();
     theatre.box(to[0], to[1], to[2], to[3], tall);
     theatre.arrive();
   }

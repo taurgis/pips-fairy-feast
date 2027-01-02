@@ -3,6 +3,7 @@
  * at the door, and the wood that goes to sleep.
  */
 
+import { Vector3 } from 'three';
 import { CURTAIN } from './places/curtain.js';
 import { DOOR, END_SEAT, SEATS, TABLE } from './places/hall.js';
 import { PIP_AT } from './places/night.js';
@@ -14,6 +15,9 @@ export const TRY = Object.freeze({ tall: [0.4, 0.3], cinders: [-0.55, 0.45] });
 const STOOL = Object.freeze([1.6, 0.3]);
 /** The plates on the table, one before every chair. */
 export const PLATE_AT = Object.freeze(SEATS.map(([x]) => Object.freeze([x, TABLE.y, TABLE.z - 0.02])));
+
+/** Where his bow sits, from the wolf's neck. */
+const CHEST = new Vector3(0, -0.1, 0.16);
 
 /** @param {import('./set.js').Toolbox} S */
 export function endSheets(S) {
@@ -32,6 +36,18 @@ export function endSheets(S) {
         items.glasses[i].visible = true;
         items.glasses[i].position.set(x + 0.3, y + 0.005, z - 0.22);
       }
+    });
+  }
+
+  /** The wolf's bow, on his chest however he stands or lies. */
+  function bow() {
+    const [one] = items.bows;
+    one.visible = true;
+    cast.posed(() => {
+      const on = wolf.bones.neck;
+      on.updateWorldMatrix(true, false);
+      one.position.copy(on.localToWorld(CHEST.clone()));
+      on.getWorldQuaternion(one.quaternion);
     });
   }
 
@@ -241,13 +257,7 @@ export function endSheets(S) {
       later(L(7, -0.2), () => {
         go.wolf.put(DOOR.x, DOOR.z - 0.9, 0);
         go.wolf.go([[DOOR.x, DOOR.z + 0.6]], -0.25, 0.9);
-        items.bows[0].visible = true;
-        cast.posed(() => {
-          const at = wolf.group.position;
-          const turn = wolf.group.rotation.y;
-          items.bows[0].position.set(at.x + Math.sin(turn) * 0.42, at.y + 0.86, at.z + Math.cos(turn) * 0.42);
-          items.bows[0].rotation.y = turn;
-        });
+        bow();
       });
       later(L(8, -0.2), () => wolf.setPose('think'));
       later(L(9, -0.2), () => {
@@ -280,6 +290,7 @@ export function endSheets(S) {
       go.wolf.put(PIP_AT[0] - 2.3, PIP_AT[2] - 0.35, 0.9);
       // He sits, so that he can lie down: a walker that stands would hold him up.
       go.wolf.hold('stand');
+      bow();
       go.pip.put(PIP_AT[0], PIP_AT[2], -0.6);
       box(0, 0.8, 10.4, 6, [0, 0.9, 7.6, 7.4]);
       // Up to the sky, where the stars have come to look; and down again.

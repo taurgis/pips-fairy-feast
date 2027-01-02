@@ -44,6 +44,8 @@ export function orchard() {
   const g = new Group();
   const [x, z] = TRUNK;
   const land = createLand({
+    // An hour before the sun, as in the turnip field.
+    light: 'dawn',
     trees: [[-6.4, -4.2, 1.1, 'apple'], [-4, -6.4, 1, 'lime'], [0.6, -7.4, 1, 'beech'], [6.4, -4.8, 1.15, 'apple'], [-7.6, -1.8, 1.05, 'oak'], [4.6, -7.8, 1, 'birch'], [9.6, -4, 1.1]],
     bushes: [[-4.4, -2.4, 1], [5.5, -2, 0.95], [-6.4, -0.8, 0.9]],
     more: [
