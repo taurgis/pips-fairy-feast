@@ -1,15 +1,15 @@
 /**
- * @file The path through the wood, where the bears walk and Pip meets her: tall trunks close by that shake
+ * @file The path through the wood, where the bears walk and Pip meets her: young trees close by that shake
  * under a heavy step, a fallen log, and the tree under which the wolf sits.
  */
 
 import { Group, Mesh, MeshBasicMaterial } from 'three';
 import { cloudShape } from '../../../render/cloud.js';
-import { ball, finely, flat, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { createLand } from '../../../render/land/land.js';
-import { reseed, rnd, still } from '../../../render/scenery.js';
+import { reseed } from '../../../render/scenery.js';
 import { farHouse } from './front.js';
 import { flutterers } from './land.js';
+import { nearTree } from './trees.js';
 
 /** How far the walkers are from the front, and where the trees that shake stand. */
 export const LANE = 0.55;
@@ -41,20 +41,13 @@ function smoke() {
   };
 }
 
-/** A young tree close by, with a crown that can shake. */
-function sapling(x, z, i) {
-  const g = new Group();
-  const trunk = solid([rod([0, 0.9, 0], 0.11 + (i % 2) * 0.02, 1.8, '#8a6242', { top: 0.07, sides: 10 }), rope([[0, 1.1, 0], [0.25, 1.4, 0], [0.42, 1.65, 0]], 0.04, '#8a6242', 8)]);
-  const crown = new Group();
-  crown.position.y = 1.9;
-  const greens = ['#6fae4e', '#83c05c', '#5f9e4a'];
-  crown.add(solid(Array.from({ length: 7 }, (_, k) => ball([Math.cos(k * 2.3) * 0.34 * (k ? 1 : 0), Math.sin(k * 1.7) * 0.22, Math.sin(k * 2.3) * 0.18], [0.45, 0.36, 0.3], greens[(k + i) % 3], null, null, finely([16, 11])))));
-  // Apples or cones, so that the trees are told apart.
-  if (i !== 1) crown.add(solid([], Array.from({ length: 6 }, () => flat([rnd(-0.5, 0.5), rnd(-0.28, 0.28), 0.36], [0.06, 0.06, 0.02], i ? '#e8637a' : '#ffd24d'))));
-  g.add(trunk, crown);
-  g.position.set(x, 0, z);
-  return { group: g, crown };
-}
+/** The young trees close by, each of its own shape: which picture, and how high. */
+const YOUNG = Object.freeze([['apple', 2.9], ['birch', 3.3], ['fir2', 2.9]]);
+/** Grass and flowers in front, each on its own foot: no straight line under them. @param {number} x */
+const clump = (x) => [[-0.8, 0.2, 0.9, 'grass'], [-0.45, -0.15, 1.1, 'daisy'], [-0.05, 0.3, 1, 'grass'], [0.3, -0.25, 1.15, 'pinks'], [0.65, 0.1, 0.85, 'grass'], [0.9, -0.1, 0.9, 'blues']]
+  .map(([dx, dz, size, name]) => [x + Number(dx), 2.3 + Number(dz), Number(size), String(name)]);
+/** The light in the morning, and by day. */
+const DAWN = '#ffe6d2';
 
 export function path() {
   reseed(77);
@@ -65,18 +58,15 @@ export function path() {
     wide: 0.75,
     trees: [[-6.4, -2.6, 1.25, 'oak'], [-4.6, -5, 1.1, 'beech'], [-1.8, -4.4, 1.05, 'birch'], [1.4, -5.6, 1.1, 'lime'], [4.6, -3.4, 1.15, 'blue'], [6.8, -2.2, 1.1, 'fir'], [-8.6, -4.4, 1.1, 'fir2'], [9, -4.6, 1.1], [0.2, -7.6, 1.2]],
     bushes: [[-5.4, -1.3, 1], [-2.2, -1.5, 0.85, 'roses'], [1.2, -1.7, 0.9], [4.4, -1.4, 1], [-7.4, -0.4, 0.9], [7.6, -0.5, 0.9]],
-    more: [[-2.9, -0.6, 1, 'fern'], [0.9, -0.55, 1, 'toads'], [4, -0.55, 1, 'bells'], [-4.8, -0.5, 1, 'daisy'], [-4.6, 2.3, 1, 'verge'], [4.6, 2.4, 1, 'verge'], [-7.2, 2.2, 1, 'verge'], [7.4, 2.2, 1, 'verge'], [-1.6, 2.6, 1, 'pinks']],
+    // The shade of the trees close by, which are drawn apart from the land.
+    shade: [...TREES, TREE].map(([x, z]) => [x + 0.2, z + 0.1, 2.6]),
+    more: [...[...TREES, TREE].flatMap(([x, z]) => [[x - 0.3, z + 0.08, 1, 'grass'], [x + 0.25, z + 0.1, 0.9, 'grass']]), [-2.9, -0.6, 1, 'fern'], [0.9, -0.55, 1, 'toads'], [4, -0.55, 1, 'bells'], [-4.8, -0.5, 1, 'daisy'], ...[-7.2, -4.6, 4.6, 7.4].flatMap(clump), [-1.6, 2.6, 1, 'pinks']],
     free: [[0, 0.55, 8, 0.8], [2.6, -0.85, 1, 0.8]],
     boughs: [[-6, 3.3, 1, 1.1], [6.2, 3.4, 1, 1.1, true]],
   });
-  const saplings = TREES.map(([x, z], i) => sapling(x, z, i));
-  // The great tree of the wolf: an old trunk with a knot, and roots to sit against.
-  const [wx, wz] = TREE;
-  const great = still([
-    rod([wx + 0.15, 1.3, wz - 0.25], 0.32, 2.6, '#8a6242', { top: 0.24, sides: 14 }),
-    ...[[-0.45, 0.15], [0.55, 0.05], [0.05, 0.28]].map(([dx, dz]) => ball([wx + dx, 0.08, wz + dz - 0.1], [0.3, 0.12, 0.2], '#7a5136')),
-    ...Array.from({ length: 9 }, (_, k) => ball([wx + 0.15 + Math.cos(k * 2.1) * 0.62, 2.75 + Math.sin(k * 1.9) * 0.3, wz - 0.3], [0.6, 0.45, 0.35], ['#5f9e4a', '#6fae4e'][k % 2])),
-  ], [flat([wx + 0.05, 1.45, wz + 0.04], [0.07, 0.11, 0.02], '#4d3521')]);
+  const saplings = TREES.map(([x, z], i) => nearTree(YOUNG[i][0], x, z, YOUNG[i][1]));
+  // The great old tree of the wolf.
+  const great = nearTree('oak', TREE[0] + 0.15, TREE[1] - 0.25, 4);
   const fly = flutterers();
   const hut = farHouse();
   hut.position.set(HUT[0], 0, HUT[1]);
@@ -84,7 +74,7 @@ export function path() {
   hut.visible = false;
   const puffs = smoke();
   puffs.group.visible = false;
-  g.add(land.group, great, fly.object, hut, puffs.group, ...saplings.map((s) => s.group));
+  g.add(land.group, great.object, fly.object, hut, puffs.group, ...saplings.map((tree) => tree.object));
 
   const shakes = saplings.map(() => 0);
   return {
@@ -97,13 +87,14 @@ export function path() {
     },
     night(on) {
       land.light(on ? 'dawn' : 'day');
+      for (const tree of [great, ...saplings]) tree.light(on ? DAWN : '#ffffff');
     },
     /** The house of the bears in the distance, shown or not. */
     hut(on) {
       hut.visible = on;
       puffs.group.visible = on;
       // The old tree of the wolf would stand right in front of it.
-      great.visible = !on;
+      great.object.visible = !on;
     },
     reset() {
       shakes.fill(0);
@@ -113,11 +104,10 @@ export function path() {
       land.update(t, calm);
       fly.update(t, calm);
       puffs.update(t, calm);
-      saplings.forEach((s, i) => {
+      great.update(dt, calm, 0);
+      saplings.forEach((tree, i) => {
         shakes[i] = Math.max(0, shakes[i] - dt * 1.3);
-        const k = calm ? 0 : shakes[i];
-        s.crown.rotation.z = Math.sin(t * 17 + i) * k * 0.12 + (calm ? 0 : Math.sin(t * 0.8 + i * 2) * 0.02);
-        s.crown.position.y = 1.9 - Math.abs(Math.sin(t * 13 + i)) * k * 0.07;
+        tree.update(dt, calm, Math.min(1, shakes[i]));
       });
     },
   };
