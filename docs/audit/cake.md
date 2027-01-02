@@ -426,3 +426,18 @@ Time of day: p1 day to night; p2 day; p3 dusk to night; p4 dawn to day; p5 day; 
 - Games with the space bar, and wrong touches on other pages than 1. On page 1 wrong taps simply lay the next pebble, which is fine. Doing nothing was tried on pages 1, 8, 9 and 11: Pip helps after a while and no page gets stuck.
 - Other languages than Dutch.
 - Likely causes come from reading the source; no mend was tried out.
+
+## Rows of the cross-tale table that are this tale's
+
+- X1, the portrait on his wall: mended in 7feb893, a child's drawing of two children and a duck.
+- X2, the same things in every house: mended in 676f756, sweet jars, a lollipop and a peppermint rug in her kitchen.
+- X3, figures that drop into place: looked at the first 0.7 s of all thirteen pages; every page already opens in pose.
+- X4, stars: this tale already used the shared star.
+- X5, smoke and dust: mended in 676f756, the cloud with bumps.
+- X6, a present that floats to Pip: mended in 7feb893 (C32), their father rolls the pumpkin in.
+- X7, everybody asleep at the end: mended in 7feb893 (C33).
+- X8, the trees close by: mended in e81d8d0 (C35).
+
+Of the small things seen in passing: the pancakes lie on the plate from the start (676f756). Not mended: no bed is to be
+seen at "soft beds" on page 6, and her hat and shoe lie just outside the picture on page 10.
+
