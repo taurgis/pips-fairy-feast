@@ -91,6 +91,7 @@ Rules learned on the way, for whoever builds the rest:
 - **Joints stay where they are.** The trunk is now about 0.2 wide to a side instead of 0.38. What a tale hangs on somebody (belt, collar, pocket, sash) is cut for the old trunk: cut it again with `trunkRings`, never scale it.
 - Cloth is one piece. A skirt in two halves that each follow a leg tears open in front, and its corners flip up.
 - What lies on something else (bib, belt, cuff) needs the same bulge as what is under it, plus a little. Look at it from the side and while sitting.
+- The shade of a face is worked out as if it looked up a little (`lit` in `face.js`), as the owner chose for the old people too. So a face that looks aside is not half brown. Do the same for every new head of a person.
 - More rings help at joints, and nowhere else. The saver quality asks for fewer corners round, not for fewer joints.
 - Nothing may remind of a film. The dresses are those the tales had already.
 
