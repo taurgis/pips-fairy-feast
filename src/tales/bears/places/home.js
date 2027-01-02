@@ -23,7 +23,7 @@ export const DOORWAY = Object.freeze([3.75, -1.62]);
  * nearer the foot (`over`, `wide`: parts of its length), so that who lies in it has her face free.
  */
 export const BEDS = Object.freeze({
-  b1: Object.freeze({ x: -2.6, high: 0.92, long: 2.05, blanket: '#3f8f8a' }),
+  b1: Object.freeze({ x: -2.6, high: 0.92, long: 2.05, blanket: '#3f8f8a', over: 0.1, wide: 0.42, thick: 1.65 }),
   b2: Object.freeze({ x: 0.05, high: 0.22, long: 1.75, blanket: '#c9455a' }),
   b3: Object.freeze({ x: 2.3, high: 0.42, long: 1.45, blanket: '#e2a43b', over: 0.2, wide: 0.31 }),
 });
@@ -197,20 +197,21 @@ function frame() {
 }
 
 /** The blanket that lies over who is in the bed, or flat on it. */
-function cover({ x, high, long, blanket, over = 0.12, wide = 0.38 }) {
+function cover({ x, high, long, blanket, over = 0.12, wide = 0.38, thick = 1 }) {
   const g = new Group();
   const flatly = solid([block([x + long * 0.12, high + 0.07, -0.54], [long * 0.62, 0.07, 0.98], blanket, 0.035)]);
   // A quilt, not an egg: flat on top with soft sides, higher over the shoulders than over the feet, its sheet
   // turned down by the sleeper's chin.
   const [mid, rx] = [x + long * over, long * wide];
   const round = (a) => Math.sign(a) * Math.abs(a) ** 0.55;
+  const top = 0.39 * thick;
   const hump = solid([
-    ball([mid, high + 0.07, -0.53], [rx, 0.39, 0.56], blanket, (v, u) => {
+    ball([mid, high + 0.07, -0.53], [rx, top, 0.56], blanket, (v, u) => {
       v.x = round(u.x) * rx;
-      v.y = u.y < 0 ? u.y * 0.07 : round(u.y) * 0.39 * (1 - 0.3 * Math.max(0, u.x));
+      v.y = u.y < 0 ? u.y * 0.07 : round(u.y) * top * (1 - 0.3 * Math.max(0, u.x));
       v.z = round(u.z) * 0.56;
     }, null, finely([24, 14])),
-    block([mid - rx + 0.07, high + 0.25, -0.53], [0.14, 0.12, 0.98], '#fff8ea', 0.055),
+    block([mid - rx + 0.07, high + 0.07 + 0.18 * thick, -0.53], [0.14, 0.12, 0.98], '#fff8ea', 0.055),
     ...[-0.45, 0.02, 0.5].map((k, i) => block([mid + rx * k, high + 0.18, 0.035], [0.11, 0.11, 0.012], i % 2 ? '#fff0d6' : '#ffffff', 0.004, [0, 0, Math.PI / 4])),
   ]);
   hump.visible = false;

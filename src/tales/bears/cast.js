@@ -169,7 +169,9 @@ export function createCast(scene, { preset, sound, calm }) {
     const { x, high, long } = BEDS[who];
     const sleeper = actors[who];
     sleeper.asleep = true;
-    go[who].put(x + long * 0.12, -0.74, 0, ROOM.up + high - 0.04);
+    // The large one keeps his paw by his chin, not over his face.
+    if (who === 'b1') sleeper.want = { upLx: 0.35, upRx: 0.7, elL: 1, elR: 1.6 };
+    go[who].put(x + long * 0.12, who === 'b1' ? -0.92 : -0.74, 0, ROOM.up + high - (who === 'b1' ? 0.16 : 0.04));
     sleeper.spot.visible = false;
     sleeper.settle();
   }

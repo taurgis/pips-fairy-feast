@@ -7,7 +7,6 @@ import { BEARIES } from './cast.js';
 import { DOOR } from './places/front.js';
 import { ROOM } from './places/home.js';
 import { LANE, TREE } from './places/path.js';
-import { UPSTAIRS } from './sheets.js';
 import { MEND } from './mend.js';
 import { POT } from './stir.js';
 import { SEAT } from './things.js';
@@ -156,7 +155,7 @@ export function lastSheets(S) {
       later(L(3, 1.2), () => sound('yip'));
       // Upstairs they sleep, one in each bed.
       later(L(4, -0.6), () => {
-        cut('home', [...UPSTAIRS], [-0.25, ROOM.up + 1.05, 6.6, 3.4]);
+        cut('home', [0.05, ROOM.up + 1.05, 7.7, 3], [-0.25, ROOM.up + 1.05, 6.6, 3.4]);
         home.attic(true);
         for (const who of BEARIES) {
           cast.tuck(who);
@@ -165,7 +164,7 @@ export function lastSheets(S) {
         }
         goud.group.visible = false;
         cast.sit('pip', false);
-        go.pip.put(3.9, 0.35, -1.6, ROOM.up);
+        go.pip.put(3.35, 0.45, -1.6, ROOM.up);
         cast.sit('pip');
         sound('snore');
       });
