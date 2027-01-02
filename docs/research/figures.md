@@ -2,7 +2,7 @@
 
 Asked for by the owner on 2027-01-02: better figures in the tales, better made and better moving, from research into how games build bodies and movement. This holds what was found, a trial of six people and a pig, what it costs, and the packages to build it everywhere.
 
-**State:** chosen by the owner on 2027-01-02, for everybody: people, pigs, bears and the other animals. K0, the shared files, is on `develop`. No tale uses the new people yet: Red gets them in K1. Pip is good as he is, eyes included: he is the bar, not a part of the work. The wolf keeps his body.
+**State:** chosen by the owner on 2027-01-02, for everybody: people, pigs, bears and the other animals. K0, the shared files, is on `develop`, and so is K4, the three bears and Goldilocks. Red gets the new people in K1. Pip is good as he is, eyes included: he is the bar, not a part of the work. The wolf keeps his body.
 
 Look yourself: `npm run figures -- red new-red father new-father pig new-pig` puts old and new under each other, at rest and walking.
 
@@ -85,6 +85,8 @@ All in `src/render/figures/`.
 | `trunk.js`, `head.js` | what `person.js` puts on the trunk (neck, skirt or coat, belt, apron, cape) and on the head |
 | `cast.js` | Red, mother, grandmother, father, Hans, Belle |
 | `piglet.js` | `piglet()`, same options as `pig()` |
+| `goldilocks.js` | her own frock, boots and curls on `person()` (K4) |
+| `bear.js`, `bear-body.js`, `bear-move.js` | the bears: head and fur as before; trunk and limbs in one piece, clothes, half-bones (K4) |
 
 Changed, and used by the old figures too: `bake.js` (weights over more bones, `userData.follow`), `shapes.js` (`laid`), `move.js` (asks `gait.js`), `pose.js` (blink), `feet.js` (the leaping foot), `pig.js` (exports).
 
@@ -92,6 +94,7 @@ Rules learned on the way, for whoever builds the rest:
 - **Joints stay where they are.** The trunk is now about 0.2 wide to a side instead of 0.38. What a tale hangs on somebody (belt, collar, pocket, sash) is cut for the old trunk: cut it again with `trunkRings`, never scale it.
 - Cloth is one piece. A skirt in two halves that each follow a leg tears open in front, and its corners flip up.
 - What lies on something else (bib, belt, cuff) needs the same bulge as what is under it, plus a little. Look at it from the side and while sitting.
+- A sheet of cloth over a trunk keeps every ring of the trunk that it covers. With a ring left out the fur comes through.
 - The shade of a face is worked out as if it looked up a little (`lit` in `face.js`), as the owner chose for the old people too. So a face that looks aside is not half brown. Do the same for every new head of a person.
 - More rings help at joints, and nowhere else. The saver quality asks for fewer corners round, not for fewer joints.
 - Nothing may remind of a film. The dresses are those the tales had already.
@@ -108,6 +111,10 @@ Triangles for one figure, old and new. Draw calls stay 3 each.
 | Hans | 13,412 → 11,700 | 8,496 → 7,490 | 4,356 → 4,572 | 38 → 59 |
 | Belle | 22,090 → 19,676 | 13,498 → 12,105 | 7,292 → 7,115 | 41 → 59 |
 | pig | 12,464 → 12,754 | 7,672 → 7,734 | 4,180 → 4,820 | 47 → 61 |
+| father bear | 16,660 → 16,084 | 10,116 → 8,624 | 4,464 → 4,856 | 39 → 53 |
+| mother bear | 17,532 → 16,788 | 10,720 → 9,156 | 4,856 → 5,120 | 41 → 54 |
+| small bear | 18,932 → 18,416 | 11,544 → 9,928 | 5,112 → 5,688 | 40 → 53 |
+| Goldilocks | 34,796 → 19,204 | 20,520 → 11,691 | 11,340 → 6,891 | 39 → 64 |
 
 The first three were bare before and now have hands, hair and cloth. Who was richly dressed gets cheaper. One figure takes 15 to 40 microseconds a picture, as before, and 11 to 40 ms to make (on the machine of the trial, not an iPad).
 
@@ -143,7 +150,7 @@ For one tale at a time, **after** that tale's own fixes from [`audit/pictures.md
 | **K1** | Red: the hunter, and where people stand | K0, RED-C | `tales/red/props.js`, `cast.js`, `sheets*.js` |
 | **K2** | Hansel and Gretel: Hans, Gretel, father, witch | K0, CAKE-C | `figures/cake-people.js`, `soot.js`, `tales/cake/cast.js` |
 | **K3** | the pigs and their mother | K0, PIG-C | `figures/piglet.js`, `pig.js`, `tales/pigs/cast.js` |
-| **K4** | the three bears, Goldilocks | K0, BEAR-B | `figures/bear.js`, `goldilocks.js`, `tales/bears/cast.js` |
+| **K4** | the three bears, Goldilocks (done) | K0, BEAR-B | `figures/bear.js`, `goldilocks.js`, `tales/bears/cast.js` |
 | **K5** | Bremen: three robbers, donkey, dog, cat, cock | K0, BAND-C | `tales/band/robbers.js`, `figures/farm/` |
 | **K6** | the feast: everybody at court | K1 to K5, FEAST-D | `tales/feast/figures.js`, `court.js`, `dress.js`, `cast.js` |
 | **K7** | livelier: eyes, blinks, gestures | K6 | `figures/pose.js`, `move.js`, `body-move.js`, `gestures*` |
@@ -170,6 +177,8 @@ Done when the hands really hold pebbles, bread, the bone and the key, in a row o
 
 ### K4: the bears and Goldilocks
 Limbs of the bears as `loft`, with shoulders and a belly that goes on into the leg. Head and fur stay: they are good. They walk on all four and on two legs, so look at both, and at going from one to the other. Goldilocks: child, curls as `strand`; she must get about half as many triangles. She sleeps, so look at her lying down.
+
+Done. The owner saw old and new at rest and moving, and chose the new ones. On two pages of `tales/bears/sheets-end.js` somebody stands a few centimetres further from a paw, for the clip test. Every page was filmed on a tablet, a phone and in the calm version. Not checked: a real iPad or phone, Safari, a child.
 
 ### K5: Bremen
 Robbers: man, in three outlines (broad, thin, small). Donkey, dog, cat: legs and trunk as one `loft` in `farm/frame.js` and `quad.js`; the order of the feet stays as it is. The cock last, and only when he looks poor beside the others. Page 12 on balanced is the tight one. Look at the tower of four: who stands on whom must still fit.
