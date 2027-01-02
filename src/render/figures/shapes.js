@@ -31,6 +31,9 @@ export const sparing = () => fine < FINE.balanced;
 export const finely = (seg) => (fine >= FINE.balanced ? seg : undefined);
 const faces_ = (n, least) => Math.max(least - fewer, Math.round(n * fine));
 
+/** `n` faces for what is made by hand, fewer on the lighter qualities, and never under `least`. */
+export const faces = faces_;
+
 /** How many faces round a ball, by its size. */
 const BIG = [22, 15];
 const MID = [14, 10];
