@@ -3,19 +3,22 @@
  * the door, the roof for the cock, and far off a hill where the wolf sings to the moon.
  */
 
-import { Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry, SphereGeometry } from 'three';
+import { Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry } from 'three';
+import { plainMaterial } from 'pips-engine/look/materials.js';
+import { cloudShape } from '../../../render/cloud.js';
 import { createLand } from '../../../render/land/land.js';
-import { ball, flat, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { ball, flat, loop, merge, plank as block, rod, solid } from '../../../render/figures/shapes.js';
 import { reseed } from '../../../render/scenery.js';
-import { shingles } from '../../../render/wood/houses/roofs.js';
+import { onRoof, shingles } from '../../../render/wood/houses/roofs.js';
 import { glow } from '../things.js';
 import { breakWindow } from './window.js';
+import { spread } from './food.js';
 
 /** The front of the house, its window, and where the cock stands on the ridge. */
 export const HOUSE = Object.freeze({ x: 0, z: -1.5, wide: 5.2, high: 2.65 });
 export const WINDOW = Object.freeze({ x: -0.85, low: 0.9, high: 2.44, wide: 2.4 });
-export const RIDGE = Object.freeze([1.35, 3.5, -2.15]);
-export const ROBBERS = Object.freeze([[-1.8, -2.55], [-0.52, -2.8], [0.3, -2.4]]);
+export const RIDGE = Object.freeze([1.35, 3.41, -2.15]);
+export const ROBBERS = Object.freeze([[-1.72, -2.45], [-0.85, -2.98], [0.02, -2.4]]);
 /** Seen through the window they are drawn a little smaller, so that their heads are whole. */
 export const ROBBER_SIZE = 0.82;
 /** Where the donkey stands, beside the window, with the others on top of him. */
@@ -49,10 +52,19 @@ function front() {
   return inked;
 }
 
-/** The door, on its hinge, so that three men can run out of it. */
+/** The door, on its hinge, which opens inward so that three men can run straight out of it. Planks, two
+ *  bands of iron and a ring to pull it by. */
 function door() {
   const g = new Group();
-  g.add(solid([block([-0.43, 0.92, 0], [0.86, 1.82, 0.08], '#5a3d2a', 0.08), ball([-0.72, 0.92, 0.08], 0.05, '#e8b84a')]));
+  const leaf = [block([-0.43, 0.92, 0], [0.86, 1.82, 0.08], '#5a3d2a', 0.08)];
+  const iron = '#3a4147';
+  const plain = [
+    ...[-0.22, -0.43, -0.64].map((x) => flat([x, 0.92, 0.042], [0.008, 0.86, 0.002], '#3a2618')),
+    ...[0.42, 1.42].map((y) => flat([-0.43, y, 0.05], [0.41, 0.05, 0.006], iron)),
+    loop([-0.7, 0.9, 0.08], 0.085, 0.02, '#e8b84a'),
+    ball([-0.7, 0.99, 0.06], 0.035, '#e8b84a'),
+  ];
+  g.add(solid(leaf, plain));
   g.position.set(2.28, 0, HOUSE.z + 0.02);
   return g;
 }
@@ -78,29 +90,18 @@ function within() {
   return [...back, ...things];
 }
 
-/** What stands on the robbers' table. */
-export function spread(top) {
-  return [
-    ball([-0.62, top + 0.14, 0], [0.24, 0.15, 0.17], '#b5652f'),
-    ...[-1, 1].map((s) => rod([-0.62 + s * 0.27, top + 0.17, 0], 0.035, 0.12, '#f3e3c2', { axis: 'x', sides: 7 })),
-    ball([-0.05, top + 0.09, 0.14], [0.22, 0.1, 0.13], '#d9a05a'),
-    // The pan of soup that the cock did not end up in.
-    rod([-0.24, top + 0.11, -0.16], 0.16, 0.22, '#59636b', { top: 0.18, sides: 16 }),
-    ball([-0.24, top + 0.22, -0.16], [0.16, 0.035, 0.16], '#e59a3c'),
-    rope([[-0.24, top + 0.22, -0.16], [-0.12, top + 0.34, -0.14], [-0.02, top + 0.4, -0.12]], 0.022, '#c78a52', 6),
-    rod([0.45, top + 0.1, -0.05], 0.17, 0.18, '#f4c13d', { sides: 14 }),
-    rod([0.85, top + 0.14, 0.06], 0.08, 0.28, '#8aa9b8', { top: 0.06 }),
-    ...[[0.14, 0.05, -0.12], [0.22, 0.05, -0.02], [0.28, 0.05, -0.14]].map(([x, y, dz]) => ball([x, top + y, dz], 0.065, '#d8262f')),
-  ];
-}
-
+/** The robbers' table, which is laid apart (food.js). */
 function table() {
   const top = 0.78;
   return [
     block([0, top - 0.04, 0], [2.3, 0.09, 0.7], '#a8703f', 0.03),
     ...[-1, 1].map((s) => block([s * 0.95, top / 2 - 0.03, 0], [0.12, top - 0.08, 0.4], '#8a5a32', 0.03)),
-    ...spread(top),
   ].map((shape) => shape.translate(WINDOW.x, 0, HOUSE.z - 0.75));
+}
+
+/** What lies on it, full at first and eaten later: two things of which one is seen. */
+function meals() {
+  return [0, 2].map((eaten) => solid(spread(0.78, eaten).map((shape) => shape.translate(WINDOW.x, 0, HOUSE.z - 0.75))));
 }
 
 function roof() {
@@ -144,31 +145,78 @@ function windowDark() {
   return g;
 }
 
-/** Loose tiles that hop on the roof when the noise is great; all one thing to draw. */
+/** Where `x`, `k` on the front of the roof comes to lie once the roof has its storybook shape (roofs.js, `shaped`). */
+function onTile(x, k) {
+  const { wide, high, z } = HOUSE;
+  const y = high - 0.08;
+  const [, h, d] = onRoof(y, 1.9, x, k, 0.135);
+  const up = Math.max(0, Math.min(1.1, (h - y + 0.06) / 0.95));
+  const narrow = 1.04 + (0.76 - 1.04) * up;
+  return { at: [x * narrow, h - up * 0.1 * (1 - Math.min(1, (x / ((wide + 0.7) / 2)) ** 2)), d + z - 0.65], narrow };
+}
+
+/** Eight tiles of the roof that hop in their rows when the noise is great: the same tile, tint and all. */
 function hoppers() {
-  const mesh = new InstancedMesh(block([0, 0, 0], [0.3, 0.06, 0.26], '#6b5a8b', 0.02), new MeshBasicMaterial({ color: '#75639a' }), 7);
-  mesh.frustumCulled = false;
-  mesh.visible = false;
+  const step = (HOUSE.wide + 0.7) / 14;
+  const long = (1.9 * 0.86) / 6 + 0.1;
+  const tones = ['#7d6a9c', '#8d79ad', '#6b5a8b', '#9a86b8'];
+  // Rows and places in the row, spread over the front.
+  // Two of each tone: a place left empty would lie as a tile on the grass.
+  const picked = [[2, 2], [3, 11], [1, 4], [4, 7], [2, 9], [3, 3], [1, 12], [4, 10]];
+  const spots = picked.map(([row, i]) => onTile(-(HOUSE.wide + 0.7) / 2 + (i + 0.5 - (row % 2 ? 0.5 : 0)) * step, (row + 0.6) / 6));
+  const meshes = tones.map((tone) => {
+    const mesh = new InstancedMesh(merge([block([0, 0, 0], [step - 0.014, 0.05, long], tone, 0.05)]), plainMaterial, 2);
+    mesh.frustumCulled = false;
+    mesh.visible = false;
+    return mesh;
+  });
+  const object = new Group();
+  object.add(...meshes);
   const one = new Object3D();
   /** @param {number} t @param {number} much 0 to 1 */
   const hop = (t, much) => {
-    mesh.visible = much > 0.3;
-    if (!mesh.visible) return;
-    for (let i = 0; i < 7; i += 1) {
-      // Somewhere on the front of the roof, between the eave and the ridge.
-      const up = 0.2 + ((i * 3) % 7) / 10;
-      const leap = Math.max(0, Math.sin(t * 12 + i * 2.3)) * (much - 0.3) * 0.5;
-      one.position.set(-2.1 + i * 0.68, 2.66 + up * 0.85 + leap, HOUSE.z + 0.42 - up * 1.05);
-      one.rotation.set(0.7 + leap * 2, 0, Math.sin(t * 9 + i) * leap * 2.5);
+    for (const mesh of meshes) mesh.visible = much > 0.3;
+    if (much <= 0.3) return;
+    spots.forEach(({ at, narrow }, i) => {
+      // A hand high and back in place, each in its own time.
+      const leap = Math.max(0, Math.sin(t * 12 + i * 2.3)) * (much - 0.3) * 0.2;
+      one.position.set(at[0], at[1] + leap * 0.7, at[2] + leap * 0.7);
+      one.scale.set(narrow, 1, 1);
+      one.rotation.set(0.68 - leap * 2.5, 0, Math.sin(t * 9 + i) * leap * 1.2);
       one.updateMatrix();
-      mesh.setMatrixAt(i, one.matrix);
+      meshes[i % 4].setMatrixAt(Math.floor(i / 4), one.matrix);
+    });
+    for (const mesh of meshes) mesh.instanceMatrix.needsUpdate = true;
+  };
+  return { object, hop };
+}
+
+/** The plume from the chimney: small clouds that come out of it, turn, grow and thin away. */
+function plume() {
+  const many = 9;
+  const mesh = new InstancedMesh(cloudShape(0.17), new MeshBasicMaterial({ color: '#e6ecf6', vertexColors: true, transparent: true, opacity: 0.38, depthWrite: false }), many);
+  mesh.frustumCulled = false;
+  const puff = new Object3D();
+  const clouds = Array.from({ length: many }, (_, i) => ({ at: i / many }));
+  /** @param {number} pace how fast it rises; below nothing it is sent back down */
+  const rise = (pace) => {
+    for (const [i, p] of clouds.entries()) {
+      p.at = (p.at + pace) % 1;
+      if (p.at < 0) p.at += 1;
+      const curl = Math.sin(p.at * 5 + 1) * 0.14 * p.at;
+      puff.position.set(-1.75 + curl + p.at * p.at * 0.55, 3.96 + p.at * 1.35, HOUSE.z - 0.9);
+      puff.rotation.set(0, p.at * 3 + i, Math.sin(p.at * 6 + i) * 0.4);
+      // One draw for all of them, so each comes and goes by its size.
+      const much = Math.min(1, 0.45 + p.at * 4) * Math.sqrt(1 - p.at);
+      puff.scale.setScalar((0.55 + p.at * 1.3) * much);
+      puff.updateMatrix();
+      mesh.setMatrixAt(i, puff.matrix);
     }
     mesh.instanceMatrix.needsUpdate = true;
   };
-  return { object: mesh, hop };
+  return { object: mesh, rise };
 }
 
-/** The same house seen from far off, its window lit. @param {number} size */
 /** The house far off, its lamp out: the robbers look at a dark window. @param {number} size */
 export function smallHouse(size) {
   const g = new Group();
@@ -207,17 +255,14 @@ export function yard(lamp) {
   const way = door();
   const out = windowDark();
   const tiles = hoppers();
+  const [full, eaten] = meals();
   // The house that stands still is drawn as one thing.
-  g.add(solid([...front(), ...table(), ...roof()], within()), glass.object, moonHill, pool, way, out, tiles.object);
+  g.add(solid([...front(), ...table(), ...roof()], within()), full, eaten, glass.object, moonHill, pool, way, out, tiles.object);
   /** How far the door stands open, and how far it is going to. */
   let open = 0;
   let opening = 0;
-  // The smoke from the chimney, soft and thin, which a loud noise sends back down.
-  const smoke = new InstancedMesh(new SphereGeometry(0.17, 12, 9), new MeshBasicMaterial({ color: '#e6ecf6', transparent: true, opacity: 0.42, depthWrite: false }), 5);
-  smoke.frustumCulled = false;
-  g.add(smoke);
-  const puff = new Object3D();
-  const puffs = [0, 1, 2, 3, 4].map((i) => ({ at: i / 5 }));
+  const smoke = plume();
+  g.add(smoke.object);
   /** How much the house shakes, 0 to 1. */
   let shake = 0;
   let back = 0;
@@ -237,8 +282,15 @@ export function yard(lamp) {
       pool.visible = on;
       out.visible = !on;
     },
+    /** What is left of the food on the table. */
+    ate(done) {
+      full.visible = !done;
+      eaten.visible = done;
+    },
     reset(light = 'night') {
       land.light(light);
+      full.visible = true;
+      eaten.visible = false;
       glass.reset();
       moonHill.visible = false;
       shake = 0;
@@ -253,28 +305,18 @@ export function yard(lamp) {
       land.update(t, calm);
       glass.update(dt);
       open += (opening - open) * Math.min(1, dt * 5);
-      way.rotation.y = open * 1.9;
+      way.rotation.y = -open * 1.6;
       if (lamp && g.visible) {
         lamp.position.set(WINDOW.x + 0.9, 1.5, HOUSE.z + 1);
         lamp.intensity = pool.visible ? 2.4 : 0;
       }
       back += ((shake > 0.5 ? 1 : 0) - back) * Math.min(1, dt * 3);
       tiles.hop(t, calm ? 0 : shake);
-      for (const [i, p] of puffs.entries()) {
-        p.at = (p.at + dt * (calm ? 0.04 : 0.16) * (1 - back * 2)) % 1;
-        if (p.at < 0) p.at += 1;
-        puff.position.set(-1.75 + Math.sin(p.at * 4 + 1) * 0.16 + p.at * 0.35, 4 + p.at * 1.5, HOUSE.z - 0.9);
-        // One draw for all of them, so each comes and goes by its size.
-        const much = Math.sin(p.at * Math.PI) ** 0.5;
-        puff.scale.set((0.5 + p.at * 1.1) * much, (0.4 + p.at * 0.8) * much, 0.6 * much);
-        puff.updateMatrix();
-        smoke.setMatrixAt(i, puff.matrix);
-      }
-      smoke.instanceMatrix.needsUpdate = true;
+      smoke.rise(dt * (calm ? 0.035 : 0.13) * (1 - back * 2));
       // The whole front shivers: a picture of the noise, also with the sound off.
       const j = calm ? 0 : shake * 0.06;
       for (const part of g.children) {
-        if (part === land.group || part === moonHill || part === pool || part === tiles.object) continue;
+        if (part === land.group || part === moonHill || part === pool) continue;
         part.position.x += Math.sin(t * 47 + part.id) * j - (part.userData.shook ?? 0);
         part.userData.shook = Math.sin(t * 47 + part.id) * j;
       }
