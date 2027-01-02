@@ -14,8 +14,8 @@ import { flutterers } from './land.js';
 const WALL = -1.2;
 export const DOOR = Object.freeze({ x: -0.55, w: 1.05, h: 2.05, keyhole: [-0.22, 0.95, -1.11] });
 export const WINDOW = Object.freeze([1.35, 1.3, -1.14]);
-/** The round window in the middle of the gable. */
-export const UPPER = Object.freeze([0.55, 2.95, -1.14]);
+/** The round window in the gable, over the door as it is upstairs inside. */
+export const UPPER = Object.freeze([0.02, 2.85, -1.14]);
 export const PIPE = Object.freeze([2.55, 1.4, -1.05]);
 export const ROOFTOP = Object.freeze([-0.75, 3.1, -0.9]);
 export const MOSS = Object.freeze([1.75, -0.35]);
@@ -95,13 +95,16 @@ function windowAt([x, y, z], w, h, box) {
 }
 
 /**
- * The round window in the gable, the same one as in the attic: its frame with the dark of the room in it stays
- * in the wall, and the lit pane swings out to the left.
+ * The round window in the gable, the same one as in the attic: its frame with a piece of the room upstairs in
+ * it stays in the wall, and the lit pane swings out to the left.
  */
 function gableWindow() {
   const [x, y, z] = UPPER;
   const frame = [
-    flat([x, y, z - 0.03], [0.4, 0.4, 0.02], '#4a352a'),
+    // The paper of the room upstairs with its bricks below, and a picture on it.
+    flat([x, y, z - 0.03], [0.4, 0.4, 0.02], '#f6e4bf'),
+    flat([x, y - 0.24, z - 0.02], [0.3, 0.13, 0.014], '#c47256'),
+    ...[[-0.18, 0.1], [0.04, 0.2], [0.2, 0.02]].flatMap(([dx, dy]) => [flat([x + dx, y + dy, z - 0.005], [0.035, 0.035, 0.006], '#e4707f'), flat([x + dx, y + dy - 0.055, z - 0.005], [0.018, 0.035, 0.006], '#7fae62')]),
     loop([x, y, z + 0.02], 0.42, 0.075, BEAM, { seg: [6, 30] }),
   ];
   const pane = solid([
