@@ -124,12 +124,12 @@ Room that is left. Limits: balanced 60 calls and 100,000 triangles, saver 40 and
 These are of 2027-01-02, and the fixes after the audit change them. Measure again.
 
 ## 5. What was checked, and what was not
-Checked: unit tests 150 of 151 (the one is below), lint without errors, types, licences, the budget of every page of Red on balanced and saver, rows of pictures of walking, sitting, jumping, giving, picking and twelve more gestures, the calm version at rest and walking, Red's tale on a phone and a tablet.
+Checked: unit tests 150 of 151 (the one is below), lint without errors, types, licences, the iOS 15 lint, the budget of every page of Red on balanced and saver, rows of pictures of walking, sitting, jumping, giving, picking and twelve more gestures, the calm version at rest and walking, Red's tale on a phone and a tablet.
 
-- **Open: `tests/tales/red.clip.test.js` fails.** The new people touch each other or the wolf by less than 25 mm, on page 8 (Pip and Red, 2.4 s), and with other seeds on 7, 9, 12 and 13. Before this work seed 42 failed too. It is mended by where they stand (K1), never by changing the test.
+- **Open: `tests/tales/red.clip.test.js` fails.** The new people touch each other or the wolf by less than 25 mm: with seed 7 on page 8 (Pip and Red, 2.4 s), with seed 1 on page 3 (Pip and Red, 1.6 s), with seed 42 on page 12 (wolf and grandmother, 3.6 s). Earlier runs, before the last changes to the tale, also found pages 7, 9 and 13. Before this work seeds 7 and 1 were clean and 42 was not. It is mended by where they stand (K1), never by changing the test.
 - `npm run moves -- red`: as many jumps as before or fewer, and as much sliding. In a straight walk a foot slides 2 cm altogether. On page 12 grandmother counts 0.57 m; that is mostly her lower legs, which swing while she sits.
 - `person()` is too long for the lint rule (70, the rule warns from 40). K0 splits it.
-- Not done: browser tests, `npm run lint:compat`, a real iPad, Safari, a child.
+- Not done: the other browser tests, a real iPad, Safari, a child.
 - Known little faults: Red's skirt stands high when she sits, the hair of the women is a bit like a helmet, father's coat shows a dark slit when he sits, the hunter is still old beside the new ones.
 
 ## 6. The packages
