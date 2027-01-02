@@ -320,7 +320,7 @@ export function ending(S) {
       later(L(5, -0.3), () => wolf.setPose('tired'));
       later(L(5, 1.2), () => {
         wolf.setPose(null);
-        go.wolf.go(circle(1.48, 0.5, 0.28), -1.35, 1.3);
+        go.wolf.go(circle(1.6, 0.5, 0.28), -1.35, 1.3);
       });
       later(L(6, -0.1), () => {
         red.do('yawn');

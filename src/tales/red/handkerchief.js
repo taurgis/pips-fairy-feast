@@ -43,7 +43,7 @@ export function handkerchief(S, line) {
     hang(2.6, 0.2, hands);
   });
   later(L(line, 0.9), () => {
-    go.pip.go([[0.2, 1.5], [1.6, 1.45], [2.35, 0.7]], 2.8, 2.2);
+    go.pip.go([[0.2, 1.55], [1.7, 1.65], [2.4, 0.75]], 2.8, 2.2);
     pip.look([2.6, 0.9, -0.1]);
   });
   later(L(line, 2.75), () => {
@@ -51,7 +51,7 @@ export function handkerchief(S, line) {
     pip.look(null);
     // Half the cloth: its top edge is between his jaws.
     hang(2.1, 0.21, mouth);
-    go.pip.go([[1.6, 1.6], [0.2, 1.45], [-0.15, 0.8]], -1.57, 2.2);
+    go.pip.go([[1.75, 1.75], [0.2, 1.5], [-0.15, 0.8]], -1.57, 2.2);
   });
   later(L(line, 4.9), () => {
     cast.arc(cloth.position, { ...BED }, 0.5, 0.05, (k) => {

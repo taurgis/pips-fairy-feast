@@ -4,7 +4,8 @@
  * hood, the third Pip's nose, and he has to hold a sneeze.
  */
 
-import { CircleGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { Vector3 } from 'three';
+import { ball, solid } from '../../../render/figures/shapes.js';
 import { ease, spot } from './finger.js';
 
 /** The depth at which a finger holds still, and how long it takes a butterfly to trust it. */
@@ -16,19 +17,17 @@ const STILL = 16;
 const RESTS = 1.8;
 /** Where the hand shows to hold. */
 const HERE = [0.15, 1.45, DEPTH];
+/** From his mouth to just on top of the tip of his nose. */
+const NOSE = new Vector3(0, 0.055, 0.17);
 
+/** The ring that shows where the finger holds: rimmed petals, pale against the grass. */
 function petals() {
-  const group = new Group();
-  const round = new CircleGeometry(1, 20);
-  for (let i = 0; i < 7; i += 1) {
-    const a = (i / 7) * Math.PI * 2;
-    const petal = new Mesh(round, new MeshBasicMaterial({ color: i % 2 ? '#ffd3dd' : '#fff3c4', transparent: true, opacity: 0.85, depthWrite: false }));
-    petal.scale.set(0.12, 0.07, 1);
-    petal.position.set(Math.cos(a) * 0.23, Math.sin(a) * 0.23, 0);
-    petal.rotation.z = a;
-    petal.userData.a = a;
-    group.add(petal);
-  }
+  const group = solid(
+    [0, 1, 2, 3, 4, 5, 6].map((i) => {
+      const a = (i / 7) * Math.PI * 2;
+      return ball([Math.cos(a) * 0.34, Math.sin(a) * 0.34, 0], [0.15, 0.085, 0.02], i % 2 ? '#ffc2d2' : '#fffbe8', null, [0, 0, a]);
+    }),
+  );
   group.visible = false;
   return group;
 }
@@ -44,7 +43,6 @@ export function butterfliesAct({ theatre, cast, places, sound }) {
   let trust = 0;
   /** The finger, where it first held still and where it is now; or the story's own finger. */
   let finger = null;
-  let lifted = 9;
   let after = -1;
   let t = 0;
   const head = new Vector3();
@@ -60,8 +58,11 @@ export function butterfliesAct({ theatre, cast, places, sound }) {
     return [head.x + 0.05, head.y + 0.88, head.z + 0.1];
   };
   const onNose = () => {
-    pip.bones.mouth.getWorldPosition(head);
-    return [head.x + 0.02, head.y + 0.12, head.z + 0.22];
+    // The tip of his nose, so that both his eyes stay to be seen.
+    // From the bone above his mouth: the mouth itself is scaled to nothing while it is shut.
+    const { mouth } = pip.bones;
+    mouth.parent.localToWorld(head.copy(mouth.position).add(NOSE));
+    return [head.x, head.y, head.z];
   };
 
   function land() {
@@ -69,15 +70,18 @@ export function butterfliesAct({ theatre, cast, places, sound }) {
     ring.visible = false;
     sound(cur === 2 ? 'giggle' : 'soft');
     if (cur === 0) {
-      const at = finger && !finger.auto ? () => (finger ? hand() : [HERE[0], HERE[1] + 0.3, HERE[2]]) : () => [HERE[0], HERE[1] + 0.25, HERE[2]];
-      flutter.perch(0, at);
+      // A flower opens under the finger, and it stays there when the finger is gone.
+      const [x, y, z] = finger ? hand() : [HERE[0], HERE[1] + 0.25, HERE[2]];
+      const at = [x, Math.max(0.7, Math.min(2, y)), z];
+      places.glade.bloom(at);
+      flutter.perch(0, () => [at[0], at[1] + 0.04, at[2] + 0.08]);
     } else if (cur === 1) {
       flutter.perch(1, onHood);
       steps = 1;
       red.look([0, 5, 2]);
       red.do('gasp');
     } else {
-      flutter.perch(2, onNose);
+      flutter.perch(2, onNose, 0.5);
       steps = 2;
       // Cross-eyed at it, holding very still.
       pip.look(onNose());
@@ -108,7 +112,6 @@ export function butterfliesAct({ theatre, cast, places, sound }) {
     /** @param {number} x @param {number} y @param {boolean} down */
     touch(x, y, down) {
       if (cur >= 3) return false;
-      lifted = 0;
       if (down || !finger || finger.auto) {
         // Tapping again and again is not moving: what the last tap built up stays.
         if (!finger?.rests) trust = 0;
@@ -147,24 +150,17 @@ export function butterfliesAct({ theatre, cast, places, sound }) {
     },
     update(dt) {
       t += dt;
-      lifted += dt;
       if (finger?.rests) {
         finger.rests = Math.max(0, finger.rests - dt);
         if (!finger.rests) finger = null;
       }
-      // After a while the first one leaves a finger that is gone.
-      if (cur === 1 && !finger && lifted > 0.6 && steps === 0) flutter.free(0);
       if (finger && cur < 3 && !finger.spent) {
         trust = Math.min(1, trust + dt / TRUST);
         const at = hand();
         flutter.near(cur, () => at, (1 - trust) * 0.9 + 0.05);
         ring.position.set(at[0], at[1] - 0.3, at[2] - 0.05);
-        ring.visible = !finger.auto || true;
-        ring.children.forEach((petal, i) => {
-          const k = ease(trust * 1.6 - i * 0.08);
-          petal.scale.set(0.001 + 0.13 * k, 0.001 + 0.075 * k, 1);
-          petal.position.set(Math.cos(petal.userData.a) * 0.24 * k, Math.sin(petal.userData.a) * 0.24 * k, 0);
-        });
+        ring.visible = true;
+        ring.scale.setScalar(0.25 + 0.75 * ease(trust * 1.5));
         ring.rotation.z = theatre.calm ? 0 : t * 0.4;
         if (trust >= 1) land();
       } else {

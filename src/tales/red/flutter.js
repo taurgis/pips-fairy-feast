@@ -8,8 +8,10 @@ import { drawing } from 'pips-engine/world/life/drawing.js';
 
 /** A yellow one, a red one and a white one: told apart by shape of wing marks as well as colour. */
 const OF = [1, 0, 2];
-/** Where each goes about by itself: the middle of its round and how wide. */
-const HOMES = [[-0.9, 1.9, 1.5, 0.75], [1.1, 2.15, 1.3, 0.6], [0.2, 2.4, 1.6, 0.9]];
+/** Where each goes about by itself, above and beside the heads: the middle of its round and how wide. */
+const HOMES = [[-2.1, 2.55, 1.3, 0.6], [1.35, 2.55, 1.1, 0.5], [0.2, 2.65, 1.5, 0.8]];
+/** The red one with a lighter underside that keeps its marks, or folded it is one dark blot. */
+const KIND = OF.map((kind) => (kind === 1 ? { ...KINDS[kind], under: '#dd8a5c', opens: false } : KINDS[kind]));
 const SIZE = 1.25;
 
 const ease = (k) => {
@@ -18,7 +20,7 @@ const ease = (k) => {
 };
 
 export function flutter() {
-  const drawn = drawing((marks) => OF.map((kind) => makeButterfly(marks, KINDS[kind])));
+  const drawn = drawing((marks) => KIND.map((kind) => makeButterfly(marks, kind)));
   drawn.mesh.visible = false;
   const all = OF.map((_, i) => ({
     at: [HOMES[i][0], HOMES[i][1], HOMES[i][2]],
@@ -30,6 +32,9 @@ export function flutter() {
     from: [0, 0, 0],
     last: 0,
     face: 1,
+    /** How large it is drawn, and how large it means to be: small on a nose. */
+    size: 1,
+    to: 1,
   }));
   let t = 0;
 
@@ -38,6 +43,7 @@ export function flutter() {
     one.on = on;
     one.from = [...one.at];
     one.blend = 0;
+    one.to = 1;
   };
 
   function place(one, i, dt, calm) {
@@ -69,7 +75,7 @@ export function flutter() {
     /** Whether they are in the picture. */
     show(on) {
       drawn.mesh.visible = on;
-      if (!on) all.forEach((one, i) => Object.assign(one, { how: 'free', on: null, blend: 1, from: [...HOMES[i]], at: HOMES[i].slice(0, 3) }));
+      if (!on) all.forEach((one, i) => Object.assign(one, { how: 'free', on: null, blend: 1, size: 1, to: 1, from: [...HOMES[i]], at: HOMES[i].slice(0, 3) }));
     },
     get shown() {
       return drawn.mesh.visible;
@@ -82,9 +88,10 @@ export function flutter() {
       one.round = Math.max(0.05, round);
     },
     /** Sits down on it. */
-    perch(i, on) {
+    perch(i, on, size = 1) {
       if (all[i].how !== 'perch') go(all[i], 'perch', on);
       all[i].on = on;
+      all[i].to = size;
     },
     free(i) {
       if (all[i].how !== 'free') go(all[i], 'free', null);
@@ -106,9 +113,10 @@ export function flutter() {
         const flap = calm ? 0.5 : Math.sin(t * 28 + i * 2) * 0.75;
         // Sitting, it opens its wings now and then, slowly.
         const bask = sits ? Math.max(0, Math.sin(t * 1.7 + i)) : 0;
+        one.size += (one.to - one.size) * Math.min(1, dt * 3);
         recoloured = paintButterfly(drawn, drawn.parts[i], {
           at: /** @type {[number, number, number]} */ ([one.at[0], one.at[1] + (sits ? 0.04 : 0), one.at[2]]),
-          size: KINDS[OF[i]].size * SIZE * 0.75,
+          size: KINDS[OF[i]].size * SIZE * 0.75 * one.size,
           angle: sits ? 0.2 + (1 - bask) * 0.8 : 0.55 + flap,
           shut: sits ? 1 - Math.min(1, bask * 1.5) : 0,
           facing: one.face,

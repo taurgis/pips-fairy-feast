@@ -100,6 +100,7 @@ export function createSet(theatre, sound) {
     place = places[name];
     for (const other of Object.values(places)) other.group.visible = other === place;
     cast.clear();
+    places.glade.reset();
     places.room.chair.visible = false;
     places.room.dim(1);
     places.room.night(0, true);
