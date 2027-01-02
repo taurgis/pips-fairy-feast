@@ -170,7 +170,6 @@ export function inside(S) {
         cast.four.show(part);
         wolf.turned.neck = 0.11 * n;
         red.want.pitch = -0.1 * n;
-        if (n > 1) go.red.go([[-0.55 + 0.09 * (n - 1), 0.62 + 0.05 * (n - 1)]], -0.85, 0.5);
       });
       later(L(3, -0.15), () => {
         pip.setPose(null);

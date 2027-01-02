@@ -1,7 +1,7 @@
 /**
  * @file The cake in four: the knife waits along the first line and follows the finger. However crooked, four
- * pieces come of it; the wolf makes himself small for the smallest, and grandmother gives him the one with
- * the cherry. Then everybody bites.
+ * pieces come of it; the wolf makes himself small for the smallest, and grandmother gives that one the
+ * cherry. Then the others bite; his piece waits on the plate for the words that give it to him.
  */
 
 import { InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, BoxGeometry, Vector3 } from 'three';
@@ -10,9 +10,9 @@ import { ease, spot } from './finger.js';
 
 export const CAKE_AT = [1.35, 0.04, 1.6];
 const SIZE = 1.5;
-/** When after the second cut the pieces go: the cherry for the wolf, then the four bites. */
+/** When after the second cut the pieces go: the cherry for the wolf, then the three bites. */
 const SWAP = 0.9;
-const BITES = [2.1, 2.5, 2.9, 3.35];
+const BITES = [2.1, 2.5, 2.9];
 const EATEN = 5.8;
 
 /** @param {import('../set.js').Stage} stage */
@@ -88,11 +88,10 @@ export function cakeAct({ theatre, cast, sound }) {
   }
 
   const smallest = () => [0, 1, 2, 3].reduce((best, i) => (cake.size(i) < cake.size(best) - 1e-4 ? i : best), 0);
-  /** Who eats which piece: the wolf takes the smallest, the others the rest. */
+  /** Who eats which piece now: the smallest is the wolf's, and stays. */
   function eaters() {
-    const small = smallest();
-    const rest = [0, 1, 2, 3].filter((i) => i !== small);
-    return [[red, rest[0]], [wolf, small], [grandma, rest[1]], [pip, rest[2]]];
+    const rest = [0, 1, 2, 3].filter((i) => i !== smallest());
+    return [[red, rest[0]], [grandma, rest[1]], [pip, rest[2]]];
   }
 
   return {
@@ -110,6 +109,8 @@ export function cakeAct({ theatre, cast, sound }) {
       theatre.box(0.75, 1.25, 6.2, 3.9, [0.45, 1.15, 5.5, 3.7]);
       sound('pop');
       for (const person of [grandma, red]) person.look(centre);
+      // "You cut it": she holds it out to the child.
+      grandma.do('give');
       wolf.look(centre);
       pip.look(centre);
     },
@@ -220,13 +221,13 @@ export function cakeAct({ theatre, cast, sound }) {
         wolf.look([centre[0], 0.1, centre[2]]);
       }
       if (was < SWAP && after >= SWAP) {
-        cake.cherry(who[1][1]);
+        cake.cherry(smallest());
         grandma.do('give');
         sound('pop');
         wolf.feel('glad');
         wolf.look(grandma.group.position.toArray());
       }
-      while (bitten < 4 && after >= BITES[bitten]) {
+      while (bitten < BITES.length && after >= BITES[bitten]) {
         const [person, i] = who[bitten];
         cast.eat(i, person);
         person.look?.(null);

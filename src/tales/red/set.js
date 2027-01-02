@@ -21,6 +21,7 @@ import { thicket } from './places/thicket.js';
 import { wood } from './places/wood.js';
 import { ending } from './sheets-end.js';
 import { inside } from './sheets-inside.js';
+import { supper } from './sheets-supper.js';
 import { deepWood } from './sheets-wood.js';
 import { outside } from './sheets.js';
 
@@ -102,6 +103,9 @@ export function createSet(theatre, sound) {
     cast.clear();
     places.glade.reset();
     places.room.chair.visible = false;
+    places.room.chair.position.set(2.93, 0, -0.75);
+    places.room.stars(1);
+    places.room.evening(false);
     places.room.dim(1);
     places.room.night(0, true);
     places.room.entry(0, true);
@@ -218,7 +222,7 @@ export function createSet(theatre, sound) {
 
   const sheets = (times) => {
     const tools = toolbox(stage, times);
-    return { ...outside(tools), ...deepWood(tools), ...inside(tools), ...ending(tools) };
+    return { ...outside(tools), ...deepWood(tools), ...inside(tools), ...ending(tools), ...supper(tools) };
   };
 
   return {
