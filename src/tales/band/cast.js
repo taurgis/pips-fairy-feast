@@ -13,7 +13,7 @@ import { rooster } from '../../render/figures/farm/rooster.js';
 import { faceCuts, pumpkin } from '../../render/figures/pumpkin.js';
 import { ball, ease, shadow, solid } from '../../render/figures/shapes.js';
 import { createWolf } from '../../render/figures/wolf.js';
-import { CLOTH } from '../../render/figures/wolf-cloth.js';
+import { FAR_CLOTH } from '../../render/figures/wolf-cloth.js';
 import { leafShape, noteShape, pool } from '../../render/stage/particles.js';
 import { puffs, walker } from '../../render/stage/walk.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
@@ -38,7 +38,7 @@ export function createCast(scene, { preset, sound, calm }) {
   // A little smaller than in other tales: beside a donkey a fox must not look the biggest.
   pip.group.scale.setScalar(1);
   pip.group.add(shadow(0.42, 0.5));
-  const wolf = createWolf({ preset, more: CLOTH });
+  const wolf = createWolf({ preset, more: FAR_CLOTH });
   wolf.group.add(shadow(0.42, 0.5));
   const actors = { pip, wolf, donkey: donkey(), dog: dog(), cat: cat(), cock: rooster(), big: big(), thin: thin(), small: small() };
   const size = {};
