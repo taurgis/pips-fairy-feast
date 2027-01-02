@@ -1,6 +1,6 @@
 /**
  * @file The small things of this tale: the glass slipper, crumbs and cheese, what goes into the sisters' hair,
- * oranges and the dish they lie in, glasses and spoons.
+ * oranges and the dish they lie in, glasses and spoons, and what she works with.
  */
 
 import { ball, block, flat, loop, rod, rope, solid } from '../../render/figures/shapes.js';
@@ -112,4 +112,17 @@ export const bow = (colour) => group([
     ball([s * 0.11, 0.02, 0], [0.11, 0.075, 0.035], colour, null, [0, 0, s * 0.35]),
     rope([[s * 0.02, -0.02, 0], [s * 0.07, -0.12, 0.01], [s * 0.06, -0.2, 0]], 0.018, colour, 6),
   ]),
+]);
+
+/** A scrubbing brush, bristles down, sole on the ground. */
+export const brush = () => group(
+  [block([0, 0.09, 0], [0.24, 0.075, 0.12], '#a8703f', 0.025)],
+  [block([0, 0.03, 0], [0.2, 0.055, 0.095], '#e8c27a', 0.008)],
+);
+
+/** An old flat iron, its point toward +z, sole on the ground. */
+export const iron = () => group([
+  block([0, 0.065, -0.045], [0.24, 0.13, 0.25], '#5f6d78', 0.03),
+  rod([0, 0.065, 0.11], 0.001, 0.2, '#5f6d78', { top: 0.12, sides: 4, rot: [-Math.PI / 2, 0, 0] }),
+  rope([[0, 0.12, -0.14], [0, 0.26, -0.1], [0, 0.26, 0.06], [0, 0.12, 0.1]], 0.028, '#b8404a', 12),
 ]);

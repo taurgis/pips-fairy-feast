@@ -89,6 +89,11 @@ function toolbox(stage, times, more) {
     long: (n) => (times.lines[n]?.[1] ?? L(n, 2)) - L(n),
     later: theatre.later,
     box: theatre.box,
+    /** Another picture at once, in the same place and with everybody where they are. */
+    snap: (to, tall) => {
+      theatre.box(to[0], to[1], to[2], to[3], tall);
+      theatre.arrive();
+    },
     slant: theatre.slant,
     ...more,
   };
@@ -134,6 +139,7 @@ export function createSet(theatre, sound, kept = { read: [], face: [] }) {
     place = places[name];
     for (const other of Object.values(places)) other.group.visible = other === place;
     lamp.intensity = 0;
+    lamp.color.set('#ffb65c');
     theatre.slant(SLANT[name]);
     place.reset?.();
   }

@@ -149,12 +149,14 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
     oranges: many(14, props.orange),
     dish: props.dish(),
     broom: props.broom(),
+    brush: props.brush(),
+    iron: props.iron(),
     plates: many(8, () => props.plate()),
     glasses: many(5, props.glass),
     spoons: many(9, props.spoon),
     bows: [props.bow('#e2455a')],
   };
-  const loose = [items.slipper, items.other, items.cheese, ...items.crumbs, items.comb, items.candle, items.nest.group, items.broom, ...items.oranges, items.dish, ...items.plates, ...items.glasses, ...items.spoons, ...items.bows];
+  const loose = [items.slipper, items.other, items.cheese, ...items.crumbs, items.comb, items.candle, items.nest.group, items.broom, items.brush, items.iron, ...items.oranges, items.dish, ...items.plates, ...items.glasses, ...items.spoons, ...items.bows];
   for (const thing of loose) scene.add(thing);
   for (const alike of [items.crumbs, items.oranges, items.plates, items.glasses, items.spoons]) herd(scene, alike);
 
