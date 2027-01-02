@@ -257,10 +257,9 @@ export function supper(S) {
       // Down on his belly, his chin on his paws and his tail round to his nose.
       later(L(7, -0.3), () => {
         wolf.setPose('tired');
-        wolf.turned.headX = 0.45;
       });
       // A fox turns round once before lying down.
-      later(L(7, 0), () => go.pip.go([[-0.9, 0.8], [-1.1, 0.4], [-0.8, 0.15], [-0.5, 0.4], [-1.14, 0.68]], 1.4, 1.25));
+      later(L(7, 0), () => go.pip.go([[-0.9, 0.8], [-1.1, 0.4], [-0.8, 0.15], [-0.5, 0.4], [-1.14, 0.68]], 0.5, 1.25));
       later(L(7, long(7) + 0.3), () => pip.setPose('tired'));
       // The quilt up to her chin, no higher.
       later(L(8, -0.4), () => {
