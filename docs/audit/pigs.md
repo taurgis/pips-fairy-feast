@@ -271,6 +271,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Should be: The button steps back after a few seconds, or on this page the picture keeps its top tenth free.
 - Likely cause: `src/ui/book/index.js` line 34 (button `anew`); the upright `box` of `chimney()` in `sheets-brick.js`.
 - Shared: yes, the button is in every tale.
+- Mended: the button leaves after six seconds since d9148bc, which the filmed clock does not show; since 99787df it leaves in calm mode too.
 
 ### P33. Small things that change overnight
 **PIG-B** · rank 3 · page 5 to 6: the wolf's head is bright red up to the last picture, and grey in the first of the next page. Pages 3, 4, 5: straw hat, blue cap and hen are there, gone, there again at the same spot. Page 2 to 5: the child presses three paw prints in the cement, and from page 5 on there is one.
