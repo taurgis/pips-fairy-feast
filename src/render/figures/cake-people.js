@@ -57,6 +57,16 @@ function backHair(hair) {
   ));
 }
 
+/** The ends of her hair in her neck, under the kerchief. */
+function napeHair(hair) {
+  const darker = `#${new Color(hair).multiplyScalar(0.68).getHexString()}`;
+  const locks = [[-0.95, -0.72, 0.1], [-0.48, -0.98, 0.115], [0, -0.9, 0.125], [0.48, -1, 0.115], [0.95, -0.7, 0.1]];
+  return locks.map(([a, low, wide], i) => strand(
+    [on(PI + a * 0.55, 0.05, 0.02), on(PI + a * 0.9, -0.45, 0.06), on(PI + a * 1.05, low, 0.045)],
+    wide, i % 2 ? hair : darker, { flat: 0.45, steps: sparing() ? 3 : 4, sides: sparing() ? 4 : 5, tip: 0.1 },
+  ));
+}
+
 /** A small bag at the belt with a flap, which the pearls will fill to bursting. */
 const pouch = (cloth, flap) => solid([
   ball([0, 0, 0], [0.062, 0.066, 0.038], cloth, (v, u) => { v.x *= 1 - 0.18 * Math.max(0, u.y); }),
@@ -105,6 +115,14 @@ const [OVER, OPEN, LOOK] = [1.12, 1.48, -0.55];
 /** It is full behind, where her hair is gathered under it. `z` is how far to the front a direction points. */
 const full = (z) => 1 + 0.085 * Math.max(0, Math.min(1, (0.15 - z) / 0.45));
 
+/** Behind it ends above her neck, so that her hair shows under it: a direction from the middle of her head, kept above that. */
+function kept(x, y, z) {
+  const low = -1.5 + 1.5 * Math.max(0, Math.min(1, -z / 0.45));
+  if (y >= sin(low)) return [x, y, z];
+  const out = cos(low) / (hypot(x, z) || 1);
+  return [x * out, sin(low), z * out];
+}
+
 /** A point on the kerchief, `a` round it from the front and `e` up. */
 const onCloth = (a, e, more = 1) => {
   const k = 0.4 * OVER * more * full(cos(a) * cos(e));
@@ -132,13 +150,14 @@ function kerchief() {
     const up = y * cos(LOOK) + z * sin(LOOK);
     const ahead = z * cos(LOOK) - y * sin(LOOK);
     const k = 0.4 * OVER * size * full(ahead);
-    v.set(x * k, up * k * 0.95, ahead * k * (ahead < 0 ? 0.97 : 0.92));
+    const [px, py, pz] = kept(x, up, ahead);
+    v.set(px * k, py * k * 0.95, pz * k * (pz < 0 ? 0.97 : 0.92));
   }, null, [22, rows / 0.84]);
   const knot = [0, -0.035, 0.245];
   return [
     cloth,
     // The point that hangs in her neck.
-    sheet([[0.14, 0.99], [-0.12, 1.02], [-0.4, 1.035], [-0.66, 1.05], [-0.9, 1.06]].map(([e, more]) => ring(e, more)), colour, { from: PI - 0.85, to: PI + 0.85, thick: 0.014, around: 7, steps: 1, edge: (k) => 1 - 0.93 * k }),
+    sheet([[0.28, 0.99], [0.12, 1.02], [-0.04, 1.07], [-0.2, 1.11], [-0.34, 1.13]].map(([e, more]) => ring(e, more)), colour, { from: PI - 0.6, to: PI + 0.6, thick: 0.014, around: 7, steps: 1, edge: (k) => 1 - 0.95 * k }),
     ...[1, -1].map((s) => strand([[s * 0.43, 0.24, -0.02], [s * 0.285, 0.045, 0.215], knot], 0.055, colour, { flat: 0.45, steps: 6, sides: 6, root: 0.35, tip: 0.4 })),
     ball(knot, [0.05, 0.04, 0.036], edge),
     ...[1, -1].map((s) => strand([knot, [s * 0.05, -0.08, 0.26], [s * 0.095, -0.13, 0.23]], 0.042, colour, { flat: 0.3, steps: 4, sides: 6, root: 0.3, tip: 0.05 })),
@@ -149,19 +168,20 @@ function kerchief() {
 function dots() {
   const where = [
     [0.35, 1.08], [-0.45, 0.98], [1.5, 0.75], [-1.45, 0.68], [2.25, 0.95], [-2.2, 1.05], [PI, 0.72], [2.55, 0.34], [-2.65, 0.4],
-    [1.85, 0.2], [-1.9, 0.12], [PI - 0.35, 0.02], [PI + 0.4, -0.12], [2.35, -0.3], [-2.3, -0.28], [PI, -0.58],
+    [1.85, 0.2], [-1.9, 0.12], [PI - 0.35, 0.2], [PI + 0.4, 0.14], [2.35, -0.3], [-2.3, -0.28], [PI, -0.2],
   ];
   return (sparing() ? where.filter((_, i) => i % 2 === 0) : where).map(([a, e]) => dome(onCloth(a, e, e < -0.5 ? 1.085 : 1.008), [0.024, 0.024, 0.008], KERCHIEF.dot, { corners: 6, yaw: a, pitch: -e }));
 }
 
 export function gretel() {
+  const hair = '#6b3f22';
   const dress = '#e7b63f';
   const apron = '#fdf3e0';
   return person({
     height: 0.93,
     dress,
     apron,
-    hair: '#6b3f22',
+    hair,
     braids: true,
     bow: '#c9382f',
     shoes: '#8a2b2b',
@@ -172,9 +192,9 @@ export function gretel() {
     cuff: apron,
     headSize: 0.96,
     // The kerchief lies over her ears.
-        face: { iris: '#5b3a24', lash: 0.35, ears: false },
+    face: { iris: '#5b3a24', lash: 0.35, ears: false },
     manner: { quick: 1.18, stride: 0.76, out: 0.14 },
-    wear: { head: kerchief(), trim: dots() },
+    wear: sparing() ? { head: kerchief(), trim: [...dots(), ...napeHair(hair)] } : { head: [...kerchief(), ...napeHair(hair)], trim: dots() },
     also: ({ head, torso, arms, fall, pelvis }) => {
       // The red string of her apron.
       const [rx, rz] = [fall.rings[0].rx + 0.028, fall.rings[0].rz + 0.028];

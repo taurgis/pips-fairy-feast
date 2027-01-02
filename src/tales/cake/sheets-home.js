@@ -14,7 +14,7 @@ export const CROSS = Object.freeze({
   bank: [-1.25, NEAR - 0.55],
   there: [1.05, FAR + 0.5],
   // At the left edge, so that the duck is alone on the water while it is spoken to.
-  wait: { gretel: [-1.5, NEAR + 0.3], hans: [-2.35, NEAR + 0.65], pip: [-3.3, NEAR + 1.05] },
+  wait: { gretel: [-1.5, NEAR + 0.3], hans: [-2.41, NEAR + 0.65], pip: [-3.3, NEAR + 1.05] },
   landed: { gretel: [1.25, FAR - 0.7], hans: [2.4, FAR - 0.45], pip: [0.05, FAR - 0.8] },
 });
 /** Out in the middle of the water, where the duck is first seen. */
@@ -34,11 +34,12 @@ export function homeSheets(S) {
   /** Somebody gets into bed, under the quilt. */
   function toBed(who, i) {
     const person = cast.actors[who];
-    go[who].put(BEDS[i][0], BEDS[i][1] + 0.75, 0, BED_TOP - 0.13);
+    go[who].put(BEDS[i][0], BEDS[i][1] + 0.62, 0, BED_TOP - 0.06);
     // The quilt rises over whoever is under it, so that no clothes come through.
     places.cottage.beds[i].quilt.scale.y = 1.3;
     cast.abed(who);
-    Object.assign(person, { lying: 1, asleep: true, sit: false, want: {} });
+    // Chin down a little on the pillow, so that the whole face shows over the quilt.
+    Object.assign(person, { lying: 1, asleep: true, sit: false, want: { headP: 0.18, upLx: -0.3, upRx: -0.3 } });
     person.spot.visible = false;
     person.settle();
   }

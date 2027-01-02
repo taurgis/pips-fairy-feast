@@ -47,8 +47,6 @@ export function createCast(scene, { preset, sound, calm }) {
   /** Shoes and pockets go when somebody goes to bed, so that nothing pokes through the quilt. */
   function dressed(person, on) {
     for (const leg of person.legs) show(leg.foot, on);
-    // A wide skirt lies flat under the quilt.
-    if (person.skirt) person.skirt.scale.z = on ? 1 : 0.55;
     for (const pocket of [person.pocketLeft, person.pocketRight]) if (pocket) show(pocket, on);
   }
   const duck = makeDuck();
