@@ -39,13 +39,15 @@ export function rockAct({ theatre, cast, sound }) {
 
   function crack() {
     broke = 0;
-    cast.breakSmall();
+    cast.breakSmall(true);
     chair.position.set(X, 0, Z);
     chair.rotation.z = 0;
     goud.group.rotation.z = 0;
-    // In the seat, on the floor, her legs up, seen from the side.
-    cast.seat(X, Z + 0.08, 0.07, 0, -1.15, 'up');
+    // On the floor between the pieces, her legs out before her.
+    cast.seat(X, Z + 0.08, 0.07, 0, -0.75);
     goud.do('gasp');
+    // A round mouth and her brows up.
+    goud.want = { upLz: 0.3, upRz: 0.3, mouth: 0.95, brow: 0.9, wide: 0.7 };
     sound('planks');
     fx.chips([X, 0.4, Z + 0.2], 12);
     fx.dust(X, Z + 0.2, 1.4);
@@ -156,6 +158,9 @@ export function rockAct({ theatre, cast, sound }) {
         goud.group.rotation.z = a;
       } else {
         broke += dt;
+        // One leg rocks on for a while.
+        const rocking = theatre.calm ? 0 : Math.max(0, 1 - broke / 3);
+        chair.userData.legs[3].rotation.z = -1.5 + Math.sin(broke * 11) * rocking * 0.4;
         if (broke > 1.3 && !done) {
           done = true;
           goud.look([X - 0.3, 0.1, Z + 0.6]);

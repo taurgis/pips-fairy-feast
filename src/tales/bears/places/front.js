@@ -1,7 +1,6 @@
 /**
  * @file Before the house of the bears: walls of round logs, a green roof, the door with its keyhole, a window
- * below and one in the gable, a drainpipe, and soft moss under the upper window. The little chair stands by
- * the door.
+ * below and one in the gable, a drainpipe, and soft moss under the upper window.
  */
 
 import { Group, Mesh, MeshBasicMaterial } from 'three';
@@ -165,18 +164,19 @@ function outside() {
   return { list, moss };
 }
 
-/** The smallest chair, before the door: whole before the tale, mended with new wood after it. */
-function chair() {
+/** A milk can and a pot of flowers by the door: nothing that could be taken for one of the chairs. */
+function byTheDoor() {
   const list = [
-    plank([0, 0.3, 0], [0.42, 0.07, 0.36], '#c78a52', 0.02),
-    ...[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sz]) => plank([sx * 0.17, 0.14, sz * 0.14], [0.06, 0.28, 0.06], '#a86f45', 0.015)),
-    ...[-1, 1].map((s) => plank([s * 0.17, 0.55, -0.15], [0.06, 0.5, 0.05], '#a86f45', 0.015)),
-    plank([0, 0.72, -0.15], [0.38, 0.11, 0.05], '#c78a52', 0.02),
+    rod([-1.62, 0.22, -0.78], 0.15, 0.44, '#c9d1d9', { sides: 14 }),
+    rod([-1.62, 0.5, -0.78], 0.08, 0.14, '#c9d1d9', { sides: 14 }),
+    rod([-1.62, 0.59, -0.78], 0.11, 0.05, '#8f98a6', { sides: 14 }),
+    loop([-1.62, 0.4, -0.78], 0.17, 0.018, '#8f98a6', { seg: [4, 16] }),
+    rod([-1.25, 0.13, -0.6], 0.1, 0.26, '#c4604a', { top: 0.14, sides: 12 }),
+    rod([-1.25, 0.27, -0.6], 0.155, 0.05, '#d9735a', { sides: 12 }),
+    ...[-1, 0, 1].map((s) => ball([-1.25 + s * 0.08, 0.35 + (s ? 0 : 0.07), -0.6], [0.07, 0.07, 0.06], ['#ffd24d', '#e8637a', '#ffffff'][s + 1])),
+    ...[-1, 1].map((s) => ball([-1.25 + s * 0.11, 0.3, -0.54], [0.07, 0.04, 0.03], '#6fae4e', null, [0, 0, s * 0.6])),
   ];
-  const g = solid(list);
-  g.position.set(-1.55, 0, -0.75);
-  g.rotation.y = 0.45;
-  return g;
+  return still(list);
 }
 
 /**
@@ -209,10 +209,7 @@ export function front() {
   const bed = still(moss);
   const fly = flutterers();
   const lamp = solid([ball([0.35, 2.3, -0.95], [0.11, 0.14, 0.11], '#ffdf7e'), rod([0.35, 2.48, -0.95], 0.02, 0.2, BEAM)]);
-  const seat = chair();
-  const patch = solid([plank([0, 0.338, 0.03], [0.16, 0.02, 0.16], '#f3d6a5', 0.006)]);
-  seat.add(patch);
-  g.add(land.group, house, bed, hinge, fly.object, lamp, seat);
+  g.add(land.group, house, bed, hinge, fly.object, lamp, byTheDoor());
   // What shows inside when the door stands open.
   const dark = new Mesh(block([DOOR.x, DOOR.h / 2, WALL - 0.001], [DOOR.w, DOOR.h, 0.004], '#6b4a32', 0.001), new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
   g.add(dark);
@@ -253,10 +250,6 @@ export function front() {
       // Open, it stands square to the wall and is seen on its edge.
       gable.pane.rotation.y = on ? -1.55 : 0;
     },
-    /** How the little chair by the door looks: new wood where it was broken. */
-    mended(on) {
-      patch.visible = on;
-    },
     night(on) {
       land.light(on ? 'night' : 'day');
       lamp.visible = on;
@@ -269,14 +262,8 @@ export function front() {
     reset() {
       this.door(0, true);
       this.upper(false);
-      this.mended(false);
       this.night(false);
       this.lights(true);
-      seat.visible = true;
-    },
-    /** The little chair by the door, shown or not. */
-    chair(on) {
-      seat.visible = on;
     },
     update(t, calm, dt) {
       land.update(t, calm);

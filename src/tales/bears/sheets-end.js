@@ -47,7 +47,6 @@ export function lastSheets(S) {
         cut('front', [0.2, 1.95, 5.6, 4.3], [0, 1.9, 3.8, 4.4]);
         path.reset();
         front.night(true);
-        front.chair(true);
         front.door(0, true);
         goud.want = { upLz: 0.3, upRz: 0.3 };
         go.goud.put(DOOR.x + 0.75, -0.3, 2.7);
@@ -175,7 +174,6 @@ export function lastSheets(S) {
         cut('front', [0.6, 1.9, 6.2, 4.3], [0.3, 1.9, 4.2, 4.4]);
         cast.stash();
         front.night(true);
-        front.mended(true);
         front.door(0, true);
         for (const who of BEARIES) bears[who].group.visible = false;
         go.pip.put(1.6, 0.5, -0.7);

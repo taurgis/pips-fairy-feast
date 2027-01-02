@@ -171,7 +171,7 @@ export function sheets(S) {
     // nothing stirred | then I go in | said she | would you | asked Pip
     knock() {
       go.goud.put(DOOR.x - 0.4, -0.8, 1.85);
-      // Far to the left: between the camera and neither the door, the window nor the little chair.
+      // Far to the left: between the camera and neither the door nor the window.
       go.pip.put(-2.45, 0.8, 1.8);
       cast.sit('pip');
       pip.look([DOOR.x, 1.3, -1]);
@@ -321,11 +321,12 @@ export function sheets(S) {
         goud.do('gasp');
         goud.look([CHAIRS.b3[0], 0.2, 1]);
       });
-      later(L(8, -0.3), () => {
-        pip.look([CHAIRS.b3[0], 0.6, 0]);
-        pip.setPose('oops');
-        sound('yip');
+      // Sorry now, and it stays on her face.
+      later(L(7, 0.2), () => {
+        goud.want = { upLz: 0.3, upRz: 0.3, worry: 1, brow: 0.35, mouth: 0.22, headP: 0.12 };
+        pip.look([CHAIRS.b3[0] - 0.5, 0.05, 0.4]);
       });
+      later(L(8, -0.3), () => sound('yip'));
     },
 
     // three beds | too high | too low | just right | the blanket to her nose | asleep
