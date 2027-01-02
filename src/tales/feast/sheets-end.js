@@ -4,6 +4,7 @@
  */
 
 import { Vector3 } from 'three';
+import { tie } from '../../render/figures/wolf-cloth.js';
 import { CURTAIN } from './places/curtain.js';
 import { DOOR, END_SEAT, SEATS, TABLE } from './places/hall.js';
 import { PIP_AT } from './places/night.js';
@@ -43,6 +44,8 @@ export function endSheets(S) {
   function bow() {
     const [one] = items.bows;
     one.visible = true;
+    // For the feast he is dressed up: a bow, and not the handkerchief.
+    tie(wolf, false);
     cast.posed(() => {
       const on = wolf.bones.neck;
       on.updateWorldMatrix(true, false);

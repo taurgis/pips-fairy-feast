@@ -48,7 +48,7 @@ Pip has the handkerchief with him. Source: Jacobs, 1890. **He huffs and puffs ag
 | 9 new | The fair, at three? They go much earlier, and buy a barrel | Turn the carousel |
 | 10 new | Down the hill in the barrel. "A monster!" | Push the barrel and steer it home |
 | 11 | Over the roof and down the chimney | Push the pot under the chimney |
-| 12 | Soaking wet in the grass, he sneezes. Pip gives him grandmother's handkerchief |  |
+| 12 | Soaking wet in the grass, he sneezes. Pip gives him grandmother's handkerchief, and from then on the wolf wears it |  |
 | 13 | Three pigs in a row in the brick house, the wolf under a tree. Pip is given the hammer |  |
 
 **Mind:** The first two pigs run to the next house; nobody is swallowed in this tale. The water is hot enough to make him fly up out of the chimney, and does no harm.

@@ -14,7 +14,7 @@ export const CROSS = Object.freeze({
   bank: [-1.25, NEAR - 0.35],
   there: [1.05, FAR + 0.5],
   // Whoever waits stands left of the way the duck swims, so nobody hides it.
-  wait: { gretel: [-1.65, NEAR + 0.3], hans: [-2.5, NEAR + 0.45], pip: [-3.3, NEAR + 1] },
+  wait: { gretel: [-1.55, NEAR + 0.25], hans: [-2.5, NEAR + 0.6], pip: [-3.35, NEAR + 1.3] },
   landed: { gretel: [1.25, FAR - 0.7], hans: [2.4, FAR - 0.45], pip: [0.05, FAR - 0.8] },
 });
 /** The pebbles as they are met on the way home: the last one laid comes first. */
@@ -46,17 +46,17 @@ export function homeSheets(S) {
       duck.swimming = true;
       duck.group.position.set(CROSS.bank[0], LEVEL, CROSS.bank[1]);
       duck.group.rotation.y = 1.9;
-      box(-0.6, 0.9, 6.8, 3.6, [-1.35, 1, 4.8, 4.2]);
+      box(-1, 0.9, 6.8, 3.6, [-1.75, 1, 4.8, 4.2]);
       later(L(0, 0.6), () => {
         hans.look([2, 0, FAR]);
         gretel.look([2, 0, FAR]);
-        box(0, 0.9, 7.6, 4, [-0.45, 1, 6, 4.4]);
+        box(-0.5, 0.9, 7.6, 4, [-0.9, 1, 6, 4.4]);
       });
       later(L(1, -0.2), () => {
         hans.look(null);
         gretel.look([CROSS.bank[0], 0.5, CROSS.bank[1]]);
         gretel.do('wave');
-        box(-1.1, 0.85, 5.4, 3, [-1.85, 0.95, 4.4, 4.2]);
+        box(-1.6, 0.85, 5.4, 3, [-2.2, 0.95, 4.4, 4.2]);
       });
       later(L(2, -0.1), () => {
         duck.look([CROSS.wait.gretel[0], 1, CROSS.wait.gretel[1]]);
@@ -116,7 +116,7 @@ export function homeSheets(S) {
       go.hans.put(2.9, 1.1, -1.4);
       go.gretel.put(4, 0.8, -1.4);
       go.pip.put(5.1, 1.35, -1.5);
-      cast.carries(['hanky', 'porridge']);
+      cast.carries(['porridge']);
       box(0.6, 1.4, 6, 3.6, [0.6, 1.5, 4.2, 4.8]);
       go.hans.go([[2, 0.35]], -1.2, 1.5);
       go.gretel.go([[1.9, 1.65], [-0.35, 0.45]], 1.1, 1.7);
@@ -131,7 +131,7 @@ export function homeSheets(S) {
       });
       later(L(2, -0.6), () => go.pip.go([[0.6, 1.75], [-1.3, 1.05]], -1.9, 1.7));
       later(L(2, 0.9), () => {
-        cast.carries(['hanky']);
+        cast.carries([]);
         cast.drop(items.porridge, [TABLE.x + 0.35, TABLE.top + 0.02, TABLE.z + 0.05]);
         sound('clink');
         box(-0.6, 1.5, 5, 3.3, [-0.2, 1.5, 4.8, 4.8]);

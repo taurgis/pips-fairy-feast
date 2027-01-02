@@ -9,6 +9,7 @@ import { TRAVEL } from 'pips-engine/fox/travel-moves.js';
 import { Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three';
 import { ease, shadow } from '../../render/figures/shapes.js';
 import { createWolf } from '../../render/figures/wolf.js';
+import { CLOTH } from '../../render/figures/wolf-cloth.js';
 import { puffs, walker } from '../../render/stage/walk.js';
 import { show } from '../../render/figures/bake.js';
 import { carry, CARRIED } from '../../render/wood/items.js';
@@ -34,7 +35,7 @@ const SETTLE = 0.3;
 export function createCast(scene, { preset, sound, calm }) {
   const pip = createPip({ preset, steady: true, travel: TRAVEL, extras: CARRIED });
   pip.group.scale.setScalar(1.12);
-  const wolf = createWolf({ preset });
+  const wolf = createWolf({ preset, more: CLOTH });
   const shade = { pip: shadow(0.42, 0.5), wolf: shadow(0.42, 0.5) };
   pip.group.add(shade.pip);
   wolf.group.add(shade.wolf);
@@ -276,7 +277,7 @@ export function createCast(scene, { preset, sound, calm }) {
         thing.scale.setScalar(1);
       }
       for (const stone of stones) stone.shine(0);
-      carry(pip.bones, ['hanky', 'porridge']);
+      carry(pip.bones, ['porridge']);
     },
     setCalm(value) {
       pip.setCalm(value);
