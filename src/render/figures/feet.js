@@ -14,6 +14,8 @@ const LEFT = 0.085;
 const STEP = 0.18;
 /** The shortest a foot is in the air in a walk. */
 const SWING = 0.17;
+/** This far through the air a foot is over where it comes down. */
+const OVER = 0.86;
 /** A body that moved this far in one picture was put somewhere else, and takes its feet along. */
 const PUT = 0.35;
 
@@ -71,16 +73,20 @@ export function step(feet, { at, turn, size, far, gait, stride, loose, was }, dt
       // Its own time in the air: as long as the stride gives it, and never a flick.
       const speed = moved / max(dt, 1e-4);
       const long = max(SWING, min(0.32, ((1 - DOWN) * stride * size) / max(speed, 1e-3)));
+      const before = foot.u;
       foot.u = min(1, foot.u + dt / long);
-      // Where it will come down: ahead of where the body will be by then.
-      // That goes over gently when the walk stops under a foot in the air, or the foot would leap back.
-      const lead = walking ? (speed * (1 - foot.u) * long) / size + reach * min(1, gait * 1.2) : 0;
-      foot.lead = Number.isNaN(foot.lead) ? lead : foot.lead + max(-dt * 1.6, min(dt * 6, lead - foot.lead));
-      const [landX, landZ] = place(foot.side, foot.lead);
-      // Up first and then along: it leaves the ground and comes down on it without brushing over it.
-      const along = ease(max(0, min(1, (foot.u - 0.14) / 0.72)));
-      foot.x = foot.fromX + (landX - foot.fromX) * along;
-      foot.z = foot.fromZ + (landZ - foot.fromZ) * along;
+      // Over its spot at the end of a walk it comes straight down: a landing point that still moved would drag it.
+      if (walking || before < OVER) {
+        // Where it will come down: ahead of where the body will be by then. That goes over gently when the walk
+        // stops under a foot in the air, or the foot would leap back.
+        const lead = walking ? (speed * (1 - foot.u) * long) / size + reach * min(1, gait * 1.2) : 0;
+        foot.lead = Number.isNaN(foot.lead) ? lead : foot.lead + max(-dt * 1.6, min(dt * 6, lead - foot.lead));
+        const [landX, landZ] = place(foot.side, foot.lead);
+        // Up first and then along: it leaves the ground and comes down on it without brushing over it.
+        const along = ease(max(0, min(1, (foot.u - 0.14) / (OVER - 0.14))));
+        foot.x = foot.fromX + (landX - foot.fromX) * along;
+        foot.z = foot.fromZ + (landZ - foot.fromZ) * along;
+      }
       // Never faster than a knee bends.
       const high = sin(PI * foot.u) ** 0.5 * 0.09;
       foot.y += max(-dt, min(dt, high - foot.y));
