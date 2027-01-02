@@ -26,7 +26,7 @@ const PIGS = {
     building_1: 'The house of straw was ready by lunch.',
     building_2: 'The house of wood was ready by supper.',
     building_3: 'And the house of stone?',
-    building_4: 'That took and took.',
+    building_4: 'That took a long, long time.',
     building_5: '“One more stone,” said the third little pig.',
     building_6: '“And one more.',
     building_7: 'And one more.”',

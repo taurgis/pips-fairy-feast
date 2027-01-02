@@ -90,7 +90,7 @@ export default {
     upstairs_12: 'Hop, par la fenêtre.',
     upstairs_13: 'Et elle courut dans le bois, aussi vite qu’elle put.',
     sorry_1: 'Le loup était assis sous un arbre. Il avait tout vu.',
-    sorry_2: '« Avais-tu demandé ? »',
+    sorry_2: '« Tu avais demandé ? »',
     sorry_3: '« Non »,',
     sorry_4: 'dit Boucle d’or tout bas.',
     sorry_5: 'Ce soir-là, quelqu’un frappa chez les ours.',

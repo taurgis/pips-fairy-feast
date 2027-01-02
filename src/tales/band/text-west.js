@@ -109,7 +109,7 @@ export default {
     sleep_1: 'Les brigands ne revinrent jamais.',
     sleep_2: 'Et Brême ?',
     sleep_3: 'Ils n’y sont jamais arrivés.',
-    sleep_4: 'Ils étaient bien trop bien dans la petite maison.',
+    sleep_4: 'Ils se plaisaient beaucoup trop dans la petite maison.',
     sleep_5: 'Pip reçut toutes les cuillères que les brigands avaient laissées.',
     sleep_6: '« Et s’il y a une fête quelque part »,',
     sleep_7: 'dit l’âne,',

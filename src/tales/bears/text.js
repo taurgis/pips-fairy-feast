@@ -30,7 +30,7 @@ const BEARS = {
     knock_1: 'Nothing stirred.',
     knock_2: '“Then I will just go in,”',
     knock_3: 'said Goldilocks.',
-    knock_4: '“Would you do that?”',
+    knock_4: '“Are you sure?”',
     knock_5: 'asked Pip.',
     taste_1: 'On the table stood three bowls of porridge.',
     taste_2: '“This one is too hot!”',

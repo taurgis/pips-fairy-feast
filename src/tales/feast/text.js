@@ -9,7 +9,7 @@ const COUNT = {
 };
 const HOURS = {
   nl: ['Eén,', 'twee,', 'drie,', 'vier,', 'vijf,', 'zes,', 'zeven,', 'acht,', 'negen,', 'tien,', 'elf,', 'twaalf.'],
-  en: ['one,', 'two,', 'three,', 'four,', 'five,', 'six,', 'seven,', 'eight,', 'nine,', 'ten,', 'eleven,', 'twelve.'],
+  en: ['One,', 'two,', 'three,', 'four,', 'five,', 'six,', 'seven,', 'eight,', 'nine,', 'ten,', 'eleven,', 'twelve.'],
 };
 
 /** The sentences of one page from `first` on, each its own key. @param {string} page @param {string[]} list @param {number} [first] */
