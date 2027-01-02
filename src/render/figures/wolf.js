@@ -249,7 +249,8 @@ export function createWolf({ preset = 'balanced', capped = false, more, restless
     ['head', 'x', () => LIE.nod * back + head.headX + mine.headX + felt.headX - 0.3 * maws.open],
     ['head', 'y', () => head.headY + mine.headY],
     ['neck', 'x', () => head.neck],
-    ['head', 'z', () => LIE.roll * back + head.headZ + mine.headZ + felt.headZ],
+    // His head rocks along with what moves in his tummy.
+    ['head', 'z', () => LIE.roll * back + head.headZ + mine.headZ + felt.headZ + belly.rock * (calm ? 0.07 : 0.16)],
     ['earL', 'z', () => head.earL + mine.earL + felt.ears],
     ['earR', 'z', () => -head.earR - mine.earR - felt.ears],
     ['tail1', 'y', () => Math.sin(beat * 11) * wag() + mine.tail],

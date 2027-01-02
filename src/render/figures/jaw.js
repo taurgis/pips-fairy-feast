@@ -1,9 +1,9 @@
 /**
  * @file The wolf's mouth for a gulp. The mouth the fox has is painted and hardly opens, so a lower jaw hangs under
  * his snout with the dark of the throat behind it, and a lump goes down his neck when he swallows. Shut and
- * resting they have no size. Only a wolf that is made `with` them has them.
+ * resting they have no size, and shutting they shrink with the mouth. Only a wolf that is made `with` them has them.
  */
-import { ball, merge } from './shapes.js';
+import { ball, ease, merge } from './shapes.js';
 
 /** Where the jaw turns, under the snout, and where the lump starts and ends; the shapes are built at twice those. */
 const HINGE = [0, 0.522, 0.17];
@@ -65,10 +65,13 @@ export function jaws(pip) {
       // Opening takes a moment; shutting is a snap.
       gape += (gaping - gape) * Math.min(1, dt * (gaping ? 11 : 22));
       wide += (great * gaping - wide) * Math.min(1, dt * (gaping ? 11 : 22));
-      const some = gape > 0.02;
-      jaw.scale.setScalar(some ? 1 + 0.8 * wide : 0.0001);
+      // Jaw and throat grow and shrink with the mouth, and are gone before it is shut: never through his snout.
+      const size = ease((gape - 0.12) / 0.5);
+      const some = size > 0.01;
+      jaw.scale.setScalar(some ? size * (1 + 0.8 * wide) : 0.0001);
       jaw.rotation.set((0.75 + 0.55 * wide) * gape, 0, 0);
-      maw.scale.set(1 + 0.6 * wide, some ? gape * (1 + 1.1 * wide) : 0.0001, some ? 1 + 0.6 * wide : 0.0001);
+      const round = some ? size * (1 + 0.6 * wide) : 0.0001;
+      maw.scale.set(round, some ? size * gape * (1 + 1.1 * wide) : 0.0001, round);
       maw.userData.low ??= maw.position.y;
       maw.position.y = maw.userData.low - (0.025 + 0.03 * wide) * gape;
       if (some) painted.scale.setScalar(0.001);
