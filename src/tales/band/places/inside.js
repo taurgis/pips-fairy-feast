@@ -189,6 +189,15 @@ function spoons() {
     inked.push(rod([x, 0.08, 0.03], 0.018, 0.36, i % 2 ? '#d9a56f' : '#c78a52', { sides: 7 }));
     plain.push(ball([x, 0.3, 0.05], 0.022, '#4a3020'));
   }
+  // The robbers' keys on an iron ring beside it, where another house has its clock.
+  const iron = '#9aa0ab';
+  inked.push(loop([0.95, 0.4, 0.04], 0.11, 0.022, iron));
+  plain.push(ball([0.95, 0.51, 0.07], 0.026, '#4a3020'));
+  for (const i of [-1, 0, 1]) {
+    const lean = i * 0.38;
+    const at = (d) => [0.95 + i * 0.06 + Math.sin(lean) * d, 0.3 - Math.cos(lean) * d, 0.05 + i * 0.005];
+    inked.push(rod(at(0.14), 0.02, 0.26, iron, { rot: [0, 0, lean], sides: 7 }), block(at(0.25), [0.08, 0.055, 0.03], iron, 0.008, [0, 0, lean]));
+  }
   return placed(solid(inked, plain), -1.3, 1.62, BACK + 0.08);
 }
 
@@ -203,7 +212,6 @@ export function inside(lamp) {
     hung: [
       ['shelf', 4.75, 1.75, 1.25, BACK + 0.07],
       ['herbs', 5.3, 2.55, 1.6, BACK + 0.07],
-      ['clock', -0.35, 2.05, 0.5, BACK + 0.07],
     ],
     laid: [['rug', 1.5, 0.75, 3.6, 1.8]],
   });

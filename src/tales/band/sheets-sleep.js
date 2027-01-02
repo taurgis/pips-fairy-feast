@@ -9,7 +9,7 @@ const PIP = Object.freeze([-3.4, 0.6]);
 const SPOONS = Object.freeze([-2.75, 0.05, 1.05]);
 /** In the open door, and at the window with his head inside. */
 const DOORWAY = Object.freeze([1.85, -1.25]);
-const AT_WINDOW = Object.freeze([0.75, -0.95, -2.3]);
+const AT_WINDOW = Object.freeze([0.65, -0.72, -2.3]);
 /** The wolf is a third as large here: far off, small and black against the moon. */
 const FAR = 0.6;
 
@@ -148,9 +148,9 @@ export function sheetsSleep(S) {
         dog.asleep = true;
         pip.setPose('tired');
       });
-      // A donkey sleeps on his feet, his head still in at the window.
+      // A donkey sleeps on his feet: at the window, his head hanging low and in profile, eyes shut.
       later(L(10, 1.1), () => {
-        donkey.want = { lie: 0, neck: 0.1, headP: 0.25 };
+        donkey.want = { lie: 0, headY: 0.75 };
         donkey.asleep = true;
       });
       later(L(11), () => {
