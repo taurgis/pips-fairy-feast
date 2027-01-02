@@ -3,7 +3,13 @@
  * picture. The tales choose their own kinds.
  */
 
-import { Color, DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, Shape, ShapeGeometry, Vector3 } from 'three';
+import {
+  BufferGeometry, CircleGeometry, Color, DoubleSide, Float32BufferAttribute, InstancedMesh, Matrix4, MeshBasicMaterial,
+  Quaternion, Shape, ShapeGeometry, Vector3,
+} from 'three';
+
+/** The dark line round a star: as a share of white, so that the colour of the star tints it. */
+const LINE = [0.09, 0.045, 0.03];
 
 /** A leaf, pointed at both ends. */
 export function leafShape() {
@@ -13,6 +19,61 @@ export function leafShape() {
   s.quadraticCurveTo(-0.02, -0.085, -0.12, 0);
   return new ShapeGeometry(s, 5);
 }
+
+/** The edge of a star of five points with blunt tips, once round. */
+function starEdge() {
+  /** @returns {[number, number]} */
+  const corner = (i) => {
+    const a = (i / 10) * Math.PI * 2 + Math.PI / 2;
+    const k = i % 2 ? 0.52 : 1;
+    return [Math.cos(a) * k, Math.sin(a) * k];
+  };
+  /** @returns {[number, number]} */
+  const toward = (/** @type {[number, number]} */ [ax, ay], /** @type {[number, number]} */ [bx, by], k) =>
+    [ax + (bx - ax) * k, ay + (by - ay) * k];
+  /** @type {[number, number][]} */
+  const edge = [];
+  for (let tip = 0; tip < 10; tip += 2) {
+    const [before, at, after] = [corner(tip + 9), corner(tip), corner(tip + 1)];
+    const from = toward(at, before, 0.28);
+    const to = toward(at, after, 0.28);
+    edge.push(from, toward(toward(from, at, 0.5), toward(at, to, 0.5), 0.5), to, after);
+  }
+  return edge;
+}
+
+/**
+ * The star of every tale: five points, and the dark line that everything else has too. A pool paints it with its
+ * colours; `r` is how far the tips of the line reach.
+ */
+export function starShape(r = 0.11) {
+  const edge = starEdge();
+  const at = [];
+  const colour = [];
+  const put = (/** @type {number[]} */ [x, y], /** @type {number} */ k, /** @type {number[]} */ tone) => {
+    at.push(x * r * k, y * r * k, 0);
+    colour.push(...tone);
+  };
+  const white = [1, 1, 1];
+  edge.forEach((a, i) => {
+    const b = edge[(i + 1) % edge.length];
+    // The star itself, and beside it the line, so that nothing lies over anything.
+    for (const p of [[0, 0], a, b]) put(p, 0.76, white);
+    put(a, 0.76, LINE);
+    put(a, 1, LINE);
+    put(b, 1, LINE);
+    put(a, 0.76, LINE);
+    put(b, 1, LINE);
+    put(b, 0.76, LINE);
+  });
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(at, 3));
+  geometry.setAttribute('color', new Float32BufferAttribute(colour, 3));
+  return geometry;
+}
+
+/** The spark of every tale: a small round dot. */
+export const sparkShape = (r = 0.04) => new CircleGeometry(r, 9);
 
 const AXIS = new Vector3(0.4, 0.8, 0.45).normalize();
 
@@ -37,7 +98,9 @@ const FRONT = new Vector3(0, 0, 1);
  *   where it lands; `upright`: it stands to the looker and only sways
  */
 export function pool(scene, shape, { colours, n, spin = false, floor = false, upright = false }) {
-  const material = new MeshBasicMaterial({ color: '#ffffff', toneMapped: false, side: DoubleSide });
+  const material = new MeshBasicMaterial({
+    color: '#ffffff', toneMapped: false, side: DoubleSide, vertexColors: Boolean(shape.attributes.color),
+  });
   const mesh = new InstancedMesh(shape, material, n);
   mesh.frustumCulled = false;
   mesh.visible = false;

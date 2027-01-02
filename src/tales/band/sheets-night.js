@@ -29,9 +29,10 @@ export function sheetsNight(S) {
   function asleep() {
     const { inside } = places;
     inside.reset();
+    inside.ate(2);
     inside.light(0.9, 0.22);
     dim(0.6);
-    go.cat.put(FIRE.x + 0.75, FIRE.z + 0.75, 0.35);
+    go.cat.put(FIRE.x + 0.65, FIRE.z + 0.8, 0.35);
     go.dog.put(MAT[0], MAT[1], -0.9);
     go.donkey.put(STRAW[0], STRAW[1], 0.75);
     go.cock.put(BEAM[0], BEAM[2], 0.2, BEAM[1]);
@@ -174,15 +175,17 @@ export function sheetsNight(S) {
       const { yard } = places;
       yard.reset('night');
       yard.window.reset(true);
+      yard.ate(true);
       yard.hill.visible = true;
       dim(0.35);
       cast.carries([]);
-      lantern(LANTERN[0], 0, LANTERN[1]);
+      cast.drop(items.stump, [LANTERN[0], 0, LANTERN[1]]);
+      lantern(LANTERN[0], 0.46, LANTERN[1]);
       go.donkey.put(0.35, -0.35, 0.25);
       go.dog.put(1.95, -0.35, -0.4);
       go.cat.put(WINDOW.x - 0.55, -1.22, 0.3, WINDOW.low + 0.03);
       go.cock.put(RIDGE[0], RIDGE[2], 0.2, RIDGE[1]);
-      go.pip.put(-2.15, 0.6, 0.6);
+      go.pip.put(-3.4, 0.6, 0.6);
       cat.sit = true;
       box(1.1, 1.9, 9, 4.6, [0, 1.75, 5.6, 5.4]);
       // Nobody sits like a statue while it is told.
@@ -206,7 +209,7 @@ export function sheetsNight(S) {
         cast.arc(items.spoons.position, { x: -0.95, y: 0, z: 0.75 }, 0.6, 0.3);
         pip.hop(0.14);
         pip.poke(1);
-        box(-1, 1, 3.6, 2.4, [-0.95, 1.1, 3.1, 3.1]);
+        box(-1.9, 1, 4, 2.5, [-1.9, 1.1, 3.4, 3.4]);
       });
       later(L(5), () => {
         pip.setPose(null);

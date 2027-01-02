@@ -5,9 +5,9 @@
 
 import { Group } from 'three';
 import { createRoom } from '../../../render/room/room.js';
-import { ball, flat, placed, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
+import { ball, flat, loop, placed, plank as block, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { reseed, rnd } from '../../../render/scenery.js';
-import { spread } from './yard.js';
+import { spread } from './food.js';
 
 const BACK = -2.6;
 const WOOD = '#8a5a32';
@@ -17,7 +17,9 @@ export const MAT = Object.freeze([2.45, -0.9]);
 export const DOOR_X = 3.2;
 export const STRAW = Object.freeze([-1.25, -1.35]);
 export const BOARD = Object.freeze({ x: 1, z: -0.55, top: 0.72 });
+export const BENCH = Object.freeze({ at: Object.freeze([1.12, -1.34]), long: 1.9, seat: 0.4 });
 export const BEAM = Object.freeze([0.1, 2.95, -2.2]);
+const PANE = Object.freeze({ x: 1.6, low: 1.05, high: 2.4, wide: 2 });
 
 function hearth() {
   const g = new Group();
@@ -47,13 +49,29 @@ function hearth() {
   return { object: g, flames };
 }
 
+/** The table, and behind it the bench on which three of them sit down to eat. */
 function table() {
   const { x, z, top } = BOARD;
-  return placed(solid([
+  const [bx, bz] = BENCH.at;
+  const g = new Group();
+  g.add(placed(solid([
     block([0, top - 0.045, 0], [1.9, 0.09, 0.85], '#a8703f', 0.035),
     ...[-0.8, 0.8].flatMap((dx) => [-0.3, 0.3].map((dz) => block([dx, (top - 0.09) / 2, dz], [0.11, top - 0.09, 0.11], WOOD, 0.03))),
-    ...spread(top),
-  ]), x, 0, z);
+  ]), x, 0, z));
+  g.add(placed(solid([
+    block([0, BENCH.seat - 0.04, 0], [BENCH.long, 0.08, 0.5], '#8a5a32', 0.03),
+    ...[-1, 1].map((s) => block([s * (BENCH.long / 2 - 0.14), (BENCH.seat - 0.08) / 2, 0], [0.12, BENCH.seat - 0.08, 0.4], '#6e4a30', 0.03)),
+  ]), bx, 0, bz));
+  const food = [0, 1, 2].map((eaten) => placed(solid(spread(top, eaten)), x, 0, z));
+  g.add(...food);
+  /** How far it has been eaten. */
+  const ate = (stage) => {
+    food.forEach((one, i) => {
+      one.visible = i === stage;
+    });
+  };
+  ate(0);
+  return { object: g, ate };
 }
 
 /** Loose straw in a heap, deep enough for a donkey. */
@@ -82,19 +100,27 @@ function door() {
   return { object: g, leaf };
 }
 
+/** The window they came through: as wide and as low as from outside, its bars broken off. */
 function window_() {
   const z = BACK + 0.06;
+  const { x, low, high, wide } = PANE;
+  const mid = (low + high) / 2;
+  const frame = '#4a3020';
   const inked = [
-    // The window they came through: the cross is gone.
-    block([1.35, 2.52, z], [1.5, 0.1, 0.1], '#4a3020', 0.03),
-    block([1.35, 1.38, z + 0.04], [1.6, 0.12, 0.22], '#4a3020', 0.03),
-    ...[-1, 1].map((s) => block([1.35 + s * 0.72, 1.95, z], [0.1, 1.2, 0.1], '#4a3020', 0.03)),
-    rod([1.1, 1.5, z + 0.04], 0.025, 0.25, '#4a3020', { rot: [0, 0, 0.9] }),
+    block([x, high + 0.05, z], [wide + 0.14, 0.12, 0.1], frame, 0.03),
+    block([x, low - 0.05, z + 0.04], [wide + 0.24, 0.12, 0.22], frame, 0.03),
+    ...[-1, 1].map((s) => block([x + s * (wide / 2 + 0.04), mid, z], [0.11, high - low + 0.12, 0.1], frame, 0.03)),
+    // The stumps of the two posts and of the strip above, where somebody came through.
+    ...[-1, 1].flatMap((s) => [
+      rod([x + (s * wide) / 6, low + 0.07, z + 0.02], 0.028, 0.14, frame, { rot: [0, 0, s * 0.3], sides: 7 }),
+      rod([x + (s * wide) / 6 + s * 0.02, high - 0.16, z + 0.02], 0.028, 0.34, frame, { rot: [0, 0, -s * 0.12], sides: 7 }),
+      rod([x + s * (wide / 2 - 0.14), high - 0.24, z + 0.02], 0.025, 0.28, frame, { axis: 'x', rot: [0, 0, s * 0.25], sides: 7 }),
+    ]),
   ];
   const night = [
-    block([1.35, 1.95, z - 0.01], [1.36, 1.06, 0.01], '#26386a', 0.003),
-    flat([1.75, 2.22, z], [0.13, 0.13, 0.008], '#fff1b8'),
-    ...[[0.95, 2.25], [1.2, 1.75], [1.85, 1.68], [0.85, 1.85]].map(([x, y]) => flat([x, y, z], [0.018, 0.018, 0.006], '#fff6cf')),
+    block([x, mid, z - 0.01], [wide, high - low, 0.01], '#26386a', 0.003),
+    flat([x + 0.62, high - 0.35, z], [0.13, 0.13, 0.008], '#fff1b8'),
+    ...[[-0.7, 0.35], [-0.2, -0.2], [0.75, -0.35], [-0.85, -0.1], [0.15, 0.45]].map(([dx, dy]) => flat([x + dx, mid + dy, z], [0.018, 0.018, 0.006], '#fff6cf')),
   ];
   return solid(inked, night);
 }
@@ -109,15 +135,15 @@ function walls() {
     for (const [a, b] of [[-8, joint - 0.01], [joint + 0.01, 8]]) logs.push(rod([(a + b) / 2, y, BACK - 0.13], 0.165, b - a, ['#76503a', '#6c4833', '#80573d'][(i + (a < joint - 1 ? 0 : 1)) % 3], { axis: 'x', sides: 9 }));
   }
   const nail = (x, y) => ball([x, y, BACK + 0.11], 0.03, '#3a3236');
-  const hat = (x, y, turn, colour, band) => [
-    ball([x, y - 0.05, BACK + 0.1], [0.25, 0.055, 0.07], colour, null, [0, 0, turn]),
-    ball([x - Math.sin(turn) * 0.11, y + 0.06, BACK + 0.09], [0.15, 0.15, 0.07], colour, null, [0, 0, turn]),
-    ball([x - Math.sin(turn) * 0.04, y + 0.01, BACK + 0.14], [0.16, 0.032, 0.035], band, null, [0, 0, turn]),
-  ];
+  // What they left on their nails: a coil of rope, a sack and a ladle.
   const things = [
-    ...hat(-4.4, 2.15, 0.28, '#5d6470', '#a8403a'), nail(-4.4, 2.34),
-    ...hat(-4.2, 1.45, -0.4, '#6d7c3c', '#d9a05a'), nail(-4.2, 1.64),
-    ...hat(4.35, 1.9, 0.5, '#b8453c', '#f3e3c2'), nail(4.35, 2.09),
+    loop([-4.4, 2.12, BACK + 0.1], 0.2, 0.035, '#c9a66a'),
+    loop([-4.38, 2.1, BACK + 0.13], 0.15, 0.03, '#b8945a'),
+    nail(-4.4, 2.34),
+    ball([-4.2, 1.2, BACK + 0.14], [0.23, 0.3, 0.12], '#b59a6e', (v, u) => { v.x *= 1 - Math.max(0, u.y) * 0.55; }),
+    rod([-4.2, 1.52, BACK + 0.12], 0.07, 0.07, '#8a6a42'), nail(-4.2, 1.64),
+    rod([4.35, 1.88, BACK + 0.11], 0.022, 0.42, '#c78a52', { sides: 7 }),
+    ball([4.35, 1.62, BACK + 0.12], [0.11, 0.1, 0.07], '#c78a52'), nail(4.35, 2.09),
     // A plank that was put up in a hurry: it hangs by one nail.
     block([4.6, 1.15, BACK + 0.09], [1.1, 0.14, 0.08], '#a8703f', 0.02, [0, 0, -0.34]), nail(4.15, 1.31),
   ];
@@ -171,8 +197,8 @@ export function inside(lamp) {
     paper: 'lime',
     lamp: [FIRE.x, 0.9, BACK + 0.9],
     hung: [
-      ['shelf', 2.25, 1.75, 1.25, BACK + 0.07],
-      ['herbs', 4.9, 2.4, 1.6, BACK + 0.07],
+      ['shelf', 4.75, 1.75, 1.25, BACK + 0.07],
+      ['herbs', 5.3, 2.55, 1.6, BACK + 0.07],
       ['clock', -0.35, 2.05, 0.5, BACK + 0.07],
     ],
     laid: [['rug', 1.5, 0.75, 3.6, 1.8]],
@@ -184,8 +210,8 @@ export function inside(lamp) {
   const rafter = beam();
   const rack = spoons();
   /** What hangs on the wall or stands before it, and would mix with the shadows. */
-  const hanging = [board, way.object, pane, rafter.food, rack];
-  g.add(painted.group, walls(), fire.object, board, straw(), way.object, pane, rafter.object, rack, placed(solid([ball([0, 0.015, 0], [0.55, 0.035, 0.34], '#b4573f')], [ball([0, 0.035, 0], [0.38, 0.02, 0.22], '#d9a05a')]), MAT[0], 0, MAT[1]));
+  const hanging = [board.object, way.object, pane, rafter.food, rack];
+  g.add(painted.group, walls(), fire.object, board.object, straw(), way.object, pane, rafter.object, rack, placed(solid([ball([0, 0.015, 0], [0.55, 0.035, 0.34], '#b4573f')], [ball([0, 0.035, 0], [0.38, 0.02, 0.22], '#d9a05a')]), MAT[0], 0, MAT[1]));
   /** How far the door is open, and how far it should be. */
   let open = 0;
   let wide = 0;
@@ -195,6 +221,10 @@ export function inside(lamp) {
   return {
     group: g,
     room: painted,
+    /** How far supper has been eaten, 0 to 2. */
+    ate(stage) {
+      board.ate(stage);
+    },
     /** @param {number} n from 0, lamp and fire, to 1, dark @param {number} f how high the fire burns, 0 to 1 */
     light(n, f) {
       night = n;
@@ -208,6 +238,7 @@ export function inside(lamp) {
       way.leaf.rotation.y = 0;
       for (const thing of hanging) thing.visible = true;
       painted.walls(true);
+      board.ate(0);
     },
     /** The wall is emptied, where only shadows should be seen on it. */
     bare() {
