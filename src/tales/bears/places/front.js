@@ -21,6 +21,8 @@ export const ROOFTOP = Object.freeze([-0.75, 3.1, -0.9]);
 export const MOSS = Object.freeze([1.75, -0.35]);
 
 const BEAM = '#7a5136';
+/** A window without a light behind it. */
+const DARK = '#39365c';
 const LOGS = ['#b98656', '#ad7a4b', '#c4935f'];
 /** The middle of the house, how high its roof comes, and where its two eaves hang. */
 const MIDDLE = 0.55;
@@ -205,6 +207,10 @@ export function front() {
   const dark = new Mesh(block([DOOR.x, DOOR.h / 2, WALL - 0.001], [DOOR.w, DOOR.h, 0.004], '#6b4a32', 0.001), new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
   g.add(dark);
   g.add(gable.pane);
+  // The same two panes with the light out.
+  const out = [solid([], [block([WINDOW[0], WINDOW[1], WINDOW[2] + 0.02], [0.72, 0.7, 0.02], DARK, 0.004)]), solid([], [flat([0.4, 0, 0.008], [0.36, 0.36, 0.006], DARK)])];
+  g.add(out[0]);
+  gable.pane.add(out[1]);
   // Ivy up the corner: pointed leaves, two by two.
   const leaves = Array.from({ length: 30 }, (_, i) => {
     const side = i % 2 ? 1 : -1;
@@ -245,11 +251,17 @@ export function front() {
       land.light(on ? 'night' : 'day');
       lamp.visible = on;
     },
+    /** The lights inside and the lamp by the door. @param {boolean} on */
+    lights(on) {
+      for (const pane of out) pane.visible = !on;
+      lamp.visible = lamp.visible && on;
+    },
     reset() {
       this.door(0, true);
       this.upper(false);
       this.mended(false);
       this.night(false);
+      this.lights(true);
       seat.visible = true;
     },
     /** The little chair by the door, shown or not. */

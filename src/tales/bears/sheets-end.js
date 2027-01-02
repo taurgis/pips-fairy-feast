@@ -189,8 +189,10 @@ export function lastSheets(S) {
         pip.poke(1);
       });
       later(L(7, 0.3), () => {
+        // The lamps go out, and he sleeps too.
+        front.lights(false);
         pip.look(null);
-        pip.setPose(null);
+        pip.setPose('tired');
         sound('snore');
       });
     },

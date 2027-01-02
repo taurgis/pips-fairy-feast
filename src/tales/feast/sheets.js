@@ -3,6 +3,7 @@
 import { HEARTH } from './places/hearth.js';
 import { DOORWAY, MIRROR } from './places/chamber.js';
 import { CASTLE_AT, FROM, HOUSE_AT, ROAD_Z, TO } from './places/road.js';
+import { SMALL } from './games/circles.js';
 import { team } from './team.js';
 
 /** Where the mice come from, and where they sit in a row. */
@@ -48,13 +49,14 @@ export function sheets(S) {
       // A stool beside the warm ashes: that is where she sits in the evening.
       places.hearth.reset(0.18, { stool: HEARTH.seat });
       go.cinders.put(-0.3, -0.25, -0.4);
+      places.hearth.corner(false);
       go.stepmother.put(2.3, -1.5, -0.5);
       go.tall.put(1.25, -1.75, -0.25);
       go.small.put(3.5, -1.1, -0.75);
       pip.group.visible = false;
       box(0.1, 1.2, 6.4, 3.4, [-0.2, 1.2, 4, 4.4]);
       // Sweeping first, with the broom going to and fro before her, and then down on her knees to scrub.
-      later(L(0, 0.1), () => {
+      later(0, () => {
         cinders.do('sweep');
         let t = 0;
         const { broom } = cast.items;
@@ -70,7 +72,14 @@ export function sheets(S) {
       });
       later(L(0, 2.8), () => {
         cast.posed(null);
-        cast.items.broom.visible = false;
+        // Back to its corner in one toss.
+        const { broom } = cast.items;
+        cast.arc(broom.position, { x: 0.45, y: 0, z: -2.3 }, 0.35, 0.3, (k) => {
+          if (k < 1) return;
+          broom.visible = false;
+          places.hearth.corner(true);
+          sound('tick');
+        });
         go.cinders.go([[-1.1, -0.3]], 0.5, 1);
         later(L(0, 3.8), () => {
           cinders.do('squat');
@@ -252,6 +261,8 @@ export function sheets(S) {
       go.pip.put(FROM - 3.25, -0.05, 1.3);
       car.group.visible = true;
       car.grow(0);
+      // As large as the game begins, or it would shrink before it swells.
+      car.group.scale.setScalar(SMALL);
       car.seat(false);
       car.group.position.set(FROM, 0, ROAD_Z);
       car.group.rotation.y = 1.2;

@@ -17,6 +17,14 @@ const SLANT = 0.16;
 const FINGER = 24;
 /** A picture narrower than this, a phone upright, takes the closer framing where a moment has one. */
 const TALL = 1.3;
+/**
+ * With calm motion the camera never glides: it stands, and jumps once the story leaves the picture. How much
+ * of the new framing may be out of sight, while it still moves and once it has stood for a moment, and how
+ * much smaller it may be.
+ */
+const OUT = { going: 0.3, stood: 0.08 };
+const STOOD = 0.25;
+const SMALLER = 0.72;
 
 /** @param {ReturnType<typeof import('./engine.js').createEngine>} engine */
 export function createTheatre(engine) {
@@ -34,13 +42,13 @@ export function createTheatre(engine) {
   /** How far the camera looks down: its height over the middle, as a part of its distance. */
   let tilt = SLANT;
   let cues = [];
-  /** Whether the camera has not been framed yet on this page. */
-  let fresh = true;
   const cam = { x: 0, y: 1.6, w: 7, h: 4 };
   /** What the camera has to keep in sight, and the closer framing of the same moment for a tall picture. */
   let wide = { ...cam };
   let near = null;
   const goal = () => (near && camera.aspect < TALL ? near : wide);
+  /** The framing that was asked for last, and for how long already. */
+  const asked = { ...cam, since: 0 };
   const point = new Vector3();
   const from = new Vector3();
 
@@ -53,6 +61,15 @@ export function createTheatre(engine) {
     const sway = calm ? 0 : Math.sin(t * 0.22) * 0.12;
     camera.position.set(cam.x + sway, cam.y + far * tilt, far + 0.6);
     camera.lookAt(cam.x, cam.y, 0.2);
+  }
+
+  /** The camera jumps when too much of this framing is out of sight, or it is a close look. @param {typeof cam} to @param {number} dt */
+  function jump(to, dt) {
+    const same = Object.keys(cam).every((key) => asked[key] === to[key]);
+    Object.assign(asked, to, { since: same ? asked.since + dt : 0 });
+    const most = asked.since > STOOD ? OUT.stood : OUT.going;
+    const out = (middle, size) => (Math.abs(to[middle] - cam[middle]) + (to[size] - cam[size]) / 2) / to[size];
+    if (out('x', 'w') > most || out('y', 'h') > most || to.w < cam.w * SMALLER) Object.assign(cam, to);
   }
 
   return {
@@ -80,10 +97,9 @@ export function createTheatre(engine) {
     setCalm(value) {
       calm = value;
     },
-    /** A new page: nothing is left to happen, and the camera may jump. */
+    /** A new page: nothing is left to happen. */
     clear() {
       cues = [];
-      fresh = true;
       tilt = SLANT;
       if (camera.far !== FAR) {
         camera.far = FAR;
@@ -94,28 +110,22 @@ export function createTheatre(engine) {
     slant(much = SLANT) {
       tilt = much;
     },
-    /** Another place in the middle of a page: the next framing is taken at once, with calm motion too. */
-    cut() {
-      fresh = true;
-    },
     /** What happens at this moment of the story, in seconds from the start of the page. */
     later(when, run) {
       cues.push({ when, run });
       cues.sort((a, b) => a.when - b.when);
     },
     /**
-     * What the camera has to keep in sight: the middle and how wide and high. With calm motion it only jumps.
+     * What the camera has to keep in sight: the middle and how wide and high. With calm motion it only jumps there.
      * @param {number} x @param {number} y @param {number} w @param {number} h
      * @param {number[]} [tall] `[x, y, w, h]` closer in, for a picture that stands upright
      */
     box(x, y, w, h, tall) {
-      if (calm && !fresh) return;
       wide = { x, y, w, h };
       near = tall ? { x: tall[0], y: tall[1], w: tall[2], h: tall[3] } : null;
     },
     /** Takes the framing at once; `from` zooms in from a little further off. */
     arrive(further = 1) {
-      fresh = false;
       Object.assign(cam, goal());
       if (!calm) {
         cam.w *= further;
@@ -134,7 +144,8 @@ export function createTheatre(engine) {
       while (cues.length && at >= cues[0].when) cues.shift().run();
       const k = 1 - Math.exp(-dt * FOLLOW);
       const to = goal();
-      for (const key of Object.keys(cam)) cam[key] += (to[key] - cam[key]) * k;
+      if (calm) jump(to, dt);
+      else for (const key of Object.keys(cam)) cam[key] += (to[key] - cam[key]) * k;
       place();
     },
     get time() {

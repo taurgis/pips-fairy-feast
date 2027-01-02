@@ -12,7 +12,7 @@ import { WOLF_HOME } from './spots.js';
 /** A stroke shorter than this, in CSS pixels, is only a touch. */
 const STROKE = 24;
 /** The third one comes down on the far hill and rolls over its top; the wolf goes the same way after it. */
-const OVER = [[0.7, -3.4], [1.7, -3.6], [3, -3.65], [4.3, -3.7], [6.5, -3.8]];
+const OVER = [[0.7, -3.4], [1.7, -3.6], [3, -3.65], [4.3, -3.7], [6.5, -3.8], [10, -3.9]];
 const AWAY = [[1.7, -0.8], [0.5, -2.5], ...OVER];
 const GALLOP = 3.4;
 /** How large the apple is in her trotter, far bigger than those in the tree, and on the ground. */
@@ -198,7 +198,7 @@ export function applesAct({ theatre, cast, sound }) {
   function overTheHill(dt) {
     const { me } = go.wolf;
     me.y = hillAt(me.x, me.z);
-    if (!go.wolf.going && wolf.group.visible && me.x > 6) wolf.group.visible = false;
+    if (!go.wolf.going && wolf.group.visible && me.x > 9.5) wolf.group.visible = false;
     if (rolled < 0) return;
     rolled = Math.min(length, rolled + dt * 0.9);
     const at = roll.getPointAt(rolled / length);

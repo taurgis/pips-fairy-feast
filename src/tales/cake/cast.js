@@ -241,6 +241,7 @@ export function createCast(scene, { preset, sound, calm }) {
         person.settle();
       }
       /** @type {any} */ (actors.witch).glasses.rotation.set(0, 0, 0);
+      show(/** @type {any} */ (actors.witch).body, true);
       worn.parent.add(hat);
       hat.position.copy(worn.at);
       hat.rotation.copy(worn.turn);

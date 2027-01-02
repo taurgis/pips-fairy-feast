@@ -169,9 +169,10 @@ function hoppers() {
 }
 
 /** The same house seen from far off, its window lit. @param {number} size */
+/** The house far off, its lamp out: the robbers look at a dark window. @param {number} size */
 export function smallHouse(size) {
   const g = new Group();
-  g.add(door(), solid([...front(), ...roof()], [block([WINDOW.x, (WINDOW.low + WINDOW.high) / 2, HOUSE.z - 0.15], [WINDOW.wide, WINDOW.high - WINDOW.low, 0.05], '#ffd66e', 0.01)]));
+  g.add(door(), solid([...front(), ...roof()], [block([WINDOW.x, (WINDOW.low + WINDOW.high) / 2, HOUSE.z - 0.15], [WINDOW.wide, WINDOW.high - WINDOW.low, 0.05], '#3b3048', 0.01)]));
   g.scale.setScalar(size);
   return g;
 }

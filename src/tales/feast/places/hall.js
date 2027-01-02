@@ -19,14 +19,26 @@ export const DOOR = Object.freeze({ x: 4.7, z: BACK, wide: 1.1 });
 /** One more seat at the right end of the table: there is always room. */
 export const END_SEAT = Object.freeze([3.5, -0.6]);
 
+/** The night over the windows and the door, and the evening of the wedding, when the stars have yet to come. */
+const NIGHT = '#353c72';
+const EVENING = '#8f7fb8';
+const GLOW = '#f0b3a0';
+
+/** The evening sky in front of a night sky: as wide, with the last light low down. */
+const evening = (x, low, high, wide, z) => [
+  block([x, (low + high) / 2, z], [wide, high - low, 0.012], EVENING, 0.004),
+  ball([x, high, z], [wide / 2, wide * 0.45, 0.008], EVENING),
+  block([x, low + (high - low) * 0.22, z + 0.003], [wide, (high - low) * 0.44, 0.012], GLOW, 0.004),
+];
+
 /** A tall window with a round top: night sky and stars in a frame of stone, on a wall at `z`. */
 export function windows(x, wall = BACK) {
   const inked = [block([x, 2.3, wall + 0.06], [1.2, 2.4, 0.14], '#d5c6e6', 0.06), ball([x, 3.5, wall + 0.06], [0.6, 0.55, 0.09], '#d5c6e6'), block([x, 1.05, wall + 0.16], [1.4, 0.12, 0.3], '#cbb9e0', 0.03)];
   const plain = [
-    block([x, 2.3, wall + 0.14], [0.94, 2.2, 0.02], '#353c72', 0.01),
-    ball([x, 3.4, wall + 0.14], [0.47, 0.42, 0.012], '#353c72'),
-    block([x, 2.4, wall + 0.17], [0.05, 2.5, 0.01], '#d5c6e6', 0.005),
-    ...[1.75, 2.7].map((y) => block([x, y, wall + 0.17], [0.94, 0.05, 0.01], '#d5c6e6', 0.005)),
+    block([x, 2.3, wall + 0.14], [0.94, 2.2, 0.02], NIGHT, 0.01),
+    ball([x, 3.4, wall + 0.14], [0.47, 0.42, 0.012], NIGHT),
+    block([x, 2.4, wall + 0.185], [0.05, 2.5, 0.01], '#d5c6e6', 0.005),
+    ...[1.75, 2.7].map((y) => block([x, y, wall + 0.185], [0.94, 0.05, 0.01], '#d5c6e6', 0.005)),
     ...Array.from({ length: 9 }, () => flat([x + rnd(-0.38, 0.38), rnd(1.35, 3.6), wall + 0.165], [0.022, 0.022, 0.006], '#fff2b8')),
   ];
   return { inked, plain };
@@ -72,7 +84,7 @@ function chandelier(x, y, z) {
 /** Tiles of two stones, and the red carpet down the middle. */
 function floor() {
   const plain = [];
-  for (let ix = -9; ix <= 9; ix += 1) {
+  for (let ix = -11; ix <= 11; ix += 1) {
     for (let iz = -4; iz <= 5; iz += 1) {
       plain.push(block([ix * 0.9, -0.03, iz * 0.9 + 0.1], [0.895, 0.06, 0.895], (ix + iz) % 2 ? '#e9dcc8' : '#d6c3ae', 0.005));
     }
@@ -214,6 +226,10 @@ export function hall(lamp) {
   const wedding = solid([], [...garlands(), ...food()]);
   wedding.visible = false;
   g.add(wedding);
+  // In front of the stars, and behind the bars of the windows.
+  const dusk = solid([], [-3.3, 0, 3.3].flatMap((at) => evening(at, 1.2, 3.4, 0.94, BACK + 0.168)).concat(evening(DOOR.x, 0, 2.15, DOOR.wide, BACK + 0.095)));
+  dusk.visible = false;
+  g.add(dusk);
   const door = leaf();
   g.add(door);
   let open = false;
@@ -233,6 +249,7 @@ export function hall(lamp) {
     /** @param {{ wedding?: boolean, table?: boolean }} [how] */
     reset({ wedding: on = false, table: laid = true } = {}) {
       wedding.visible = on;
+      dusk.visible = on;
       set.visible = laid;
       open = false;
       swung = 0;

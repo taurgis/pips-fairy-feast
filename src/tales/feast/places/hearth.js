@@ -142,12 +142,16 @@ function stool() {
   return g;
 }
 
-/** The broom in the corner, the bucket with suds and a brush, and a table with a cloth. */
+/** The broom in the corner: gone from there while she sweeps. */
+const broom = () => solid([
+  rod([0.35, 1.12, -2.3], 0.032, 2.1, '#c9925a', { rot: [0, 0, -0.14], sides: 8 }),
+  rod([0.52, 0.24, -2.3], 0.22, 0.46, '#d9a441', { top: 0.07, rot: [0, 0, -0.14], sides: 10 }),
+  loop([0.5, 0.36, -2.3], 0.1, 0.022, '#a8553f', { rot: [Math.PI / 2, 0, -0.14] }),
+]);
+
+/** The bucket with suds and a brush, and a table with a cloth. */
 function odds() {
   const inked = [
-    rod([0.35, 1.12, -2.3], 0.032, 2.1, '#c9925a', { rot: [0, 0, -0.14], sides: 8 }),
-    rod([0.52, 0.24, -2.3], 0.22, 0.46, '#d9a441', { top: 0.07, rot: [0, 0, -0.14], sides: 10 }),
-    loop([0.5, 0.36, -2.3], 0.1, 0.022, '#a8553f', { rot: [Math.PI / 2, 0, -0.14] }),
     rod([BUCKET[0], 0.2, BUCKET[1]], 0.2, 0.38, '#b07a45', { top: 0.26, sides: 14 }),
     ...[0.08, 0.32].map((y) => loop([BUCKET[0], y, BUCKET[1]], 0.215 + y * 0.16, 0.018, '#59636b', { rot: [Math.PI / 2, 0, 0] })),
     rope([[BUCKET[0] - 0.24, 0.38, BUCKET[1]], [BUCKET[0], 0.62, BUCKET[1]], [BUCKET[0] + 0.24, 0.38, BUCKET[1]]], 0.015, '#59636b', 12),
@@ -183,6 +187,8 @@ export function hearthRoom(lamp) {
   const win = window_(1.9, 2.15);
   const rest = odds();
   g.add(solid([...beams, ...win.inked, ...rest.inked], [...win.sky, ...rest.plain]), win.day);
+  const swept = broom();
+  g.add(swept);
   const seat = stool();
   g.add(seat);
   const glow = embers();
@@ -193,12 +199,17 @@ export function hearthRoom(lamp) {
     painted,
     load: painted.load,
     stool: seat,
+    /** Whether the broom leans in its corner. @param {boolean} on */
+    corner(on) {
+      swept.visible = on;
+    },
     /**
      * @param {number} night
      * @param {{ day?: boolean, stool?: readonly number[] }} [how] `day`: the next morning; `stool`: where one stands
      */
     reset(night = 0.18, { day = false, stool: at } = {}) {
       win.day.visible = day;
+      swept.visible = true;
       seat.visible = Boolean(at);
       seat.rotation.set(0, 0, 0);
       if (at) seat.position.set(at[0], 0, at[1]);

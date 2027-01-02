@@ -24,7 +24,7 @@ export const PAGES = [
   sheet('chair', [v, 'goud', 'goud', 'goud', v, v, 'goud', v, 'pip', v], { place: 'home', act: { after: 3, run: 'rock' }, cuts: [4] }),
   sheet('bed', [v, 'goud', 'goud', 'goud', v, v], { place: 'home', linger: 1.5 }),
   sheet('walk', [v, v, v, v, 'b3', v, 'b1', v, 'b1'], { place: 'path', act: { after: 0, run: 'walk', says: 3, next: 4 }, cuts: [4] }),
-  sheet('home', [v, ...asks, 'b3', ...asks, 'b3'], { place: 'home', act: { after: 0, run: 'who', says: 4 }, cuts: [9] }),
+  sheet('home', [v, ...asks, 'b3', ...asks, 'b3'], { place: 'home', act: { after: 0, run: 'who', says: 4 }, cuts: [8] }),
   sheet('dream', [v, v, v, v, v], { place: 'home', act: { after: 0, run: 'dream', says: 3, next: 4 } }),
   sheet('upstairs', [v, 'b1', v, 'b2', v, 'b3', v, 'b3', v, v, v, v, v], { place: 'home', cuts: [8] }),
   sheet('sorry', [v, 'wolf', 'goud', v, v, 'goud', v, 'goud', v, v, v, v, 'b3', v], { place: 'path', act: { after: 8, run: 'mend', says: 3 }, cuts: [4, 9] }),

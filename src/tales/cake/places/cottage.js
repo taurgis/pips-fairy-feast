@@ -45,7 +45,7 @@ function bed([x, z], [dark, light]) {
   return { object: g, quilt };
 }
 
-/** A window with the moon in it. */
+/** A window: the evening sky, and the night with the moon that comes over it. */
 function window_() {
   const z = BACK + 0.05;
   const inked = [
@@ -54,13 +54,17 @@ function window_() {
     ...[-1, 1].map((s) => block([2.05 + s * 1.04, 2.25, z + 0.06], [0.34, 1.45, 0.06], '#7fa8c9', 0.04)),
   ];
   const plain = [
-    block([2.05, 2.2, z + 0.045], [1.5, 1.15, 0.015], '#2c4278', 0.005),
-    flat([2.45, 2.48, z + 0.06], [0.17, 0.17, 0.01], '#fff1b8'),
-    ...[[1.6, 2.6], [1.85, 2.05], [2.7, 1.95], [1.45, 2.0]].map(([x, y]) => flat([x, y, z + 0.06], [0.022, 0.022, 0.008], '#fff6cf')),
+    block([2.05, 2.48, z + 0.045], [1.5, 0.6, 0.015], '#cfc6dc', 0.005),
+    block([2.05, 1.91, z + 0.045], [1.5, 0.58, 0.015], '#fbc7a6', 0.005),
     block([2.05, 2.2, z + 0.066], [0.05, 1.15, 0.012], '#f3e3c2', 0.004),
     block([2.05, 2.2, z + 0.066], [1.5, 0.05, 0.012], '#f3e3c2', 0.004),
   ];
-  return solid(inked, plain);
+  const night = solid([], [
+    block([2.05, 2.2, z + 0.05], [1.5, 1.15, 0.015], '#2c4278', 0.005),
+    flat([2.45, 2.48, z + 0.06], [0.17, 0.17, 0.01], '#fff1b8'),
+    ...[[1.6, 2.6], [1.85, 2.05], [2.7, 1.95], [1.45, 2.0]].map(([x, y]) => flat([x, y, z + 0.06], [0.022, 0.022, 0.008], '#fff6cf')),
+  ]);
+  return { object: solid(inked, plain), night };
 }
 
 /** @param {import('three').PointLight} lamp */
@@ -81,7 +85,8 @@ export function cottage(lamp) {
   const trim = [block([0, 1.2, BACK + 0.08], [24, 0.1, 0.16], '#a8703f', 0.03), block([-4.6, 3, BACK + 0.08], [0.24, 6, 0.14], WOOD, 0.04), block([5.6, 3, BACK + 0.08], [0.24, 6, 0.14], WOOD, 0.04)];
   // A lamp that hangs on its chain over the table.
   trim.push(rod([-1.5, 4.2, -0.8], 0.015, 2.4, '#3a4147'), rod([-1.5, 3, -0.8], 0.26, 0.22, '#d9a441', { top: 0.1, sides: 16 }));
-  g.add(solid(trim, [ball([-1.5, 2.85, -0.8], 0.12, '#fff2b8')]), window_(), table());
+  const view = window_();
+  g.add(solid(trim, [ball([-1.5, 2.85, -0.8], 0.12, '#fff2b8')]), view.object, view.night, table());
   const beds = BEDS.map((at, i) => bed(at, QUILTS[i]));
   g.add(...beds.map((one) => one.object));
   return {
@@ -92,11 +97,13 @@ export function cottage(lamp) {
       painted.light(0.25, 0.8);
       lamp.position.set(-0.8, 2.6, 0.2);
       lamp.intensity = 2.2;
+      view.night.visible = false;
       for (const one of beds) one.quilt.scale.set(1, 1, 1);
     },
     /** How late it is, 0 evening to 1: the room goes dim round the lamp. */
     night(k) {
       painted.light(0.25 + k * 0.5, 0.8 + k * 0.2);
+      view.night.visible = k > 0;
     },
     update() {},
   };

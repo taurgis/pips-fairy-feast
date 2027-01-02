@@ -52,6 +52,10 @@ export function sweet() {
         piece.visible = true;
       }
     },
+    /** What was eaten on the page before is gone. */
+    eaten() {
+      for (const { piece } of home) piece.visible = false;
+    },
     update(t, calm) {
       land.update(t, calm);
     },

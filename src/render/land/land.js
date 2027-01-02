@@ -59,6 +59,9 @@ const LIGHTS = {
   night: { sky: ['#6b76a8', '#3f5590', '#243b6e', '#152348'], haze: '#4a5d96', tint: '#6f86c4' },
 };
 
+/** How long evening takes to fall, in seconds. */
+const DRIFT = 1.8;
+
 /** How much of one sky lies over another: whole, it is drawn as solid as ever. */
 function see(sky, much) {
   const through = much < 1;
@@ -342,6 +345,16 @@ export function createLand({ far = 'hills', trees = [], bushes = [], more = [], 
     }
   };
 
+  /** A change of light on its way: from which, to which, and since when. @type {{ from: string, to: string, since: number } | null} */
+  let drift = null;
+  let shines = light;
+  /** The light of now, at once. @param {keyof typeof LIGHTS} name */
+  const set = (name) => {
+    drift = null;
+    shines = name;
+    turn(name);
+  };
+
   const show = () => {
     ground.uniforms.here.value = meadow.here ? 1 : 0;
     const here = wood.here && land.here && track.here;
@@ -359,9 +372,20 @@ export function createLand({ far = 'hills', trees = [], bushes = [], more = [], 
     still,
     load,
     clump,
-    light: turn,
+    light: set,
     fade,
+    /** From the light of now to this one, bit by bit. @param {keyof typeof LIGHTS} name */
+    drift(name) {
+      if (name !== shines) drift = { from: shines, to: name, since: -1 };
+      shines = name;
+    },
     update(t, calm) {
+      if (drift) {
+        if (drift.since < 0) drift.since = t;
+        const along = Math.min(1, (t - drift.since) / DRIFT);
+        fade(drift.from, drift.to, along);
+        if (along === 1) drift = null;
+      }
       // The quality may step down in the middle of a tale: fewer blades at once, without building anything.
       if (tufts) tufts.geometry.setDrawRange(0, grassBlades(crowded) * 3);
       if (air) {

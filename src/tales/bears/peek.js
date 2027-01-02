@@ -129,7 +129,8 @@ export function peekAct({ theatre, cast, sound, cut }) {
           if (near) inside.add(name);
           else inside.delete(name);
         }
-        since = found.size >= ENOUGH && !down ? since + dt : 0;
+        // Everything was seen: a finger that goes on and on does not hold the story up.
+        since = found.size >= (down ? ORDER.length : ENOUGH) ? since + dt : 0;
         if (since > 1) finish();
       }
       creak = Math.max(0, creak - dt);

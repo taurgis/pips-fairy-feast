@@ -87,6 +87,7 @@ export function houseSheets(S) {
     witch() {
       const { sweet, kitchen } = places;
       sweet.reset('day');
+      sweet.eaten();
       go.hans.put(1.6, 1.3, -2.3);
       go.gretel.put(0.45, 1.8, -2.4);
       go.pip.put(2.75, 1.95, -2.4);

@@ -117,7 +117,6 @@ export function createSet(theatre, sound, kept = { face: [], keep() {} }, voiced
   function cut(name, to, tall) {
     goes(name);
     cast.fx.clear();
-    theatre.cut();
     theatre.box(to[0], to[1], to[2], to[3], tall);
     theatre.arrive();
   }
