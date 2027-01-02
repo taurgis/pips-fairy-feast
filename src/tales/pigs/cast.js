@@ -154,6 +154,15 @@ export function createCast(scene, { preset, sound, calm }) {
       sitting.add(who);
     },
     sitting: (who) => sitting.has(who),
+    /** As a page opens, whoever sits or lies is there already, not still on the way down. */
+    settle(...list) {
+      for (let i = 0; i < 24; i += 1) {
+        for (const who of list) {
+          go[who].update(0.05, calm());
+          actors[who].update(0.05);
+        }
+      }
+    },
     /** Shows the breath of the wolf: in for `'in'`, out towards `[x, y, z]`, nothing for null. @param {'in'|number[]|null} to */
     wind(to) {
       wind = to;
