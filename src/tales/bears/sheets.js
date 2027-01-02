@@ -175,11 +175,11 @@ export function sheets(S) {
     knock() {
       go.goud.put(DOOR.x - 0.4, -0.8, 1.85);
       // Far to the left: between the camera and neither the door nor the window.
-      go.pip.put(-2.45, 0.8, 1.8);
+      go.pip.put(-2.2, 0.75, 1.8);
       cast.sit('pip');
       pip.look([DOOR.x, 1.3, -1]);
       goud.look([DOOR.x, 1.2, -2]);
-      box(0.1, 1.95, 5.8, 4.3, [-0.35, 1.9, 4.8, 4.4]);
+      box(0.1, 1.95, 5.8, 4.3, [-0.75, 1.9, 5.5, 4.4]);
       // She peeps in round the door and sniffs, before she says that she will go in.
       later(L(0, -0.3), () => {
         go.goud.face(2.7);
@@ -206,6 +206,8 @@ export function sheets(S) {
       later(L(4, 2), () => {
         goud.group.visible = false;
         pip.look([DOOR.x, 0.8, -1.5]);
+        // Turned half to us while he looks after her.
+        go.pip.face(0.75);
       });
     },
 
