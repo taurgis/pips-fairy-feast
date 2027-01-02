@@ -5,6 +5,7 @@
  */
 
 import { BEARIES } from './cast.js';
+import { drink } from './drink.js';
 import { BEDS, BOWLS, CHAIRS, ROOM } from './places/home.js';
 import { DOOR, WINDOW } from './places/front.js';
 import { HUT, LANE } from './places/path.js';
@@ -14,6 +15,8 @@ import { SEAT } from './things.js';
 export const AT_TABLE = Object.freeze({ b1: [-2.5, -1.2], b2: [-1.2, -1.2], b3: [0.05, -1.1] });
 /** Where the small chair stands while she tastes. */
 const TASTE_SEAT = Object.freeze([0.36, -0.42]);
+/** The small bowl stands at the end of the table on that page, within her reach. */
+const TASTE_BOWL = -0.16;
 /** The kitchen around the table, and the wide picture of the whole room. */
 export const KITCHEN = Object.freeze([-1.1, 1.3, 5.6, 3]);
 export const KITCHEN_TALL = Object.freeze([-1.05, 1.3, 4, 3.1]);
@@ -223,24 +226,9 @@ export function sheets(S) {
       pip.look([-1.25, 1, -0.4]);
       box(-0.5, 1.2, 4.7, 2.75, [-0.2, 1.2, 4.5, 2.95]);
       later(L(0), () => goud.do('gasp'));
-      // She scrapes it empty, and the bowl ends on her nose.
-      later(L(4, -0.2), () => {
-        cast.veil.hide();
-        goud.do('eat');
-        sound('munch');
-      });
-      later(L(4, 1), () => {
-        const b = things.bowls.b3;
-        cast.arc(b.position, { x: goud.group.position.x, y: goud.group.position.y + 0.96, z: goud.group.position.z + 0.36 }, 0.5, 0.25, (k) => {
-          b.rotation.x = -k * 1.25;
-        });
-        b.userData.left(0);
-        sound('gulp');
-      });
-      later(L(4, 2), () => {
-        goud.do('laugh');
-        sound('giggle');
-      });
+      // She takes the bowl in her hands, drinks it empty, and shows us what is left on her lip.
+      things.bowls.b3.position.x = TASTE_BOWL;
+      later(L(4, -0.2), () => drink(S, [TASTE_SEAT[0], TASTE_SEAT[1] + 0.18], SEAT.b3));
     },
 
     // three chairs | too hard | too soft | just right | crack | in pieces | oh | said she | oh | said Pip

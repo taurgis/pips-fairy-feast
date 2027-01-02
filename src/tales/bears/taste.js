@@ -13,11 +13,12 @@ const REST = Object.freeze([0.3, 0.98, 0.3]);
 /** Which sentence each bowl gets. */
 const LINE = Object.freeze({ b1: 1, b2: 2, b3: 3 });
 const WHO = /** @type {const} */ (['b1', 'b2', 'b3']);
-const above = (who) => [BOWLS[who][0], BOWLS[who][1] + 0.26, BOWLS[who][2]];
-const EATEN = Object.freeze([BOWLS.b3[0], BOWLS.b3[1] + 0.12, BOWLS.b3[2]]);
 /** The way the handle of the spoon runs from its bowl, and how long it is at its own size. */
 const HANDLE = new Vector3(0.8, 0.68, 0).normalize();
 const LONG = 0.44;
+/** How large the spoon is when nobody holds it, and how far it must turn to lie flat. */
+const SIZE = 1.1;
+const TILT = Math.atan2(HANDLE.y, HANDLE.x);
 const EMPTY = Object.freeze({ upLz: 0.3, upRz: 0.3 });
 /** Her right hand up to her chin, round the handle. */
 const FEEDS = Object.freeze({ upLz: 0.3, upRz: 0.05, upRx: 1.1, elR: 2 });
@@ -27,6 +28,13 @@ export function tasteAct({ theatre, cast, sound }) {
   const { goud, pip } = cast.actors;
   const { go, things, fx } = cast;
   const { spoon } = things;
+  /** Over a bowl, where it stands on this page. */
+  const above = (who) => {
+    const p = things.bowls[who].position;
+    return [p.x, p.y + 0.26, p.z];
+  };
+  /** Where the spoon lies when all is eaten: flat on the table before the small bowl. */
+  const laid = () => [things.bowls.b3.position.x - 0.28, 0.785, things.bowls.b3.position.z + 0.2];
   const tasted = new Set();
   /** The bite on its way: which bowl, how far it is and what she does with it. */
   let bite = null;
@@ -51,7 +59,7 @@ export function tasteAct({ theatre, cast, sound }) {
     const near = (phase === 'eat' && bite.t > 0.1) || (phase === 'b1' && bite.t < 0.35) || (phase === 'b2' && bite.t < 1.15) || (phase === 'b3' && bite.t < 0.35);
     goud.want = near || (phase === 'dip' && bite.t > 0.15) ? { ...FEEDS } : { ...EMPTY };
     hand += ((near ? 1 : 0) - hand) * Math.min(1, dt * 9);
-    let size = 1.5;
+    let size = SIZE;
     if (hand > 0.01) {
       goud.group.updateWorldMatrix(true, true);
       goud.arms[1].hand.getWorldPosition(grip);
@@ -59,7 +67,8 @@ export function tasteAct({ theatre, cast, sound }) {
       size += (clamp(way.length() / LONG, 0.55, 0.85) - size) * hand;
       turned.setFromUnitVectors(HANDLE, way.normalize());
       spoon.quaternion.copy(still).slerp(turned, hand);
-    } else spoon.rotation.set(0, 0, spoon.rotation.z);
+    } else if (phase === 'b3') spoon.rotation.set(0, 0, -TILT * clamp((bite.t - 0.4) / 0.3));
+    else spoon.rotation.set(0, 0, spoon.rotation.z);
     spoon.scale.setScalar(size);
   }
 
@@ -147,12 +156,13 @@ export function tasteAct({ theatre, cast, sound }) {
       puff -= dt;
       if (puff <= 0 && b.t < 0.7) {
         puff = 0.16;
-        fx.steam(mouth(), 0.6, [(BOWLS.b3[0] - goud.group.position.x) * 0.5, -0.3, 0.5]);
+        fx.steam(mouth(), 0.6, [(things.bowls.b3.position.x - goud.group.position.x) * 0.5, -0.3, 0.5]);
       }
       if (b.t > 1.2) end();
     } else {
-      // Nothing is left: the spoon goes back into the bowl, and stays there.
-      move(mouth(), EATEN, clamp((b.t - 0.3) / 0.4), 0.3);
+      // Nothing is left: the spoon is laid on the table, flat and clean.
+      move(mouth(), laid(), clamp((b.t - 0.3) / 0.4), 0.3);
+      if (b.t > 0.4) spoon.userData.food.visible = false;
       const c = chair();
       if (!go.goud.going && b.hop === undefined) {
         b.hop = b.t;
@@ -193,7 +203,8 @@ export function tasteAct({ theatre, cast, sound }) {
     },
     start() {
       spoon.visible = true;
-      spoon.scale.setScalar(1.5);
+      spoon.scale.setScalar(SIZE);
+      spoon.userData.food.visible = true;
       spoon.position.set(REST[0], REST[1], REST[2]);
       things.icicle.visible = true;
       // Over the front of the rim, outside the bowl.
@@ -262,6 +273,7 @@ export function tasteAct({ theatre, cast, sound }) {
     stop() {
       spoon.visible = false;
       spoon.scale.setScalar(1);
+      spoon.userData.food.visible = true;
       spoon.rotation.set(0, 0, 0);
       goud.want = { ...EMPTY };
       things.icicle.visible = false;

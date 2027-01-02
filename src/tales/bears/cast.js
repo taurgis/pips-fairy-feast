@@ -16,7 +16,7 @@ import { breakSmall, seats } from './chairs.js';
 import { createFx } from './fx.js';
 import { bird, blob, cheeks, dreamCloud, icicle, moss } from './props.js';
 import { BEDS, BOWLS, CHAIRS, ROOM } from './places/home.js';
-import { bowl, chair, hammer, ladle, moth, nail, patch, pot, screw, slipper, spoon } from './things.js';
+import { bowl, chair, hammer, ladle, moth, moustache, nail, patch, pot, screw, slipper, spoon } from './things.js';
 import { createVeil } from './veil.js';
 
 export const BEARIES = Object.freeze(/** @type {const} */ (['b1', 'b2', 'b3']));
@@ -64,11 +64,12 @@ export function createCast(scene, { preset, sound, calm }) {
     moss: moss(),
     icicle: icicle(),
     cheeks: cheeks(),
+    moustache: moustache(),
     bird: bird(),
     dream: dreamCloud(),
     blob: blob(),
   };
-  const loose = [...Object.values(things.bowls), ...Object.values(things.chairs), ...['spoon', 'hammer', 'nail', 'screw', 'pot', 'ladle', 'slipper', 'moth', 'patch', 'moss', 'icicle', 'cheeks', 'bird', 'dream', 'blob'].map((name) => things[name])];
+  const loose = [...Object.values(things.bowls), ...Object.values(things.chairs), ...['spoon', 'hammer', 'nail', 'screw', 'pot', 'ladle', 'slipper', 'moth', 'patch', 'moss', 'icicle', 'cheeks', 'moustache', 'bird', 'dream', 'blob'].map((name) => things[name])];
   for (const thing of loose) scene.add(thing);
 
   const sitting = new Set();

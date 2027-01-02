@@ -59,8 +59,10 @@ export function spoon(long = 0.42, colour = '#c78a52') {
     ball([0, 0, 0], [0.085, 0.035, 0.07], colour),
     rope([[0.05, 0.01, 0], [long * 0.55, long * 0.42, 0], [long * 0.8, long * 0.68, 0]], 0.024, colour, 10),
     ball([long * 0.8, long * 0.68, 0], 0.033, colour),
-  ], [ball([0, 0.026, 0], [0.06, 0.022, 0.05], PORRIDGE)]));
-  g.userData = { food: g.children[g.children.length - 1] };
+  ]));
+  const food = solid([], [ball([0, 0.026, 0], [0.06, 0.022, 0.05], PORRIDGE)]);
+  g.add(food);
+  g.userData = { food };
   return g;
 }
 
@@ -93,6 +95,11 @@ export function chair(who) {
   const made = bake(g);
   made.object.userData = { legs: legs.map((leg) => made.bone(leg)), seat: made.bone(seat), back: made.bone(back), h, w };
   return made.object;
+}
+
+/** Porridge above her lip, after she has drunk from the bowl. */
+export function moustache() {
+  return solid([], [-1, 1].map((s) => ball([s * 0.04, -0.003, 0], [0.048, 0.022, 0.022], '#fff1d2', null, [0, 0, -s * 0.3])));
 }
 
 /** A patch of new, pale wood on the mended chair. */
