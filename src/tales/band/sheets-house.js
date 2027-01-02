@@ -93,6 +93,7 @@ export function sheetsHouse(S) {
     window() {
       const { tree, yard } = places;
       tree.reset('night');
+      tree.shine();
       cast.carries(['pumpkin']);
       dim(0.25);
       tree.weigh(1);
@@ -168,7 +169,8 @@ export function sheetsHouse(S) {
       });
       later(L(5), () => {
         box(CARVE[0] - 0.7, 0.85, 3.8, 2.5, [CARVE[0] - 0.7, 1, 3.4, 3.1]);
-        pip.setPose('cheer');
+        pip.hop(0.14);
+        pip.poke(1);
         fx.spark([CARVE[0], 1, CARVE[1] + 0.4], 10);
         sound('chime');
       });
@@ -226,7 +228,8 @@ export function sheetsHouse(S) {
       later(L(8, 0.2), () => box(0.3, 1.45, 8, 3.8, [0.4, 1.5, 6.6, 5]));
       later(L(10, 1.3), () => {
         box(-1.3, 1.4, 5.4, 3.2, [-1.6, 1.45, 4.9, 3.9]);
-        pip.setPose('cheer');
+        pip.hop(0.14);
+        pip.poke(1);
         FOUR.forEach((who, i) => later(L(10, 1.6 + i * 0.25), () => /** @type {any} */ (cast.actors[who]).do('joy')));
       });
     },

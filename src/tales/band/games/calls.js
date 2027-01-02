@@ -69,7 +69,8 @@ export function callsAct({ theatre, cast, sound }) {
     }
     clock.later(0.4, () => {
       for (const who of WHO) /** @type {any} */ (actors[who]).do('nod');
-      actors.pip.setPose('cheer');
+      actors.pip.hop(0.14);
+      actors.pip.poke(1);
       sound('chime');
     });
     clock.later(1.1, () => {
