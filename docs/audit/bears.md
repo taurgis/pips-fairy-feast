@@ -224,6 +224,7 @@ Mended in 941ae06.
 - Should be: After 15 s without a touch the first step is done, and every next one follows after 2–3 s, as long as nobody touches. A touch gives the game back to the child.
 - Likely cause: src/core/reader.js:10 ITSELF_AFTER = 15 and :122–126: idle starts at zero again after each step. Use a short wait for the steps after the first.
 - Shared: YES (src/core, every tale)
+- Mended in 8aa46e4 for every tale: after the first step of his own, Pip does the next after 2.5 s, until a finger touches the game.
 
 ## Small
 
