@@ -18,7 +18,7 @@ Mended in 133c806.
 
 ### M2. The cock goes up through ceiling and roof, and on the next pages he sleeps indoors
 
-Mended in 133c806 for page 8: he flies up from the grass to the ridge. Pages 10 and 11 are BAND-C.
+Mended in 133c806 for page 8: he flies up from the grass to the ridge. Pages 10 and 11: mended in f37b9d9.
 **BAND-B** · rank 1 · page 8 (feast) 14.3 to 14.9 s, sentence 7 ("En de haan op het dak"), phone 14.0 s (his head sticks through the outer wall under the window); page 10 (midnight), whole page; page 11 (witch) 22.5 s to the end.
 
 - See it: `npm run film -- band 8 --full 14.3,14.7,16` and `npm run film -- band 10 --full 0.6` and `npm run film -- band 11 --full 24`
@@ -59,6 +59,8 @@ Mended in 133c806.
 - Likely cause: sheets-house.js `noise()` lines 203 to 231: `shatter()` at L(7), `tumbles()` only from L(7, 1.3) with 0.55 s between them, robbers sent off from L(7, 0.1). places/window.js `shatter()` has only the two bars.
 
 ### M6. Hands without arms hang before the bush; the thin robber has three
+
+Mended in f37b9d9. The fists come over the bush under the chin of their owner, the thin one holds one fist with the straws, and the small one comes out at the end with the short straw before his jacket.
 **BAND-C** · rank 1 · page 9 (bush), 10.5 to 16 s, the straw game and sentence 6; tablet, phone, calm.
 
 - See it: `npm run film -- band 9 --full 12,15.3`
@@ -67,6 +69,8 @@ Mended in 133c806.
 - Likely cause: games/straws.js: `items.fist` at FIST (line 94) and `items.grips[n]` at HELD[n] (line 44) are loose things in the scene, in front of the bush; the grips disappear in one picture at line 77. Models `fist` and grips in things.js. HIDERS and CROUCH in sheets-night.js for the height of the small one.
 
 ### M7. The spoons fall out of the sky and stand on their tail
+
+Mended in f37b9d9. The donkey brings the spoons in his mouth and lays them flat beside Pip.
 **BAND-C** · rank 1 · page 12 (sleep), 9.5 s to the end, sentence 5 ("Pip kreeg alle lepels..."); tablet, phone, calm.
 
 - See it: `npm run film -- band 12 --full 9.7,11,30.5`
@@ -85,6 +89,8 @@ Mended in 133c806.
 - Likely cause: sheets-house.js `feast()` lines 236 to 262: `go.cat.put(0.2, 0.25)` and `go.cock.put(1.75, 0.3)` at floor height; the eating is only `want` of head and neck and `fx.bits`. The food is part of the fixed model in places/inside.js (and of the yard seen through the window in places/yard.js).
 
 ### M9. The four shadows run into one dark mass, and two stand in the wrong place
+
+Mended in f37b9d9. Four places with wall between them and the door in the picture; Pip stays the fourth shadow, up on the beam, where the cock then is.
 **BAND-C** · rank 1 · page 11 (witch), 7.5 to 20 s, sentences 3 to 6 and 13; tablet, phone, calm.
 
 - See it: `npm run film -- band 11 --full 9.8,24`
@@ -148,6 +154,8 @@ Mended in 686dcc7. One leap is left, on page 1; elsewhere Pip is glad on the spo
 Mended in 63dbb1e: with calm motion pips-engine 0.53.0 shows one glad sit instead of the leap held still.
 
 ### M15. The robber walks in through the wall while the door stays shut
+
+Mended in f37b9d9.
 **BAND-C** · rank 2 · page 10 (midnight), 1.5 to 4.5 s, sentence 1 ("kwam er een rover terug"); tablet, phone, calm.
 
 - See it: `npm run film -- band 10 --full 2.2,3`
@@ -156,6 +164,8 @@ Mended in 63dbb1e: with calm motion pips-engine 0.53.0 shows one glad sit instea
 - Likely cause: sheets-night.js lines 95 to 101: `go.small.put(5, 0.6, -1.6)` and a path from x 3.5; the wall is at about x 4.4, the door at x 2 to 3. games/wake.js has the opening door at the end, which can be used here.
 
 ### M16. Two robbers are missing and the page ends on an empty wood
+
+Mended in f37b9d9.
 **BAND-C** · rank 2 · page 10 (midnight), 26 to 31 s (calm to 32 s); tablet, phone, calm.
 
 - See it: `npm run film -- band 10 --full 27,30`
@@ -165,7 +175,7 @@ Mended in 63dbb1e: with calm motion pips-engine 0.53.0 shows one glad sit instea
 
 ### M17. The robbers smile where they should be startled
 
-Mended in 133c806 for page 7. Page 9 is BAND-C.
+Mended in 133c806 for page 7. Page 9: mended in f37b9d9, they quiver from hat to bush.
 **BAND-C** · rank 2 · page 7 (9 to 17 s, sentences 4 to 7, during the din); page 9 (3 to 5 s, sentence 2 "Ze bibberden van kop tot teen"; 20 to 23 s, sentence 7)
 
 - See it: `npm run film -- band 7 --full 9.5` and `npm run film -- band 9 --full 4`
@@ -215,6 +225,8 @@ Mended in 686dcc7.
 - Likely cause: sheets-road.js line 155 and games/practise.js line 52: note at y 0.6 above the drum, which is where the face of the dog is. games/louder.js for page 7; sheets-night.js lines 238 to 241 for the wolf.
 
 ### M22. Sparks and crumbs are hard square blocks
+
+Mended in f37b9d9 (the star and the round spark of every tale); the dust of a scratch and a kick is the cloud with bumps since 24b64e5.
 **BAND-C** · rank 2 · page 10 (13 s scratch, 21.5 s kick) worst; page 11 at each reveal; also pages 6, 7 and 8.
 
 - See it: `npm run film -- band 10 --full 13,21.5`
@@ -236,7 +248,7 @@ Mended in 3c88e15.
 
 ### M24. Figures stand in the first picture and then drop down
 
-Mended in 133c806 for page 5. Pages 7 and 10 are BAND-C.
+Mended in 133c806 for page 5. Page 10: mended in f37b9d9.
 **BAND-C** · rank 2 · page 5 (0 to 0.5 s donkey and dog), page 10 (0 to 0.5 s donkey, dog and cat, asleep on their feet), page 7 (0 s Pip)
 
 - See it: `npm run film -- band 5 --full 0.1,0.6` and `npm run film -- band 10 --full 0.1,0.6`
@@ -245,6 +257,8 @@ Mended in 133c806 for page 5. Pages 7 and 10 are BAND-C.
 - Likely cause: sheets-house.js `window()` lines 103 to 104 (`want = { lie: 1 }`) and sheets-night.js `asleep()` line 38: no `settle()` after it, as `tower()` in sheets-house.js does (line 86).
 
 ### M25. "Heel ver weg" the wolf sits right beside the roof, and does not go to sleep
+
+Mended in f37b9d9.
 **BAND-C** · rank 2 · page 12 (sleep), 20 s to the end, sentences 9 to 12; tablet, phone.
 
 - See it: `npm run film -- band 12 --full 22,30.5`
@@ -253,6 +267,8 @@ Mended in 133c806 for page 5. Pages 7 and 10 are BAND-C.
 - Likely cause: places/yard.js line 23 HILL [5.4, 2.2, -9]; sheets-night.js `sleep()` lines 221 to 245: no lying down for the wolf after L(9, 0.9).
 
 ### M26. The riddle of the two little lights is given away
+
+Mended in f37b9d9. In the dark the cat is still a dark shape with two lights for eyes, so a sharp child can see her ears.
 **BAND-C** · rank 2 · page 10 (midnight), 5 to 9 s, sentences 3 and 4 ("Hij zag twee lichtjes bij het vuur"); tablet, phone, calm.
 
 - See it: `npm run film -- band 10 --full 7.5`
@@ -292,6 +308,8 @@ Mended in 686dcc7.
 - Likely cause: games/practise.js `bow()` lines 81 to 86: drop at pip x + 0.3, y 1; end at [-0.25, 0.1, 1.4], under the frame `box(0, 1.35, 5.6, 3)`.
 
 ### M30. Shadow game: the light bleaches the shadows, and a quick child loses the story
+
+Mended in f37b9d9.
 **BAND-C** · rank 2 · page 11 (witch), 13 to 20 s, sentences 7 to 12; tablet, phone.
 
 - See it: `npm run film -- band 11 --full 14` and `npm run film -- band 11 --from 15.2 --to 16.8 --every 0.15 --cols 3 --rows 4 --crop 0,0.1,0.6,0.9` (the hand of the camera plays straight on, as a quick child does)
@@ -310,6 +328,8 @@ Mended in 133c806. On a phone a robber who is running off is still cut by the ed
 - Likely cause: The second array of `box()` in sheets-house.js: lines 191 and 208 (page 7), line 141 (page 5); games/face.js `theatre.box(CARVE[0] - 0.8, 1, 4, 2.7...)` (page 6).
 
 ### M32. Donkey and dog sleep on the path before the closed door
+
+Mended in f37b9d9. The dog lies in the open doorway, the cat on the sill, the donkey stands with his head in at the window, the cock is on the roof.
 **BAND-C** · rank 2 · page 12 (sleep), 23 s to the end; tablet, phone, calm.
 
 - See it: `npm run film -- band 12 --full 30.5`
@@ -332,7 +352,7 @@ Mended in 133c806.
 
 ### M34. The pumpkin comes and goes
 
-Mended in 133c806 for pages 6 and 8. Pages 11 and 12 are looked at with BAND-C.
+Mended in 133c806 for pages 6 and 8, and in f37b9d9 for pages 11 and 12.
 **BAND-B** · rank 3 · page 6 (not on his back before 11 s), page 8 outside (14 to 20 s, stump and pumpkin gone), page 11 (22 to 28 s, lower half cut off by the edge), page 12 (no stump, hidden behind Pip)
 
 - See it: `npm run film -- band 8 --full 16` and `npm run film -- band 12 --full 11` and `npm run film -- band 11 --full 24`
@@ -383,20 +403,29 @@ Mended in 133c806.
 
 ## Continuity card
 Heights are beside sitting Pip (ears included), measured by eye in the pictures.
-- **Pip:** orange, cream chest, dark legs, teal scarf on every page. Cotton wool in both ears on page 3 only. Small pumpkin on his back on pages 2 to 5; off his back from page 6. In the picture on pages 1 to 4, 6, 7, 8 (indoors), 11 (end) and 12. Missing on page 5 (M3), 9 and 10 (fits the story there).
-- **Pumpkin:** orange, green curled stem. Page 6 onto a brown stump, face cut by the child (left eye a triangle, the rest as the child draws). Page 7 on the stump, left of the house. Page 8 outside: gone. Page 11 on the floor without stump, used as lamp. Page 12 on the grass without stump, behind Pip.
-- **Donkey:** grey, cream muzzle, dark short mane and hooves, no clothes. Standing, ear tips a little above those of Pip. Carries nothing; a red flower at the mouth on page 11 only. Lute (yellow-brown, four strings) on page 3 only, beside him.
+- **Pip:** orange, cream chest, dark legs, teal scarf on every page. Cotton wool in both ears on page 3 only. Small pumpkin on his back on pages 2 to 5; off his back from page 6. In the picture on pages 1 to 8, 11 (end) and 12. Not on pages 9 and 10, which fits the story there.
+- **Pumpkin:** orange, green curled stem. Page 6 onto a brown stump, face cut by the child (left eye a triangle, the rest as the child draws). From page 7 on its stump left of the house whenever the house is seen from outside. Page 11 indoors on the floor, used as lamp.
+- **Donkey:** grey, cream muzzle, dark short mane and hooves, no clothes. Standing, ear tips a little above those of Pip. A red flower at the mouth on page 11; the bunch of spoons in it on page 12. Lute (yellow-brown, four strings) on page 3 only, beside him.
 - **Dog:** beige with brown patches and ears, red collar with yellow tag. About half of Pip. Red and cream drum on page 3 only.
 - **Cat:** white with orange and dark grey patches, green eyes, striped tail. A little under half of Pip. Right-hand branch page 4; gone page 5; by the fire pages 8 and 10; on the table in the window page 12.
-- **Cock:** red-orange, blue-green tail, red comb, yellow legs. About a third of Pip. Fence post pages 2 and 3; tree top pages 4 and 5; top of the tower pages 6 and 7; roof at the end of page 8; beam indoors pages 10 and 11; roof page 12.
+- **Cock:** red-orange, blue-green tail, red comb, yellow legs. About a third of Pip. Fence post pages 2 and 3; tree top pages 4 and 5; top of the tower pages 6 and 7; on the roof from the end of page 8 on, pages 10 to 12.
 - **Big robber:** grey bowler with red band, brown moustache and sideburns, grey-blue coat.
 - **Thin robber:** green hat with red feather, black moustache and pointed beard, green coat. Tallest.
 - **Small robber:** red beret, orange-red beard, ochre jacket, blue-grey trousers, brown shoes. Match in the hand from page 10 (2 s); money bag beside him from page 10 (21 s).
-- **House:** orange log walls, purple tiles, brown door with yellow knob right of a big window. The cross of the window is broken from page 7 (17.5 s) and stays so. Table with ham, bread, pan, cherries, cheese and grey cup: the same and whole on pages 5 to 12.
-- **Inside:** fireplace left (dark until 8.5 s on page 8, embers page 10, fire at the end of page 11), straw beside it, table in the middle, orange mat by the door, round red, blue and white rug. The five spoons hang by the fireplace on pages 8 and 10; the bunch for Pip on page 12 is the same kind, tied with a red ribbon.
+- **House:** orange log walls, purple tiles, brown door with yellow knob right of a big window. The cross of the window is broken from page 7 (17.5 s) and stays so. Table with ham, bread, pan, cherries, cheese and grey cup: whole until the feast on page 8, eaten from then on.
+- **Inside:** fireplace left (dark until 8.5 s on page 8, embers page 10, fire at the end of page 11), straw beside it, table in the middle, orange mat by the door, round red, blue and white rug. The five spoons hang by the fireplace on pages 8 and 10, an iron ring with three keys beside them; the bunch for Pip on page 12 is the same kind, tied with a red ribbon.
 - **Red sock:** falls from the robber's fist on page 9 (left on the grass before the bush), not there on pages 10 and 11.
-- **Wolf:** black silhouette before the moon on page 12 only; no handkerchief can be seen in the silhouette.
+- **Wolf:** black silhouette before the moon on page 12 only, who lies down there at the end; no handkerchief can be seen in the silhouette.
 - **Light:** day on pages 1 to 3, dusk to night on page 4, night from page 5 to the end.
+
+## Rows of the cross-tale table that are this tale's
+
+- X2, the same things in every house: mended in 24b64e5, the robbers' keys on an iron ring where the clock hung.
+- X3, figures that still drop into place: mended in 133c806 and f37b9d9 (M24).
+- X4, one star and one round spark: mended in f37b9d9 (M22).
+- X5, smoke and dust as a cloud with bumps: the smoke in 133c806 (M38), the dust in 24b64e5.
+- X6, a present that floats to Pip: mended in f37b9d9, the donkey brings the spoons (M7).
+- X7, not everybody asleep in the last picture: mended in f37b9d9 (M25, M32).
 
 ## Good, keep
 - The tower of four: clear shape, good sizes, and the slide off when it is the wrong turn is funny and harmless.
