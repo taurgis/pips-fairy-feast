@@ -298,11 +298,14 @@ export function sheets(S) {
         hans.do('hush');
       });
       // The last one ends on the ridge of the far roof.
-      const flights = [[L(4, -0.1), [2.6, 2.1, -1.6]], [L(5, -0.1), [3.4, 2.4, -2.8]], [L(6, -0.2), [ROOF[0] + 0.1, ROOF[1] + 0.03, ROOF[2]]]];
+      const flights = [[L(4, -0.1), [2.6, 1.8, -1.6]], [L(5, -0.1), [3.4, 2.2, -2.8]], [L(6, -0.2), [ROOF[0] + 0.1, ROOF[1] + 0.03, ROOF[2]]]];
       flights.forEach(([when, to], i) => {
         later(when, () => {
-          if (i === 0) wood.house.group.visible = true;
-          if (i === 0) wood.curtain.forEach((half, n) => cast.arc(half.position, { x: half.position.x + (n ? 2.1 : -2.1), y: 0, z: half.position.z }, 1.5, 0, undefined, true));
+          // The bushes part only now, for the roof.
+          if (i === 2) {
+            wood.house.group.visible = true;
+            wood.curtain.forEach((half, n) => cast.arc(half.position, { x: half.position.x + (n ? 2.1 : -2.1), y: 0, z: half.position.z }, 1.2, 0, undefined, true));
+          }
           white.fly(to, i === 2 ? 1.6 : 1.1);
           sound(`tune${3 + i}`);
           for (const who of all) who.look(to);
