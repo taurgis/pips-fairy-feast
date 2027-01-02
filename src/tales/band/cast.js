@@ -28,7 +28,7 @@ const TURNING = { donkey: 2.8, dog: 4.5, cat: 4.5 };
 export const MUSICIANS = Object.freeze(['donkey', 'dog', 'cat', 'cock']);
 export const ROBBERS = Object.freeze(['big', 'thin', 'small']);
 /** Where on each one's back the next one stands, in its own measure. */
-const BACK = { donkey: [0, 0.235, -0.17], dog: [0, 0.22, -0.03], cat: [0, 0.235, -0.15] };
+const BACK = { donkey: [0, 0.235, -0.17], dog: [0, 0.22, -0.072], cat: [0, 0.235, -0.15] };
 
 /**
  * @param {import('three').Object3D} scene

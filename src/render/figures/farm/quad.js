@@ -309,6 +309,9 @@ export function moveQuad(b, m, habit) {
     // Breathing swells the chest; calling draws the belly in and the chest out.
     b.torso.scale.set(1 + breathe * 0.012 + at.puff * 0.04, 1 + breathe * 0.016 + at.puff * 0.05, 1 - at.puff * 0.02);
     b.hump.scale.setScalar(max(0.001, at.arch));
+    // The rump dips on the side of the leg that swings, and curls under to sit.
+    const sway = walking * live * (trotting ? 0.5 : 1);
+    b.rear.rotation.set(-sit * 0.2 - lie * 0.04, sin(phase * PI * 2) * sway * 0.05, cos(phase * PI * 2) * sway * 0.055);
 
     const nod = walking * live * sin(phase * PI * 4 + 0.6) * m.nod;
     const neck = m.neckRest + at.neck + nod + sit * 0.05;

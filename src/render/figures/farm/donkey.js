@@ -4,9 +4,9 @@
  * with a tuft. He walks slowly, nodding his head with each step, and when he kicks, both hind legs go out.
  */
 
-import { soft } from 'pips-engine/look/geo.js';
 import { ball, rod, rope } from '../shapes.js';
 import { animal, onFace, part } from './frame.js';
+import { barrel, cut, hide, onBarrel, tube } from './hide.js';
 
 const COAT = '#9b979f';
 const PALE = '#f0e6da';
@@ -54,56 +54,31 @@ function habit(want, t) {
   if (k > 5 && k < 6) want.neck += 0.18;
 }
 
-/** A leg from the top: wide and flat where it leaves the body, narrow at the knee. */
-const taper = (v, u) => {
-  const k = 1 + Math.min(0, u.y) * 0.5;
-  v.x *= k;
-  v.z *= k;
-};
-
-/** A barrel of a body: fuller behind, and a little hollow in the back from years of sacks. */
-const barrel = (v, u) => {
-  const k = 1.01 - 0.03 * Math.max(-1, Math.min(1, u.z * 3));
-  v.x *= k;
-  v.y *= k;
-  if (u.y > 0) v.y -= 0.035 * Math.max(0, 1 - u.z * u.z * 2);
-  v.z *= 1 + 0.06 * (1 - Math.abs(u.y));
-};
-const SIZE = [0.27, 0.28, 0.46];
-/** A point on that body, `x` of the way round its side and `z` of the way along. */
-const on = (x, z) => {
-  const u = { x, y: Math.sqrt(Math.max(0, 1 - x * x - z * z)), z };
-  const v = { x: SIZE[0] * u.x, y: SIZE[1] * u.y, z: SIZE[2] * u.z };
-  barrel(v, u);
-  return [v.x * 1.004, 0.01 + v.y * 1.004, v.z * 1.004];
-};
+/** The barrel, `[z, rx, ry, y]`: round behind, and a little hollow in the back from years of sacks. */
+const BARREL = [[0.47, 0.03, 0.04, 0.02], [0.43, 0.15, 0.165, 0.005], [0.32, 0.225, 0.248, 0.012], [0.13, 0.25, 0.252, -0.004],
+  [-0.09, 0.275, 0.276, -0.004], [-0.27, 0.275, 0.256, -0.006], [-0.4, 0.225, 0.19, -0.014], [-0.48, 0.12, 0.1, 0.008], [-0.505, 0.03, 0.035, 0.012]];
 /** A stripe that runs out thin at both ends. */
 const stripe = (points, r) => rope(points, (t) => r * Math.max(0.15, Math.sin(Math.PI * (0.06 + t * 0.9))), CROSS, 16);
 
 /** Grey above, pale below, with no edge between. */
-const coat = { ...soft(COAT), masks: [{ color: PALE, w: (x, y, z) => Math.max((-0.085 - y) / 0.11, Math.min((z - 0.27) / 0.12, (0.06 - y) / 0.12)) }] };
+const coat = hide(COAT, [[PALE, (x, y, z) => Math.max((-0.09 - y) / 0.11, Math.min((z - 0.27) / 0.12, (0.06 - y) / 0.12))]]);
+const grey = hide(COAT);
 
 export function donkey() {
   return animal({
     measures: MEASURES,
     skull: SKULL,
     eyes: EYES,
-    trunk(body) {
-      const torso = part([0, 0, 0], [ball([0, 0.01, 0], SIZE, coat, barrel, null, [22, 30])], [
-        stripe([-0.8, -0.55, -0.3, 0, 0.25, 0.48, 0.68].map((z) => on(0, z)), 0.016),
-        stripe([-0.86, -0.65, -0.35, 0, 0.35, 0.65, 0.86].map((x) => on(x, 0.4)), 0.015),
-      ], body);
-      const hump = part([0, 0.18, -0.05], [], [], torso);
-      return { torso, hump };
+    trunk(torso) {
+      torso.add(part([0, 0, 0], [barrel(BARREL, coat)], [
+        stripe([0.32, 0.22, 0.1, -0.05, -0.2, -0.34, -0.44].map((z) => onBarrel(BARREL, Math.PI, z)), 0.016),
+        stripe([-1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2].map((a) => onBarrel(BARREL, Math.PI + a, 0.19)), 0.015),
+      ]));
+      return part([0, 0.18, -0.05], [], [], torso);
     },
     neckAt: [0, 0.1, 0.33],
     neck(neck) {
-      const slim = (v, u) => {
-        const k = 1.12 - u.y * 0.24;
-        v.x *= k;
-        v.z *= k;
-      };
-      neck.add(part([0, 0, 0], [ball([0, 0.15, -0.01], [0.13, 0.3, 0.16], COAT, slim, null, [18, 22])], [
+      neck.add(part([0, 0, 0], [tube([[0.47, 0.07, 0.08, 0.02], [0.4, 0.097, 0.115, 0.008], [0.28, 0.103, 0.128, -0.006], [0.14, 0.116, 0.152, -0.012], [0.01, 0.128, 0.176, -0.024], [-0.1, 0.11, 0.14, -0.05]], grey, 16)], [
         // The mane stands up along the whole of his neck, in tufts.
         rope([[0, -0.02, -0.165], [0, 0.14, -0.18], [0, 0.31, -0.145], [0, 0.43, -0.075]], (t) => 0.028 + Math.sin(t * Math.PI) * 0.02, DARK, 14),
         ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => ball([0, 0.01 + i * 0.063, -0.205 + Math.max(0, i - 3) * 0.027], [0.028, 0.075, 0.042], DARK, (v, u) => { v.x *= 1 - Math.max(0, u.y) * 0.7; v.z *= 1 - Math.max(0, u.y) * 0.7; }, [-0.85 + i * 0.07, 0, (i % 2 ? 0.16 : -0.16)])),
@@ -142,21 +117,30 @@ export function donkey() {
       ]));
       return null;
     },
-    tailAt: [0, 0.11, -0.46],
+    tailAt: [0, 0.07, -0.465],
     tail: [0, 1, 2, 3, 4].map((i) => (piece) => {
-      if (i < 4) {
-        const r = 0.032 - i * 0.004;
-        piece.add(part([0, 0, 0], [], [rope([[0, 0, 0], [0, -0.05, -0.02 + i * 0.004], [0, -0.1, -0.03 + i * 0.007]], r, COAT, 5)]));
-        return [0, -0.092, -0.027 + i * 0.007];
-      }
+      if (i < 4) return [0, -0.092, -0.027 + i * 0.007];
       piece.add(part([0, 0, 0], [ball([0, -0.07, 0], [0.055, 0.1, 0.052], DARK, (v, u) => { v.x *= 1 - Math.max(0, -u.y) * 0.5; v.z *= 1 - Math.max(0, -u.y) * 0.5; })], [ball([0.016, -0.15, 0], [0.026, 0.065, 0.026], DARK, null, [0, 0, 0.35])]));
       return [0, -0.15, 0];
     }),
+    tailSkin: {
+      skin: tube([[0.03, 0.02, 0.02, 0.012], [0, 0.04, 0.04, 0], [-0.092, 0.027, 0.027, -0.027], [-0.184, 0.023, 0.023, -0.047], [-0.276, 0.021, 0.021, -0.06], [-0.37, 0.024, 0.024, -0.066], [-0.41, 0.012, 0.012, -0.066]], grey, 8),
+      long: 0.092,
+      along: (_x, y) => -y,
+    },
     leg(front) {
       const [a, c] = front ? MEASURES.fore : MEASURES.hind;
+      const colour = hide(COAT, [[SHIN, (_x, y) => (-a * 0.75 - y) / (a * 0.3)]]);
+      // Broad at the haunch and the shoulder, a knob at the joint, thin below, and a tuft over the hoof.
+      const top0 = front
+        ? [[0.08, 0.04, 0.06], [0.01, 0.082, 0.112], [-a * 0.3, 0.07, 0.095], [-a * 0.62, 0.052, 0.064]]
+        : [[0.09, 0.045, 0.08], [0.01, 0.09, 0.158], [-a * 0.3, 0.085, 0.135, 0.008], [-a * 0.62, 0.06, 0.085, 0.006]];
+      // One skin from the haunch to the hoof. It has a line from where it leaves the body.
+      const [top, shank] = cut(tube([...top0, [-a * 0.86, 0.044, 0.05], [-a, 0.047, 0.054, front ? 0.006 : -0.01], [-a - c * 0.2, 0.036, 0.04],
+        [-a - c * 0.76, 0.034, 0.036], [-a - c * 0.92, 0.046, 0.048, 0.006], [-a - c - 0.012, 0.042, 0.046, 0.012]], colour, 12), -a * 0.58);
       return {
-        upper: [ball([0, -a * 0.4, front ? 0 : 0.01], [front ? 0.082 : 0.095, a * 0.72, front ? 0.11 : 0.15], COAT, taper, null, [14, 16])],
-        lower: [ball([0, -c * 0.47, 0], [0.043, c * 0.62, 0.046], SHIN, (v, u) => { const k = 1 - Math.max(0, -u.y) * 0.12 + Math.max(0, u.y) * 0.1; v.x *= k; v.z *= k; })],
+        top: [top],
+        shank: [shank],
         // A hoof is a blunt cone: flat on the ground and wider there than above.
         foot: [rod([0, -0.034, 0.014], 0.068, 0.086, HOOF, { top: 0.046, sides: 14 })],
       };

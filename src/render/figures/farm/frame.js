@@ -1,11 +1,12 @@
 /**
  * @file What the donkey, the dog and the cat share in how they are put together: the joints quad.js moves,
- * the eyes with their lids, and the baking into one figure.
+ * the skins of one piece over them (hide.js), the eyes with their lids, and the baking into one figure.
  */
 
 import { Group } from 'three';
 import { bake } from '../bake.js';
 import { flat, placed, rope, shadow, solid } from '../shapes.js';
+import { barrelFollows, keepLine, legFollows, neckFollows, tailFollows } from './hide.js';
 import { moveQuad } from './quad.js';
 
 const INK = '#1d3b40';
@@ -79,7 +80,7 @@ function brow(s, at, w, colour, skull, parent) {
 /**
  * @typedef {Object} Animal
  * @property {import('./quad.js').Measures} measures how big it is and how it walks
- * @property {(body: Group) => { torso: Group, hump: Group }} trunk builds the body and the round of its back
+ * @property {(torso: Group) => Group} trunk builds the body on `torso` and gives the round of its back
  * @property {number[]} neckAt where the neck starts
  * @property {(neck: Group) => void} neck builds the neck
  * @property {number[]} headAt where the head is on the neck
@@ -91,8 +92,10 @@ function brow(s, at, w, colour, skull, parent) {
  *   where on the face, `[x, y]`, and how big
  * @property {number[]} tailAt where the tail starts
  * @property {((piece: Group, i: number) => number[])[]} tail each builds a piece and says where the next hangs on
- * @property {(front: boolean, s: number) => { upper: any[], lower: any[], foot: any[], plain?: any[] }} leg the
- *   shapes of one leg
+ * @property {{ skin: any, long: number, along(x: number, y: number, z: number): number }} tailSkin the skin
+ *   over all the pieces, how long one is, and how far down the tail a place is
+ * @property {(front: boolean, s: number) => { top: any[], shank: any[], foot: any[], plain?: any[] }} leg the
+ *   shapes of one leg: the top has no line of its own, the shank goes on below the middle of the thigh
  */
 
 /** @param {Animal} a @param {(want: Record<string, number>, t: number, still: boolean) => void} [habit] */
@@ -103,10 +106,14 @@ export function animal(a, habit) {
   group.add(root);
   const body = placed(new Group(), m.rest[0], m.rest[1], m.rest[2]);
   root.add(body);
-  const { torso, hump } = a.trunk(body);
+  const torso = part([0, 0, 0], [], [], body);
+  const rear = part([0, m.hip[1], m.hip[2]], [], [], torso);
+  torso.userData.follow = barrelFollows(torso, rear, m.hip[2]);
+  const hump = a.trunk(torso);
   const neck = part(a.neckAt, [], [], torso);
   a.neck(neck);
   const head = part(a.headAt, [], [], neck);
+  neck.userData.follow = neckFollows(torso, neck, head, a.headAt[1]);
   const ears = a.head(head);
   const jaw = part(a.jawAt, [], [], head);
   const tongue = a.jaw(jaw);
@@ -124,16 +131,22 @@ export function animal(a, habit) {
     on = piece;
     tail.push(piece);
   }
+  tail[0].userData.follow = tailFollows(tail, a.tailSkin.long, a.tailSkin.along);
+  tail[0].add(solid([a.tailSkin.skin]));
   const legs = [0, 1, 2, 3].map((i) => {
     const front = i > 1;
     const s = i % 2 ? -1 : 1;
     const [upperLong, lowerLong] = front ? m.fore : m.hind;
     const shapes = a.leg(front, s);
-    // The top of a leg has no ink line of its own: it runs into the body.
-    const upper = part([0, 0, 0], [], shapes.upper, root);
-    const lower = part([0, -upperLong, 0], shapes.lower, [], upper);
+    // Bound where it stands at rest, so that its top goes with the body without being pulled out of it.
+    const [x, y, z] = front ? m.shoulder : m.hip;
+    const upper = part([m.rest[0] + s * x, m.rest[1] + y, m.rest[2] + z], [], [], root);
+    const knee = part([0, -upperLong, 0], [], [], upper);
+    const lower = part([0, -upperLong, 0], [], [], upper);
+    upper.userData.follow = legFollows(front ? torso : rear, upper, knee, lower, upperLong);
+    upper.add(keepLine(solid(shapes.shank, shapes.top)));
     const foot = part([0, -lowerLong, 0], shapes.foot, shapes.plain ?? [], lower);
-    return { upper, lower, foot, s };
+    return { upper, knee, lower, foot, s };
   });
   const spot = shadow(1, 1);
   group.add(spot);
@@ -146,6 +159,7 @@ export function animal(a, habit) {
     group,
     body: b(body),
     torso: b(torso),
+    rear: b(rear),
     hump: b(hump),
     neck: b(neck),
     head: b(head),
@@ -157,7 +171,7 @@ export function animal(a, habit) {
     brows: brows.map(b),
     tongue: tongue ? b(tongue) : null,
     tail: tail.map(b),
-    legs: legs.map((l) => ({ upper: b(l.upper), lower: b(l.lower), foot: b(l.foot), s: l.s })),
+    legs: legs.map((l) => ({ upper: b(l.upper), knee: b(l.knee), lower: b(l.lower), foot: b(l.foot), s: l.s })),
     spot,
     height: m.scale,
   }, m, habit);

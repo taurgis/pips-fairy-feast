@@ -4,8 +4,10 @@
  * herself, and makes herself tall with a round back to hiss.
  */
 
+import { loft } from '../loft.js';
 import { ball, flat, rope } from '../shapes.js';
 import { animal, part } from './frame.js';
+import { barrel, cut, egg, hide, tube } from './hide.js';
 
 const WHITE = '#fdf6ec';
 const GINGER = '#e98f3b';
@@ -14,12 +16,11 @@ const PINK = '#f2939a';
 
 const SKULL = [[0, 0.1, 0.02, 0.17, 0.142, 0.135], [0.075, 0.06, 0.04, 0.115, 0.085, 0.095], [-0.075, 0.06, 0.04, 0.115, 0.085, 0.095]];
 
-/** A leg from the top: wide where it leaves the body, narrow at the knee. */
-const taper = (v, u) => {
-  const k = 1 + Math.min(0, u.y) * 0.46;
-  v.x *= k;
-  v.z *= k;
-};
+/** The barrel, `[z, rx, ry, y]`. */
+const BARREL = [[0.22, 0.025, 0.03, 0.012], [0.19, 0.084, 0.094, 0.002], [0.11, 0.118, 0.128, -0.003], [-0.03, 0.126, 0.132, 0.002],
+  [-0.14, 0.13, 0.132, 0.008], [-0.22, 0.106, 0.11, 0.016], [-0.26, 0.03, 0.035, 0.024]];
+/** White with a ginger patch behind and a dark one over her shoulder. */
+const coat = hide(WHITE, [[GINGER, egg([0.07, 0.1, -0.11], [0.13, 0.12, 0.13])], [DARK, egg([-0.08, 0.11, 0.08], [0.11, 0.11, 0.11])]]);
 
 const MEASURES = Object.freeze({
   scale: 1,
@@ -67,18 +68,14 @@ const ear = (s, colour) => [
 export function cat() {
   return animal({
     measures: MEASURES,
-    trunk(body) {
-      const torso = part([0, 0, 0], [ball([0, 0.005, -0.005], [0.126, 0.134, 0.25], WHITE, null, null, [16, 22])], [
-        ball([0.03, 0.055, -0.1], [0.112, 0.095, 0.12], GINGER),
-        ball([-0.05, 0.07, 0.07], [0.09, 0.08, 0.1], DARK),
-      ], body);
+    trunk(torso) {
+      torso.add(part([0, 0, 0], [barrel(BARREL, coat, 26, 3)]));
       // Her back goes round when she hisses.
-      const hump = part([0, 0.06, -0.02], [ball([0, 0.04, 0], [0.105, 0.11, 0.15], WHITE)], [ball([0.02, 0.09, -0.03], [0.07, 0.07, 0.08], GINGER)], torso);
-      return { torso, hump };
+      return part([0, 0.06, -0.02], [ball([0, 0.04, 0], [0.105, 0.11, 0.15], WHITE)], [ball([0.02, 0.09, -0.03], [0.07, 0.07, 0.08], GINGER)], torso);
     },
     neckAt: [0, 0.06, 0.16],
     neck(neck) {
-      neck.add(part([0, 0, 0], [ball([0, 0.045, 0], [0.085, 0.095, 0.085], WHITE)]));
+      neck.add(part([0, 0, 0], [tube([[0.15, 0.045, 0.045], [0.11, 0.074, 0.076], [0.04, 0.08, 0.08], [-0.03, 0.086, 0.08, -0.014], [-0.07, 0.068, 0.068, -0.032]], hide(WHITE), 12)]));
     },
     headAt: [0, 0.11, 0.02],
     head(head) {
@@ -108,16 +105,29 @@ export function cat() {
     eyes: { at: [0.066, 0.118], size: [0.037, 0.046], iris: '#7fc257', brow: [0.07, 0.186], browColour: '#b7a09a' },
     tailAt: [0, 0.05, -0.23],
     tail: [0, 1, 2, 3, 4].map((i) => (piece) => {
-      const colour = i === 4 ? DARK : i === 2 ? GINGER : WHITE;
-      piece.add(part([0, 0, 0], i === 4 ? [ball([0, 0.011, -0.078], 0.027, DARK)] : [], [rope([[0, 0, 0], [0, 0.005, -0.037], [0, 0.01, -0.074]], 0.034 - i * 0.002, colour, 4)]));
+      if (i === 4) piece.add(part([0, 0, 0], [ball([0, 0.011, -0.078], 0.027, DARK)]));
       return [0, 0.008, -0.068];
     }),
+    tailSkin: {
+      // Ringed: white, white, ginger, white and a dark tip.
+      skin: loft([[0.04, 0, 0.025], [0, 0, 0.035], [-0.068, 0.008, 0.032], [-0.102, 0.012, 0.031], [-0.136, 0.016, 0.03], [-0.17, 0.02, 0.029], [-0.204, 0.024, 0.028], [-0.238, 0.028, 0.028], [-0.272, 0.032, 0.027], [-0.346, 0.042, 0.026]]
+        .map(([z, y, r]) => ({ y, z, rx: r, tilt: Math.PI / 2 })), hide(WHITE, [[GINGER, (_x, _y, z) => (z < -0.132 && z > -0.204 ? 1 : 0)], [DARK, (_x, _y, z) => (z < -0.268 ? 1 : 0)]]), { around: 9, steps: 2, least: 5 }),
+      long: 0.068,
+      along: (_x, _y, z) => -z,
+    },
     leg(front, s) {
       const [a, c] = front ? MEASURES.fore : MEASURES.hind;
-      const coat = !front && s > 0 ? GINGER : WHITE;
+      const thigh = !front && s > 0 ? GINGER : WHITE;
+      const colour = hide(thigh, [[WHITE, (_x, y) => (-a * 0.7 - y) / (a * 0.25)]]);
+      const top0 = front
+        ? [[0.04, 0.028, 0.036], [0.005, 0.046, 0.052], [-a * 0.35, 0.039, 0.043], [-a * 0.65, 0.03, 0.031]]
+        : [[0.045, 0.03, 0.045], [0.005, 0.056, 0.09], [-a * 0.35, 0.054, 0.076, 0.005], [-a * 0.65, 0.037, 0.048, 0.006]];
+      // One skin from the haunch to the paw. It has a line from where it leaves the body.
+      const [top, shank] = cut(tube([...top0, [-a, 0.028, 0.029, front ? 0 : -0.004], [-a - c * 0.25, 0.024, 0.026],
+        [-a - c * 0.8, 0.024, 0.026], [-a - c, 0.028, 0.03, 0.005], [-a - c - 0.015, 0.017, 0.02, 0.008]], colour, 11), -a * 0.58);
       return {
-        upper: [ball([0, -a * 0.4, 0], [front ? 0.046 : 0.056, a * 0.76, front ? 0.056 : 0.086], coat, taper, null, [12, 14])],
-        lower: [ball([0, -c * 0.47, 0], [0.027, c * 0.64, 0.029], WHITE)],
+        top: [top],
+        shank: [shank],
         foot: [ball([0, -0.015, 0.018], [0.039, 0.027, 0.052], WHITE)],
       };
     },

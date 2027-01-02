@@ -4,8 +4,10 @@
  * behind his ear with a hind foot.
  */
 
-import { ball, loop, rope } from '../shapes.js';
+import { loft } from '../loft.js';
+import { ball, loop } from '../shapes.js';
 import { animal, onFace, part } from './frame.js';
+import { barrel, cut, egg, hide, tube } from './hide.js';
 
 const COAT = '#e7b879';
 const CREAM = '#fbeedb';
@@ -20,12 +22,11 @@ const EYES = { at: [0.07, 0.15], size: [0.032, 0.042], brow: [0.075, 0.222], bro
 /** An old dog: his muzzle has gone grey. */
 const GREY = '#e6e0d8';
 
-/** A leg from the top: wide where it leaves the body, narrow at the knee. */
-const taper = (v, u) => {
-  const k = 1 + Math.min(0, u.y) * 0.46;
-  v.x *= k;
-  v.z *= k;
-};
+/** The barrel, `[z, rx, ry, y]`: deep in the chest and narrower in the loins. */
+const BARREL = [[0.35, 0.03, 0.04, 0.012], [0.31, 0.115, 0.135, -0.004], [0.2, 0.172, 0.192, -0.014], [0.04, 0.174, 0.18, 0.002],
+  [-0.1, 0.156, 0.158, 0.022], [-0.21, 0.16, 0.16, 0.014], [-0.3, 0.125, 0.128, 0.026], [-0.34, 0.03, 0.04, 0.035]];
+/** A brown saddle and a cream bib. */
+const coat = hide(COAT, [[BROWN, egg([0, 0.15, -0.08], [0.23, 0.13, 0.17])], [CREAM, egg([0, -0.1, 0.27], [0.13, 0.17, 0.16])]]);
 
 const MEASURES = Object.freeze({
   scale: 1,
@@ -67,25 +68,14 @@ function habit(want, t) {
 export function dog() {
   return animal({
     measures: MEASURES,
-    trunk(body) {
-      // Deep in the chest and narrower in the loins.
-      const chest = (v, u) => {
-        const k = 1 + u.z * 0.07;
-        v.x *= k;
-        v.y *= k;
-        if (u.z > 0 && u.y < 0) v.y *= 1.08;
-      };
-      const torso = part([0, 0, 0], [ball([0, 0.005, 0], [0.17, 0.178, 0.32], COAT, chest, null, [18, 24])], [
-        ball([0, 0.055, -0.07], [0.178, 0.145, 0.2], BROWN),
-        ball([0, -0.045, 0.2], [0.13, 0.14, 0.13], CREAM),
-      ], body);
-      const hump = part([0, 0.12, -0.02], [], [], torso);
-      return { torso, hump };
+    trunk(torso) {
+      torso.add(part([0, 0, 0], [barrel(BARREL, coat, 26, 3)]));
+      return part([0, 0.12, -0.02], [], [], torso);
     },
     neckAt: [0, 0.08, 0.22],
     neck(neck) {
-      neck.add(part([0, 0, 0], [ball([0, 0.07, 0], [0.105, 0.15, 0.11], COAT)], [
-        loop([0, 0.1, 0], 0.108, 0.024, COLLAR, { rot: [Math.PI / 2, 0, 0], seg: [6, 20] }),
+      neck.add(part([0, 0, 0], [tube([[0.24, 0.055, 0.06], [0.18, 0.09, 0.095], [0.09, 0.098, 0.104], [0.01, 0.112, 0.12], [-0.08, 0.09, 0.1, -0.02]], hide(COAT), 14)], [
+        loop([0, 0.1, 0], 0.103, 0.024, COLLAR, { rot: [Math.PI / 2, 0, 0], seg: [6, 20] }),
         ball([0, 0.07, 0.125], [0.03, 0.035, 0.015], '#ffd24d'),
       ]));
     },
@@ -105,7 +95,7 @@ export function dog() {
         ball([0, 0.22, 0.1], [0.04, 0.075, 0.035], CREAM, null, [0.6, 0, 0]),
       ]));
       return [1, -1].map((s) => part([s * 0.14, 0.2, -0.01], [
-        ball([s * 0.052, -0.085, 0.01], [0.062, 0.135, 0.038], BROWN, (v, u) => { v.x *= 1 - Math.max(0, u.y) * 0.4; }, [0, s * 0.35, s * 0.42]),
+        ball([s * 0.052, -0.085, -0.002], [0.062, 0.135, 0.036], BROWN, (v, u) => { v.x *= 1 - Math.max(0, u.y) * 0.4; }, [0, s * 0.35, s * 0.42]),
       ], [], head));
     },
     jawAt: [0, 0.015, 0.09],
@@ -122,16 +112,28 @@ export function dog() {
     eyes: EYES,
     tailAt: [0, 0.07, -0.29],
     tail: [0, 1, 2, 3, 4].map((i) => (piece) => {
-      const r = 0.042 - i * 0.005;
-      const end = i === 4 ? [ball([0, 0.012, -0.062], 0.022, CREAM)] : [];
-      piece.add(part([0, 0, 0], end, [rope([[0, 0, 0], [0, 0.006, -0.032], [0, 0.012, -0.064]], r, i === 4 ? CREAM : BROWN, 4)]));
+      if (i === 4) piece.add(part([0, 0, 0], [ball([0, 0.012, -0.062], 0.022, CREAM)]));
       return [0, 0.011, -0.058];
     }),
+    tailSkin: {
+      skin: loft([[0.04, 0, 0.03], [0, 0, 0.044], [-0.058, 0.011, 0.038], [-0.116, 0.022, 0.033], [-0.174, 0.033, 0.028], [-0.232, 0.044, 0.025], [-0.29, 0.055, 0.022]]
+        .map(([z, y, r]) => ({ y, z, rx: r, tilt: Math.PI / 2 })), hide(BROWN, [[CREAM, (_x, _y, z) => (-0.22 - z) / 0.03]]), { around: 9, steps: 2, least: 5 }),
+      long: 0.058,
+      along: (_x, _y, z) => -z,
+    },
     leg(front, s) {
       const [a, c] = front ? MEASURES.fore : MEASURES.hind;
+      const thigh = front || s < 0 ? COAT : BROWN;
+      const colour = hide(thigh, [[front ? CREAM : COAT, (_x, y) => (-a * 0.7 - y) / (a * 0.25)]]);
+      const top0 = front
+        ? [[0.06, 0.035, 0.05], [0.005, 0.062, 0.082], [-a * 0.35, 0.052, 0.068], [-a * 0.65, 0.04, 0.05]]
+        : [[0.065, 0.04, 0.06], [0.005, 0.07, 0.112], [-a * 0.35, 0.068, 0.096, 0.006], [-a * 0.65, 0.048, 0.062, 0.008]];
+      // One skin from the haunch to the paw. It has a line from where it leaves the body.
+      const [top, shank] = cut(tube([...top0, [-a, 0.037, 0.042, front ? 0.004 : -0.006], [-a - c * 0.25, 0.031, 0.034],
+        [-a - c * 0.78, 0.031, 0.033], [-a - c, 0.036, 0.038, 0.006], [-a - c - 0.02, 0.022, 0.026, 0.01]], colour, 11), -a * 0.58);
       return {
-        upper: [ball([0, -a * 0.4, 0], [front ? 0.062 : 0.072, a * 0.74, front ? 0.078 : 0.108], front || s < 0 ? COAT : BROWN, taper, null, [12, 14])],
-        lower: [ball([0, -c * 0.47, 0], [0.036, c * 0.64, 0.039], front ? CREAM : COAT)],
+        top: [top],
+        shank: [shank],
         foot: [ball([0, -0.018, 0.025], [0.05, 0.034, 0.07], CREAM)],
         plain: [-1, 0, 1].map((i) => ball([i * 0.024, -0.022, 0.09], [0.007, 0.012, 0.007], BROWN)),
       };

@@ -84,6 +84,8 @@ export function quadLegs(b, m, s0, contacts, figure) {
       leg.upper.position.copy(joint);
       leg.upper.rotation.set(joints[0], 0, joints[1]);
       leg.lower.rotation.x = joints[2];
+      // The skin bends round the knee by halves (hide.js).
+      leg.knee.rotation.x = joints[2] * 0.5;
       leg.foot.rotation.x = joints[3];
     });
   };
