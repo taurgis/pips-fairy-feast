@@ -226,7 +226,7 @@ Mended in 686dcc7.
 
 ### M22. Sparks and crumbs are hard square blocks
 
-Mended in f37b9d9 (the star and the round spark of every tale); the dust of a scratch and a kick is the cloud with bumps since 24b64e5.
+Mended in f37b9d9 (the star and the round spark of every tale); the dust of a scratch and a kick is the cloud with bumps since b150c42.
 **BAND-C** · rank 2 · page 10 (13 s scratch, 21.5 s kick) worst; page 11 at each reveal; also pages 6, 7 and 8.
 
 - See it: `npm run film -- band 10 --full 13,21.5`
@@ -329,7 +329,7 @@ Mended in 133c806. On a phone a robber who is running off is still cut by the ed
 
 ### M32. Donkey and dog sleep on the path before the closed door
 
-Mended in f37b9d9. The dog lies in the open doorway, the cat on the sill, the donkey stands with his head in at the window, the cock is on the roof.
+Mended in f37b9d9. The dog lies in the open doorway, the cat on the sill, the donkey dozes standing with his head at the window (da4715e), the cock is on the roof.
 **BAND-C** · rank 2 · page 12 (sleep), 23 s to the end; tablet, phone, calm.
 
 - See it: `npm run film -- band 12 --full 30.5`
@@ -420,10 +420,10 @@ Heights are beside sitting Pip (ears included), measured by eye in the pictures.
 
 ## Rows of the cross-tale table that are this tale's
 
-- X2, the same things in every house: mended in 24b64e5, the robbers' keys on an iron ring where the clock hung.
+- X2, the same things in every house: mended in b150c42, the robbers' keys on an iron ring where the clock hung.
 - X3, figures that still drop into place: mended in 133c806 and f37b9d9 (M24).
 - X4, one star and one round spark: mended in f37b9d9 (M22).
-- X5, smoke and dust as a cloud with bumps: the smoke in 133c806 (M38), the dust in 24b64e5.
+- X5, smoke and dust as a cloud with bumps: the smoke in 133c806 (M38), the dust in b150c42.
 - X6, a present that floats to Pip: mended in f37b9d9, the donkey brings the spoons (M7).
 - X7, not everybody asleep in the last picture: mended in f37b9d9 (M25, M32).
 
