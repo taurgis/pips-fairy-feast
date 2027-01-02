@@ -5,7 +5,7 @@
 
 import { BEDS, DOWN, ROOF, ROOM } from './places/house.js';
 import { HOUSE } from './places/yard.js';
-import { DOOR, LOOSE, WINDOW } from './spots.js';
+import { DOOR, LOOSE, ROUND, WINDOW } from './spots.js';
 
 /** How large the wolf is up on the roof, far back. */
 const ON_ROOF = 1.1;
@@ -42,7 +42,7 @@ export function brickSheets(S) {
       go.p1.put(-6, 0.6, 1.57);
       go.p2.put(-7, 0.8, 1.57);
       go.p3.put(WINDOW.gable[0], WINDOW.gable[2], 0, WINDOW.gable[1]);
-      go.wolf.put(7, -1.3, -1.45);
+      go.wolf.put(5.2, -4.4, -1.45);
       go.pip.put(3.8, 0.95, -1.75);
       cast.sit('pip');
       box(-1.5, 1.3, 6.2, 3.7, [-1.6, 1.3, 4.8, 3.7]);
@@ -59,10 +59,15 @@ export function brickSheets(S) {
         house.door(true);
         sound('door');
       });
-      later(L(2, -0.2), () => go.p1.go([[DOOR.in[0], DOOR.in[1]]], 3.14, 1.8));
-      later(L(2, 0.7), () => go.p2.go([[-1.3, 0.45], [DOOR.in[0], DOOR.in[1]]], 3.14, 1.8));
+      // Heads down through the door: the third is at the window right above it.
+      const inAt = (who, way) => {
+        cast.actors[who].want = { pitch: 0.4, headP: 0.35, hipY: -0.07 };
+        go[who].go(way, 3.14, 1.8);
+      };
+      later(L(2, -0.2), () => inAt('p1', [[DOOR.in[0], DOOR.in[1]]]));
+      later(L(2, 0.7), () => inAt('p2', [[-1.3, 0.45], [DOOR.in[0], DOOR.in[1]]]));
       later(L(2, 0.5), () => {
-        go.wolf.go([[3.8, -0.65], [2.05, 0.55]], -1.5, 1.9);
+        go.wolf.go(ROUND, -1.5, 2.6);
         box(0.5, 1.35, 7.5, 3.9, [0.7, 1.35, 6.5, 3.9]);
         p1.group.visible = false;
       });
@@ -73,7 +78,10 @@ export function brickSheets(S) {
       });
       later(L(2, 2.9), () => {
         atWindows();
-        [p1, p2].forEach((p) => p.hop(0.08));
+        [p1, p2].forEach((p) => {
+          p.want = {};
+          p.hop(0.08);
+        });
       });
       later(L(3, 0.1), () => pigs.forEach((p) => p.look([1, 1.3, 6])));
       later(L(3, -0.1), () => {

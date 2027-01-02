@@ -8,13 +8,16 @@ import { rod, shadow } from '../../../render/figures/shapes.js';
 import { brickHouse, CHIMNEY } from '../houses/brick.js';
 import { strawHouse } from '../houses/straw.js';
 import { timberHouse } from '../houses/timber.js';
-import { turnip } from '../turnip.js';
+import { bowl, scraps } from '../soup.js';
 import { createLand } from '../../../render/land/land.js';
 import { flutterers } from './land.js';
 import { reseed, rnd, still } from './parts.js';
 
 /** Where the middle of whichever house stands. */
 export const HOUSE = Object.freeze([-1.15, -0.85]);
+
+/** On the sills of the stone house: left, right and in the gable. */
+const SILLS = Object.freeze([[HOUSE[0] - 0.9, 0.5, HOUSE[1] + 0.76], [HOUSE[0] + 0.9, 0.5, HOUSE[1] + 0.76], [HOUSE[0] + 0.05, 1.65, HOUSE[1] + 0.76]]);
 
 /** Smoke that rises from the chimney of the stone house. */
 function smoke(at) {
@@ -68,22 +71,31 @@ export function yard() {
   g.add(left);
   const fly = flutterers();
   g.add(fly.object);
-  // The big turnip by the door, the morning they brought it home.
-  const harvest = turnip(0.34, 3);
-  harvest.object.position.set(HOUSE[0] + 1.6, 0.3, HOUSE[1] + 1.9);
-  harvest.object.rotation.set(0.2, 0, -1.25);
-  g.add(harvest.object);
+  // The morning they brought the turnip home: soup on the sills and what was left over before the door.
+  const soup = new Group();
+  const left0 = scraps();
+  left0.position.set(HOUSE[0] + 1.6, 0, HOUSE[1] + 1.9);
+  const bowls = SILLS.map(() => bowl());
+  soup.add(left0, ...bowls);
+  g.add(soup);
 
   return {
     group: g,
     houses,
-    harvest: harvest.object,
+    soup,
+    bowls,
+    /** Puts a bowl back on its sill. @param {number} i */
+    sill: (i) => ({ x: SILLS[i][0], y: SILLS[i][1], z: SILLS[i][2] }),
     /** Which house stands here, and whether straw lies about. @param {'straw'|'wood'|'brick'} which */
     show(which) {
       for (const [name, house] of Object.entries(houses)) house.object.visible = name === which;
       chimney.object.visible = which === 'brick';
       left.visible = which !== 'straw';
-      harvest.object.visible = false;
+      soup.visible = false;
+      bowls.forEach((one, i) => {
+        one.position.set(...SILLS[i]);
+        one.rotation.set(0, 0, 0);
+      });
       houses.straw.reset();
       houses.wood.reset();
       houses.brick.laid(3);

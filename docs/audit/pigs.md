@@ -54,6 +54,7 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Should be: Pip takes it from his chest with his mouth, stretches his neck and holds it out. The wolf bends down and puts his nose in it. At "snoot zijn neus": eyes shut, head back, then a jerk forward, cloth puffing, ears flapping. Then Pip ties it: the cloth goes down under his chin, a second of both heads close together, and it sits round his neck. The cloth hangs and folds, it is never a flat board.
 - Likely cause: `sheets-brick.js` 228-254: a loose arc with a turn from [3.1, .85, 1.1] to [1.55, 1.6, 1.3], then `tricks.kerchief('nose')`, `tricks.honk()` (only a shake of the head) and `tricks.kerchief('neck')`, which shows the one and hides the other at once (`wolf-tricks.js` 189-192). The stiff cloth is `kerchief()` from `src/render/figures/wolf-cloth.js`.
 - Shared: partly: the cloth is in `src/render/figures/wolf-cloth.js`.
+- The cloth is mended in 05f3a25: it hangs and folds, in the air, at his nose and round his neck. The taking, the blowing and the tying are still to do (PIG-B).
 
 ### P7. Nobody takes anything
 **PIG-A** · rank 1 · page 1 `home`, 19 to 33 s, sentences 6 to 13; every size.

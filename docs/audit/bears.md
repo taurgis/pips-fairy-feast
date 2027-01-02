@@ -23,6 +23,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/bears/who.js step() (from line 56; about :100–108): `onHead(b,[0,0.42,0.02])` is only set until u > 1.7, then the bowl is left at that place in the world; only b1 and b2 are put back. Hang it on the head bone, and raise the height.
 
 ### B3. "Kijk, een huisje!", and there is no house to be seen
+
+Mended in 500b63a.
 **BEAR-A** · rank 1 · p2 meet, 6–10.5 s. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 2 --from 6.5 --to 9.5 --every 1`
@@ -31,6 +33,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/bears/sheets.js:109–115 (the sentence has no house cue); places/path.js has no house in it.
 
 ### B4. "Goudlokje keek door het raam": she never stands at the window
+
+Mended in dc61374.
 **BEAR-A** · rank 1 · p3 peek, 0.4–2.4 s. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 3 --from 1.4 --to 3 --every 0.8 --crop 0.15,0.3,0.6,0.7`
@@ -55,6 +59,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/bears/stir.js:17 SERVED (three places) and :62 (y 0.02 = the floor).
 
 ### B8. The chair breaks, and she keeps smiling; the pieces lie hidden under her skirt
+
+Mended in a7262f1 and 22d29a6 (the fall no longer jumps).
 **BEAR-A** · rank 1 · p6 chair, 16.4–28 s, "Krak / in stukken / Oei". Tablet, phone, calm.
 
 - See it: `npm run film -- bears 6 --from 18 --to 27 --every 3 --crop 0.5,0.35,0.4,0.6`
@@ -63,6 +69,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/bears/rock.js:40–48 (crack: she is seated on the middle of the heap), cast.js:153–166 breakSmall() (pieces within 0.4 of the middle), sheets.js:307–314 (no face set).
 
 ### B9. The same small chair stands whole outside the front door while it is inside, and while it is broken
+
+Mended in a7262f1.
 **BEAR-A** · rank 1 · All pages in front of the house: p3, p4, p11 (24 s on), p12 (9–16 s), p13 (20 s on). Tablet, phone, calm.
 
 - See it: `npm run film -- bears 4 --from 1 --to 1`; `npm run film -- bears 3 --from 13.8 --to 13.8`
@@ -90,6 +98,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Taste: partly: where she sleeps is a choice for the owner. See "Choices" in [`pictures.md`](pictures.md).
 
 ### B11. Tasting: bowl and giant spoon float by themselves
+
+Mended in 545daf2.
 **BEAR-A** · rank 2 · p5 taste, 17 s to the end. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 5 --from 18.2 --to 19.1 --every 0.3 --crop 0.3,0.25,0.45,0.6`
@@ -122,6 +132,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/bears/sheets-end.js:91–98 and :106 (places and directions).
 
 ### B15. Near plants and trees look like cut-out cardboard
+
+Mended in e6f7455: the near trees are the painted ones of the wood, and the flower clumps are loose tufts.
 **BEAR-A** · rank 2 · p8 walk, 8–13 s on tablet and 8–23 s on phone (flowers); p2, p8, p12 (trees).
 
 - See it: `npm run film -- bears 8 --from 9 --to 9 --crop 0.38,0,0.62,1`
@@ -131,6 +143,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Shared: YES for the flower clump, no for the trees.
 
 ### B16. After the keyhole Goldilocks stands with hanging head and black doll eyes
+
+Mended in dc61374.
 **BEAR-A** · rank 2 · p3 peek, 16.5–22 s. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 3 --from 17.4 --to 20 --every 2.6 --crop 0.3,0.45,0.35,0.5`
@@ -139,6 +153,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/bears/sheets.js:136 sets `pitch: 0.55` and nothing takes it off at :143–154. Add `goud.want = {}` there.
 
 ### B17. The door opens on a flat brown board
+
+Mended in 2e9679c.
 **BEAR-A** · rank 2 · p4 knock, 8 s to the end. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 4 --from 10 --to 14.8 --every 2.4 --crop 0.1,0.25,0.55,0.75`
@@ -155,6 +171,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/bears/sheets-late.js:174 dream() does not call cast.set() and cast.seats('broken').
 
 ### B19. Bed: the quilt jumps in one frame, she sinks through it, and her hand leaves a star-shaped hole
+
+Mended in 62efb87.
 **BEAR-A** · rank 2 · p7 bed, 8.6–8.75 s and 9.3 s to the end. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 7 --from 8.6 --to 8.75 --every 0.15 --crop 0.6,0.3,0.4,0.5`; `npm run film -- bears 7 --from 9.3 --to 16 --every 0.8 --crop 0.5,0.35,0.5,0.6`
@@ -179,6 +197,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/bears/sheets-late.js:207–212 (face ±1.75) and :18 AT_BEDS.
 
 ### B23. Pip is cut in half by the edge of the picture
+
+Mended in dc61374, 2e9679c, 62efb87 and d63c80b.
 **BEAR-B** · rank 2 · Tablet: p7 0–8.9 s, p13 17.6–20 s. Phone upright: p3, p4, p7, p13.
 
 - See it: `npm run film -- bears 7 --from 4 --to 4`; `npm run film -- bears 4 --size phone --full 3`; `npm run film -- bears 7 --size phone --full 8`; `npm run film -- bears 13 --size phone --full 10`
@@ -187,6 +207,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/bears/sheets.js:325 and sheets-end.js:169 (x 3.85 / 3.9, outside the UPSTAIRS box); sheets.js:162 (x −2.45 on the tall box).
 
 ### B26. The bears walk out behind the chairs, and the page ends with the big bear still in the room
+
+Mended in 941ae06.
 **BEAR-A** · rank 2 · p1 home, 12.8 s to the end, the bears go for a walk. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 1 --from 14.4 --to 16.4 --every 2`
@@ -222,6 +244,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/bears/sheets-end.js:140.
 
 ### B25. Steam sticks as grey spots on the faces of the bears
+
+Mended in 14736f2 and a393702.
 **BEAR-A** · rank 3 · p1 home, 4.8–8 s. Tablet, phone.
 
 - See it: `npm run film -- bears 1 --from 6.4 --to 8 --every 1.6 --crop 0.28,0.25,0.25,0.4`
@@ -238,6 +262,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/bears/sheets-late.js:90–93 and sheets-end.js:24–25: the pose is set but not settled before the first frame.
 
 ### B29. The slipper in the keyhole game cannot be read as a slipper
+
+Mended in 494d199: one slipper that reads as one; it no longer goes on and on.
 **BEAR-A** · rank 3 · p3 peek, 12.9 s, the slipper step. Tablet, phone.
 
 - See it: `npm run film -- bears 3 --from 12.9 --to 13.8 --every 0.9`
@@ -246,6 +272,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/bears/peek.js:85 (stretched 4.6 × 1.5 × 1.5); things.js:158–168 ('#c9455a').
 
 ### B30. In bed the big bear lies on top of his quilt with his arm across his brow
+
+Mended in d63c80b.
 **BEAR-A** · rank 3 · p13 supper, 17.6–20 s. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 13 --from 18 --to 18 --crop 0,0.05,0.5,0.65`
@@ -254,6 +282,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/bears/cast.js:203 tuck() and the size of the hump, places/home.js:207.
 
 ### B31. The round window is at the far right inside and in the middle outside
+
+Mended in 83bf454.
 **BEAR-A** · rank 3 · p11 upstairs, 21–24 s, the jump out of the window. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 11 --from 21 --to 24 --every 0.5`
@@ -262,6 +292,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - Likely cause: src/tales/bears/places/home.js:30 ATTIC_WINDOW (x 3.75) against places/front.js:18 UPPER (x 0.55).
 
 ### B32. The evening lamp is a yellow egg that gives no light
+
+Mended in 9498ff8.
 **BEAR-A** · rank 3 · p13 supper, 20–26 s; p12 9–16 s, at the door. Tablet, phone, calm.
 
 - See it: `npm run film -- bears 13 --from 21 --to 21 --crop 0.3,0.1,0.45,0.6`
@@ -297,3 +329,9 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 - A real phone or tablet, and how smoothly it runs there.
 - Playing wrong by finger on p3, p4, p8, p10 and p13 (there only played right and not played at all). On p5, p6, p9 and p12 a finger beside the thing or too early broke nothing.
 - Several fingers at once.
+
+## Rows of the cross-tale table that are this tale's
+
+- X1, the portrait in the attic: mended in 7ae49ae, a small bear's drawing of his family.
+- X2, the same things in every house: mended in 83545b2, a honey pot over the fire.
+- X8, the trees close by: mended in e6f7455 (B15).
