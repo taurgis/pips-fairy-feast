@@ -1,11 +1,12 @@
 /**
  * @file Twelve: the finger pulls the bell rope, the bell strikes and it is one more. The rope takes you up
- * again. At every stroke she is a step lower, and something changes back. The number stands large.
+ * again. At every stroke a leaf of gold falls from her gown, at every other one she is a step lower, and
+ * at twelve she is half way down. The number stands large.
  */
 
 import { CanvasTexture, Sprite, SpriteMaterial, SRGBColorSpace } from 'three';
 import { shows, spot, timers } from '../../../render/stage/kit.js';
-import { LEFT, ROPE, stepAt } from '../places/stairs.js';
+import { ROPE, stepAt } from '../places/stairs.js';
 import { finger } from './finger.js';
 
 const TWELVE = 12;
@@ -51,7 +52,7 @@ function numberCard() {
 /** @param {import('../set.js').Stage} stage */
 export function countAct({ theatre, cast, places, sound }) {
   const { belle, pip } = cast.actors;
-  const { horses, mice, go } = cast;
+  const { go, items } = cast;
   const room = places.stairs;
   const clock = timers();
   const hand = finger();
@@ -59,11 +60,22 @@ export function countAct({ theatre, cast, places, sound }) {
   let n = 0;
   let after = -1;
   let grow = 0;
-  /** How far the horse by the door has shrunk, from 0. */
-  let small = -1;
   const feet = { x: stepAt(0)[0], y: stepAt(0)[1], z: stepAt(0)[2] };
 
   const grip = () => [ROPE.x, ROPE.top - 2.1, ROPE.z];
+
+  /** A leaf lets go of her gown, turns over as it falls and stays on the step. */
+  function shed(x, y, z) {
+    const one = items.leaves[n - 1];
+    one.visible = true;
+    one.position.set(x + 0.12, y + 0.5, z + 0.36);
+    one.rotation.set(-0.5, 0, 0);
+    const to = { x: x + ((n % 3) - 1) * 0.14, y: y + 0.08, z: z + 0.52 + (n % 2) * 0.14 };
+    cast.spark([one.position.x, one.position.y, one.position.z], 7, 0.6);
+    cast.arc(one.position, to, 0.9, 0.22, (k) => {
+      one.rotation.z = (1 - k) * 9 + ((n % 4) - 1.5) * 0.5;
+    });
+  }
 
   function strike() {
     if (n >= TWELVE) return;
@@ -73,31 +85,11 @@ export function countAct({ theatre, cast, places, sound }) {
     card.show(n);
     grow = 1;
     card.sprite.visible = true;
-    const [x, y, z] = stepAt(n);
-    cast.arc(feet, { x, y, z }, 0.35, 0.18, () => go.belle.carried(feet.x, feet.y, feet.z));
+    const [x, y, z] = stepAt(Math.floor(n / 2));
+    if (n % 2 === 0) cast.arc(feet, { x, y, z }, 0.35, 0.18, () => go.belle.carried(feet.x, feet.y, feet.z));
     belle.do(n % 3 === 0 ? 'gasp' : 'wave');
     pip.look(grip());
-    // Something changes back with every stroke.
-    cast.spark([x, y + 1, z + 0.2], 9);
-    if (n === 4) {
-      room.wheel(true);
-      cast.spark([LEFT[0], 0.5, LEFT[2]], 14);
-      sound('boing');
-    }
-    if (n === 7) {
-      small = 0;
-      cast.spark([horses[0].at.x, 0.6, horses[0].at.z], 12);
-      sound('squeak');
-    }
-    if (n === 10) {
-      const head = horses[0];
-      cast.spark([head.at.x, 0.4, head.at.z], 10);
-      cast.seen(head, false);
-      mice[0].place(head.at.x, head.at.z, -1.4);
-      cast.seen(mice[0], true);
-      mice[0].set({ up: 1 });
-      sound('squeak');
-    }
+    shed(x, y, z);
     if (n === TWELVE) {
       after = 0;
       clock.later(0.8, () => {
@@ -123,10 +115,6 @@ export function countAct({ theatre, cast, places, sound }) {
       card.sprite.scale.setScalar(1.2);
       card.sprite.visible = false;
       theatre.scene.add(card.sprite);
-      // A horse waits by the door, its nose in it, and a wheel of the coach leans on the wall.
-      horses[0].place(3.9, -1.3, -1.4);
-      cast.seen(horses[0], true);
-      room.wheel();
     },
     touch(px, py, down) {
       if (n >= TWELVE) return false;
@@ -138,7 +126,7 @@ export function countAct({ theatre, cast, places, sound }) {
       const held = hand.held;
       if (!held || !hand.move(px, py)) return false;
       const far = py - held.y;
-      room.rope.position.y = ROPE.top - Math.max(0, Math.min(0.45, far / 200));
+      room.pulled(Math.max(0, Math.min(0.45, far / 200)));
       if (!held.pulled && far > PULL) {
         held.pulled = true;
         strike();
@@ -163,11 +151,6 @@ export function countAct({ theatre, cast, places, sound }) {
     update(dt) {
       clock.update(dt);
       if (after >= 0) after += dt;
-      if (small >= 0 && small < 1) {
-        small = Math.min(1, small + dt * 1.4);
-        const { root, size } = horses[0].body;
-        root.scale.setScalar(size * (1 - 0.5 * small));
-      }
       grow = Math.max(0, grow - dt * 2.5);
       card.sprite.scale.setScalar(1.2 + Math.sin(grow * Math.PI) * 0.35);
     },

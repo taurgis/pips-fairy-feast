@@ -22,6 +22,14 @@ export const slipper = () => group(
   [ball([0, 0.08, 0.11], [0.034, 0.024, 0.034], GOLD), flat([-0.035, 0.066, 0.17], [0.016, 0.01, 0.03], '#ffffff', [0, 0.4, 0])],
 );
 
+/** A leaf of gold from her gown, upright, with a rib. */
+export const goldLeaf = () => group(
+  [ball([0, 0, 0], [0.06, 0.115, 0.016], '#f2b52e', (v, u) => {
+    v.x *= 1 - 0.75 * u.y * u.y;
+  })],
+  [flat([0, 0, 0.017], [0.007, 0.09, 0.004], '#fff3b0')],
+);
+
 /** A crumb of cheese: a little wedge with a hole. */
 export const crumb = () => group(
   [block([0, 0.035, 0], [0.085, 0.06, 0.07], '#ffd24d', 0.018, [0, 0.5, 0])],

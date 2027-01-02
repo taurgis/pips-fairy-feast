@@ -141,6 +141,7 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
   const items = {
     slipper: props.slipper(),
     other: props.slipper(),
+    leaves: many(12, props.goldLeaf),
     cheese: props.cheese(),
     crumbs: many(6, props.crumb),
     comb: props.comb(),
@@ -158,9 +159,9 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
     spoons: many(9, props.spoon),
     bows: [props.bow('#e2455a')],
   };
-  const loose = [items.slipper, items.other, items.cheese, ...items.crumbs, items.comb, items.candle, items.nest.group, items.broom, items.brush, items.iron, items.fiddle, items.fiddleBow, ...items.oranges, items.dish, ...items.plates, ...items.glasses, ...items.spoons, ...items.bows];
+  const loose = [items.slipper, items.other, ...items.leaves, items.cheese, ...items.crumbs, items.comb, items.candle, items.nest.group, items.broom, items.brush, items.iron, items.fiddle, items.fiddleBow, ...items.oranges, items.dish, ...items.plates, ...items.glasses, ...items.spoons, ...items.bows];
   for (const thing of loose) scene.add(thing);
-  for (const alike of [items.crumbs, items.oranges, items.plates, items.glasses, items.spoons]) herd(scene, alike);
+  for (const alike of [items.leaves, items.crumbs, items.oranges, items.plates, items.glasses, items.spoons]) herd(scene, alike);
 
   const fx = {
     sparks: pool(scene, sparkShape(0.045), { colours: ['#fff6b0', '#ffd24d', '#ffffff'], n: 90 }),
@@ -282,6 +283,8 @@ export function createCast(scene, { preset, sound, calm, read, face }) {
         thing.scale.setScalar(1);
       }
       items.nest.head.rotation.set(0, 0, 0);
+      // Her slipper is on again.
+      show(actors.belle.bare, false);
       // What a game did to the sisters' hair and bow.
       actors.tall.tower1.scale.set(1, 1, 1);
       actors.tall.tower2.rotation.z = 0;
