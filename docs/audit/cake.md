@@ -17,6 +17,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 ### C2. The witch does not bend into the oven
 **CAKE-B** · rank 1 · page 9 (oven), 15.5–19.5 s, "En de heks boog zich diep in de oven". Tablet, calm; on the phone her head and hat are also cut off by the right edge.
 
+Mended in d1a6630.
+
 - See it: `npm run film -- cake 9 --from 16 --to 19 --every 1.5 --crop 0.5,0.25,0.5,0.75`
 - Wrong: She folds over with her back to us and her head against the right pillar, outside the opening. Only at the first push does she jump into the mouth of the oven. This is the one sentence the whole page is built for.
 - Should be: The hat bumps against the rim and falls to the floor (that is meant, and good). Head and both arms disappear into the dark mouth of the oven; only her back, frilly behind and legs stay outside, seen half from the side. The push then only has to slide her further in. On the phone the whole oven mouth is in the picture.
@@ -24,6 +26,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 
 ### C3. The bone floats
 **CAKE-B** · rank 1 · page 8 (bone), 15.4–24 s, "Bah... Nog veel te mager!" and "En zo ging het elke dag". Tablet, phone, calm.
+
+Mended in d1a6630.
 
 - See it: `npm run film -- cake 8 --from 18 --to 23 --every 2.5 --crop 0,0.1,0.6,0.9`
 - Wrong: The bone is stuck in the air through the bars. Hans has his hands at his chest, later he even holds a pancake, and nobody touches the bone.
@@ -130,6 +134,8 @@ Mended in 026406d.
 ### C14. The witch covers the game
 **CAKE-B** · rank 2 · page 8 (bone), 12–15 s, game. Tablet, phone, calm.
 
+Mended in d1a6630.
+
 - See it: `npm run film -- cake 8 --from 12.5 --to 14.5 --every 1 --crop 0,0,0.75,1`
 - Wrong: She bends forward to measure and her hat and face slide over the bone and the face of Hans. The joke (a bone for a finger) cannot be seen just when the child makes it.
 - Should be: Bone, ruler and the face of Hans free in the picture; the witch on the right, bent over the end of the bone with her nose close to it.
@@ -219,6 +225,8 @@ Mended in e81d8d0.
 ### C23. Pancake through the face
 **CAKE-B** · rank 2 · page 7 (cook), 11.0–12.2 s, "En nog één voor Hans", game. Tablet, phone, calm.
 
+Mended in d1a6630.
+
 - See it: `npm run film -- cake 7 --from 11 --to 12.2 --every 0.4 --crop 0,0.1,0.45,0.9`
 - Wrong: The pancake slices through the bars and his face and ends as a huge collar, larger than his body, half outside the cage.
 - Should be: It sails in over the top or through the open window of the cage and flops on his head like a beret, about as wide as his hair, all inside the bars.
@@ -228,6 +236,8 @@ Mended in e81d8d0.
 ### C24. Nobody is spoken to
 **CAKE-B** · rank 2 · page 9 (oven), 0–11 s, "Grietje, kijk eens of de oven al warm is" up to "Doe jij het eens voor". Tablet, phone (the cage looks empty), calm.
 
+Mended in d1a6630.
+
 - See it: `npm run film -- cake 9 --from 2 --to 8 --every 3`
 - Wrong: The witch looks at the oven while she speaks to Gretel behind her. Hans is cut off at the left edge.
 - Should be: The two face each other, seen from the side, with the oven between or just behind them. Hans either whole in his cage, watching, or not in the picture.
@@ -235,6 +245,8 @@ Mended in e81d8d0.
 
 ### C25. The lock appears from nowhere
 **CAKE-B** · rank 2 · page 10 (key), 0–8.5 s, game. Tablet; worse on the phone (the bolt is against Gretel's forehead); calm.
+
+Mended in d1a6630.
 
 - See it: `npm run film -- cake 10 --from 0 --to 3 --every 1.5 --crop 0.05,0.1,0.75,0.85`; `npm run film -- cake 10 --from 7 --to 8 --every 0.5 --crop 0.05,0.1,0.75,0.85`
 - Wrong: Between 0.0 and 0.5 s the whole lock pops onto the cage; between 7.5 and 8.0 s it is all gone. Nobody ever holds the key. For two or three seconds the ring of the key is behind Gretel, just when the child has to turn it. Pip is cut off at the right edge.
@@ -338,6 +350,8 @@ Mended in e81d8d0.
 
 ### C37. Syrup or snot
 **CAKE-B** · rank 3 · page 7 (cook), 16–26 s, "Wie deed dat?" Tablet, phone, calm.
+
+Mended in d1a6630.
 
 - See it: `npm run film -- cake 7 --from 17 --to 20 --every 1.5 --crop 0.65,0.1,0.35,0.6`
 - Wrong: An orange-brown drop hangs exactly from her nose for ten seconds.
