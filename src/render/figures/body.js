@@ -235,7 +235,7 @@ export const bowShape = ([x, y, z], colour, size = 1) => [
 
 /** An apron with a bib, a band and a bow behind. */
 export function apronCut(cut, build, rings, colour, band = colour) {
-  const waistRing = { y: 0.395, rx: max(cut.rings[0].rx, build.waist) + 0.018, rz: max(cut.rings[0].rz, build.waist * build.deep + build.belly * 1.4) + 0.018 };
+  const waistRing = { y: 0.395, rx: max(cut.rings[0].rx, build.waist) + 0.018, rz: max(cut.rings[0].rz, build.waist * build.deep + build.belly * 2) + 0.018 };
   return {
     low: [cut.over(colour, { from: 0.02, to: 0.9, b: 0.92, around: 14, edge: (k) => 1 - 0.25 * (k > 0.9 ? (k - 0.9) * 10 : 0) })],
     high: [
