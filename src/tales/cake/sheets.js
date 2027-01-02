@@ -126,7 +126,7 @@ export function sheets(S) {
         items.moon.position.set(2, 2.4, -7);
         cast.arc(items.moon.position, { x: 0.9, y: 3.75, z: -7 }, 2.4, 0, null, true);
         // High enough for the whole moon, above the crowns.
-        box(0.2, 1.75, 6.8, 5.8, [0.2, 1.7, 4.9, 6.4]);
+        box(0.2, 1.75, 6.8, 5.8, [0.55, 1.7, 5.4, 6.6]);
         for (const who of all) who.look([0.9, 3.75, -7]);
         stones.slice(0, 6).forEach((stone, i) => {
           later(L(13, 0.35 + i * 0.3), () => {
@@ -153,7 +153,7 @@ export function sheets(S) {
           go.gretel.go([along(4.4), along(3), along(1.6)], -2.4, 1.35);
           go.hans.go([along(5.6), along(4.2), along(2.9)], -2.4, 1.35);
         });
-        box(-0.5, 2, 6.6, 5.4, [-0.8, 1.8, 4.6, 6]);
+        box(-0.5, 2, 6.6, 5.4, [0.1, 1.75, 5.5, 6.6]);
       });
     },
 
