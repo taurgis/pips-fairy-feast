@@ -128,6 +128,8 @@ Mended in 026406d.
 ### C15. The shutter passes through Hans
 **FIG** · rank 2 · page 5 (house), 16–34 s, game and after it. Tablet, phone, calm.
 
+Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that commit.
+
 - See it: `npm run film -- cake 5 --from 16 --to 16.6 --every 0.3 --crop 0.62,0.25,0.38,0.75`
 - Wrong: The shutter flies straight through his face at 16.0 s, then hangs beside his arm and through his thigh and pouch until the end of the page. His full cheeks are two stuck-on balls with a line round them.
 - Should be: The piece arcs in front of him and lands in his hand, held before his belly with both hands, clear of the body. Full cheeks grow out of the face without a seam.
