@@ -126,21 +126,24 @@ export function sheets(S) {
 
     // through the window | through the keyhole | three bowls | three chairs | porridge | whose | asked Pip
     peek() {
-      go.goud.put(-1.9, 0.55, 1.9);
-      go.pip.put(2.5, 0.55, -1.2);
+      // Close by the window already, so that she stands at it while it is said.
+      go.goud.put(0.35, -0.2, 2.3);
+      go.pip.put(2.25, 0.55, -1.2);
       cast.sit('pip');
-      box(0.3, 1.4, 6.4, 3.4, [0.5, 1.35, 3.8, 3.6]);
-      later(0.1, () => go.goud.go([[0.2, -0.1], [WINDOW[0] - 0.05, -0.55]], 3.14, 1.2));
-      later(L(0, 1.4), () => {
-        goud.look([WINDOW[0], 1.4, -3]);
-        goud.want = { ...goud.want, pitch: 0.25 };
+      box(0.3, 1.4, 6.4, 3.4, [0.75, 1.35, 4.3, 3.6]);
+      later(0.05, () => go.goud.go([[WINDOW[0] - 0.45, -0.78]], 1.85, 1.7));
+      // On tiptoe, her hands on the sill and her face at the glass.
+      later(L(0, 0.35), () => {
+        // Along the glass, so that her face is seen from the side.
+        goud.look([WINDOW[0] + 1.2, 1.35, -0.9]);
+        goud.want = { upLz: 0.25, upRz: 0.25, upLx: 1.25, upRx: 1.25, elL: 0.35, elR: 0.35, hipY: 0.05, pitch: 0.12 };
         sound('soft');
       });
-      later(L(1, -0.5), () => {
+      later(L(1, 0.05), () => {
         goud.want = { upLz: 0.3, upRz: 0.3 };
-        go.goud.go([[0.4, -0.45], [DOOR.keyhole[0] + 0.12, -0.6]], 3.3, 1.3);
+        go.goud.go([[0.4, -0.5], [DOOR.keyhole[0] + 0.12, -0.6]], 3.3, 1.8);
       });
-      later(L(1, 0.9), () => {
+      later(L(1, 1.1), () => {
         goud.want = { ...goud.want, pitch: 0.55 };
         goud.look([DOOR.keyhole[0], DOOR.keyhole[1], -2]);
       });
@@ -156,6 +159,8 @@ export function sheets(S) {
         go.goud.put(DOOR.keyhole[0] + 0.1, -0.55, -0.6);
         go.pip.put(1.3, 0.35, -1);
         cast.sit('pip');
+        // Up straight again after the peeping.
+        goud.want = {};
         goud.look([1.3, 0.6, 0.35]);
         pip.look([DOOR.keyhole[0], 1.2, -0.6]);
         front.door(0, true);
