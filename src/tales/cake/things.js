@@ -58,13 +58,31 @@ export function moon() {
   return group;
 }
 
-/** The last heel of bread. */
-export function bread() {
-  return solid([ball([0, 0, 0], [0.14, 0.09, 0.1], '#c98a46'), ball([0.02, 0.03, 0], [0.11, 0.06, 0.09], '#e3b070')]);
+/** A bite out of one shoulder of the bread: what lies inside it is pushed back to its edge. */
+function bitten(v) {
+  const dx = v.x - 0.14;
+  const dy = v.y - 0.09;
+  const far = Math.hypot(dx, dy);
+  if (far < 0.08) {
+    v.x = 0.14 + (dx / far) * 0.08;
+    v.y = 0.09 + (dy / far) * 0.08;
+  }
 }
 
+/** The last heel of bread: a brown crust round the pale inside, cut towards +z, with a bite out of it. */
+export function bread() {
+  return solid([
+    ball([0, 0, 0], [0.17, 0.125, 0.12], '#a05a24', (v) => {
+      if (v.z > 0.03) v.z = 0.03;
+      bitten(v);
+    }),
+    ball([0, -0.005, 0.03], [0.138, 0.098, 0.022], '#f6e0ae', bitten),
+  ]);
+}
+
+/** A crumb, pale and uneven. */
 export function crumb() {
-  return solid([ball([0, 0.03, 0], [0.05, 0.035, 0.045], '#e3b070')]);
+  return solid([ball([0, 0.026, 0], [0.04, 0.03, 0.034], '#f8e4b6'), ball([0.032, 0.016, 0.018], 0.019, '#edcd8e')]);
 }
 
 /** A dry crust, which is all she gets. */

@@ -5,7 +5,11 @@
 
 import { bite } from '../../render/figures/bite.js';
 import { BELLS, BOUGH, ROOF, TREE } from './places/wood.js';
+import { HOLD } from './games/break.js';
 import { along, behind, TRAIL } from './places/path.js';
+
+/** The heel of bread is drawn a little larger than life, to be known at once. */
+const LOAF = 1.3;
 
 /** Where the two sit under the tree. */
 export const SLEEP = Object.freeze({ hans: [TREE.x - 0.62, TREE.z + 0.75], gretel: [TREE.x + 0.55, TREE.z + 0.78], pip: [TREE.x + 1.55, TREE.z + 1.25], y: -0.22 });
@@ -14,6 +18,20 @@ export const SLEEP = Object.freeze({ hans: [TREE.x - 0.62, TREE.z + 0.75], grete
 export function sheets(S) {
   const { hans, gretel, father, pip, go, cast, items, stones, birds, places, later, box, L, long, sound, dim } = S;
   const all = [hans, gretel];
+  /** The heel of bread before Hansel's chest, between both hands, wherever he walks. */
+  const holdBread = () => {
+    cast.drop(items.loaf, [0, 0, 0]);
+    items.loaf.scale.setScalar(LOAF);
+    const place = () => {
+      const p = hans.group.position;
+      const a = hans.group.rotation.y;
+      // A little to the side of the camera too, or his own arm hides it.
+      items.loaf.position.set(p.x + Math.sin(a) * 0.4, p.y + 0.9, p.z + Math.cos(a) * 0.3 + 0.16);
+      items.loaf.rotation.y = a * 0.35;
+    };
+    place();
+    cast.posed(place);
+  };
 
   return {
     // There was | two children | no bread | berries | said Gretel | Pip too | pebbles | one…six | the moon | home
@@ -33,8 +51,8 @@ export function sheets(S) {
         gretel.hop(0.14);
       });
       later(L(2), () => {
-        cast.hold('hans', items.loaf);
-        hans.want = { upRx: 0.9, elR: 0.5, headP: 0.2 };
+        holdBread();
+        hans.want = { ...HOLD, headP: 0.2 };
         father.do('shake');
         gretel.look([-1.3, 0.7, -0.4]);
       });
@@ -146,21 +164,36 @@ export function sheets(S) {
       box(-0.6, 1.1, 6.4, 3.2, [-0.8, 1.15, 4.3, 4]);
       go.hans.go([[-0.9, 0.9], [0.95, 0.85]], 1, 0.7);
       go.gretel.go([[-2, 1.05], [-0.55, 1.05]], 1.2, 0.7);
-      go.pip.go([[-3.35, 1.3], [-1.9, 1.4]], 1.4, 0.75);
+      // Pip stays behind: the crumbs and later the birds are in front of him.
+      go.pip.go([[-3.35, 1.3], [-2.55, 0.8]], 1.4, 0.75);
+      holdBread();
+      hans.want = { ...HOLD };
       items.crumbs.forEach((one, i) => {
-        later(L(0, 1.6 + i * 0.55), () => {
-          const p = hans.group.position;
-          cast.drop(one, [p.x - 0.2, 0.75, p.z + 0.25]);
-          cast.arc(one.position, { x: p.x - 0.45, y: 0, z: p.z + 0.35 + (i % 2) * 0.12 }, 0.45, 0.25);
-          if (i % 2 === 0) hans.do('give');
+        // A pinch off the heel, which gets smaller, and a toss to the side of the path.
+        later(L(0, 1.35 + i * 0.55), () => {
+          hans.want = { ...HOLD, upRx: 0.95, elR: 1.15, headP: 0.2 };
         });
+        later(L(0, 1.6 + i * 0.55), () => {
+          hans.want = { ...HOLD, upRx: 0.55, elR: 0.3, upRz: 0.35, twR: 0 };
+          items.loaf.scale.setScalar(LOAF * (1 - (i + 1) * 0.07));
+          const p = hans.group.position;
+          cast.drop(one, items.loaf.position.toArray());
+          one.rotation.y = i * 1.7;
+          cast.arc(one.position, { x: p.x - 0.35, y: 0, z: p.z + 0.72 + (i % 2) * 0.12 }, 0.45, 0.25);
+        });
+      });
+      // The last of it is gone.
+      later(L(0, 5.4), () => {
+        items.loaf.visible = false;
+        hans.want = {};
       });
       const eaters = [birds.one, birds.two, birds.three];
       later(L(2, -0.4), () => {
         eaters.forEach((bird, i) => {
           bird.group.visible = true;
-          bird.put([-4 + i * 0.4, 3 + i * 0.3, -1.2], 1.2);
-          bird.fly([-2 + i * 0.75, 0, 1.5 + (i % 2) * 0.15], 1.1 + i * 0.2);
+          bird.put([-2.6 + i * 0.65, 4.2 + i * 0.2, 2.4], 1.2);
+          // Down on free ground in front of everybody, where the crumbs lie.
+          bird.fly([-1.3 + i * 0.65, 0, 1.7 + (i % 2) * 0.12], 1.1 + i * 0.2);
         });
         sound('yip');
       });
@@ -175,11 +208,12 @@ export function sheets(S) {
         }));
       });
       later(L(4, -0.2), () => {
-        hans.look([-1.4, 0, 1.3]);
-        gretel.look([-1.4, 0, 1.3]);
+        hans.look([-0.6, 0, 1.65]);
+        gretel.look([-0.6, 0, 1.65]);
         hans.do('gasp');
         pip.setPose('oops');
-        eaters.forEach((bird, i) => bird.fly([3 + i, 3.4 + i * 0.3, -3], 1.6));
+        // Steeply up and away to the left, over Pip's head.
+        eaters.forEach((bird, i) => bird.fly([-4.6 - i * 0.5, 5.2 + i * 0.3, 1.7], 1.6));
         box(0, 1.15, 5.4, 3, [-0.1, 1.2, 3.8, 3.8]);
       });
       later(L(6, -0.3), () => {
