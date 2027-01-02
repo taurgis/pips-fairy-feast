@@ -91,7 +91,7 @@ export function hans() {
     // A little under the others' size: two children side by side must not knock heads.
     headSize: 0.96,
     face: { iris: '#4b7a3a', jaw: 0.03 },
-    manner: { quick: 1.1, stride: 0.82, out: 0.08 },
+    manner: { quick: 1.1, stride: 0.62, out: 0.08 },
     wear: sparing() ? { trim: backHair(hair) } : { head: backHair(hair) },
     also: ({ head, torso, legs, fall, pelvis }) => {
       const [left, right] = [-1, 1].map((s) => {
@@ -193,7 +193,7 @@ export function gretel() {
     headSize: 0.96,
     // The kerchief lies over her ears.
     face: { iris: '#5b3a24', lash: 0.35, ears: false },
-    manner: { quick: 1.18, stride: 0.76, out: 0.14 },
+    manner: { quick: 1.18, stride: 0.56, out: 0.14 },
     wear: sparing() ? { head: kerchief(), trim: [...dots(), ...napeHair(hair)] } : { head: [...kerchief(), ...napeHair(hair)], trim: dots() },
     also: ({ head, torso, arms, fall, pelvis }) => {
       // The red string of her apron.
