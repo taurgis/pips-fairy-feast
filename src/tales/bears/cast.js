@@ -342,7 +342,7 @@ export function createCast(scene, { preset, sound, calm }) {
         puff = 0.32;
         for (const who of steaming) {
           const b = things.bowls[who];
-          if (b.visible) fx.steam([b.position.x, b.position.y + b.userData.high + 0.06, b.position.z]);
+          if (b.visible) fx.wisp([b.position.x, b.position.y + b.userData.high + 0.06, b.position.z]);
         }
       }
       for (const a of arcs) {

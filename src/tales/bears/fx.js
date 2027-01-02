@@ -59,15 +59,20 @@ function pool(scene, shape, { colour, n, opacity = 1, spin = false, swell = fals
 /** @param {import('three').Object3D} scene */
 export function createFx(scene) {
   const steam = pool(scene, cloudShape(1), { colour: '#ffffff', n: 36, opacity: 0.55, swell: true });
+  const wisps = pool(scene, cloudShape(1), { colour: '#ffffff', n: 18, opacity: 0.28, swell: true });
   const dust = pool(scene, cloudShape(1), { colour: '#fff1d8', n: 30, opacity: 0.85, swell: true });
   const stars = pool(scene, new OctahedronGeometry(1), { colour: '#ffd24d', n: 40, spin: true });
   const chips = pool(scene, new BoxGeometry(1, 0.35, 0.3), { colour: '#c78a52', n: 16, spin: true });
-  const all = [steam, dust, stars, chips];
+  const all = [steam, wisps, dust, stars, chips];
   const rnd = (a, b) => a + Math.random() * (b - a);
   return {
     /** One wisp of steam from `at`; `big` for steam from somebody's ears. */
     steam(at, big = 1, way = [0, 0.45, 0]) {
       steam.emit([at[0] + rnd(-0.04, 0.04), at[1], at[2]], [way[0] + rnd(-0.06, 0.06), way[1], way[2]], 0.075 * big, 1.6);
+    },
+    /** The soft steam of a bowl: straight up, and gone before it reaches a chin. */
+    wisp(at) {
+      wisps.emit([at[0] + rnd(-0.04, 0.04), at[1], at[2]], [0, 0.2, 0], 0.1, 1.3);
     },
     stars(at, n = 14) {
       for (let i = 0; i < n; i += 1) {
