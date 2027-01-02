@@ -12,10 +12,10 @@ import { reseed, rnd, still } from './parts.js';
 
 /** Where along the depth the barrel is, and the things are, in metres of road. */
 export const NEAR = 1;
-export const HAY = 8;
-export const WASH = 16;
+export const HAY = 3;
+export const WASH = 5;
 /** Where the wolf is coming up: beyond both, so that the barrel has them on when it gets there. */
-export const WOLF_AT = 25;
+export const WOLF_AT = 12;
 /** Stones in the road: how far down, and how far from its middle. */
 export const BUMPS = Object.freeze([[4.5, -0.45], [12, 0.55], [20.5, -0.3]]);
 /** Where the road ends, at home. */
@@ -89,17 +89,6 @@ function washing() {
   return { group: g, shirt: one };
 }
 
-/** A frog, sitting. */
-function frog() {
-  return solid(
-    [
-      ball([0, 0.17, 0], [0.22, 0.17, 0.2], '#5bb04a'),
-      ...[-1, 1].flatMap((s) => [ball([s * 0.11, 0.33, 0.07], 0.08, '#5bb04a'), ball([s * 0.19, 0.07, -0.02], [0.1, 0.07, 0.17], '#4a9a3c')]),
-    ],
-    [-1, 1].map((s) => flat([s * 0.11, 0.35, 0.14], [0.03, 0.035, 0.02], '#23303a')),
-  );
-}
-
 /** A wooden signpost with an arrow, on its own foot, so that it can fall. */
 function signpost() {
   return solid([
@@ -110,8 +99,7 @@ function signpost() {
 }
 
 /**
- * What happens beside the road as the barrel comes by: a hen flies up, a sign falls over, a frog jumps
- * across. Each starts when it is `AHEAD` metres in front and takes its own time.
+ * What happens beside the road as the barrel comes by: a hen flies up and a sign falls over. Each starts when it is `AHEAD` metres in front and takes its own time.
  */
 const AHEAD = 4.5;
 
@@ -119,9 +107,7 @@ function sights(track, sound) {
   const bird = hen();
   bird.group.scale.setScalar(1.5);
   const sign = signpost();
-  const jumper = frog();
-  jumper.scale.setScalar(2);
-  track.add(bird.group, sign, jumper);
+  track.add(bird.group, sign);
   const list = [
     {
       d: 6,
@@ -142,15 +128,6 @@ function sights(track, sound) {
         const bounce = t > 0.7 && t < 1.2 ? Math.sin(((t - 0.7) / 0.5) * Math.PI) * 0.18 : 0;
         sign.position.set(bend(11) + 1.75, 0, -11);
         sign.rotation.z = -(k * k * 1.42 - bounce);
-      },
-    },
-    {
-      d: 19,
-      cry: 'boing',
-      place(t) {
-        const k = Math.min(1, t / 0.9);
-        jumper.position.set(bend(19) - 1.6 + k * 3.3, Math.sin(k * Math.PI) * 1.5, -19);
-        jumper.rotation.y = k < 1 ? 1.2 : 0;
       },
     },
   ];
@@ -191,6 +168,8 @@ export function hill(sound) {
   const passing = sights(track, sound);
   passing.reset();
   let down = 0;
+  /** Who stands on the road and goes down it with the road. */
+  let guest = null;
   const fly = flutterers();
   g.add(fly.object);
 
@@ -198,6 +177,18 @@ export function hill(sound) {
     group: g,
     hay,
     shirt: wash.shirt,
+    /** Puts `actor` on the road itself: from then on its places are places on the road. */
+    take(actor) {
+      guest = actor.group;
+      track.add(guest);
+    },
+    /** Gives it back to `home`, out in the world again. */
+    leave(home) {
+      if (!guest) return;
+      guest.position.z += track.position.z;
+      home.add(guest);
+      guest = null;
+    },
     /** The barrel is `s` metres down the road. */
     at(s) {
       down = s;

@@ -119,6 +119,7 @@ export function createSet(theatre, sound) {
     places.field.reset();
     places.fair.leave(scene);
     places.fair.reset();
+    places.hill.leave(scene);
     places.hill.reset();
     cast.clear();
     background.set(SKY);

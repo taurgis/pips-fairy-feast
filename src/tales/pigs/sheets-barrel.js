@@ -111,20 +111,27 @@ export function barrelSheets(S) {
       places.hill.at(0);
       barrel.visible = true;
       barrel.position.set(0, middle(0), NEAR);
-      box(0, 1.15, 5.4, 3.8, [0, 1.1, 4.6, 3.4]);
+      const whole = () => box(0, 1.15, 5.4, 3.8, [0, 1.1, 4.6, 3.4]);
+      whole();
       for (const [who, [x, z, turn]] of Object.entries(before)) go[who].put(x, z, turn);
       cast.sit('pip');
       // Far down the road, and coming up.
-      const far = [bend(WOLF_AT) + 0.2, NEAR - WOLF_AT];
-      go.wolf.put(far[0], far[1] - 3, 0);
-      const coming = [far[0], 1.2, far[1]];
+      const spot = (d) => [bend(d) + 0.2, -d];
+      places.hill.take(wolf);
+      go.wolf.put(...spot(WOLF_AT + 4.5), 0);
+      const coming = [bend(WOLF_AT) + 0.2, 1.2, NEAR - WOLF_AT];
       later(L(0, 0.4), () => {
         pigs.forEach((p) => p.look(coming));
         pip.look(coming);
       });
+      // A look at him from close by, as he comes round the bend.
       later(L(1, -0.4), () => {
-        go.wolf.go([far], 0, 1.6);
+        box(1.5, 3.1, 2.2, 1, [1.5, 3.1, 1.2, 1]);
+        go.wolf.go([spot(WOLF_AT)], 0, 2.4);
         sound('growl');
+      });
+      later(L(2, -0.5), () => {
+        whole();
         p1.do('shiver');
       });
       later(L(2, -0.2), () => {
