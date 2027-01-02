@@ -8,7 +8,7 @@ import { dome, loft, strand } from './loft.js';
 import { ball, flat, placed, rope, solid, sparing } from './shapes.js';
 
 const { sin, cos, max, sqrt, sign, exp, PI } = Math;
-export const R = 0.4;
+const R = 0.4;
 const INK = '#1d3b40';
 const LINE = '#4a2c22';
 
