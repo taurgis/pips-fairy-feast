@@ -133,7 +133,7 @@ These change the taste of a page more than they mend it. What stands here holds 
 
 | Finding | What is done | |
 | --- | --- | --- |
-| B10 where Goldilocks sleeps | A small lit house close by, where she waves from the window and the light goes out | asked |
+| B10 where Goldilocks sleeps | A small lit house close by, where she waves from the window and the light goes out | chosen by the owner, 2027-01-02 |
 | F15 the magic that breaks | In the hall only her gown loses something at each stroke. The coach changes once, outside, before the castle | asked |
 | C12 the witch with soot | Large smudges on face and hands, with clean rings where her glasses were. Never one even dark skin | asked |
 | R4 the four questions | Ears, eyes, hands and mouth really grow, one by one, funny and not frightening | shown to the owner |
