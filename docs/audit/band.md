@@ -145,6 +145,8 @@ Mended in 686dcc7. One leap is left, on page 1; elsewhere Pip is glad on the spo
 - Likely cause: pips-engine/src/fox/Pip.js line 16 (`cheer` becomes `jump`) and its calm handling: the first key of the leap is held. Not read further.
 - Shared: yes.
 
+Mended in 63dbb1e: with calm motion pips-engine 0.53.0 shows one glad sit instead of the leap held still.
+
 ### M15. The robber walks in through the wall while the door stays shut
 **BAND-C** · rank 2 · page 10 (midnight), 1.5 to 4.5 s, sentence 1 ("kwam er een rover terug"); tablet, phone, calm.
 

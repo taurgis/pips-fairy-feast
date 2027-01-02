@@ -63,6 +63,8 @@ Mended in 6bd6e3d.
 - Likely cause: src/tales/cake/games/leaves.js:82 `pip.setPose('tired')`. In pips-engine src/fox/gestures.js:251 the comment promises "tail round to his nose", but in the picture it does not come round; not sure whether the calm lying pose in src/fox/mood.js:116 wins over it. Check first if another tale shows the curled pose properly.
 - Shared: yes (pose of Pip in pips-engine)
 
+Mended in 63dbb1e: the sleeping pose of pips-engine 0.53.0 draws the tail over his nose.
+
 ### C7. The bird does not sit on the roof
 **CAKE-A** · rank 1 · page 4 (bird), 22.5–25.5 s, last sentence. Tablet, phone, calm.
 
