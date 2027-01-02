@@ -272,8 +272,8 @@ export function sheets(S) {
     // morning, a white bird | so beautiful | we must go | whispered | flew and waited | again | to a roof
     bird() {
       const { wood } = places;
-      // The house of cake stands there from the start, behind the bushes.
-      wood.reset(['bough', 'bells', 'owl', 'house', 'curtain'], 'dawn');
+      // The house of cake is hidden until the bird sets off for it.
+      wood.reset(['bough', 'bells', 'owl', 'curtain'], 'dawn');
       go.hans.put(-2.2, 0.35, 0.75);
       go.gretel.put(-1.05, 0.05, 0.6);
       go.pip.put(2.3, 1.5, -0.9);
@@ -301,6 +301,7 @@ export function sheets(S) {
       const flights = [[L(4, -0.1), [2.6, 2.1, -1.6]], [L(5, -0.1), [3.4, 2.4, -2.8]], [L(6, -0.2), [ROOF[0] + 0.1, ROOF[1] + 0.03, ROOF[2]]]];
       flights.forEach(([when, to], i) => {
         later(when, () => {
+          if (i === 0) wood.house.group.visible = true;
           if (i === 0) wood.curtain.forEach((half, n) => cast.arc(half.position, { x: half.position.x + (n ? 2.1 : -2.1), y: 0, z: half.position.z }, 1.5, 0, undefined, true));
           white.fly(to, i === 2 ? 1.6 : 1.1);
           sound(`tune${3 + i}`);
