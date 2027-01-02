@@ -21,6 +21,8 @@ On a machine with four cores and no graphics card a take takes about twenty seco
 6. **Build** (`build3.py`, on top of `build2.py`): one mp3 a page, the time of every word and sentence, and how loud it is 25 times a second (mouths and hands move on that). In the game the times go to `src/tales/<tale>/voice/nl.json`.
 7. **The owner hears it** before it goes online.
 
+**A sentence that changes later** is read alone, and the rest of the page stays as the owner heard it. A built page has digital silence between its clips: cut there, put the new take in its place at the loudness of the old one, and keep the silence around it. Then move the times of what comes after, time the new words from the take itself, and work out the loudness string of the whole page again.
+
 **A short line on its own** is said while a page waits (`story.aside`): who looks out of a house asks who that is, from `public/voice/<tale>/<language>/los/`. It is said only when nothing else is being read, and the page goes on afterwards.
 
 ## What goes wrong, and how to hear it
