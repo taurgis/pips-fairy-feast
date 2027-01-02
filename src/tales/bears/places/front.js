@@ -3,7 +3,7 @@
  * below and one in the gable, a drainpipe, and soft moss under the upper window.
  */
 
-import { Group, Mesh, MeshBasicMaterial } from 'three';
+import { Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D } from 'three';
 import { ball, block, flat, loop, plank, rod, rope, solid } from '../../../render/figures/shapes.js';
 import { cloudShape } from '../../../render/cloud.js';
 import { createLand } from '../../../render/land/land.js';
@@ -185,8 +185,8 @@ function inside() {
     const at = [left + 0.17 + (i % 3) * 0.33 + (Math.floor(i / 3) % 2) * 0.12, 0.98 + Math.floor(i / 3) * 0.28, 0.008];
     paper.push(flat(at, [0.028, 0.028, 0.002], '#e98a92'), flat([at[0], at[1] - 0.05, at[2]], [0.014, 0.03, 0.002], '#8fb572'));
   }
-  const wall = new Group();
-  for (const shape of paper) wall.add(new Mesh(shape, new MeshBasicMaterial({ vertexColors: true, toneMapped: false })));
+  // One thing to draw, and unlit, as paper in the shade of a room.
+  const wall = solid([], paper);
   // The table comes in from the left, with the large bowl on it; all pressed flat against the wall.
   const table = solid([
     plank([left + 0.31, 0.78, 0.1], [0.6, 0.09, 0.4], '#fff3cf', 0.02),
@@ -197,24 +197,31 @@ function inside() {
     ...[0, 1, 2, 3].map((i) => flat([left + 0.09 + i * 0.15, 0.73, 0.32], [0.05, 0.05, 0.004], '#e98a92')),
   ]);
   table.scale.z = 0.12;
-  const puffs = [0, 1, 2].map(() => new Mesh(cloudShape(1), new MeshBasicMaterial({ color: '#ffffff', vertexColors: true, toneMapped: false })));
+  const puffs = new InstancedMesh(cloudShape(1), new MeshBasicMaterial({ color: '#ffffff', vertexColors: true, toneMapped: false }), 3);
+  puffs.frustumCulled = false;
+  const one = new Object3D();
   const group = new Group();
   const held = new Group();
   held.position.z = WALL + 0.001;
-  held.add(wall, table, ...puffs);
+  held.add(wall, table, puffs);
   const light = new Mesh(block([x + 0.08, 0.098, WALL + 0.34], [w * 0.92, 0.004, 0.42], '#ffd98a', 0.001), new MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true, opacity: 0, depthWrite: false }));
   group.add(held, light);
   return {
     group,
     /** @param {number} t @param {boolean} calm @param {number} open how far the door stands open */
     update(t, calm, open) {
+      // Behind a shut door there is nothing to draw.
+      group.visible = open > 0.02;
       light.material.opacity = open * 0.5;
-      puffs.forEach((p, i) => {
+      for (let i = 0; i < 3; i += 1) {
         const k = calm ? (i + 1) / 4 : (t * 0.4 + i / 3) % 1;
-        p.position.set(left + 0.3 + Math.sin(k * 5) * 0.05, 1.08 + k * 0.4, 0.03);
+        one.position.set(left + 0.3 + Math.sin(k * 5) * 0.05, 1.08 + k * 0.4, 0.03);
         const size = 0.025 + Math.sin(Math.PI * k) * 0.055;
-        p.scale.set(size, size, size * 0.2);
-      });
+        one.scale.set(size, size, size * 0.2);
+        one.updateMatrix();
+        puffs.setMatrixAt(i, one.matrix);
+      }
+      puffs.instanceMatrix.needsUpdate = true;
     },
   };
 }
@@ -233,13 +240,17 @@ function lantern() {
     ...[-0.11, 0.11].map((dx) => block([x + dx, y + 0.06, z + 0.07], [0.03, 0.3, 0.03], iron, 0.012)),
     block([x, y - 0.12, z], [0.28, 0.06, 0.24], iron, 0.025),
   ]));
-  const warm = (shape, opacity) => new Mesh(shape, new MeshBasicMaterial({ color: '#ffd27a', vertexColors: false, toneMapped: false, transparent: true, opacity, depthWrite: false }));
-  group.add(
-    warm(flat([x, y + 0.05, -1.0], [0.34, 0.34, 0.004], '#ffffff'), 0.34),
-    warm(flat([x, y + 0.02, -1.003], [0.48, 0.5, 0.004], '#ffffff'), 0.12),
-    warm(flat([x, y, -1.005], [0.64, 0.68, 0.004], '#ffffff'), 0.1),
-    warm(block([x - 0.3, 0.112, -0.62], [0.86, 0.004, 0.46], '#ffffff', 0.001), 0.3),
-  );
+  // Rings of one pale light, one over the other: brightest by the glass.
+  const glow = solid([], [
+    flat([x, y + 0.05, -1.0], [0.34, 0.34, 0.004], '#ffd27a'),
+    flat([x, y + 0.02, -1.003], [0.48, 0.5, 0.004], '#ffd27a'),
+    flat([x, y, -1.005], [0.64, 0.68, 0.004], '#ffd27a'),
+    block([x - 0.3, 0.112, -0.62], [0.86, 0.004, 0.46], '#ffd27a', 0.001),
+  ]);
+  glow.traverse((part) => {
+    if (part instanceof Mesh) part.material = new MeshBasicMaterial({ color: '#ffd27a', toneMapped: false, transparent: true, opacity: 0.16, depthWrite: false });
+  });
+  group.add(glow);
   return group;
 }
 
