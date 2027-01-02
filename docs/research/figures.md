@@ -133,7 +133,8 @@ Checked on the trial: lint without errors, types, licences, the iOS 15 lint, the
 - Not done: the other browser tests, a real iPad, Safari, a child.
 - Mended in K0: a short skirt or a coat lies over the lap in place of standing up or splitting (`brief` in `body-move.js`), and the hair of the women is drawn up in strands behind, so that it is no smooth helmet.
 - Mended in K1: the hunter has a new body too (`tales/red/hunter.js`), with the hat, coat and beard he had.
-- `npm run moves -- red` with K1: as many jumps as before. Red, her mother, grandmother and the hunter slide a little more on some pages (up to 0.2 m over a whole page): feet that settle by 3 mm a picture while they stand.
+- `npm run moves -- red` with K1: as many jumps as before. Red, her mother, grandmother and the hunter slide a little more on some pages (up to 0.2 m over a whole page). Looked at picture by picture: for Red and the hunter it is nearly always a foot that is just lifted or set down, still within the tool's 2 cm of the ground, and about 5 mm a time while Red stands. Grandmother has a few runs of up to 2 cm on page 12, under a dress that hides most of her feet. Leave it, and leave the limit of the tool as it is.
+- Open for Red, and older than K1: on page 10, at about 5 s, the hunter is in the doorway from one picture to the next (`tales/red/sheets-end.js`). He cannot walk in from behind the wall: the outdoors is a flat picture just in front of it, and he would come through in pieces. It needs depth behind the door, or another way in.
 
 ## 6. The packages
 For one tale at a time, **after** that tale's own fixes from [`audit/pictures.md`](../audit/pictures.md), because they touch the same files. K0 first. K1 to K5 can go side by side. Show the owner the figures of each package at rest and moving before they go live; not again what was chosen already.
