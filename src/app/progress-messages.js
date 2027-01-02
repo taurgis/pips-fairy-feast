@@ -1,4 +1,4 @@
-/** @file The words of “How it is going” itself. Dutch and English until T11 brings the other languages. */
+/** @file The words of “How it is going” itself. Dutch, English and French until T11 brings the other languages. */
 
 import { registerMessages } from '../i18n/index.js';
 
@@ -11,6 +11,15 @@ registerMessages('progress', {
     askWolfMore: 'Let your child tell it. In every tale the wolf learns to ask a little better.',
     askAny: 'Which tale shall we read together?',
     askAnyMore: 'Let your child choose a house in the wood.',
+  },
+  fr: {
+    read: 'Contes lus',
+    times: 'Cette semaine',
+    timesHelp: 'Combien de fois un conte a été lu jusqu’au bout ces sept derniers jours.',
+    askWolf: 'Qu’a appris le loup ?',
+    askWolfMore: 'Laissez votre enfant le raconter. Dans chaque conte, le loup apprend à demander un peu mieux.',
+    askAny: 'Quel conte lisons-nous ensemble ?',
+    askAnyMore: 'Laissez votre enfant choisir une maison dans le bois.',
   },
   nl: {
     read: 'Sprookjes gelezen',

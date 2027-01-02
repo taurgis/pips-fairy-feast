@@ -1,4 +1,4 @@
-/** @file The words of the book. Dutch and English until T11 brings the other languages. */
+/** @file The words of the book. Dutch, English and French until T11 brings the other languages. */
 
 import { registerMessages } from '../../i18n/index.js';
 
@@ -6,6 +6,10 @@ const BOOK = {
   en: {
     home: 'To the wood', play: 'Read aloud or stop', back: 'Page before',
     next: 'Next page', anew: 'From the beginning', picture: 'The picture of the story. Tap the figures.',
+  },
+  fr: {
+    home: 'Vers le bois', play: 'Écouter ou arrêter', back: 'Page d’avant',
+    next: 'Page suivante', anew: 'Recommencer', picture: 'Le dessin de l’histoire. Touche les personnages.',
   },
   nl: {
     home: 'Naar het bos', play: 'Voorlezen of stoppen', back: 'Vorig blad',

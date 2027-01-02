@@ -4,6 +4,7 @@
  */
 
 import { registerMessages } from '../../i18n/index.js';
+import west from './text-west.js';
 
 const CAKE = {
   en: {
@@ -14,7 +15,7 @@ const CAKE = {
     home_3: 'But they had almost no bread left.',
     home_4: '“We are going to look for berries,”',
     home_5: 'said Gretel.',
-    home_6: 'And Pip went along. He gave his pan of porridge to Dad.',
+    home_6: 'And Pip went along. He gave his pot of porridge to Dad.',
     home_7: 'Hansel dropped white pebbles on the path.',
     home_8: 'One,',
     home_9: 'two,',
@@ -54,7 +55,7 @@ const CAKE = {
     house_6: 'And one more.',
     house_7: '“Nibble, nibble, little mouse.',
     house_8: 'Who is nibbling at my house?”',
-    house_9: '“The wind, the wind, the heaven’s child,”',
+    house_9: '“The wind, the wind, the heaven-born wind,”',
     house_10: 'called Hansel and Gretel.',
     witch_1: 'Then the door opened.',
     witch_2: 'There stood an old witch, with a crooked nose and glasses.',
@@ -99,7 +100,7 @@ const CAKE = {
     oven_12: 'But the witch was stuck.',
     oven_13: '“Who will open up?”',
     oven_14: 'she called.',
-    oven_15: '“The wind, the wind, the heaven’s child!”',
+    oven_15: '“The wind, the wind, the heaven-born wind!”',
     key_1: 'Gretel opened the cage, and Hansel danced out.',
     key_2: 'And in the cupboard stood a chest full of pearls.',
     key_3: 'They took that with them.',
@@ -125,7 +126,7 @@ const CAKE = {
     back_10: 'And there, behind the trees, stood their own house.',
     feast_1: 'There stood Dad!',
     feast_2: 'He had looked everywhere.',
-    feast_3: 'Pip’s pan of porridge was still on the table.',
+    feast_3: 'Pip’s pot of porridge was still on the table.',
     feast_4: 'And with all those pearls they were never hungry again.',
     feast_5: 'And the witch?',
     feast_6: 'She called until the wolf came by.',
@@ -274,4 +275,4 @@ const CAKE = {
   },
 };
 
-registerMessages('cake', CAKE);
+registerMessages('cake', { ...CAKE, ...west });

@@ -4,6 +4,7 @@
  */
 
 import { registerMessages } from '../../i18n/index.js';
+import west from './text-west.js';
 
 const PIGS = {
   en: {
@@ -12,7 +13,7 @@ const PIGS = {
     home_1: 'Once upon a time there were three little pigs.',
     home_2: 'They grew big, and their little house grew too small.',
     home_3: '“Go and build a house of your own,”',
-    home_4: 'said mum.',
+    home_4: 'said Mum.',
     home_5: '“And look out for the wolf!”',
     home_6: '“I will take straw,”',
     home_7: 'said the first little pig.',
@@ -55,7 +56,7 @@ const PIGS = {
     turnips_3: '“Little pigs, I know where lovely turnips grow.',
     turnips_4: 'Shall we go together?',
     turnips_5: 'Tomorrow at six?”',
-    turnips_6: '“All right, at six”,',
+    turnips_6: '“All right, at six,”',
     turnips_7: 'said the third little pig.',
     turnips_8: 'But the little pigs went at five.',
     turnips_9: 'Plop!',
@@ -64,22 +65,22 @@ const PIGS = {
     late_1: 'At six the wolf stood at the door.',
     late_2: '“Little pigs, are you ready?”',
     late_3: '“Ready?',
-    late_4: 'We are back already!”,',
+    late_4: 'We are back already!”',
     late_5: 'called the third little pig.',
     late_6: '“And the soup is nearly gone.”',
     late_7: 'The wolf was cross.',
     late_8: 'But he did not let it show.',
-    late_9: '“Then I know a tree full of apples”,',
+    late_9: '“Then I know a tree full of apples,”',
     late_10: 'he said.',
     late_11: '“Tomorrow at five?”',
-    late_12: '“All right, at five”,',
+    late_12: '“All right, at five,”',
     late_13: 'said the second little pig.',
     apples_1: 'The little pigs went at four.',
     apples_2: 'They climbed high up in the tree.',
     apples_3: 'But this time the wolf was early too!',
     apples_4: '“Well, little pigs.',
     apples_5: 'Are they nice apples?”',
-    apples_6: '“Very nice!”,',
+    apples_6: '“Very nice!”',
     apples_7: 'said the second little pig.',
     apples_8: '“Here, catch!”',
     apples_9: 'The apple rolled and rolled, and the wolf ran after it.',
@@ -282,4 +283,4 @@ const PIGS = {
   },
 };
 
-registerMessages('pigs', PIGS);
+registerMessages('pigs', { ...PIGS, ...west });
