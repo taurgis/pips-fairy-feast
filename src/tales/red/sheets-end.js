@@ -238,7 +238,7 @@ export function ending(S) {
       later(L(1, 0.4), () => grandma.look(seen(red)));
       // They step aside before he jumps up: she goes round by the back, and is past when he comes down.
       later(L(2, -1.6), () => {
-        go.grandma.go([[-0.5, -1.38], [1.45, -1.6], [2.3, -0.1], [CHAIR[0], CHAIR[1]]], CHAIR[2], 1.5);
+        go.grandma.go([[-0.5, -1.38], [1.45, -1.6], [2.15, -0.2], [CHAIR[0], CHAIR[1]]], CHAIR[2], 1.5);
         go.red.go([[-0.85, 0.6]], 0.6, 1.2);
         go.pip.go([[0, 1.75], [-1.6, 1.65]], 0.7, 2.4);
       });

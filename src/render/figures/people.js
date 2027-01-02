@@ -358,7 +358,7 @@ export const redHood = () =>
     hair: '#7b4a2b',
     braids: true,
     shoes: '#8a2b2b',
-    manner: { quick: 1.15, stride: 0.62 },
+    manner: { quick: 1.15, stride: 0.62, hang: 0.18 },
   });
 
 export const mother = () =>
@@ -368,7 +368,7 @@ export const mother = () =>
     apron: '#fff6e4',
     hair: '#7b4a2b',
     bun: true,
-    manner: { quick: 0.95, stride: 0.6 },
+    manner: { quick: 0.95, stride: 0.6, hang: 0.22 },
   });
 
 /** @param {Partial<Parameters<typeof person>[0]>} [more] */
@@ -382,6 +382,6 @@ export const grandmother = (more) =>
     gown: true,
     shawl: '#9a6fb0',
     shoes: '#d77a94',
-    manner: { quick: 0.8, stride: 0.42, stoop: 0.09 },
+    manner: { quick: 0.8, stride: 0.42, stoop: 0.09, hang: 0.16 },
     ...more,
   });

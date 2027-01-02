@@ -184,6 +184,7 @@ export const GESTURES = {
   /** Handing something over with both hands, bending forward. */
   give: {
     long: 2.2,
+    handsOver: true,
     move(W, t) {
       const k = during(t, 0, 0.45, 1.5, 2.1);
       W.pitch += 0.3 * k;
@@ -308,6 +309,15 @@ export const GESTURES = {
   /** Both hands under her nose, eyes shut: how good it smells. */
   smell: {
     long: 2.6,
+    // With a basket she bows her head over it, and brings it before her, under her chin.
+    carry(W, t) {
+      const k = during(t, 0, 0.5, 1.9, 2.5);
+      W.upLx -= 0.12 * k;
+      W.elL -= 0.1 * k;
+      W.twL += 0.75 * k;
+      W.pitch += 0.14 * k;
+      W.headP += 0.1 * k;
+    },
     move(W, t) {
       const k = during(t, 0, 0.5, 1.9, 2.5);
       const breath = during(t, 0.6, 1.1, 1.5, 1.9);
