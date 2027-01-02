@@ -17,6 +17,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 ### C2. The witch does not bend into the oven
 **CAKE-B** · rank 1 · page 9 (oven), 15.5–19.5 s, "En de heks boog zich diep in de oven". Tablet, calm; on the phone her head and hat are also cut off by the right edge.
 
+Mended in d1a6630.
+
 - See it: `npm run film -- cake 9 --from 16 --to 19 --every 1.5 --crop 0.5,0.25,0.5,0.75`
 - Wrong: She folds over with her back to us and her head against the right pillar, outside the opening. Only at the first push does she jump into the mouth of the oven. This is the one sentence the whole page is built for.
 - Should be: The hat bumps against the rim and falls to the floor (that is meant, and good). Head and both arms disappear into the dark mouth of the oven; only her back, frilly behind and legs stay outside, seen half from the side. The push then only has to slide her further in. On the phone the whole oven mouth is in the picture.
@@ -24,6 +26,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 
 ### C3. The bone floats
 **CAKE-B** · rank 1 · page 8 (bone), 15.4–24 s, "Bah... Nog veel te mager!" and "En zo ging het elke dag". Tablet, phone, calm.
+
+Mended in d1a6630.
 
 - See it: `npm run film -- cake 8 --from 18 --to 23 --every 2.5 --crop 0,0.1,0.6,0.9`
 - Wrong: The bone is stuck in the air through the bars. Hans has his hands at his chest, later he even holds a pancake, and nobody touches the bone.
@@ -33,6 +37,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 ### C4. The witch hides the boy in the cage
 **CAKE-A** · rank 1 · page 6 (witch), 12.1–18.4 s, "Maar de volgende ochtend zat Hans in een hok". Tablet, phone, calm.
 
+Mended in 6bd6e3d.
+
 - See it: `npm run film -- cake 6 --from 12.6 --to 17.6 --every 2.5 --crop 0,0,0.6,1`
 - Wrong: The news of the sentence cannot be seen: her hat and head cover Hans. He is also in the cage from one picture to the next with no night in between, and Gretel smiles with her eyes shut while she stands beside the cage.
 - Should be: Hans in the cage, whole and free in the picture, holding the bars, looking sad or cross. The witch beside the cage, not before it. Gretel startled. One short dark moment between evening and morning would tell "de volgende ochtend".
@@ -40,6 +46,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 
 ### C5. No hand is given
 **CAKE-A** · rank 1 · page 2 (crumbs), 17–21.5 s, last sentences. Tablet, phone, calm.
+
+Mended in 6bd6e3d.
 
 - See it: `npm run film -- cake 2 --from 18 --to 21 --every 1.5 --crop 0.05,0.15,0.75,0.85`
 - Wrong: Both lift an arm a little; a wide gap stays between the hands. Hans is turned away from Gretel and looks the other way.
@@ -58,6 +66,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 ### C7. The bird does not sit on the roof
 **CAKE-A** · rank 1 · page 4 (bird), 22.5–25.5 s, last sentence. Tablet, phone, calm.
 
+Mended in 6bd6e3d.
+
 - See it: `npm run film -- cake 4 --from 22.5 --to 25 --every 1.25 --crop 0.4,0,0.45,0.6`
 - Wrong: The bird stops flying and stands on nothing, to the left of and above the ridge.
 - Should be: Its feet on the ridge (or on the chimney), wings folded, looking back at the children.
@@ -66,6 +76,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 ### C8. Moonlight without a moon
 **CAKE-A** · rank 1 · page 1 (home), 25.5–32.5 s, "Toen de maan scheen, blonken ze allemaal". Tablet, phone, calm.
 
+Mended in 6bd6e3d.
+
 - See it: `npm run film -- cake 1 --from 27.5 --to 30.5 --every 1.5`
 - Wrong: The picture turns blue, but the moon is missing (only a scrap of it touches the top edge at about 26–27 s). The children look up at nothing.
 - Should be: A full moon clearly in the sky above the wood from "Toen de maan scheen" to the end of the page, free of the trees, with its light falling on the pebbles.
@@ -73,6 +85,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 
 ### C9. Eating without food
 **CAKE-A** · rank 1 · page 5 (house), 6.5–11.5 s, "Hans nam een hapje. Grietje nam een hapje. En nog één. En nog één." Tablet, phone, calm.
+
+Mended in 6bd6e3d.
 
 - See it: `npm run film -- cake 5 --from 7 --to 10 --every 1.5 --crop 0,0.2,1,0.8`
 - Wrong: The children stand before the house with empty hands and turn their faces away from it. Only their cheeks swell. The house loses nothing.
@@ -120,6 +134,8 @@ Mended in 026406d.
 ### C14. The witch covers the game
 **CAKE-B** · rank 2 · page 8 (bone), 12–15 s, game. Tablet, phone, calm.
 
+Mended in d1a6630.
+
 - See it: `npm run film -- cake 8 --from 12.5 --to 14.5 --every 1 --crop 0,0,0.75,1`
 - Wrong: She bends forward to measure and her hat and face slide over the bone and the face of Hans. The joke (a bone for a finger) cannot be seen just when the child makes it.
 - Should be: Bone, ruler and the face of Hans free in the picture; the witch on the right, bent over the end of the bone with her nose close to it.
@@ -128,7 +144,7 @@ Mended in 026406d.
 ### C15. The shutter passes through Hans
 **FIG** · rank 2 · page 5 (house), 16–34 s, game and after it. Tablet, phone, calm.
 
-Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that commit.
+Cheeks mended in 640c0ee, the shutter in 6bd6e3d.
 
 - See it: `npm run film -- cake 5 --from 16 --to 16.6 --every 0.3 --crop 0.62,0.25,0.38,0.75`
 - Wrong: The shutter flies straight through his face at 16.0 s, then hangs beside his arm and through his thigh and pouch until the end of the page. His full cheeks are two stuck-on balls with a line round them.
@@ -139,6 +155,8 @@ Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that
 ### C16. The pan is not given
 **CAKE-A** · rank 2 · page 1 (home), 14.9–16.5 s, "Zijn pan pap gaf hij aan papa". Tablet, phone, calm.
 
+Mended in 6bd6e3d.
+
 - See it: `npm run film -- cake 1 --from 14.9 --to 16.5 --every 0.8 --crop 0.3,0.05,0.35,0.75`
 - Wrong: Pip and father stand behind Gretel and Hans when it happens. Then a pan sticks out of the side of father's hand, edge-on, not held. The pan matters: it comes back on page 13.
 - Should be: Pip at the front, holding the pan up; father bends and takes it by the handle with one hand. Both hands and the pan free in the picture for at least one second.
@@ -146,6 +164,8 @@ Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that
 
 ### C17. The count is wrong in the picture
 **CAKE-A** · rank 2 · page 1 (home), 24–25 s, "...vijf, zes". Tablet, phone; calm at 30 s shows three in a heap.
+
+Mended in 6bd6e3d.
 
 - See it: `npm run film -- cake 1 --full 24.8`
 - Wrong: One pebble lies behind Gretel's legs, two lie on top of each other, others are hidden. A child of six points and counts four.
@@ -155,6 +175,8 @@ Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that
 ### C18. Birds pass through the figures
 **CAKE-A** · rank 2 · page 2 (crumbs), 10.5–13.5 s, "Pik, pik, pik" and "De kruimels zijn weg!" Tablet, phone, calm.
 
+Mended in f293b84.
+
 - See it: `npm run film -- cake 2 --from 11.3 --to 13.5 --every 1.1 --crop 0.15,0.15,0.65,0.85`
 - Wrong: One bird pecks with its body in Pip's front paw. On leaving, one flies through the ear of Hans and the braid of Gretel. This breaks rule 8 ("Nobody passes through anybody").
 - Should be: The birds peck on a free bit of ground at least half a metre from everybody, and fly off up and away behind the children or to the left.
@@ -162,6 +184,8 @@ Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that
 
 ### C19. Hans has no bread
 **CAKE-A** · rank 2 · page 2 (crumbs), 3–7 s, "Hij strooide kruimels, van zijn laatste stukje brood"; page 1 (home), 5.5–8 s, "Maar brood hadden ze bijna niet meer". Tablet, phone, calm.
+
+Mended in f293b84.
 
 - See it: `npm run film -- cake 2 --from 4 --to 6 --every 1 --crop 0.3,0.25,0.5,0.75`
 - Wrong: On page 2 his hands are empty and brown things like acorns fall from his side. On page 1 the last bread is an orange lump half behind his hip.
@@ -171,6 +195,8 @@ Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that
 ### C20. Children without thighs
 **CAKE-A** · rank 2 · page 3 (tree), 7–9.5 s, "Dan slapen we hier". Tablet, phone, calm.
 
+Mended in 9a05097.
+
 - See it: `npm run film -- cake 3 --from 7.5 --to 8.5 --every 1 --crop 0.28,0.3,0.45,0.65`
 - Wrong: Seen from the front, loose lower legs stand under the tunic with a gap of grass above them, and the forearms are folded to stubs. They neither stand nor sit.
 - Should be: Sitting on the ground against the trunk: seat on the grass, legs stretched out towards us or tucked to one side, hands in the lap or round the knees.
@@ -178,6 +204,8 @@ Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that
 
 ### C21. The curtain of bushes is broken
 **CAKE-A** · rank 2 · page 4 (bird), 7–16.5 s. Tablet, phone, calm.
+
+Mended in e81d8d0 and e483027.
 
 - See it: `npm run film -- cake 4 --from 12.5 --to 15.5 --every 1.5 --crop 0.5,0,0.5,0.6`
 - Wrong: The bush shows a grid pattern (layers fighting), and scraps of the white house and the chimney show through long before the bird gets there. At 14 s the bird is also cut off by the top edge.
@@ -187,6 +215,8 @@ Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that
 ### C22. A loose branch in the air
 **CAKE-A** · rank 2 · page 4 (bird), whole page. Tablet, phone, calm.
 
+Mended in e81d8d0.
+
 - See it: `npm run film -- cake 4 --from 12.5 --to 19.5 --every 3.5 --crop 0.45,0.25,0.55,0.55`
 - Wrong: The cut end of a branch floats in the open air, later right in front of the cake house, and crosses the ears of Pip.
 - Should be: A branch that tapers to twigs and leaves and clearly grows out of the tree on the left, above all heads. Out of the picture when the house comes.
@@ -194,6 +224,8 @@ Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that
 
 ### C23. Pancake through the face
 **CAKE-B** · rank 2 · page 7 (cook), 11.0–12.2 s, "En nog één voor Hans", game. Tablet, phone, calm.
+
+Mended in d1a6630.
 
 - See it: `npm run film -- cake 7 --from 11 --to 12.2 --every 0.4 --crop 0,0.1,0.45,0.9`
 - Wrong: The pancake slices through the bars and his face and ends as a huge collar, larger than his body, half outside the cage.
@@ -204,6 +236,8 @@ Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that
 ### C24. Nobody is spoken to
 **CAKE-B** · rank 2 · page 9 (oven), 0–11 s, "Grietje, kijk eens of de oven al warm is" up to "Doe jij het eens voor". Tablet, phone (the cage looks empty), calm.
 
+Mended in d1a6630.
+
 - See it: `npm run film -- cake 9 --from 2 --to 8 --every 3`
 - Wrong: The witch looks at the oven while she speaks to Gretel behind her. Hans is cut off at the left edge.
 - Should be: The two face each other, seen from the side, with the oven between or just behind them. Hans either whole in his cage, watching, or not in the picture.
@@ -211,6 +245,8 @@ Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that
 
 ### C25. The lock appears from nowhere
 **CAKE-B** · rank 2 · page 10 (key), 0–8.5 s, game. Tablet; worse on the phone (the bolt is against Gretel's forehead); calm.
+
+Mended in d1a6630.
 
 - See it: `npm run film -- cake 10 --from 0 --to 3 --every 1.5 --crop 0.05,0.1,0.75,0.85`; `npm run film -- cake 10 --from 7 --to 8 --every 0.5 --crop 0.05,0.1,0.75,0.85`
 - Wrong: Between 0.0 and 0.5 s the whole lock pops onto the cage; between 7.5 and 8.0 s it is all gone. Nobody ever holds the key. For two or three seconds the ring of the key is behind Gretel, just when the child has to turn it. Pip is cut off at the right edge.
@@ -284,6 +320,8 @@ Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that
 ### C34. Father and his doll's house
 **CAKE-A** · rank 2 · page 1 (home), whole page; best at 6–9 s and 27–32 s. Tablet, phone, calm.
 
+Mended in 6bd6e3d.
+
 - See it: `npm run film -- cake 1 --from 6 --to 9 --every 3 --crop 0.05,0,0.7,1`
 - Wrong: The door comes to his chest and his cap is above the gutter, nearly at the ridge. He also stands unmoved with the pan from day to night, and does not look up when the children come home.
 - Should be: A door he could walk through (at least his own height), house further back or larger. At night he sits in the doorway or stands at the lit window, and waves when they come.
@@ -293,6 +331,8 @@ Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that
 
 ### C35. The tree and the bell flowers
 **CAKE-A** · rank 3 · pages 2, 3 and 4; flowers in the game of page 4 (bird), 4–12 s. Tablet, phone, calm.
+
+Mended in e81d8d0.
 
 - See it: `npm run film -- cake 4 --from 6 --to 6.5 --every 0.5 --crop 0,0,0.6,1`
 - Wrong: The trunk is a six-sided box with a visible seam and a cone on top, a knot like an ear beside the face of Gretel, and a root like a tail behind her. The bell flowers are closed knobs like gumdrops, with the stems cut at the lower edge. Beside the richly painted wood this looks unfinished.
@@ -310,6 +350,8 @@ Cheeks mended in 640c0ee. The shutter is the cake tale's and is not part of that
 
 ### C37. Syrup or snot
 **CAKE-B** · rank 3 · page 7 (cook), 16–26 s, "Wie deed dat?" Tablet, phone, calm.
+
+Mended in d1a6630.
 
 - See it: `npm run film -- cake 7 --from 17 --to 20 --every 1.5 --crop 0.65,0.1,0.35,0.6`
 - Wrong: An orange-brown drop hangs exactly from her nose for ten seconds.

@@ -6,7 +6,7 @@
 
 import { AdditiveBlending, CircleGeometry, Color, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, SRGBColorSpace } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ball, block, flat, loop, rod, solid } from '../../render/figures/shapes.js';
+import { ball, block, flat, loop, rod, rope, solid } from '../../render/figures/shapes.js';
 
 /** A soft round light: what glows in the moonshine. */
 function halo(radius, colour) {
@@ -58,13 +58,31 @@ export function moon() {
   return group;
 }
 
-/** The last heel of bread. */
-export function bread() {
-  return solid([ball([0, 0, 0], [0.14, 0.09, 0.1], '#c98a46'), ball([0.02, 0.03, 0], [0.11, 0.06, 0.09], '#e3b070')]);
+/** A bite out of one shoulder of the bread: what lies inside it is pushed back to its edge. */
+function bitten(v) {
+  const dx = v.x - 0.14;
+  const dy = v.y - 0.09;
+  const far = Math.hypot(dx, dy);
+  if (far < 0.08) {
+    v.x = 0.14 + (dx / far) * 0.08;
+    v.y = 0.09 + (dy / far) * 0.08;
+  }
 }
 
+/** The last heel of bread: a brown crust round the pale inside, cut towards +z, with a bite out of it. */
+export function bread() {
+  return solid([
+    ball([0, 0, 0], [0.17, 0.125, 0.12], '#a05a24', (v) => {
+      if (v.z > 0.03) v.z = 0.03;
+      bitten(v);
+    }),
+    ball([0, -0.005, 0.03], [0.138, 0.098, 0.022], '#f6e0ae', bitten),
+  ]);
+}
+
+/** A crumb, pale and uneven. */
 export function crumb() {
-  return solid([ball([0, 0.03, 0], [0.05, 0.035, 0.045], '#e3b070')]);
+  return solid([ball([0, 0.026, 0], [0.04, 0.03, 0.034], '#f8e4b6'), ball([0.032, 0.016, 0.018], 0.019, '#edcd8e')]);
 }
 
 /** A dry crust, which is all she gets. */
@@ -96,9 +114,20 @@ export function plate() {
   return solid([rod([0, -0.02, 0], 0.38, 0.04, '#dfeaf0', { top: 0.42, sides: 22 }), loop([0, 0, 0], 0.4, 0.022, '#7fa8c9', { rot: [Math.PI / 2, 0, 0] })]);
 }
 
-/** A thick drop of syrup, hanging from its own top. */
+/**
+ * Syrup off the pancake on her hat: a run from its edge over the brim, and a thick drop that hangs from the
+ * brim. Its origin is where the drop hangs; `userData.run` starts at its own top, so that it grows downward.
+ */
 export function syrup() {
-  return solid([ball([0, -0.05, 0], [0.04, 0.06, 0.04], '#c9761f'), ball([0, 0, 0], [0.02, 0.045, 0.02], '#d98a2a')]);
+  const g = new Group();
+  const top = [-0.02, 0.4, -0.2];
+  const run = solid([rope([[0, 0, 0], [0.005, -0.28, 0.06], [0.01, -0.37, 0.14], [0.02, -0.4, 0.2]], () => 0.022, '#c9761f', 10)]);
+  run.position.set(top[0], top[1], top[2]);
+  const drop = solid([ball([0, -0.05, 0], [0.04, 0.06, 0.04], '#c9761f'), ball([0, 0, 0], [0.02, 0.045, 0.02], '#d98a2a')]);
+  g.add(run, drop);
+  g.userData.run = run;
+  g.userData.drop = drop;
+  return g;
 }
 
 /** A little bone, lying along x. */

@@ -5,7 +5,7 @@
  */
 
 import { BOUGH, TREE } from '../places/wood.js';
-import { SLEEP } from '../sheets.js';
+import { SITS, SLEEP } from '../sheets.js';
 import { clamp, spot, timers, shows } from '../../../render/stage/kit.js';
 
 /** How many swings of the finger there are to each of the three times. */
@@ -55,7 +55,8 @@ export function leavesAct({ theatre, cast, places, sound, dim }) {
     if (steps() === before) return;
     const n = steps();
     if (n === 1) {
-      hans.want = { upLx: 0.5, upRx: 0.5, elL: 1.5, elR: 1.5 };
+      // Hugging himself against the cold.
+      hans.want = { ...SITS, upLx: 0.7, upRx: 0.7, elL: 1.7, elR: 1.7 };
       hans.do('laugh');
       sound('giggle');
     } else if (n === 2) {
@@ -73,7 +74,7 @@ export function leavesAct({ theatre, cast, places, sound, dim }) {
     sound('straw');
     clock.later(0.9, () => {
       for (const who of [hans, gretel]) {
-        who.want = {};
+        who.want = { ...SITS };
         who.asleep = true;
       }
       sound('soft');

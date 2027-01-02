@@ -1,7 +1,7 @@
 /**
  * @file The house of cake: walls of gingerbread, a roof of biscuits under icing, windows of sugar. Its door
- * opens. A corner of the roof, a shutter and the knob of toffee can be pulled off, one piece each. The same
- * house as in the wood, built large enough to stand before.
+ * opens. A corner of the roof, a shutter and the knob of toffee can be pulled off, one piece each, and two
+ * sweets picked off the wall. The same house as in the wood, built large enough to stand before.
  */
 
 import { Color, Group } from 'three';
@@ -64,7 +64,8 @@ function walls() {
     // Not across the doorway.
     if (Math.abs(x - HOUSE.door) > 0.66) inked.push(ball([x, 0.09, front + 0.02], [0.1, 0.085, 0.06], ICING, null, null, [8, 6]));
   }
-  for (const [x, y, r, k] of [[1.45, 1.95, 0.1, 0], [-0.05, 1.9, 0.09, 1], [-0.02, 0.55, 0.08, 2], [1.5, 0.5, 0.11, 3], [-1.45, 1.35, 0.07, 1]]) {
+  // The two low ones on the right are apart: they can be picked off (morsel()).
+  for (const [x, y, r, k] of [[1.45, 1.95, 0.1, 0], [-0.05, 1.9, 0.09, 1], [-0.02, 0.55, 0.08, 2], [-1.45, 1.35, 0.07, 1]]) {
     inked.push(...sweet(x, y, front + 0.01, r, SWEETS[k]));
   }
   for (const s of [-1, 1]) inked.push(...cane(s * (wide / 2 - 0.02), front, wall - 0.3));
@@ -164,6 +165,20 @@ function corner() {
   return placed(g, x, y, z);
 }
 
+/** A sweet at the height of a child's hand, and the hole it leaves in the gingerbread. */
+function morsel(x, y, r, tone) {
+  const piece = new Group();
+  piece.add(solid(sweet(0, 0, 0, r, tone)));
+  placed(piece, x, y, HOUSE.front + 0.01);
+  const gap = solid([], [
+    ball([0, 0, -0.004], [r, r, 0.018], '#6e3a1e'),
+    ...[[-0.8, -0.9], [0.5, -1.15], [1.05, -0.5]].map(([u, v]) => ball([u * r, v * r, 0], 0.022, '#d99a55', null, null, [6, 5])),
+  ]);
+  placed(gap, x, y, HOUSE.front + 0.01);
+  gap.visible = false;
+  return { piece, gap };
+}
+
 export function cakeHouse() {
   reseed(31);
   const group = new Group();
@@ -190,10 +205,12 @@ export function cakeHouse() {
   const shutters = [-1, 1].map((s) => shutter(HOUSE.window, s));
   const tile = corner();
   group.add(...shutters, tile);
+  const morsels = { gretel: morsel(0.8, 0.54, 0.12, SWEETS[0]), hans: morsel(1.5, 0.5, 0.12, SWEETS[3]) };
+  for (const { piece, gap } of Object.values(morsels)) group.add(piece, gap);
   // The crack it hangs by, and the crumbs it has dropped.
   const crack = [[1.3, 0.62], [1.38, 0.74], [1.33, 0.84], [1.42, 0.93]].map(([x, k]) => onRoof(ROOF, DEEP, x, k, 0.175));
   const crumbs = [[1.45, 1.6], [1.7, 1.75], [1.58, 1.95], [1.85, 1.5], [1.3, 1.85]].map(([x, z], i) => ball([x, 0.03, z], 0.045 - (i % 3) * 0.008, '#c98350'));
   group.add(solid(crumbs, [rope(crack, 0.016, '#4a2814', 12)]));
   group.scale.setScalar(LARGE);
-  return { group, door: d.object, knob: d.knob, shutter: shutters[1], bite: shutters[1].userData.bite, shutters, tile };
+  return { group, door: d.object, knob: d.knob, shutter: shutters[1], bite: shutters[1].userData.bite, shutters, tile, morsels };
 }

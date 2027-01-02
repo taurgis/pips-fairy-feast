@@ -8,6 +8,7 @@ import { Group, Vector3 } from 'three';
 import { clamp, shows, spot, timers } from '../../../render/stage/kit.js';
 import { apart, foot, mate, owners } from '../feet.js';
 import { CURTAIN, FEET_AT } from '../places/curtain.js';
+import { bake } from '../../../render/figures/bake.js';
 import { finger } from './finger.js';
 
 /** Where the slipper waits for a finger. */
@@ -35,18 +36,22 @@ export function slipperAct({ theatre, cast, places, sound }) {
   const hand = finger();
   const six = owners(cast.actors);
   const feet = six.map((who, i) => {
-    const group = new Group();
+    const pair = new Group();
     const one = foot(who);
     const other = mate(who);
     one.group.position.x = apart(who);
     other.position.x = -apart(who);
-    group.add(one.group, other);
+    pair.add(one.group, other);
+    // One picture for the pair, or twelve feet are too much to draw.
+    const baked = bake(pair);
+    const group = new Group();
+    group.add(baked.object);
     group.scale.setScalar(LARGE);
     group.visible = false;
     theatre.scene.add(group);
     const x = FEET_AT[i];
     const long = Math.max(0.4, (DOOR[0] - x) / PACE);
-    return { group, one: one.group, other, toes: one.toes, who, x, at: x + apart(who) * LARGE, k: -i * AFTER, long, shake: 0, tried: false };
+    return { group, one: baked.bone(one.group), other: baked.bone(other), toes: baked.bone(one.toes), who, x, at: x + apart(who) * LARGE, k: -i * AFTER, long, shake: 0, tried: false };
   });
   let tries = 0;
   let busy = true;
