@@ -98,6 +98,8 @@ The bold word is the package. Seconds are since the page opened, and can shift b
 ### C12. The sooty witch is clean
 **FIG** · rank 1 · page 13 (feast), 22–25 s, "En toen kwam ze eruit, zwart van het roet". Tablet, phone, calm.
 
+Mended in 026406d.
+
 - See it: `npm run film -- cake 13 --from 24.5 --to 25 --every 0.5 --crop 0.28,0.1,0.25,0.65`
 - Wrong: Clothes and hair are dark, but face and hands are fresh peach with a few small pale-grey smudges. "Black with soot" is not what a child sees.
 - Should be: Large dark smudges over forehead, cheeks, chin and hands, with clean rings where her glasses were: clearly dirt on a face. Not one even dark skin.

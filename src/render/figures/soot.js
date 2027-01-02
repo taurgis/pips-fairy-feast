@@ -49,7 +49,7 @@ function smudge(on, [x, y, z], wide, seed) {
 }
 
 /** The soot above and beside one eye, with the clean ring where her glasses were. `s` is the side. */
-function round(s, seed) {
+function aboutEye(s, seed) {
   const [a, b, c] = HEAD.r;
   const around = 26;
   const deep = 0.08;
@@ -95,7 +95,7 @@ export function sootOnHead(hair) {
   return solid(
     spikes.map(([x, y, turn]) => rod([x * 1.12, y, -0.02], 0.055, 0.2, hair, { top: 0.008, rot: [0, 0, turn], sides: 6 })),
     // And the tip of her nose.
-    [round(-1, 2), round(1, 4), ...smudges, blob({ c: [0.022, 0.262, 0.532], r: [0.03, 0.026, 0.018], seg: [8, 5] }, '#3f383b')],
+    [aboutEye(-1, 2), aboutEye(1, 4), ...smudges, blob({ c: [0.022, 0.262, 0.532], r: [0.03, 0.026, 0.018], seg: [8, 5] }, '#3f383b')],
   );
 }
 
