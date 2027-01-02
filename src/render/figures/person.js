@@ -62,7 +62,7 @@ function joints(b, { body, torso, head, legs, arms, more, clothes, face, spot, h
 
 /**
  * @param {object} o as for `person()` of people.js, and besides:
- *   `build` of BUILD, `face` for `features`, `style` of HAIR, `cut` of the skirt, `sleeves`, `coat` (how far
+ *   `build` a name of BUILD or a shape like its entries, `face` for `features`, `style` of HAIR, `cut` of the skirt, `sleeves`, `coat` (how far
  *   down a coat goes), `cuff`, `collar`, `tail` (what the dress has below in place of a skirt)
  */
 export function person({
@@ -89,7 +89,7 @@ export function person({
     thigh.add(solid(leg(sock, { loose: short ? 0.16 : 0 })));
     foot.add(solid(shoe(shoes, { high: boots ? 0.13 : 0, sock: !boots && !short && !gown ? sock : null })));
   }
-  const clothes = clothe(torso, more, { shape: BUILD[build], skin, sock, dress, short, gown, collar, belt, tie, apron, shawl, cape, cut, wear });
+  const clothes = clothe(torso, more, { shape: typeof build === 'object' ? build : BUILD[build], skin, sock, dress, short, gown, collar, belt, tie, apron, shawl, cape, cut, wear });
   for (const { upper, fore, s } of arms) {
     upper.add(solid(sleeve(s, sleeveColour ?? cape ?? dress, { puff, cuff })));
     fore.add(solid(hand(s, skin, bigger)));
