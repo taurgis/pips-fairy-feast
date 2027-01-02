@@ -5,6 +5,7 @@
  */
 
 import { InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, BoxGeometry, Vector3 } from 'three';
+import { sparing } from '../../../render/figures/shapes.js';
 import { RADIUS } from '../cake-props.js';
 import { ease, spot } from './finger.js';
 
@@ -45,7 +46,8 @@ export function cakeAct({ theatre, cast, sound }) {
       crumbs.setMatrixAt(i, where.makeScale(size, size, size).setPosition(one.at));
     });
     crumbs.instanceMatrix.needsUpdate = true;
-    crumbs.visible = !theatre.calm && flying.some((one) => one.life > 0);
+    // The lightest quality goes without them: they are only for the look.
+    crumbs.visible = !theatre.calm && !sparing() && flying.some((one) => one.life > 0);
   };
   cake.object.parent.add(line, crumbs);
 

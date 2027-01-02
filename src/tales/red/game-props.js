@@ -3,6 +3,7 @@
 import { Group } from 'three';
 import { bake } from '../../render/figures/bake.js';
 import { ball, block, flat, loop, rod, rope, solid } from '../../render/figures/shapes.js';
+import { unlined } from './cake-props.js';
 
 /** How tall a flower to be picked stands. */
 export const TALL = 1.25;
@@ -152,7 +153,7 @@ export function knife() {
   ], [block([0.24, 0.045, 0.02], [0.4, 0.016, 0.006], '#ffffff', 0.004)]));
   const { object } = bake(group);
   object.visible = false;
-  return object;
+  return unlined(object);
 }
 
 /** Her cape as it hangs over the bed post for the night: the hood with its point, the cream tie and the cape flaring below. */

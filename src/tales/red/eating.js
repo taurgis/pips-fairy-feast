@@ -44,8 +44,13 @@ export function eating(scene, { pip, wolf, sound }) {
   function chew(bite, dt) {
     const { piece, who } = bite;
     bite.t += dt;
+    // A piece that is gone is not drawn any more.
+    const shrink = (size) => {
+      piece.slot.scale.setScalar(size);
+      piece.slot.visible = size > 0.01;
+    };
     if (!who) {
-      piece.slot.scale.setScalar(Math.max(0.001, 1 - ease((bite.t - 0.45) / 0.35)));
+      shrink(Math.max(0.001, 1 - ease((bite.t - 0.45) / 0.35)));
       return;
     }
     const fox = who === pip || who === wolf;
@@ -66,7 +71,7 @@ export function eating(scene, { pip, wolf, sound }) {
       if (who === wolf && taken === CHEWS.length) wolf.feel('glad');
     }
     const size = Math.max(0.001, (1 - 0.45 * k) * [1, 0.62, 0.001][taken]);
-    piece.slot.scale.setScalar(size);
+    shrink(size);
     piece.slot.position.lerpVectors(bite.from, inPaw.addScaledVector(bite.off, -size), k);
     piece.slot.position.y += Math.sin(k * Math.PI) * 0.25;
   }

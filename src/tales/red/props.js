@@ -11,11 +11,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bake } from '../../render/figures/bake.js';
 import { person } from '../../render/figures/people.js';
 import { ball, block, loop, placed, rod, solid } from '../../render/figures/shapes.js';
+import { unlined } from './cake-props.js';
 import { juice } from './places/parts.js';
 
 /** The jug on grandmother's table, with the three flowers of the basket in it. */
 export const jug = () =>
-  prop(
+  unlined(prop(
     [
       ball([0, 0.09, 0], [0.11, 0.11, 0.11], '#4f86c6'),
       rod([0, 0.2, 0], 0.062, 0.08, '#4f86c6', { top: 0.075 }),
@@ -31,7 +32,7 @@ export const jug = () =>
       }),
     ],
     [],
-  );
+  ));
 
 const COAT = '#4f7a3a';
 const HAT = '#3b5a30';

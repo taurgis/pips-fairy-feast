@@ -3,6 +3,7 @@
 import { Group } from 'three';
 import { bake, show } from '../../../render/figures/bake.js';
 import { ball, loop, rod, solid } from '../../../render/figures/shapes.js';
+import { unlined } from '../cake-props.js';
 
 export { backdrop, distance, farTrunk, flower, ground, path, reseed, ridge, rnd, still, tuft } from '../../../render/scenery.js';
 
@@ -68,7 +69,7 @@ export function basket() {
     else show(bones[i], true);
   };
   flower(-1);
-  return Object.assign(tree.object, {
+  return Object.assign(unlined(tree.object), {
     flower,
     /** @param {boolean} on */
     cake: (on) => show(cake, on),
