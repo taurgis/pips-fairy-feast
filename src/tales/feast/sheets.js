@@ -6,6 +6,7 @@ import { CASTLE_AT, FROM, HOUSE_AT, ROAD_Z, TO } from './places/road.js';
 import { SMALL } from './games/circles.js';
 import { team } from './team.js';
 import { chores } from './chores.js';
+import { whisper } from './whisper.js';
 
 /** Where the mice come from, and where they sit in a row. */
 export const HOLE = Object.freeze([2.75, -2.6]);
@@ -338,12 +339,23 @@ export function sheets(S) {
       for (let i = 0; i < 6; i += 1) team(cast, i, FROM);
       box(FROM + 2, 1.5, 7.4, 4.2, [FROM + 1.6, 1.4, 5, 5]);
       later(L(1, -0.4), () => {
-        box(TO + 1.6, 2, 8, 4.6, [TO + 2.6, 2.4, 5.6, 6.4]);
+        box(TO - 0.4, 1, 5.4, 3.2, [TO - 1, 1.1, 4, 5]);
         car.group.position.x = TO;
         car.roll(TO - FROM);
         for (let i = 0; i < 6; i += 1) team(cast, i, TO);
         for (const id of Object.keys(HOUSE_AT)) places.road.light(id);
+        places.road.watch(TO);
         cast.spark([CASTLE_AT, 3.6, -1], 18, 2.5);
+        whisper(S);
+      });
+      // Nobody knew: the two shake their heads, and the castle comes into the picture.
+      later(L(3, -0.3), () => {
+        cast.posed(null);
+        box(TO + 0.9, 1.8, 8, 4.4, [TO + 0.4, 2.1, 6, 6.4]);
+        for (const who of ['baker', 'hatter']) {
+          cast.actors[who].want = {};
+          cast.actors[who].do('shake');
+        }
       });
     },
   };
