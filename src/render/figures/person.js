@@ -62,7 +62,7 @@ function joints(b, { body, torso, head, legs, arms, more, clothes, face, spot, h
 
 /**
  * @param {object} o as for `person()` of people.js, and besides:
- *   `build` a name of BUILD or a shape like its entries, `face` for `features`, `style` of HAIR, `cut` of the skirt, `sleeves`, `coat` (how far
+ *   `build` a name of BUILD or a shape like its entries, `face` for `features`, `style` of HAIR or a function like its entries, `cut` of the skirt, `sleeves`, `coat` (how far
  *   down a coat goes), `cuff`, `collar`, `tail` (what the dress has below in place of a skirt)
  */
 export function person({
