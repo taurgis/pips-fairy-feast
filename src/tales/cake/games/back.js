@@ -50,8 +50,8 @@ export function backAct({ theatre, cast, sound }) {
     fx.spark([x, 0.3, z], 8);
     sound(NOTES[i]);
     go.hans.go([[x + 0.3, z + 0.02]], -1.7, 1.9);
-    go.gretel.go([[x + 1.4, z + 0.3]], -1.7, 1.75);
-    go.pip.go([[x + 2.65, z + 0.65]], -1.8, 2.1);
+    go.gretel.go([[x + 1.15, z + 0.3]], -1.7, 1.75);
+    go.pip.go([[x + 2.35, z + 0.65]], -1.8, 2.1);
     pip.setPose(null);
   }
 
@@ -86,7 +86,7 @@ export function backAct({ theatre, cast, sound }) {
       return after >= 1.3;
     },
     start() {
-      theatre.box(0.75, 0.6, 5.2, 3.6, [0.75, 0.65, 4.2, 4.8]);
+      theatre.box(1.8, 0.6, 6, 3.6, [2, 0.65, 4.8, 5.2]);
       // Off his neck, and held out.
       cast.carries([]);
       cloth.visible = true;

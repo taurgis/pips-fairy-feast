@@ -72,17 +72,17 @@ export function homeSheets(S) {
       const { path } = places;
       path.reset('dawn');
       dim(0.12);
-      const start = along(Math.min(LONG, HOMEWARD[0] + 0.9));
+      const start = along(Math.min(LONG, HOMEWARD[0] + 0.5));
       go.hans.put(start[0], start[1], -1.9);
-      go.gretel.put(start[0] + 1.05, start[1] + 0.25, -1.9);
-      go.pip.put(start[0] + 1.95, start[1] - 0.35, -1.9);
+      go.gretel.put(start[0] + 0.95, start[1] + 0.25, -1.9);
+      go.pip.put(start[0] + 1.75, start[1] - 0.35, -1.9);
       stones.slice(0, 6).forEach((stone, i) => {
         const [x, z] = along(HOMEWARD[i]);
         stone.group.visible = true;
         stone.group.position.set(x, 0, z);
         stone.shine(0);
       });
-      box(1.5, 0.95, 6, 3.5, [1.75, 0.95, 4.8, 5.2]);
+      box(2.1, 0.95, 6.4, 3.5, [2.5, 0.95, 5, 5.4]);
       later(L(0, 0.5), () => {
         stones[0].shine(1);
         sound('tune5');
